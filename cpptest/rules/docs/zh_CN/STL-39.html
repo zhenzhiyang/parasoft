@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+将特征类（Traits）与重载关联使用 [STL-39]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+将特征类（Traits）与重载关联使用 [STL-39]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"我们真正想要的是一个在编译期间计算的有条件的结构
+ (例如， 一个 if...else 语句)类型。 碰巧的是， C++ 已经
+有一种方式来获得这种行为。这就是所谓的重载。"
+注意: 示例的源代码是只针对 "VC++.NET2003" 编译器。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"特征类（Traits）提取在编译过程中可用类型的 
+信息。它们是使用模板和模板特化来实现的。
+在重载的同时，特征类（Traits）使其能够根据
+类型执行编译时 if...else 。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#if _MSC_VER == 1310
+#include &lt;typeinfo&gt;
+template &lt;typename IterT, typename DistT&gt; 
+void advancedd( IterT&amp; iter, DistT d ) {
+    //**** construction if-else  
+    if (typeid( typename std::iterator_traits&lt;IterT&gt;              // 违规
+                            ::iterator_category ) ==   
+        typeid( std::random_access_iterator_tag )) {
+            iter += d;
+    } else {
+        if (d &gt;= 0) { while (d--) ++iter; }
+        else { while (d++) --iter; }
+    }
+}
+
+#include &lt;vector&gt;
+void example( std::vector&lt;int&gt;::iterator iterator, int distant ){
+    advancedd&lt;std::vector&lt;int&gt;::iterator, int&gt;( iterator, distant );
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#if _MSC_VER == 1310
+
+//**** overloading
+template&lt;typename IterT, typename DistT&gt;          // use this impl for
+void doAdvance( IterT&amp; iter, DistT d,              // random access
+               std::random_access_iterator_tag ) { // iterators
+    iter += d;
+}
+
+template&lt;typename IterT, typename DistT&gt;          // use this impl for
+void doAdvance( IterT&amp; iter, DistT d,              // bidirectional
+               std::bidirectional_iterator_tag ) { // iterators
+    if (d &gt;= 0) { while (d--) ++iter; }
+    else { while (d++) --iter; }
+}
+
+template&lt;typename IterT, typename DistT&gt;          // use this impl for
+void doAdvance( IterT&amp; iter, DistT d,              // input iterators
+               std::input_iterator_tag ) {
+    if (d &lt; 0 ) {
+        throw std::out_of_range("Negative distance"); 
+    }
+    while (d--) ++iter;
+}
+
+template&lt;typename IterT, typename DistT&gt;
+void advancett( IterT&amp; iter, DistT d ) {
+    doAdvance(                            // call the version of doAdvance that
+              iter, d,                    // is appropriate for iter's iterator
+              typename                                         
+              std::iterator_traits&lt;IterT&gt;::iterator_category( ) // OK
+             );                                                 
+}
+
+#include &lt;vector&gt;
+void repair( std::vector&lt;int&gt;::iterator iterator, int distant ) {
+    advancett&lt;std::vector&lt;int&gt;::iterator, int&gt;( iterator, distant );
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+Your Programs and Design", Third Edition, Addison-Wesley, 
+(C) 2005 Pearson Education, Inc., Chapter 7, Item 47-48
+
+</PRE>
+</BODY>
+</HTML>

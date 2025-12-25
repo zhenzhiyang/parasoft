@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数引数の暗黙的変換を避ける [MISRA2004-10_1_g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数引数の暗黙的変換を避ける [MISRA2004-10_1_g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「以下の場合、整数型の式の値を異なる潜在型に暗黙的に変換してはなりません。
+(...)
+(c) 式が定数ではなく、関数引数である場合」
+[MISRA-C:2004]
+
+「'潜在型' とは、汎整数拡張の影響がない場合に、式を評価した結果として
+取得される型を指します。」 [MISRA-C:2004]
+
+「汎整数拡張は、算術演算が常に int または long (符号付きまたは符号なし) の
+整数型のオペランドに対して行われるようにする処理を表します。
+char、short、ビットフィールド、列挙型などの他の整数型の演算は、
+算術演算の前に、常に int または unsigned int 型に変換されます。」
+[MISRA-C:2004]
+
+「char、signed integer および unsigned integer 型、列挙型をまとめて
+汎整数型と呼びます。」 [ISO/IEC 9899:1990]
+
+このルールは、汎整数型の関数引数が暗黙的に別の潜在型に変換されている
+場合に違反をレポートします。定数および複合式はチェックされません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「原則を順守することにより、すべての演算が一貫した潜在型に実行される
+ようになり、プログラマの混乱や汎整数拡張に関連する危険を避けることが
+できます。」[MISRA-C:2004]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void takes_unsigned_int(unsigned int ui);
+void takes_signed_int(signed int);
+void takes_double(double d){}
+
+void f1(unsigned int ui) {
+    unsigned char uc;
+    signed int* si_ptr;
+
+    takes_unsigned_int(uc);                 /* 違反 */
+    takes_signed_int(ui);                   /* 違反 */
+    takes_double(*si_ptr);                  /* 違反 */
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void takes_unsigned_int(unsigned int ui);
+void takes_signed_int(signed int);
+void takes_double(double d){}
+
+void f1(signed int si) {
+    unsigned char uc;
+    signed int* si_ptr;
+
+    takes_unsigned_int((unsigned int)uc);   /* OK */
+    takes_signed_int(si);                   /* OK */
+    takes_double((double)*si_ptr);          /* OK */
+    takes_double(100);                      /* OK - 定数引き数 */
+    takes_double(si + *si_ptr);             /* OK - 複合式 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10, Rule 10.1,
+   6.10.2 Types of implicit conversion,
+   6.10.4 Underlying type, 6.10.5 Complex expressions
+
+2. ISO/IEC 9899:1990
+   6.1.2.5 Types
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

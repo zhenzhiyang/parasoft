@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本型の代わりに、サイズおよび符号属性を指定する typedef を使用する [MISRA2008-3_9_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本型の代わりに、サイズおよび符号属性を指定する typedef を使用する [MISRA2008-3_9_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「型のストレージ長はコンパイラによって異なります。特定の長さである
+ことが分かっている型を使うほうが安全です。」
+
+このルールは、signed char など、基本の数値型が使用されているか、
+my_int のように typedef の名前にサイズを表す数字が含まれていない
+場合に違反をレポートします。
+
+関連ルール
+MISRA2004-6_3
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下に対しては、ルールは違反をレポートしません。
+- main 関数の戻り値の型
+- 外部変数宣言
+- ブール型および列挙型
+- ビットフィールド型
+- 接頭辞 bool で始まる typedef または単純な char 型を表す typedef。サイズを表す数字
+  が含まれていなくても違反はレポートされません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+記憶領域のサイズを明確にします。ただし、汎整数拡張の振る舞いが均一で
+ないため、移植性は保証されません。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed int my_int; /* 違反 - サイズを表す数字がな */
+static signed char a;      /* 違反 - typedef ではない */
+
+short int foo(             /* 違反 (戻り値の型) */
+        char* p_char,      /* 違反 */
+        float&amp; r_float)    /* 違反 */
+{
+    double h;              /* 違反 */
+    const int z = 1;       /* 違反 */
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 例外: */
+typedef char char_t;            /* OK (単純な char) */
+typedef unsigned char BOOL;     /* OK (接頭辞 bool で始まる typedef) */
+struct STRUCT {
+        unsigned int i:2;       /* OK (ビットフィールド型) */
+};
+bool b;                         /* OK (boolean 型) */
+enum ENUM { EV };               /* OK (列挙型) */
+extern signed char a;           /* OK (外部変数) */
+int main() { return 0; }        /* OK ("main" の戻り値の型) */
+
+/* typedef を正しく使用 */
+typedef signed int my_int32;    /* OK */
+typedef signed char int8_t;     /* OK */
+typedef short int s16_t;        /* OK */
+typedef float&amp; float32ref;      /* OK */
+typedef double float64;         /* OK */
+typedef const int cs32_t;       /* OK */
+s16_t foo(                      /* OK */
+        char_t* p_char,         /* OK */
+        float32ref r_float)     /* OK */
+{
+    float64 h;                  /* OK */
+    cs32_t z = 1;               /* OK */
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines - Rule 13
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 3, Rule 3-9-2
+
+</PRE>
+</BODY>
+</HTML>

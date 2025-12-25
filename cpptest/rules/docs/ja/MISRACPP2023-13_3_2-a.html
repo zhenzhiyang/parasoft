@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーライドする仮想関数のパラメーターは異なるデフォルト引数を指定してはならない [MISRACPP2023-13_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーライドする仮想関数のパラメーターは異なるデフォルト引数を指定してはならない [MISRACPP2023-13_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、オーバーライドする関数がデフォルトの引数を指定しており、
+以下のいずれかの条件にあてはまる場合に違反をレポートします。
+* 定数式ではない
+* オーバーライドされる関数が該当パラメーターのデフォルト値を指定していない
+* オーバーライドされる関数が該当パラメーターに定数式ではないデフォルト値を指定している
+* オーバーライドされる関数が引数の異なる値を指定している
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、オーバーライドされる関数またはオーバーライドする関数のどちらかが、テンプレート
+インスタンスまたはテンプレート特殊化である場合には違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+基底クラスまたは派生クラスへのポインターまたは参照を使用して仮想関数を呼び出したときに
+どのデフォルト引数が使用されるかに関する混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void f1(int32_t a = 0);
+    virtual void f2(int32_t a = 0);
+    virtual void f3(int32_t a = x());
+    virtual void f4(int32_t a = x());
+    virtual void f5(int32_t a);
+};
+class Derived: public Base
+{
+public:
+    void f1(int32_t a = 1) override;   // 違反 - 値が異なる
+    void f2(int32_t a = 1) override;   // 違反- 値が異なる
+    void f3(int32_t a = x()) override; // 違反- 定数ではない
+    void f4(int32_t a = 1) override;   // 違反- 値が異なる
+    void f5(int32_t a = 1) override;   // 違反- デフォルト値を導入している
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void f1(int32_t a = 0);
+    virtual void f2(int32_t a = 0);
+    virtual void f3(int32_t a = x());
+    virtual void f4(int32_t a = x());
+    virtual void f5(int32_t a);
+};
+class Derived: public Base
+{
+public:
+    void f1(int32_t a = 0) override;   // OK
+    void f2(int32_t a) override;       // OK
+    void f3(int32_t a) override;       // OK
+    void f4(int32_t a) override;       // OK
+    void f5(int32_t a) override;       // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 13.3.2 Parameters in an overriding virtual function shall not specify different default arguments
+
+</PRE>
+</BODY>
+</HTML>

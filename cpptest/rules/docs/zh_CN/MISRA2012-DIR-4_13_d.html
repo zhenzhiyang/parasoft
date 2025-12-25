@@ -1,0 +1,220 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得丢弃未释放的锁 [MISRA2012-DIR-4_13_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得丢弃未释放的锁 [MISRA2012-DIR-4_13_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查在一个应用程序里面一个互斥资源被加锁, 
+但是却没有被解锁的情况，这会造成应用程序死锁。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+参数"被锁目标可被解锁函数调用级别"允许管理调用分析的深度。
+高的参数值可以得到一个更精准的分析，但是速度会慢一些。
+少数被建议执行“锁定和解锁在同一嵌套级发生“的最佳实践。
+此实践是MISRA C/C++ &amp; JSF标准所需要的。
+
+大多数参数值可能更倾向于锁定和解锁在不同级别执行
+的情况，或者某些函数充当标准锁定和解锁函数的
+封装器的情况。当涉及到这样的封装器，建议在
+测试配置&gt; 静态&gt; BugDetective选项&gt;
+多线程子选项 定义他们为单独的多线程APIs。
+但是如果没有定义，而封装器的源代码
+被列入分析的范围之内，并使用了"被锁目标可
+被调用方解锁到一定的级别"参数，那么
+使用自定义封装APIs锁定互斥体但不解锁的
+情况会被自动删除，甚至不需要用自定义API
+扩展BugDetective的多线程API知识库。 
+这就是为什么参数或者是值被默认设定为
+2。这就确保了标准锁定函数直接使用导致的大多数
+bug和在函数附件使用自定义封装引起的bug的检测，
+不需要产生不必要的主动错误信息。
+
+为了说明这一点，我们假设以下封装函数:
+
+void mutex_lock()
+{
+    pthread_mutex_lock(mutex);
+    // do something else
+}
+
+void mutex_unlock()
+{
+    pthread_mutex_unlock(mutex);
+    // do something else
+}
+
+通过将参数值设置为0，BugDetective将会
+检测到封装函数"mutex_lock"里面的pthread_mutex_lock调用，
+并且函数内没有类似的对pthread_mutex_unlock的调用。结果，
+它会报告一个违规，而实际上是一个主动错误信息。 因为mutex_lock
+并不是故意调用解锁函数的，而pthread_mutex_unlock被从其他名为
+ "mutex_unlock"的封装函数调用。 设定大于0的深度值，
+防止此封装函数的主动错误信息，并同时保证当代码不调用
+"mutex_unlock"的时候报告违规。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+防止应用程序死锁.
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+Example 1. 这个程序会触发一个违规:
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    pthread_mutex_lock(mutex);
+    if (preconditionHolds()) {
+        /* perform some computations */
+        pthread_mutex_unlock(mutex);
+    }
+} // VIOLATION
+
+Example 2. 为了适当地分析下面程序，
+参数"被锁目标可被解锁函数调用级别"应该设置为3或者更高.
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex;
+
+void lockLevel1() { pthread_mutex_lock(&amp;mutex); }
+void unlockLevel1() { pthread_mutex_unlock(&amp;mutex); }
+void lockLevel2() { lockLevel1(); }
+void unlockLevel2() { unlockLevel1(); }
+void lockLevel3() { lockLevel2(); }
+void unlockLevel3() { unlockLevel2(); }
+
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    lockLevel3();
+    if (preconditionHolds()) {
+        /* perform some computations */
+        unlockLevel3();
+    }
+} // VIOLATION
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+Example 1. 这个例子可以通过在所有分支加上解锁的操作来修复:
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    pthread_mutex_lock(mutex);
+    if (preconditionHolds()) {
+        /* perform some computations */
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+Example 2.
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex;
+
+void lockLevel1() { pthread_mutex_lock(&amp;mutex); }
+void unlockLevel1() { pthread_mutex_unlock(&amp;mutex); }
+void lockLevel2() { lockLevel1(); }
+void unlockLevel2() { unlockLevel1(); }
+void lockLevel3() { lockLevel2(); }
+void unlockLevel3() { unlockLevel2(); }
+
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    lockLevel3();
+    if (preconditionHolds()) {
+        /* perform some computations */
+    }
+    unlockLevel3();
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.16
+
+SEI CERT C Coding Standard
+CON01-C. Acquire and release synchronization primitives in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON01-C.+Acquire+and+release+synchronization+primitives+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/CON01-C.+Acquire+and+release+synchronization+primitives+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

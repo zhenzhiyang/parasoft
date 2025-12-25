@@ -1,0 +1,47 @@
+$TFP = quote(TYPE_FIRST_PART);
+ TSP = quote(TYPE_SECOND_PART);
+ if DATA_POINTER:
+  ASSERT_EQUAL_MACRO = "CPPTEST_ASSERT_PTR_EQUAL";
+ else:
+  ASSERT_EQUAL_MACRO = "CPPTEST_ASSERT_EQUAL";
+ end\$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$$    if EXPECTED_VALUE == "ACTUAL":\$$
+$$      if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$      else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));]]></code></step>
+$$      end\$$
+$$    elif EXPECTED_VALUE == "NULL":\$$
+<step id="AssertionStep">
+  <type>$ASSERT_EQUAL_MACRO$</type>
+  <P1>0</P1>
+  <P2>$$VAR_NAME$$</P2>
+</step>
+$$    else:\$$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT</type>
+  <P1>0 != $$VAR_NAME$$</P1>
+</step>
+$$    end\$$
+$$  else:\$$
+<step id="AssertionStep">
+  <type>$ASSERT_EQUAL_MACRO$</type>
+  <P1>0</P1>
+  <P2>$$VAR_NAME$$</P2>
+</step>
+$$  end\$$
+$$end\$$

@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+An explicitly declared copy constructor for a class that inherits from 'std::exception' should have a non-throwing exception specification [CERT_CPP-ERR60-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+An explicitly declared copy constructor for a class that inherits from 'std::exception' should have a non-throwing exception specification [CERT_CPP-ERR60-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"Throwing an exception copy-initializes a temporary object, called
+the exception object. The temporary is an lvalue and is used to initialize
+the variable declared in the matching handler." [ISO/IEC 14882-2014]
+
+"The copy constructor for an object thrown as an exception must be declared
+noexcept, including any implicitly-defined copy constructors." [CERT-ERR60-CPP]
+
+This rule detects when a class that inherits from the 'std::exception' class
+contains an explicitly declared copy constructor that can throw exceptions.
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps you prevent undefined behavior.
+"If the copy constructor for the exception object type throws during the copy
+initialization, std::terminate() is called, which can result in undefined
+behavior." [CERT-ERR60-CPP]
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+
+class E1 : public std::exception {
+public:
+    E1(const E1&amp; rhs);                                     // Violation
+};
+
+class E2 : public std::exception {
+public:
+    E1(const E1&amp; rhs) throw(int);                          // Violation
+};
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+#include &lt;string&gt;
+
+class E : public std::exception {
+public:
+    E(const E &amp; _e) noexcept;                              // OK (C++11)
+};
+
+class E2 : public std::exception {
+public:
+    E2(const E2 &amp; _e) throw();                             // OK
+};
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   ERR60-CPP. Exception objects must be nothrow copy constructible
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   15.1 Throwing an exception
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+# または ## 演算子のオペランドとして使用されており、それ自体がマクロ置換の対象であるマクロ パラメーターは、それらの演算子のオペランドとしてだけ使用されなければならない [MISRACPP2023-19_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+# または ## 演算子のオペランドとして使用されており、それ自体がマクロ置換の対象であるマクロ パラメーターは、それらの演算子のオペランドとしてだけ使用されなければならない [MISRACPP2023-19_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「# または ## 演算子のオペランドとして使用されているマクロ パラメーターは、
+使用されるまで展開されません。同じパラメーターが置換テキストの別の場所に現れる
+場合は展開されます。マクロ パラメーター自体がマクロ置換の対象である場合、マクロ
+置換内の混合コンテキストで使用すると、開発者の期待とは異なる結果になる場合が
+あります。」 [MISRA C:2012, Rule 20.12]
+
+このルールは、現在の翻訳単位内にあるすべてのファイルをスキャンします。
+まず、すべての #define ディレクティブを検索し、次のデータを収集します。
+  1) 定義済み識別子
+  2) # または ## のオペランドとして使用されており、別の置換テキスト内
+     で使用されているパラメーターを持つ関数マクロの定義済み識別子
+     また、どのパラメーターがそのような方法で使用されているかという情報も
+     収集されます。
+
+次に、翻訳単位内のファイルを再びスキャンします。手順 2 で収集した識別子
+の関数マクロ呼び出しが見つかった場合、手順 1 で収集した識別子が手順 2 のパラメーター
+の一部として渡されているとき、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+条件付きコンパイル ディレクティブ (#ifdef など) は評価されません。
+すべての #define ディレクティブが評価される可能性があるものとして
+収集されます。次の例では、 M1 および M2 の両方がマクロ識別子として
+認識されます。
+   #if defined(DEBUG)
+      #define M1 a
+   #endif
+   #if 0
+      #define M2(x) foo(#x, x)
+   #endif
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+解決済みのマクロ識別子と未解決のマクロ識別子の両方が使用されることによって
+起こる混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+一部のマクロはサポートされません。
+  - 事前定義済みマクロ
+  - コマンドラインで定義されるマクロ
+このような識別子はマクロとして検出されないため、違反はレポート
+されません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* ルールに違反するコードの例: マクロ パラメーター x は AA と置換されるが、
+   AA は ## のオペランドとして使用されていない他のマクロ置換の対象である */
+#define AA        0xffff
+#define BB(x)     ( x ) + wow ## x
+void f(void) {
+  int wowAA = 0;
+  /* Expands as wowAA = (0xffff) + wowAA; */
+  wowAA = BB(AA);      /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* ルールに適合するコードの例: マクロ パラメーター X は他のマクロ置換の
+   対象ではない */
+int speed;
+int speed_scale;
+int scaled_speed;
+#define SCALE(X) ( ( X ) * X ## _scale )
+void f(void) {
+  /* expands to scaled_speed = ((speed) * speed_scale); */
+  scaled_speed = SCALE(speed);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.3.3 The argument to a mixed-use macro parameter shall not be subject to further expansion
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.12
+
+</PRE>
+</BODY>
+</HTML>

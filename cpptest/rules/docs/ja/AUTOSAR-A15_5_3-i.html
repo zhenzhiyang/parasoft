@@ -1,0 +1,298 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+グローバルまたは名前空間のスコープで呼び出される関数は、処理されない例外をスローしてはならない [AUTOSAR-A15_5_3-i]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+グローバルまたは名前空間のスコープで呼び出される関数は、処理されない例外をスローしてはならない [AUTOSAR-A15_5_3-i]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プログラムが処理されない例外をスローすると、プログラムは実装定義の
+方法で終了します。特に、終了の前にコール スタックがアンワインドされるか
+どうかは実装定義であるため、自動オブジェクトのデストラクタは実行される
+場合もあれば実行されない場合もあります。」 [MISRA C++:2008 Rule 15-3-4]
+
+このルールは、グローバルまたは名前空間のスコープで呼び出される関数が
+次のどちらかの条件を満たす場合に違反をレポートします。
+- その関数の try-catch ブロックで処理されない例外をスローしている
+- 例外指定にその関数の try-catch ブロックで処理されない例外が宣言
+  されている関数を呼び出している
+
+関数は暗黙的に呼び出される場合もあれば (グローバル オブジェクトが
+作成されるときのコンストラクターの呼び出しなど)、明示的に呼び出される
+場合もあります (グローバル オブジェクトを初期化する関数の呼び出しなど)。
+
+関連ルール
+EXCEPT-13
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+- 呼び出される関数の本体が記述されていない場合 (関数が別の
+  翻訳単位で定義されている場合)、ルールは関数が例外をスロー
+  しているかをチェックできないため、違反はレポートされません。
+- ルールは呼び出された関数から直接的にスローされている例外だけを
+  チェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「このルールの目的は、プログラムがスローされる可能性のある
+すべての例外をキャッチすることです。」[MISRA C++:2008 Rule 15-3-4]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+一部のコンパイラ (特に Microsoft Visual Studio C++ コンパイラ) は
+例外指定を無視する場合があります。これは使用されるコンパイラ オプションに
+もよります。このような場合、違反はレポートされません。
+
+次の場合、関数が処理されない例外をスローしていても、違反はレポート
+されません。
+
+- スローされた例外およびハンドラーがポインターまたは配列型であり、
+  標準的なポインター変換も修飾子変換もない場合
+
+  int foo1(){
+      int** ppi;
+      const int* cpi;
+    
+      try {
+          throw ppi;              
+      } catch (short** pps) {
+          // 'int**' 型の例外は処理されない
+      }
+  
+      try {
+          throw cpi;
+      } catch (int* pi) {
+          // 'const int*' 型の例外は処理されない
+      }
+    
+      return 0;
+  }
+
+  int x1 = foo1();      // 違反はレポートされない
+
+- ハンドラーの型があいまいな基底クラスである場合
+
+  class BaseException {};
+  class Exception1 : public BaseException {};
+  class Exception2 : public BaseException {};
+  class DerivedException : public Exception1, public Exception2 {};
+
+  int foo2() {    
+      try {
+          throw DerivedException();
+      } catch (BaseException be) {
+          // 'DerivedException' 型の例外は処理されない
+      }
+  }
+
+  int x2 = foo2();      // 違反はレポートされない
+
+- ... ハンドラーがある catch から例外が再スローされる場合
+
+  int foo3() {
+      try {
+          // ...
+      } catch(...) {
+          throw;
+      }
+  }
+
+  int x3 = foo3();      // スローされる型が不明のため違反はレポートされない
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Exception{};
+
+class P1{
+public:
+    P1() {
+        throw Exception(); 
+        // コンストラクターは処理されない例外をスローしている
+    }
+};
+
+P1 p1;            // 違反 - 暗黙的なコンストラクターの呼び出し
+
+
+int foo1() {
+    short s;
+    try {
+        throw s;
+    } catch (int i) {
+        // catch によって例外が処理されない
+    } 
+    return 0;
+}
+
+int x1 = foo1();  // 違反
+
+
+int foo2() {
+    try {
+        //...
+    } catch (int i) {
+        throw;
+        // int 型の例外が再スローされる
+    } 
+    return 0;
+}
+
+int x2 = foo2();  // 違反
+
+
+void throwException() throw (Exception) {}
+
+int foo3() {
+    try {
+        throwException();
+    } catch (int e) {
+        //...
+    }
+    return 0;
+}
+
+int x3 = foo3();  // 違反 - コンパイラが例外指定をサポートする
+                  // 場合にだけレポートされる
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Exception{};
+
+class P1{
+public:
+    P1() {
+        try {
+            throw Exception(); 
+        } catch (Exception e) {
+            // catch によって例外がスローされる
+        }
+    }
+};
+
+P1 p1;            // OK - コンストラクターの暗黙的な呼び出し
+
+
+int foo1() {
+    short s;
+    try {
+        throw s;
+    } catch (int i) {
+        // 例外が catch によって処理されない
+    } 
+    catch (short i) {
+        // 例外が catch によって処理される
+    } 
+    return 0;
+}
+
+int x1 = foo1();  // OK
+
+
+int foo2() {
+    try {
+        throw int();
+    } catch (...) {
+        // 例外が catch によって処理される
+    } 
+    return 0;
+}
+
+int x2 = foo2();  // OK
+
+
+void throwException() throw (Exception) {}
+
+int foo3() {
+    try {
+        throwException();
+    } catch (Exception&amp; e) {
+        // 例外が catch によって処理される
+    }
+    return 0;
+}
+
+int x3 = foo3();  // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-2-1. Constructors that are not noexcept shall not be invoked before
+   program startup
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+3. AUTOSAR C++14 Coding Guidelines
+   M15-3-4. Each exception explicitly thrown in the code shall have a handler
+   of a compatible type in all call paths that could lead to that point
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-4, Rule 15-5-3
+
+5. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+6. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+break 语句应只出现在 switch 子句末端 [MISRA2004-15_0_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+break 语句应只出现在 switch 子句末端 [MISRA2004-15_0_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在 'case' 或 'default' 子句中使用
+'break' 语句，并且该 'break' 不是该子
+句的最后一个句子，则该规则将报告一次违
+规行为。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果 'case' 或 'default' 块中包含其他
+语句（如包含 'break' 的 'while', 'for',
+'do-while', 'switch' 或 'if'），则该规
+则不会检查此时的 'break'。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则对 switch 语句强制执行一个简单
+且一致的结构。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(int a, int b)
+{
+    int c = 0;
+    switch(a)
+    {
+    case 1:
+        break;      /* 违规 */
+        c = 0;
+       
+    case 2:
+    {
+      c = 2;
+      break;        /* 违规 */
+    }
+    break;
+   
+    default:
+        break;      /* 违规 */
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo(int a, int b)
+{
+    int c = 0;
+    switch(a)
+    {
+    case 1:
+        c = 0;
+        break;      /* OK */
+        
+    case 2:
+    {
+      c = 2;
+      break;        /* OK */
+    }
+   
+    default:
+        break;      /* OK */
+    }
+    return 0;
+}
+
+void foo2(int a, int b)
+{
+    int i;
+    /* nested 'break' is not checked */
+    switch(b){
+    case 0:
+        if(b &gt; 0){
+            break;      /* OK */
+        } else {
+            b = b + 2;
+        }
+        break;          /* OK */
+    
+    case 1:
+        for (i = 0; i &lt; 10; i++){
+          /* ... */
+            break;  /* OK */
+        }
+        b = 10;
+        break;      /* OK */
+   
+    default:
+        break;      /* OK */   
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 15
+
+</PRE>
+</BODY>
+</HTML>

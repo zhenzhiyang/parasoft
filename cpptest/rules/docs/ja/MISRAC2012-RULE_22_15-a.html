@@ -1,0 +1,181 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド同期オブジェクトをスレッドで破棄するべきではない [MISRAC2012-RULE_22_15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド同期オブジェクトをスレッドで破棄するべきではない [MISRAC2012-RULE_22_15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、スレッド同期オブジェクトまたはスレッド固有のストレージ ポインターが
+スレッドの内部で破棄されている場合に違反をレポートします。
+
+認識されるスレッド作成関数の一覧は、BD-TRS-THRTHR ルールを参照してください。
+
+このルールは以下の破棄関数を認識します。
+
+&lt;threads.h&gt; (C Standard Library)
+	void mtx_destroy( mtx_t *mutex );
+	void cnd_destroy( cnd_t* cond );
+	void tss_delete( tss_t tss_id );
+	
+&lt;pthread.h&gt; (POSIX)
+	int pthread_mutex_destroy(pthread_mutex_t *mutex);
+	int pthread_cond_destroy(pthread_cond_t *cond);
+	int pthread_key_delete(pthread_key_t key);
+
+&lt;synhapi.h&gt; (Windows)
+    VOID DeleteCriticalSection (LPCRITICAL_SECTION lpCriticalSection);
+    WINBOOL DeleteSynchronizationBarrier (LPSYNCHRONIZATION_BARRIER lpBarrier);
+    BOOL TlsFree (DWORD dwTlsIndex);
+	
+それ自体がスレッドのエントリ ポイントである関数から、これらの関数が (直接または間接に) 
+呼び出されている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、C++ 標準ライブラリの mutex 型の破棄に対して違反をレポートしません。
+ただし、BD-TRS-THRINIT ルールは、C++ 標準ライブラリの mutex 型の作成に対して違反をレポート
+します。
+
+mutex またはセマフォをクローズする "CloseHandle(HANDLE hObject)" 関数は、その他の
+オブジェクト (たとえばファイル、コンソール、イベントなど) もクローズします。
+関数が mutex またはセマフォをクローズするために呼び出されているかを識別するのは
+困難なため、このルールは CloseHandle 関数をサポートしません。
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+スレッド同期オブジェクトまたはスレッド固有のストレージ ポインターをスレッドの
+内部で破棄すると、別のスレッドがまだ破棄されたリソースへのアクセスを保持している
+可能性があるため、未定義の動作が発生する場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+スレッド同期オブジェクトまたはスレッド固有のストレージ ポインターを破棄する際に
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread1, thread2;
+
+pthread_mutex_t mutex;      
+static pthread_key_t key;     
+
+void *t1( void* ignore )
+{
+    pthread_key_delete(key); // 違反
+    return 0;
+}
+
+void *t2( void* ignore )
+{
+    pthread_mutex_destroy(&amp;mutex); // 違反
+    return 0;
+}
+
+int main(void)
+{
+    pthread_mutex_init(&amp;mutex, NULL);
+    pthread_key_create(&amp;key, NULL);
+    
+    pthread_create(&amp;thread1, NULL, &amp;t1, NULL);
+    pthread_create(&amp;thread2, NULL, &amp;t2, NULL);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+作成されたスレッドの外でスレッド同期オブジェクトおよびスレッド固有のストレージ ポインターを
+破棄します。
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread1, thread2;
+
+pthread_mutex_t mutex;      
+static pthread_key_t key;     
+
+void *t1( void* ignore )
+{             
+    return 0;
+}
+
+void *t2( void* ignore )
+{             
+    return 0;
+}
+
+int main(void)
+{
+    pthread_mutex_init(&amp;mutex, NULL); 
+    pthread_key_create(&amp;key, NULL);
+    
+    pthread_create(&amp;thread1, NULL, &amp;t1, NULL);
+    pthread_create(&amp;thread2, NULL, &amp;t2, NULL);
+
+    pthread_join(thread1,NULL);
+    pthread_join(thread2,NULL);
+
+    pthread_key_delete(key); // 違反ではない
+    pthread_mutex_destroy(&amp;mutex); // 違反ではない
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.15
+
+</PRE>
+</BODY>
+</HTML>

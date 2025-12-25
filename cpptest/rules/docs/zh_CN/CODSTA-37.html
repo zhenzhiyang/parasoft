@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+选择 const 对象或枚举类型来 #defines 定义简单常量 [CODSTA-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+选择 const 对象或枚举类型来 #defines 定义简单常量 [CODSTA-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在源代码被编译之前，预处理器可以删除宏名称。
+因此，当涉及到使用常量的错误在编译期间报告
+出来的时候，那么错误消息可能指的是常量值而
+不是宏名称，这可能会让开发人员感到困惑。
+这可以通过使用常数变量替代宏来避免。
+
+这条规则检测定义简单数值常量的宏。
+
+参见: MISRA2004-19_7, CODSTA-03, CODSTA-38
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则不检测其名称在同一个文件中的 #if/#elif
+预处理指令的条件中使用的宏。
+
+#define SIZE_INT 32            // OK
+//...
+#if (EXT_SIZE &gt; SIZE_INT)
+//...
+#endif
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则有助于避免令人混淆的错误消息。此外，
+如果使用了一个浮点常量，它还可以帮助您优化代码。
+使用常量生成的代码比使用 #define 的代码要小，
+因为它只会导致在目标代码中存在常量值的一个副本。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define CONST_VAL_1 20      // 违规
+#define CONST_VAL_2 0.0001  // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+const int CONST_VAL_1 = 20;         // OK
+const double CONST_VAL_2 = 0.0001;  // OK
+
+// Examples not detected by this rule:
+#define FUNC_LIKE_MAC() 10          // OK - function-like macro
+#define COMPLEX_EXPR 100 + 200      // OK - not a simple numeric constant
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 2
+
+</PRE>
+</BODY>
+</HTML>

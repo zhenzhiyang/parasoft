@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果调用了某个类的析构函数并且该类含有虚拟函数，那么该类也应该含有虚拟析构函数 [OOP-38]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果调用了某个类的析构函数并且该类含有虚拟函数，那么该类也应该含有虚拟析构函数 [OOP-38]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在含有虚拟函数的类中定义虚拟析构函数会造成
+编译器为其继承的对象中的每个类都调用析构函
+数的情形。如果莫个类含有虚拟函数，没有虚拟
+析构函数，并且调用了类的析构函数，那么本规
+则将报告违规信息。
+参见：OOP-23
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防衍生类中的内存泄漏。具有虚拟函数的类倾
+向于用作基类型，因此其应含有虚拟析构函数以
+确保当通过指向基类型的指针来引用衍生对象时
+能够调用该析构函数。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A        
+{	
+    public:
+        ~A( );              // Violation
+        virtual int foo( );
+};
+
+void foo1(A* a)
+{
+    delete a;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A         
+{	
+    public:
+        virtual ~A( );      // OK
+        virtual int foo( );
+};
+
+void foo1(A* a)
+{
+    delete a;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft.
+
+</PRE>
+</BODY>
+</HTML>

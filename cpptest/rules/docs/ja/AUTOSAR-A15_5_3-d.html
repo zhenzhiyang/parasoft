@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+他では処理されていないすべての例外をキャッチする例外ハンドラを少なくとも 1 つ用意するべきである [AUTOSAR-A15_5_3-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+他では処理されていないすべての例外をキャッチする例外ハンドラを少なくとも 1 つ用意するべきである [AUTOSAR-A15_5_3-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プログラムが処理されない例外をスローすると、プログラムは実装定義の
+方法で終了します。特に、終了の前にコール スタックがアンワインドされるか
+どうかは実装定義であるため、自動オブジェクトのデストラクタは実行される
+場合もあれば実行されない場合もあります。
+"すべてをキャッチする最後の溝" を用意することを強制すると、プログラムが
+一貫した方法で終了することを確実にできます。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、catch-all ハンドラのある try 文が main 関数内で直接的に実装されているか
+どうかをチェックします。main 関数から呼び出される関数で実装されている文は
+チェックされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // 違反
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // OK
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    catch ( ... )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-3. Main function and a task main function shall catch at least: base
+   class exceptions from all third-party libraries used, std::exception and
+   all otherwise unhandled exceptions
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+3. High Integrity C++ Coding Standard
+   15.3.2. Ensure that a program does not result in a call to std::terminate
+
+4. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-2, Rule 15-5-3
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.1 There should be at least one exception handler to catch all otherwise unhandled exceptions
+
+7. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+8. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

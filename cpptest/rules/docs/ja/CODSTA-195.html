@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つの式の中で 2 回アトミックな変数を参照しない [CODSTA-195]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つの式の中で 2 回アトミックな変数を参照しない [CODSTA-195]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「1 つの式に同じアトミックな変数が 2 回出現する場合、2 つのアトミックな読み取り
+またはアトミックな読み取りおよびアトミックな書き込みが要求されます。2 つの操作の
+間に別のスレッドがアトミックな変数を変更する可能性があるため、このような
+アトミックな操作のペアはスレッドセーフではありません。」[CERT-CON40-C]
+
+ルールは、1 つの完全な式の中でアトミックなグローバル変数が 2 回以上使用
+されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「完全な式とは、別の式または宣言子の一部ではない式です。次に挙げるものは
+どれも完全な式です:
+複合リテラルの一部ではない初期化子、式ステートメント内の
+式、選択文 (if または switch) の制御式、while または do 文の制御式、
+for 文の各 (オプションの) 式、return 文の (オプションの) 式。」[ISO/IEC 9899:2011]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、1 つの式の中で 2 つのアトミックな読み取りまたはアトミックな読み取りと
+アトミックな書き込みの間にアトミックなグローバル変数が誤って変更されるのを
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+atomic_int n = ATOMIC_VAR_INIT(0);
+
+int f1(void) {
+    return n * (n + 1) / 2;          // 違反
+}
+
+void f2(int* p) {
+    *p = f1();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+atomic_int n = ATOMIC_VAR_INIT(0);
+
+int f1(int x) {
+    return x * (x + 1) / 2;          // OK
+}
+
+void f2(int* p) {
+    *p = f1(n);                      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON40-C. Do not refer to an atomic variable twice in an expression
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON40-C.+Do+not+refer+to+an+atomic+variable+twice+in+an+expression">https://wiki.sei.cmu.edu/confluence/display/c/CON40-C.+Do+not+refer+to+an+atomic+variable+twice+in+an+expression</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.8 Statements and blocks
+   7.17 Atomics &lt;stdatomic.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

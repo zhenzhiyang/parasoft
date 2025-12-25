@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタおよび数値型でクラス メソッドをオーバーロードすることを避ける [PB-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタおよび数値型でクラス メソッドをオーバーロードすることを避ける [PB-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+int 型のパラメーターを持つ関数が、ポインター型のパラメーターを持つ関数で
+オーバーロードされると、この関数を引数 '0' (ゼロ) で呼び出した場合、常に
+int 型のパラメーターを持つ関数が呼び出されます。この振る舞いは、開発者の
+意図とは異なる可能性があります。他の数値型のパラメーターがポインター型で
+オーバーロードされると、'0' での関数呼び出しは、あいまいな呼び出しとしてパース
+エラーになります。
+
+可能な限り、数値型とポインター型のオーバーロードは避けるべきです。
+
+このルールは、クラス メソッドがポインター/数値型でオーバーロードされており、
+他のパラメーターが同じ型である場合に違反をレポートします。
+
+以下の型が数値型とみなされます。
+- 整数型: bool、char、wchar_t、short、int、long (signed および unsigned)
+- 浮動小数点型: float、double、long double
+
+このルールは、クラス メソッドだけをチェックします。グローバル関数および名前空間の
+関数に関しては、PB-52 および PB-53 を参照してください。
+
+関連ルール
+PB-52、PB-53
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の期待と異なる振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct Example {
+    void foo1(int);     // 違反
+    void foo1(int*);    // 違反
+
+    void foo2(bool, char*);     // 違反    void foo2(bool, float);     // 違反
+    void foo3(char*, int);      // OK - 他のパラメーターは型が異なる
+    void foo3(float, char);     // OK - 他のパラメーターは型が異なるs
+
+    void call() {
+        foo1(0);            // foo(int) が呼び出された
+        // foo2(false, 0);  // あいまいな呼び出し
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ただ 1 つの正しい解決方法はありません。各違反をレビューし、ポインター/数値型の
+オーバーロードがないようコードを変更するべきか、違反を抑制するべきかを確認します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Design and Declaration", Item 25
+
+</PRE>
+</BODY>
+</HTML>

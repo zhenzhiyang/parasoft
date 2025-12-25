@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typeid 操作符的操作数不能包含任何有副作用的表达式 [HICPP-5_1_6-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typeid 操作符的操作数不能包含任何有副作用的表达式 [HICPP-5_1_6-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"typeid 操作符的操作数仅在它是一个
+返回多态类型引用的函数调用时才计算。
+为 typeid 操作符提供副作用只会在特
+殊情况下发生，这使得代码更难维护。" [AUTOSAR A5-3-1]
+
+"访问由 volatile lvalue 指定的对象、
+修改对象、调用库 I/O 函数或调用执
+行这些操作的函数都是副作用，这些副
+作用是执行环境状态的变化。" [ISO/IEC 14882:1998]
+
+该规则检测当其中一个下列操作符被用作 'typeid'
+操作符的操作数：
+- assignment
+- increment
+- decrement
+- new
+- delete
+- throw
+
+另请查阅: CODSTA-CPP-104_b, MISRA2004-12_3, MISRA2004-12_4_a
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于提高代码的可维护性，并
+防止混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，'typeid' 操作符的
+操作数是递增操作符。
+
+#include &lt;typeinfo&gt;
+
+void f1() {
+    int var;
+    typeid(var++);     // 违规
+    typeid(var += 5);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，可以使用一个已递增的
+变量作为 'typeid' 操作符的操作数。
+
+#include &lt;typeinfo&gt;
+
+void f1() {
+    int var;
+    var++;
+    typeid(var);      // OK
+    var += 5;
+    typeid(var);      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-3-1. Evaluation of the operand to the typeid operator shall not contain
+   side effects.
+
+2. High Integrity C++ Coding Standard
+   5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+   sizeof, typeid or a function passed to condition variable::wait
+
+3. SEI CERT C++ Coding Standard
+   EXP52-CPP. Do not rely on side effects in unevaluated operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

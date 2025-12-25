@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数の列挙型を switch 条件または case 文のラベルとして使用してはならない [PB-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数の列挙型を switch 条件または case 文のラベルとして使用してはならない [PB-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+異なる列挙型のラベルを switch 文で使用すると、問題が起こる可能性があります。
+なぜなら、異なる列挙型の列挙メンバーは、同じ値を持つことができますが、意味は
+異なっている可能性があるからです。異なる列挙型を switch 文の式で使用すると、
+2 つの列挙型は異なる範囲にあるため、ラベルが到達できないコードになる可能性
+があります。
+このルールは、switch 式として使用されている列挙型が、switch 文のラベルとして
+使用されている列挙型と異なるか、複数の列挙型が switch 文のラベルとして使用
+されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+到達できないコードを防ぎ、可読性と保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+C コードではすべての違反を検出できない場合があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef enum E1 {EA, EB, EC} E1;
+typedef enum F1 {FA = 3, FB = 4, FC = 5} F1;
+
+void MyFunction(E1 e, int i) {
+    switch(e) 
+    {
+    case FA :            // 違反  
+        i++; 
+    case FB :            // 違反
+        break; 
+    default:            
+    i++; 
+    break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef enum E1 {EA, EB, EC} E1;
+typedef enum F1 {FA = 3, FB = 4, FC = 5} F1;
+
+void MyFunction(E1 e, int i) {
+    switch(e) 
+    {
+    case EA :            // OK
+        i++; 
+    case EB :            // OK
+        break; 
+    default:            
+    i++; 
+    break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

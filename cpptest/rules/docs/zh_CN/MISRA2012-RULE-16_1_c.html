@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+无条件 break 语句应该终止所有非  null 的 case 子句 [MISRA2012-RULE-16_1_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+无条件 break 语句应该终止所有非  null 的 case 子句 [MISRA2012-RULE-16_1_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"每个 switch 子句中的最后一个语句都应该是break语句，
+或者如果 switch 子句是一个复合语句，那么该复合语句中
+的最后一条也应该是 break 语句。"
+
+如果一个非空的 case 子句没有以 break 或者 return 结束，
+那么这条规则将报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+建议在 default 子句的结尾添加一个 break 语句。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在 switch 语句中使用 break 语句作为一个非空 case 子句的结束
+将禁止控制进入到后续语句，消除潜在的混乱行为。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // 违规
+            i = 4;
+            break;
+            i++;
+        case 1 :         // 违规
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+        case 2 :         // 违规
+            {
+                i = 3;
+            }
+        default:         // 违规
+            i = 8;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // 通过
+            i = 4;
+            i++;
+            break;
+        case 1 :         // 通过
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+            break;
+        case 2 :         // 通过
+            {
+                i = 3;
+                break;
+            }
+        case 3 :         // OK
+            {
+                i = 3;
+            }
+            break;
+        case 4 :         // 通过 - 空case语句
+        default:         // 通过
+            i = 8;
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 15, Rule 15.2
+
+2. Misra Guidelines - Rule 61
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 16.3, Rule 16.1
+
+4. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 14 Flow Control Structures - Rule 47
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 193
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免重载逻辑操作符 AND、OR (&amp;&amp;, ||) [AUTOSAR-M5_2_11-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免重载逻辑操作符 AND、OR (&amp;&amp;, ||) [AUTOSAR-M5_2_11-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“内建的 &amp;&amp;和 ||  会受到编译器的特殊处理。
+如果用户重载它们，他们会变成具有特殊语义的普通函数，
+并且这是肯定是一个会引入隐蔽的缺陷和脆弱性的方式。
+你不能执行这两个案例中内建的运算符的完整语义。
+尤其是，内建的版本从左到右评估，并使用
+短路求值。因为重载运算符调用,所有的参数
+都在调用之前评估， 评估的命令不明确"
+此规则用于检测用户重载运算符 &amp;&amp;, || 或者 ,（逗号）时。
+
+参见: CODSTA-CPP-80
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+重载这些操作符将改变编译器读取一个表达式语义 
+的方式，造成不可预知的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A {
+   bool operator||(const A&amp;);           // 违规
+};
+bool operator&amp;&amp;(const A&amp;, const A&amp;);    // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要重载运算符&amp;&amp; or ||.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-2-11. The comma operator, &amp;&amp; operator and the || operator shall not be
+   overloaded
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Functions and Operators", Rule 30
+
+4. High Integrity C++ Coding Standard
+   13.2.1. Do not overload operators with special semantics
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 159
+
+6. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-11
+
+7. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 16.5.1 The logical AND and logical OR operators shall not be overloaded
+
+8. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Operators", Item 7
+
+</PRE>
+</BODY>
+</HTML>

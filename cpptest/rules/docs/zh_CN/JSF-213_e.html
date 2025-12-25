@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果操作符的优先级低于算术运算符，应该使用圆括号明确表达式的操作顺序 [JSF-213_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果操作符的优先级低于算术运算符，应该使用圆括号明确表达式的操作顺序 [JSF-213_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在表达示中除算术运算符外可以随意放置其它操作符优先规则。
+圆括号应该用来阐明操作符的优先规则，以便增强可读性和减少错误。
+然而过多的使用圆括号会导致表达式混杂，以致减小可读性。使用圆
+括号应该在可读性和混杂性中取得平衡。
+
+以下操作符的优先级低于算术运算符：
+- 移位  "&gt;&gt;", "&gt;&gt;"
+- 比较 "&lt;", "&lt;=", "&gt;", "&gt;=", "==", "!="
+- 位与 "&amp;", "^", "|"
+- 逻辑 "&amp;&amp;", "||"
+- 条件 "?:"
+- 赋值 "=", "*=", "/=", "%=", "+=", "-=", "&lt;&lt;=", "&gt;&gt;=", "&amp;=", "|=", "^="
+- throw "throw"
+- comma ","
+
+
+例外：
+
+1. 同样的运算符不会报告违规。我们认为在下面的例子中没有必要添加额外的括号。例如:
+   a &amp; b &amp; c; // OK - 没必要写成 (a &amp; b) &amp; c;
+
+2. 赋值运算符的右边顶层表达式将不会报告违规。赋值运算符几乎是最低优先级的，我们认为在下面的这样例子中没有必要添加额外的括号：
+   a = b &amp; c; // OK - 没必要写成 a = (b &amp; c);
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提升可以可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int bar(int);
+int foo(int a, int b, int c)
+{
+    int x;
+    // The expression is interpreted as a &gt;&gt; (1 + b)
+    x = a &gt;&gt; 1 + b;     // Violation - "+" is operand of "&gt;&gt;" operator
+    // The expression is interpreted as (a &amp; b) | c
+    x = a &amp; b | c;      // Violation - "&amp;" is operand of "|" operator
+    // The expression is interpreted as (x ^ b) || c
+    if (x ^ b || c);    // Violation - "^" is operand of "||" operator
+    // Interpreted as (x = a), (bar(a) ? b : (c == 10))
+    return x = a, bar(a) ? b : c == 10; // Violation 3x:
+        // "=" is the operand of "," operator
+        // "?:" is the operand of "," operator
+        // "==" is the third operand of "?:" operator
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int bar(int);
+int foo(int a, int b, int c)
+{
+    int x;
+    // Review the code to check if the evaluation order is correct.
+    // Clarify the order of operations by splitting more complicated
+    // expressions into several simpler expression or by adding
+    // parenthesis. For example:
+
+    // Original expression: x = a &gt;&gt; 1 + b;
+    x = a &gt;&gt; (1 + b);   // OK - order made clear by adding parenthesis
+    x = (a &gt;&gt; 1) + b;   // OK - a different order was imposed
+
+    x = (a &amp; b) | c;    // OK
+    if ((x ^ b) || c);  // OK
+
+    // Original expression: return x = a, bar(a) ? b : c == 10;
+    // was simplified by splitting complicated expression into
+    // two simpler expressions and using parenthesis
+    x = a;
+    return bar(a) ? b : (c == 10);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 213
+
+2. SEI CERT C Coding Standard
+   EXP00-C. Use parentheses for precedence of operation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP00-C.+Use+parentheses+for+precedence+of+operation">https://wiki.sei.cmu.edu/confluence/display/c/EXP00-C.+Use+parentheses+for+precedence+of+operation</A>
+
+</PRE>
+</BODY>
+</HTML>

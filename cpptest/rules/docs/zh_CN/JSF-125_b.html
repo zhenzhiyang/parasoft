@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 op= 而非单独的操作符 [JSF-125_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 op= 而非单独的操作符 [JSF-125_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当你声明独立的操作符:
++ , - , * , / ,  ^, % , | , &amp; , &gt;&gt; , &lt;&lt; (如, 操作符+), 操作符 
+的赋值符 (如, 操作符+=) 也应定义.
+"提供赋值符版本的操作符以及独立版本, 
+让类的成员会难以在效率和便利中作出 
+权衡."
+"用户应该考虑以赋值符版本的操作符替代
+独立版本每当性能是独特的因素."
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"赋值符版本的操作符比独立版本的更有效率, 
+因为独立版本通常需要返回新对象, 而那会 
+需要暂时构造和解构造的动作. 赋值符版本的 
+操作符直接写到左手边参数, 所以是没有必要
+生成暂时的对象来存放操作符的返回值."
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+};
+
+A&amp; operator+( A&amp; a, A&amp; b );      // 违规
+A&amp; operator-( A&amp; a, A&amp; b );      // 违规
+
+class B {
+public:
+    B&amp; operator+=( B&amp; b );
+};
+B&amp; operator+( B&amp; a, B&amp; b );
+void foo( ) {
+    B ba, bb ,bc, bd;
+    bb = ba + bc + bd;          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A&amp; operator+=( A&amp; a );
+    A&amp; operator-=( A&amp; a );
+};
+
+A&amp; operator+( A&amp; a, A&amp; b );      // OK
+A&amp; operator-( A&amp; a, A&amp; b );      // OK
+class B {
+public:
+    B&amp; operator+=( B&amp; b );
+};
+B&amp; operator+( B&amp; a, B&amp; b );
+void foo( ) {
+    B ba, bb ,bc, bd;
+    bb = ba;                    // OK
+    bb += bc;                   // OK
+    bb += bd;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Efficiency", Item 22
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 125
+
+</PRE>
+</BODY>
+</HTML>

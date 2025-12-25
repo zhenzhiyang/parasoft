@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果存在非平凡拷贝构造函数或拷贝赋值操作符，应声明一个析构函数 [MRM-40_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果存在非平凡拷贝构造函数或拷贝赋值操作符，应声明一个析构函数 [MRM-40_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+If you have a non-trivial copy constructor or copy assignment operator, you should also declare a destructor
+如果存在非平凡拷贝构造函数或拷贝赋值操作符，应声明一个析构函数
+Description:
+
+If you define a non-trivial copy constructor or copy assignment operator, you
+should probably have a destructor as well. If the "special" work in the copying
+functions is intended to allocate or duplicate some resources, you probably need
+to deallocate it in the destructor.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则只检查拷贝构造函数或拷贝赋
+值操作符是否为非空。它不会检查您
+是否确实在那里分配了一些资源。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循此规则可以防止内存管理问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A // 违规 - 没有析构函数
+{
+    int *p;
+    A&amp; operator=(const A&amp;o) {
+        p = new int(*o.p);
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A // OK - 析构函数声明
+{
+    int *p;
+    A&amp; operator=(const A&amp;o) {
+        p = new int(*o.p);
+        return *this;
+    }
+    ~A();
+};
+
+class B // OK - 空的拷贝构造函数
+{
+    B(const B&amp;) {
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

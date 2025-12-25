@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::forward に渡した引数を後で使用してはならない [BD-PB-SUBSEQFRWD]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::forward に渡した引数を後で使用してはならない [BD-PB-SUBSEQFRWD]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、以前に std::forward 関数の呼び出しでパラメーターとして使用された
+引数の使用を検出します。
+「パラメーターの値カテゴリが lvalue である場合、パラメーターを変更すると
+呼び出し側の引数に影響を与えます。rvalue の場合は、std::forward の呼び出しの
+後、値は不確定であるとみなされるべきです。」
+[High Integrity C++ Coding Standard; 17.3.3 Do not subsequently use
+the argument to std::forward]
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A  
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[参照渡しされた関数引数が moved-from 状態の場合に違反をレポートする] パラメーターは、
+lvalue 参照で渡された関数引数が 'std::forward' 関数の呼び出しでパラメーターとして使用され、
+メソッドを抜ける時点で moved-from 状態のままである場合に違反をレポートします。
+このパラメーターは、メソッドを抜けた後に変数が使用されるのを防ぐのに役立ちます。
+これは危険の可能性がある動作です。
+
+パラメーターが rvalue 参照で渡される場合には違反がレポートされないことに注意してください。
+この場合、このパラメーターはデフォルトで無効化されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、std::forward 関数の呼び出しによって発生する可能性がある
+不確定な値が使用されるのを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+   
+template &lt;typename T1, typename T2&gt;
+void bar (T1 const &amp; t1, T2 &amp; t2);
+                 
+template &lt;typename T1, typename T2&gt;
+void foo (T1 &amp;&amp; t1, T2 &amp;&amp; t2)
+{
+   bar (std::forward&lt;T1&gt; (t1), std::forward&lt;T2&gt; (t2));
+   ++t2;  			// 違反
+}
+   
+int main ()
+{
+   int32_t i = 0;
+   foo (0, i);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+std::forward に渡した引数を、後で使用しないようにします。
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+   
+template &lt;typename T1, typename T2&gt;
+void bar (T1 const &amp; t1, T2 &amp; t2);
+
+template &lt;typename T1, typename T2&gt;
+void foo (T1 &amp;&amp; t1, T2 &amp;&amp; t2)
+{
+    bar (std::forward&lt;T1&gt; (t1), std::forward&lt;T2&gt; (t2));
+}    // 違反ではない
+   
+int main ()
+{
+   int32_t i = 0;
+   foo (0, i);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 28.6.3 An object shall not be used while in a potentially moved-from state
+
+High Integrity C++ Coding Standard
+17.3.3 Do not subsequently use the argument to std::forward
+
+AUTOSAR C++14 Coding Guidelines
+Rule A18-9-4 An argument to std::forward shall not be subsequently used
+
+</PRE>
+</BODY>
+</HTML>

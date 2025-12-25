@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+未使用の private メンバー変数を避ける [OPT-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+未使用の private メンバー変数を避ける [OPT-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「宣言されているがプロジェクト内で 1 回も使われていない変数はノイズであり、
+どこかで誤った変数名が使用されていることを示唆する場合があります。
+このような宣言を削除すると、正しい変数の代わりにそれらが使用される可能性を
+減らすことができます。」[MISRA C++:2008]
+
+このルールは、宣言されているが 1 回も使用されていない変数を違反として
+レポートします。
+
+関連ルール
+OPT-02、OPT-06
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+コンストラクター リストでのメンバー変数の初期化は、変数の
+使用とはみなされません。
+
+以下のいずれかの条件を満たすクラスで宣言された private メンバー変数に対しては
+違反をレポートしません。
+- クラスに (テスト対象の翻訳単位内で) アクセス可能ではない本体を
+  持つ 関数が 1 つ以上含まれている。
+- クラスが (テスト対象の翻訳単位内で) アクセス可能ではない本体を
+  持つ 関数を含むクラスの friend クラスである。
+- クラスがテンプレート クラスまたはテンプレート関数の friend クラスである。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と効率を改善し、まぎらわしい変数名によって起こる可能性が
+ある問題を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のサンプルでは、"m1"、" m2"、"m3"、"m4" 変数が宣言されていますが
+使用されていません (コンストラクターでの初期化は使用とはみなされません)。
+
+class A {
+public:
+    A();
+    int foo(A a);
+private:
+    int m1; // 違反
+    int m2; // 違反
+    int m3; // 違反
+    int m4; // 違反
+};
+
+A::A() : m1(0), m2(1), m3(2) {}
+
+int A::foo(A a){}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+宣言された変数を使用するか削除します。
+下の修正例では、"m1"、" m2"、"m3" 変数が使用され、"m4" 変数は
+削除されています。
+
+class A {
+public:
+    A();
+    int foo(A a);
+private:
+    int m1; // OK
+    int m2; // OK
+    int m3; // OK
+};
+
+A::A() : m1(0), m2(1), m3(2) {}
+
+int A::foo(A a){
+    m1 = a.m2 + this-&gt;m3;
+    return m1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-3. A project shall not contain unused variables
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-3
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在显式的循环中递归调用插入操作 [STL-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在显式的循环中递归调用插入操作 [STL-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在显式的循环中递归调用插入操作,这个看上去
+或多或少的有点像下面:
+
+   vector&lt;int&gt;::iterator insertLoc(v.begin());
+   for (int i = 0; i &lt; numValues; ++i) {
+   insertLoc = v.insert(insertLoc, data[i]);
+   }
+
+注意，我们是怎么样小心的存取下一次循环迭代的返回值
+如果我们在每次插入操作之后不更新，我们将会有两个问题。
+第一，第一次以后的所有循环迭代将让位于未定义的行为 
+，因为每次插入调用将会使 insertLoc无效。第二，尽管 
+insertLoc保持有效，我们将会总是在队首进行插入，
+(i.e., at v.begin())，并且结果将是被复制进v的整形值将
+在一个反转的顺序下结束。如果 我们按照第 43条的指引并且
+替代 一个循环使用复制的调用，我们将得到以下的式样:
+
+   copy(data. data + numValues, inserter(v, v.begin()));
+
+当复制的模板已经被实例化的时候，基于拷贝的和使用基本
+循环的代码将会差不多一样，所以 按照有效分析的代码，
+我们将专注于显式循环，记住 这种代码和使用拷贝的代码一样有效。
+看那个显式循环，就使得更容易的明白效率点从何而出。 
+是的那就是 "采样数." 复数，因为那些代码使用单一元素的 
+版本是插入税点在那三个不同表现的税在你身上，如果 
+你只用一系列的插入版本，你将不需要付出任何的insert.(...)操作"
+参见: STL-05
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了性能和预防未定义行为的表现在
+不适当的更新 insert操作的位置。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void foo()
+{
+    vector&lt;int&gt; v;
+    const int numValues = 10;
+    int data[numValues]={0,1,2,3,4,5,6,7,8,9};
+
+    vector&lt;int&gt;::iterator insertLoc(v.begin());
+       
+    for (int i = 0; i &lt; numValues; i++)
+    {
+        insertLoc = v.insert(insertLoc, data[i]);     // 违规
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void foo()
+{
+    vector&lt;int&gt; v;
+    const int numValues = 10;
+    int data[numValues]={0,1,2,3,4,5,6,7,8,9};
+
+    v.insert(v.begin(),data,data+numValues);           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 1, item 5
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

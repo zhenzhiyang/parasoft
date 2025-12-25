@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+未在类中声明复制构造函数以及拷贝赋值运算符为私有，而在特殊设计的基类型中进行声明 [OOP-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+未在类中声明复制构造函数以及拷贝赋值运算符为私有，而在特殊设计的基类型中进行声明 [OOP-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“通过在经特殊设计能防止复制的基类型中声明复制
+析构函数以及拷贝赋值运算符能将连接时错误上移至
+编译时错误（这是有好处的，尽早发现错误比晚期发
+现错误更好）。
+这样的做法是管用的，因为编译器会试图为试图拷贝
+类对象的类生成复制构造函数以及拷贝赋值运算符 -
+即使是成员或友元函数”
+参见：CODSTA-CPP-02，CODSTA-CPP-19，CODSTA-CPP-21，
+         CODSTA-CPP-24，MRM-04，MRM-05，MRM-37，MRM-38，
+         MRM-40，MRM-47，MRM-48，OOP-27，OOP-34
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“编译器生成的这些函数会试图调用与其基类型对应
+的函数，这些调用将会被拒绝，因为在基类型中复制
+操作是私有的”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class HomeForSale {
+    public:
+        HomeForSale();
+    private:
+        HomeForSale(const HomeForSale&amp;);            // 违规
+        HomeForSale&amp; operator=(const HomeForSale&amp;);  // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Uncopyable {
+    protected: 
+        Uncopyable() {} 
+        ~Uncopyable() {} 
+    private:
+        Uncopyable(const Uncopyable&amp;);              // OK
+        Uncopyable&amp; operator=(const Uncopyable&amp;);   // OK
+};
+
+class HomeForSale2 : private Uncopyable { };    
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 6
+
+</PRE>
+</BODY>
+</HTML>

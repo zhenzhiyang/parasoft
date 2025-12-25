@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+変数の初期化子の中で自分自身を使用してはならない [OPT-36]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+変数の初期化子の中で自分自身を使用してはならない [OPT-36]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+変数を自分自身の初期化子の中で使用すると、自動的に 0 に初期化されている
+場合もあれば、自動的には初期化されていない場合もあります。
+
+変数を自分自身の初期化子の中で使用することは信頼性がなく、
+未定義の振る舞いの原因になる可能性があります。
+
+原因は、識別子名のスペルミス (誤字) かもしれません。
+あるいは、名前が同じでスコープが異なる別の変数を代入しようという
+意図があったのかもしれません。これは論理エラーになる場合があり、コードは
+変更されるべきです。
+
+あるいは、たとえばコードのリファクタリングやクリーニングの後に、
+誤って残った不要なコード/デッド コードなのかもしれません。
+その場合、そのコードは削除できます。
+
+プログラマーの意図が何なのかを確認し、コードをどのように変更するべきかを
+調べるために、注意深いコード レビューが必要です。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+sizeof で使用される変数は除外されます。sizeof は変数の値ではなく
+型を使用するため、変数が初期化されていてもいなくても問題がありません。
+変数のアドレスの取得は許可されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foot(int);
+int var_;
+
+void foo(){
+    // コードを注意深くレビューするべきである
+    int z = z + 1;        // 違反 - 不要なコードのように見える
+    int var = foot(var);  // 違反 - 入力ミスのように見える
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foot(int);
+int var_;
+
+void foo(){
+    int z = 1;             // OK - 不要な 'z' が削除された
+    int var = foot(var_);  // OK - 変数名が変更された
+}
+
+/* 例外 */
+struct S {
+	S* ps;
+};
+
+void foo1(){
+    int y = sizeof(y);  // OK
+    S s = {&amp;s};         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

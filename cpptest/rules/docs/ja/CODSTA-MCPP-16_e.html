@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::unique_ptr' によって所有されるオブジェクトの構築には 'std::make_unique' を使用する [CODSTA-MCPP-16_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::unique_ptr' によって所有されるオブジェクトの構築には 'std::make_unique' を使用する [CODSTA-MCPP-16_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'std::unique_ptr&lt;T&gt;' のインスタンスを作成する際に 'std::make_unique' を使用すると、
+明示的に new 関数を呼び出すことなくオブジェクトを配置できます。また、複雑な式での
+例外の安全性を保証し、評価順序未定義の式によるメモリ リークを防ぎます。」
+[AUTOSAR A20-8-5]
+
+このルールは、'std::make_unique' ではなく 'new' を使用してスマート ポインター
+'std::unique_ptr' を作成している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+'std::make_unique' を使用できない、または使用するべきではないケースがあります。
+  1. カスタム デリーターが必要な場合。例:
+       #include &lt;functional&gt;
+       #include &lt;memory&gt;
+       class A {
+       public:
+           A(int m11) : m1(m11) {}
+           int m1;
+       };
+       std::unique_ptr&lt;A, std::function&lt;void(A*)&gt;&gt;
+           ptr(new A(4), [](A* b) { delete b; } );            // OK
+
+  2. 括弧で囲まれた初期化子を渡す必要がある場合。例:
+       #include &lt;memory&gt;
+       std::unique_ptr&lt;int&gt; s2(new int[5] {1,2,3,4,5});       // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+例外の安全性を向上させ、メモリ リークを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+struct S { int m; };
+
+std::unique_ptr&lt;S&gt; s(new S());                              // 違反
+
+std::unique_ptr&lt;S[]&gt; foo() {
+    return std::unique_ptr&lt;S[]&gt;(new S[5]);                  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+コードを修正するには、'new' 演算子を 'std::make_unique' に置き換えます。
+
+#include &lt;memory&gt;
+#include &lt;functional&gt;
+
+struct S { int m; };
+
+std::unique_ptr&lt;S&gt; s(std::make_unique&lt;S&gt;());                // OK
+
+std::unique_ptr&lt;S[]&gt; foo() {
+    return std::unique_ptr&lt;S[]&gt;(std::make_unique&lt;S[]&gt;(5));  // OK
+}
+
+
+関連資料:
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-5. std::make_unique shall be used to construct objects owned by
+   std::unique_ptr
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要依赖被移动对象的值 [AUTOSAR-A12_8_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要依赖被移动对象的值 [AUTOSAR-A12_8_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这一规则检测之前在调用 std::move 函数时作为参数使用的参数。
+"不要依赖 moved-from 对象的值，除非对象的类型被记录为处于 well-specified 的状态。"
+[SEI CERT C++ 编码标准  EXP63-CPP. 不要依赖对象moved-from的值]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"虽然对象被保证处于有效状态，但是依赖于未指定的值会导致未指定的行为。由于不
+需要记录此行为，这可能导致程序异常和可移植性问题。"
+[SEI CERT C++ 编码标准 EXP63-CPP. 不依赖对象moved-from的值]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"安全类型" 参数允许您指定在传递到 std::move 函数后保证处于良好指定状态的类型。
+
+"当通过引用传递的函数参数处于移动状态时报告" 参数允许您在通过左值引用传递的函
+数参数在调用 'std::move' 函数时用作参数时启用报告违规，并在方法退出时保持移动
+状态。这有助于防止在方法退出后使用该变量这一潜在的危险行为。
+
+请注意，当参数通过右值引用传递时，规则不会触发。
+默认情况下禁用此参数。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这一规则有助于避免使用未指定的值，这些值可能来自对 std::move 函数的调用。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+如下是一个违规的示例:
+#include &lt;iostream&gt;
+ 
+void g(std::string v) {
+    std::cout &lt;&lt; v &lt;&lt; std::endl;
+}
+ 
+void f1() {
+    std::string s;
+    for (unsigned i = 0; i &lt; 10; ++i) {
+        s.append(1, static_cast&lt;char&gt;('0' + i));    // 违规
+        g(std::move(s));
+    }
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+修复代码，不要跟随使用 std::move 的参数:
+#include &lt;iostream&gt;
+
+void g(std::string v) {
+    std::cout &lt;&lt; v &lt;&lt; std::endl;
+}
+ 
+void f1() {
+    for (unsigned i = 0; i &lt; 10; ++i) {
+        std::string s(1, static_cast&lt;char&gt;('0' + i)); // 没有违规
+        g(std::move(s));
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 28.6.3 An object shall not be used while in a potentially moved-from state
+
+SEI CERT C++ Coding Standard
+EXP63-CPP. Do not rely on the value of a moved-from object
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP63-CPP.+Do+not+rely+on+the+value+of+a+moved-from+object">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP63-CPP.+Do+not+rely+on+the+value+of+a+moved-from+object</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A12-8-3 Moved-from object shall not be read-accessed
+
+</PRE>
+</BODY>
+</HTML>

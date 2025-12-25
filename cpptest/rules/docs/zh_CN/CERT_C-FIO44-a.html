@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+只对 fsetpos() 使用从 fgetpos() 返回的值 [CERT_C-FIO44-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+只对 fsetpos() 使用从 fgetpos() 返回的值 [CERT_C-FIO44-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"在 C 语言标准, 7.21.9.3 [ISO/IEC 9899:2011]中，定义了 fsetpos() 的下列行为:
+  fsetpos 函数根据 pos 所指向对象的值来设置 mbstate_t 对象
+  (如果有的话) 和对应 stream 指向的 stream 的文件位置指示器，
+      这将是早期在相同文件相关联的 stream 上成功调用 fgetpos 函数获得的值。
+对 pos 使用任何其他值调用 fsetpos() 函数都是未定义的行为。"
+[SEI CERT C Coding Standard, FIO44-C. Only use values for fsetpos() that are returned from fgetpos()]
+
+这条规则检测以下情况:
+ * 传递给 fsetpos() 的值在之前没有通过调用 fgetpos() 来初始化
+ * 传递给 fsetpos() 的值在之前没有通过调用 fgetpos() 使用不同的 stream 对象来初始化
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"只有 fgetpos() 调用的返回值是 fsetpos() 的有效参数;传递以任何
+其他方式创建的 fpos_t 类型的值是未定义的行为。"
+[SEI CERT C Coding Standard, FIO44-C. Only use values for fsetpos() that are returned from fgetpos()]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则帮助您防止未定义行为引起的潜在问题。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void test(FILE* f)
+{
+    fpos_t pos;
+    // ...
+    fsetpos(f, &amp;pos); // VIOLATION
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+Initialize the pos variable using fgetpos().
+
+#include &lt;stdio.h&gt;
+
+void test(FILE* f)
+{
+    fpos_t pos;
+    fgetpos(f, &amp;pos);
+    // ...
+    fsetpos(f, &amp;pos); // NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+FIO44-C. Only use values for fsetpos() that are returned from fgetpos()
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152071">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152071</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run ARM Application with Memory Monitoring (QEMU for ARM simulator)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="qemu_exe" value="qemu-system-gnuarmeclipse" uiEditable="true" displayName="Name of QEMU executable"/>
+        <SetProperty key="board_type" value="STM32F4-Discovery||Maple||NUCLEO-F072RB||NUCLEO-F103RB||NUCLEO-F411RE||NUCLEO-F411RE||NetduinoPlus2||OLIMEXINO-STM32||STM32-E407||STM32-H103||STM32-P103||STM32-P107||STM32F0-Discovery||STM32F429I-Discovery||generic" uiEditable="true" displayName="Board type"/>
+        <SetProperty key="mcu_type" value="STM32F429ZI||STM32F051R8||STM32F072RB||STM32F103RB||STM32F107VC||STM32F405RG||STM32F407VG||STM32F407ZG||STM32F411RE" uiEditable="true" displayName="MCU type"/>
+        <SetProperty key="qemu_semi_par" value="enable=on,target=native" uiEditable="true" displayName="QEMU semihosting parameters"/>
+        <SetProperty key="qemu_add_par" value="unimp,guest_errors" uiEditable="true" displayName="QEMU additional parameters"/>
+
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+        
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_apprunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_apprunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.elf"/>
+
+    
+    
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Running Test Executable..."
+            commandLine=" &quot;${cpptestproperty:qemu_exe}&quot; --verbose --board ${cpptestproperty:board_type} --mcu ${cpptestproperty:mcu_type} -image &quot;${cpptest:testware_loc}/${project_name}Test.elf&quot; -d &quot;${cpptestproperty:qemu_add_par}&quot; --semihosting --semihosting-config &quot;${cpptestproperty:qemu_semi_par}&quot; --semihosting-cmdline &quot;${cpptest:testware_loc}/${project_name}Test&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

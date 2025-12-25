@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数中的#define和#undef必须配对使用。 [GJB8114-R_1_1_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数中的#define和#undef必须配对使用。 [GJB8114-R_1_1_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+函数中的#define和#undef必须配对使用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+unsigned int fun1(void); 
+unsigned int fun2(void); 
+int main(void) 
+{ 
+    unsigned int a1 = 0U; 
+    unsigned int a2 = 0U; 
+    unsigned int a3 = 0U; 
+    a1 = fun1(); 
+    a2 = fun2(); 
+    a3 = a1 + a2; 
+    return (0); 
+} 
+unsigned int fun1(void) 
+{ 
+    unsigned int x = 0U; 
+#define BLOCKDEF 2U        //违背1 
+    x = x + BLOCKDEF; 
+    return x; 
+} 
+unsigned int fun2(void) 
+{
+    unsigned int x = 0U; 
+    x = x + BLOCKDEF; 
+#undef BLOCKDEF            //违背2 
+    return x; 
+} 
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+unsigned int fun1(void); 
+unsigned int fun2(void); 
+int main(void) 
+{ 
+    unsigned int a1 = 0U; 
+    unsigned int a2 = 0U; 
+    unsigned int a3 = 0U; 
+    a1 = fun1(); 
+    a2 = fun2(); 
+    a3 = a1 + a2; 
+    return (0); 
+} 
+unsigned int fun1(void) 
+{ 
+    unsigned int x = 0U; 
+#define BLOCKDEF1 2U        //遵循1 
+    x = x + BLOCKDEF1; 
+#undef BLOCKDEF1            //遵循2 
+    return x; 
+} 
+unsigned int fun2(void) 
+{ 
+    unsigned int x = 0U; 
+#define BLOCKDEF2 2U        //遵循3 
+    x = x + BLOCKDEF2; 
+#undef BLOCKDEF2            //遵循4 
+    return x; 
+}
+
+
+参考:
+
+1. GJB8114 国军标 5.1.1.6  准则R-1-1-6
+
+2. GJB8114 5.1.1.6 准则R-1-1-6
+
+</PRE>
+</BODY>
+</HTML>

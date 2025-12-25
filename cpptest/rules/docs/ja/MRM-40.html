@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+copy と destroy は一貫して行う [MRM-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+copy と destroy は一貫して行う [MRM-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「コピーコンストラクタ、コピー代入演算子、あるいはデストラクタのどれかを
+定義する場合、残りのどちらか、あるいは両方とも定義しなければならない。
+コピーコンストラクタとコピー代入演算子のどちらかを定義するか無効化する
+場合、もう一方にも同じことをしなければならない：2 つの関数は同じ効果を
+持つべきなので、一方が「特別な」仕事をすると、おそらく、もう一方も
+そうする必要がある。
+コピーコンストラクタを明示的に定義する場合、おそらくデストラクタも必要と
+なる：コピーコンストラクタの「特別な」仕事が、リソース (メモリ、ファイル、
+ソケットなど) の確保や複製であれば、それらをデストラクタで解放しなければ
+ならない。
+デストラクタを明示的に定義する場合、おそらくコピー代入演算子を明示的に
+書くか無効化する必要がある。」[C++ Coding Standards]
+
+このルールは、特別なメンバー関数のいずれかを '=default'、'=delete'、または
+関数定義で定義しているが、すべての特別なメンバー関数を定義していないクラスを
+違反としてレポートします。このルールが検出する特別な関数は、コピー コンストラクター、
+コピー代入演算子、デストラクターです。
+
+関連ルール
+CODSTA-CPP-02、CODSTA-CPP-19、CODSTA-CPP-21、CODSTA-CPP-24、MRM-04、
+MRM-05、MRM-37、MRM-38、MRM-47、MRM-48、MRM-49、OOP-27、OOP-30、OOP-34
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+「特別メンバー関数のいずれかを単に private や仮想にするだけの理由で
+宣言した場合、他に意味がないのであれば、残りの 2 つの関数に同じことを
+する必要はない。」 [C++ Coding Standards]
+
+このルールは、不足している特別なメンバー関数が基底クラスで private または
+deleted として宣言されている場合、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ管理の問題を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {       // 違反 - コピー コンストラクターがない
+public:
+    A() {}
+    A&amp; operator=(const A&amp;) {
+        return *this;
+    }
+    ~A(){}
+};
+
+class B {       // 違反 - 代入演算子がない
+public:
+    B();
+    B(B&amp;);
+    ~B();
+};
+
+class C {       // 違反 - デストラクターがない
+public:
+    C() = default;
+    C(C&amp;) = delete;
+    C&amp; operator=(const C&amp;) = delete;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {       // OK - コピー コンストラクター、代入演算子、デストラクター
+public:
+    A(){}
+    A(A&amp;){}
+    A&amp; operator=(const A&amp;){
+        return *this;
+    }
+    ~A(){}
+};
+
+class B {  // OK - 定義されたコピー コンストラクター、代入演算子、デストラクターがない
+};
+
+class C {       // OK - コピー コンストラクター、代入演算子、デストラクター
+public:
+    C() = default;
+    ~C() = default;
+    C(C&amp;) = delete;
+    C&amp; operator=(const C&amp;) = delete;
+};
+
+class D {       // OK - デストラクターが virtual であり定義されていない
+public:
+    D();
+    virtual ~D();
+};
+
+class Base {
+    Base();
+private:
+    Base(Base&amp;);
+    Base&amp; operator=(const Base&amp;);
+};
+
+class Derived : public Base {  // OK - 基底クラスでコピーが無効化されている
+public:
+    Derived();
+    ~Derived();
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

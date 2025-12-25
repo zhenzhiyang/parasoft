@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想継承を除いて、クラスは他のクラスを 2 回以上継承してはならない [OOP-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想継承を除いて、クラスは他のクラスを 2 回以上継承してはならない [OOP-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「多重継承は単一継承より複雑。また、あいまいさの原因となり、仮想継承が
+必要になるかもしれない。」
+「基底クラスと派生クラスの間に複数の「継承の道」があるときには、
+派生クラスは、基底クラスのデータメンバを「継承の道」ごとにコピーして
+持つのかどうかを決めなければなりません。」
+
+関連ルール
+OOP-07、OOP-06、OOP-05、OOP-04
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「多重継承では、派生クラスが複数の基底クラスを持つわけですが、それが深い継承
+階層の中で使われていることも少なくありません。そのため、ときに、次のような
+「恐ろしい MI の菱形」を招いてしまいます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class PreBase {};
+class Base: public PreBase {};
+class Empty {};
+class Intermediate: public Base, public Empty  {};
+class NonEmpty: public PreBase {};
+
+class MyClass:public Intermediate, public NonEmpty, public Empty{}; // 違反
+class MyClass2:public Intermediate, protected Empty {};             // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class PreBase {};
+class Base: public virtual PreBase {};
+class Empty {};
+class Intermediate: public virtual Base, public virtual Empty  {};
+class NonEmpty: public virtual PreBase {};
+
+class MyClass: public Intermediate, public NonEmpty, public Empty {};  // OK
+class MyClass2: public Intermediate, protected Empty {};               // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 6 章 40 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

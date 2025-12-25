@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new または malloc ではなく、宣言によって割り当てる [MRM-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new または malloc ではなく、宣言によって割り当てる [MRM-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+1 つの関数内でポインタを new/delete または malloc/free している場合、
+代わりに宣言を使用します。
+
+関連ルール
+MRM-06、MRM-08、MRM-09、MRM-10、MRM-11
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、セキュリティの欠陥を誘発する可能性があるため、スタックの
+少ないデバイスでは、ベスト プラクティスではない場合もあることに注意が必要
+です。
+小さなシステムでは、スタック サイズは重要です。システムにとって非常に重要な
+場合、配列をスタックに定義するべきではありません。
+コードへの変更によって、システムがよりバッファー オーバーフロー攻撃に対して
+脆弱になる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの効率を向上させ、メモリ リークを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+using std::string;
+
+void foo( ) {
+    string* pStr = new string();  // 違反
+
+    // pStr の操作
+    delete pStr;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+using std::string;
+
+void foo( ) {
+    string pStr = "something";    // OK
+
+    // pStr の操作
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-8. Objects that do not outlive a function shall have automatic
+   storage duration
+
+2. ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

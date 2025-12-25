@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用无固定基础类型的非作用域枚举的数值 [CODSTA-313]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用无固定基础类型的非作用域枚举的数值 [CODSTA-313]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在已求值上下文中，将无固定基础类型的无作用域枚举类型表达式用于以下情况时，此规则将进行报告:
+* 用作算术运算符、位运算符、移位运算符、逻辑运算符或复合赋值运算符的操作数
+* 用作关系运算符和相等运算符的操作数，除非两个操作数具有相同的枚举类型
+* 用作 switch 语句的条件，除非所有 case 常量都是枚举类型相同的枚举值
+* 用作 "赋值" 或 static_cast 的源，除非目标具有相同的枚举类型，或是足以接受所有最窄基础类型值的整型
+当 static_cast 的目标类型是无固定基础类型的无作用域枚举类型时，此规则也会报告该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"以下结构被视为赋值:
+* 使用赋值操作符赋值; 
+* 初始化变量，包括在 lambda 捕获中初始化变量;
+* 通过值传递函数参数，包括传递函数参数的默认值，以及将参数传递给隐式调用的函数
+  (例如调用构造函数、重载运算符、闭包类型 operator() ...);
+* 通过值从函数中返回值;
+* 在 switch 语句的 case 标签 (源表达式) 中使用一个值，其目标类型由条件的调
+  整类型给定。
+复合赋值不是 '赋值'。"
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"无固定基础类型的无作用域枚举的基础类型为实现定义的类型，因此任何隐式转换都可能产生意想不到的结果"。
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum E {
+    e1a,
+    e1b
+};
+enum Other {
+    e2a = 1024
+};
+void g(unsigned char);
+void f(E e, Other o, bool b, int i) {
+    e + 1;      // 违规 - 算术运算符的操作数
+    2 &amp; e2a;    // 违规 - 位运算符的操作数
+
+    // 关系运算符和相等运算符的操作数，
+    // 操作数具有不同类型:
+    o &lt; b;      // 违规
+    e == e2a;   // 违规 (左操作数) // 违规 (右操作数)
+
+    // 一些 case 常量不是 E 的枚举值:
+    switch (e)  // 违规
+    {
+    case e1b:
+    case e2a:
+        return;
+    }
+
+    // static_cast 的目标类型:
+    static_cast&lt;Other&gt;(i);          // 违规
+
+    // "赋值" 给不够大的整型，
+    // static_cast 的源类似:
+    g(o);                           // 违规
+    static_cast&lt;unsigned char&gt;(o);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum E {
+    e1a,
+    e1b
+};
+enum Other {
+    e2a = 1024
+};
+enum class E_scoped { // 有作用域 enum
+    e1a_scoped,
+    e1b_scoped
+};
+enum Other_fut : unsigned int { // 固定基础类型 enum
+    e2a_fut = 1024
+};
+void g(int i);
+void f(E e, Other o, bool b, int i) {
+    sizeof(e + 1);  // OK - 未求值上下文
+    2 &amp; e2a_fut;    // OK - 固定基础类型 enum
+
+    // 关系运算符和相等运算符的操作数，
+    // 操作数具有相同类型:
+    o &lt; e2a;  // OK
+    e == e1b; // OK
+
+    // 所有 case 常量均为 E 的枚举值:
+    switch (e) // OK
+    {
+    case e1b:
+    case e1a:
+        return;
+    }
+
+    static_cast&lt;Other_fut&gt;(i); // OK
+
+    // "赋值" 给足够大的整型，
+    // static_cast 的源类似:
+    g(o);                      // OK
+    static_cast&lt;unsigned int&gt;(o); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 10.2.3 The numeric value of an unscoped enumeration with no fixed underlying type shall not be used
+
+</PRE>
+</BODY>
+</HTML>

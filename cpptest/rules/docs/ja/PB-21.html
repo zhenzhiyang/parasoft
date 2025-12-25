@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+適切に文字列を終了させる [PB-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+適切に文字列を終了させる [PB-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+文字列の終端に NULL 文字 '\0' と書くべきところを、誤って文字列 "\0" と
+書いてしまう場合があります。たいていの C++ コンパイラは、このような文字列の
+配列要素への割り当てをコンパイルしませんが、C コンパイラでは許されます。
+このような誤りは、検出するのは簡単ですが、メモリ破壊やプログラムのクラッシュを
+引き起こす場合があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+適切な文字列の終了をチェックすることにより、プログラムがクラッシュする可能性を
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+struct S {
+    char pc[10];
+}* ps = 0;
+void foo( ) {
+    char pc[10];
+    
+    ps-&gt;pc[0] = "\0";           // 違反
+    pc[0] = "\0";               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+struct S {
+    char pc[10];
+}* ps = 0;
+void foo( ) {
+    char pc[10];
+    
+    ps-&gt;pc[0] = '\0';           // OK
+    pc[0] = '\0';               // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="http://cwe.mitre.org/data/definitions/170.html">http://cwe.mitre.org/data/definitions/170.html</A>
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

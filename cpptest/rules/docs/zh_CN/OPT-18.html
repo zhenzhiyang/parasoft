@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+含有递归、循环的成员函数不应定义为内联的 [OPT-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+含有递归、循环的成员函数不应定义为内联的 [OPT-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"Most compilers refuse to inline functions they deem too complicated
+(e.g., those that contain说明:
+
+"大多少编译器会拒接他们认为太过负责的内联函数
+(例如那些包含循环和递归的内联函数)."
+规则不允许含有递归和循环的函数定义为内联函数.
+参加: OPT-16, OPT-17
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"有利于代码调试,最大限度的减少代码占用,
+并最大限度的发挥代码的运行速度."
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class MyClass{
+public:
+    void foo1( ) {              // 违规
+        foo1( );
+    }
+
+    inline void foo2( int i );
+};
+
+void MyClass::foo2( int i ) {   // 违规
+     while (i &gt; 0) {
+         i--;
+     }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class MyClass {
+public:
+    void foo1( ) ;           // OK
+    void foo2( int i );      // OK
+};
+
+void MyClass::foo1( ) {
+    foo1( );
+}
+void MyClass::foo2( int i ) {
+    while (i &gt; 0) {
+        i--;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 30
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Classes and Functions: Implementation", Item 33
+
+</PRE>
+</BODY>
+</HTML>

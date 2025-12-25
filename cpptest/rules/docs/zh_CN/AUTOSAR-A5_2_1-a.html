@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用dynamic_casts [AUTOSAR-A5_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用dynamic_casts [AUTOSAR-A5_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"这个示例也演示了，如果你希望进行类型转换,
+这也就表明，你可能使用了错误的方法实现了目标. 特别是当你 
+希望使用 dynamic_cast 时. 任何时候避免使用转换
+, 特别是在性能敏感的代码中使用dynamic_casts . "
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则不允许使用 dynamic_casts.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"(...) 很多 dynamic_cast 的实现是很慢的. 例如,
+至少一个普遍的实现就是基于四层的单继承的字符串的比较，每一个基于如此实现的dynamic_cast
+可能会调用四次的strcmp来比较类的名称。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+using namespace std;
+
+class Window {
+    virtual void onResize( );
+};
+
+class SpecialWindow : public Window {
+public:
+    virtual void onResize( );
+    void blink( );
+};
+
+void foo( )
+{
+    typedef vector&lt;std::tr1::shared_ptr&lt;Window&gt; &gt; VPW;
+    VPW winPtrs;
+
+    for (VPW::iterator iter = winPtrs.begin( ); iter != winPtrs.end( ); ++iter)
+    {
+        if (SpecialWindow *psw = 
+                dynamic_cast&lt;SpecialWindow*&gt;( iter-&gt;get( ) ))      // 违规
+        psw-&gt;blink( );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+using namespace std;
+
+class Window {
+    virtual void onResize( );
+};
+
+class SpecialWindow : public Window {
+public:
+    virtual void onResize( );
+    void blink( );
+};
+
+void foo( ) {
+    typedef std::vector&lt;std::tr1::shared_ptr&lt;SpecialWindow&gt; &gt; VPSW;
+    VPSW winPtrs;
+    for (VPSW::iterator iter = 
+             winPtrs.begin( ); iter != winPtrs.end( );++iter)
+        (*iter)-&gt;blink( );                                                // OK 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-2-1. dynamic_cast should not be used
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 27
+
+</PRE>
+</BODY>
+</HTML>

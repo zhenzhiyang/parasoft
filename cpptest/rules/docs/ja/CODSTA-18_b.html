@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数マクロ以外では、Do 文を使用するべきではない [CODSTA-18_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数マクロ以外では、Do 文を使用するべきではない [CODSTA-18_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「do 文は終了条件が最後にチェックされ、見落とされやすいため、
+バグの原因になることがよくあります。」[AUTOSAR A6-5-3]
+
+このルールは do 文を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「関数マクロの呼び出しが、関数呼び出しからなる式文と同様に動作することを
+保証するため、関数マクロでは do 文を使用することができます。」
+[AUTOSAR A6-5-3]
+
+このルールは、do-while 文がマクロ本文の全体であり (セミコロンで
+終わっていてもいなくてもかまいません)、明示的な {} がある場合、
+関数マクロの定義で do 文を使用することを許容します。
+
+#define DO_WHILE(arg)       \
+  do /* OK */               \
+  {                         \
+     /*...*/                \
+  } while (arg == 0)
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性を向上させ、バグの原因になりやすいコードを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void fun1()
+{
+  int i = 0;
+  do {                                       // 違反
+    // do something
+    i++;
+  } while (i &lt; 20);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void fun1()
+{
+  int i = 1;
+  // do something
+  while(i &lt; 20) {                            // OK
+    // do something
+    i++;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-3. Do statements should not be used
+
+</PRE>
+</BODY>
+</HTML>

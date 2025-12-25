@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+string 標準ライブラリ クラスの data() 関数は使用しないようにする [SECURITY-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+string 標準ライブラリ クラスの data() 関数は使用しないようにする [SECURITY-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'data()' 関数は配列に string 文字列を書き込みます。関数は、string オブジェクト
+の文字列と同じ一連の文字を含む配列へのポインターを返します。
+この一連の文字は、null 文字で終わっていない場合があり、それが
+バッファー オーバーフローの原因になる可能性があります。
+
+このルールは、string オブジェクトに対して 'data()' メンバー関数が
+呼び出されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファー オーバーフローを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+void bar(const char* param);
+
+void f1()
+{
+    using namespace std;
+    string str1 ( "example string" );
+    bar(str1.data());                   // 違反
+
+    string *ptr;
+    ptr=&amp;str1;
+    const char *ptr2 = ptr-&gt;data();     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+void bar(const char* param);
+
+void f1()
+{
+    using namespace std;
+    string str1 ( "example string" );
+    bar(str1.c_str());                   // OK
+
+    string *ptr;
+    ptr=&amp;str1;
+    const char *ptr2 = ptr-&gt;c_str();     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Secure Programming HOWTO
+   Chapter 6. Restrict Operations to Buffer Bounds (Avoid Buffer Overflow)
+   <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/library-c.html#STD-STRING">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/library-c.html#STD-STRING</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

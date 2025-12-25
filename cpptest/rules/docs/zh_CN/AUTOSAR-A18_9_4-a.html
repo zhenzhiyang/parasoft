@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+后续不要使用传递给参数 std::forward [AUTOSAR-A18_9_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+后续不要使用传递给参数 std::forward [AUTOSAR-A18_9_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这一规则检查参数之前被用作调用 std::forward 函数参数的情况。
+"当参数值的类型是左值时，对参数的修改会影响到调用者的参数。
+当参数值的类型是右值时，调用函数 std::forward 后，它的值是
+不确定的。"
+[High Integrity C++ Coding Standard; 17.3.3 Do not subsequently use
+the argument to std::forward]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A  
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"当通过引用传递的函数参数处于移动状态时报告" 参数允许您在通过
+左值引用传递的函数参数在调用 'std::forward' 函数时用作参数时启
+用报告违规，并在方法退出时保持移动状态。这有助于您防止在方法
+退出后使用该变量这一潜在的危险行为。
+
+请注意，当参数通过右值引用传递时，规则不会触发。
+此参数默认禁用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这一规则防止使用由于调用 std::forward 函数而产生的不确定的值。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个会触发违规的例子:
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+   
+template &lt;typename T1, typename T2&gt;
+void bar (T1 const &amp; t1, T2 &amp; t2);
+                 
+template &lt;typename T1, typename T2&gt;
+void foo (T1 &amp;&amp; t1, T2 &amp;&amp; t2)
+{
+   bar (std::forward&lt;T1&gt; (t1), std::forward&lt;T2&gt; (t2));
+   ++t2;  			// 违规
+}
+   
+int main ()
+{
+   int32_t i = 0;
+   foo (0, i);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复代码，不要跟随使用 std::forward 的参数:
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+   
+template &lt;typename T1, typename T2&gt;
+void bar (T1 const &amp; t1, T2 &amp; t2);
+
+template &lt;typename T1, typename T2&gt;
+void foo (T1 &amp;&amp; t1, T2 &amp;&amp; t2)
+{
+    bar (std::forward&lt;T1&gt; (t1), std::forward&lt;T2&gt; (t2));
+}    //  没有违规
+   
+int main ()
+{
+   int32_t i = 0;
+   foo (0, i);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 28.6.3 An object shall not be used while in a potentially moved-from state
+
+HIC++ Coding Standard as created by PRQA
+17.3.3 Do not subsequently use the argument to std::forward
+
+AUTOSAR C++14 Coding Guidelines
+Rule A18-9-4 An argument to std::forward shall not be subsequently used
+
+</PRE>
+</BODY>
+</HTML>

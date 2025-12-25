@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要通过调用 realloc() 修改对象的对齐方式 [CERT_C-MEM36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要通过调用 realloc() 修改对象的对齐方式 [CERT_C-MEM36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"不要调用 realloc() 来修改分配对象的大小，这些对象比 malloc()
+所保证的更严格的对齐要求。例如，通过调用标准 aligned_alloc() 
+函数分配的存储可以比正常的对齐要求更严格。C 语言标准只要求 realloc() 
+返回的指针适当地对齐，这样它就可以被分配到一个指向具有基本的对齐需求
+的任何类型的对象的指针。"
+[SEI CERT C Coding Standard,  MEM36-C. Do not modify the alignment of objects
+by calling realloc()]
+
+这条规则检测当一个具有严格对齐要求的指针被 realloc() 函数修改的情况。
+
+分配的函数列表:
+	void *aligned_alloc( size_t alignment, size_t size );
+	int posix_memalign(void **memptr, size_t alignment, size_t size);
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则帮助您避免不正确的对齐。
+
+"不正确的对齐可以导致任意的内存位置被访问和写入。"
+[SEI CERT C Coding Standard, MEM36-C. Do not modify the alignment of objects
+by calling realloc()]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void func(void) {
+    size_t resize = 1024;
+    size_t alignment = 1 &lt;&lt; 12;
+    int *ptr;
+    int *ptr1;
+
+    if (NULL == (ptr = (int *)aligned_alloc(alignment, sizeof(int)))) {
+        /* Handle error */
+    }
+
+    if (NULL == (ptr1 = (int *)realloc(ptr, resize))) {	// VIOLATION
+        /* Handle error */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+不要调用 realloc() 函数。
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void func(void) {
+    size_t resize = 1024;
+    size_t alignment = 1 &lt;&lt; 12;
+    int *ptr;
+    int *ptr1;
+
+    if (NULL == (ptr = (int *)aligned_alloc(alignment, sizeof(int)))) {
+      /* Handle error */
+    }
+
+    if (NULL == (ptr1 = (int *)aligned_alloc(alignment, resize))) {
+        /* Handle error */
+    }
+
+    if (NULL == (memcpy(ptr1, ptr, sizeof(int))) {
+        /* Handle error */
+    }
+
+    free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+MEM36-C. Do not modify the alignment of objects by calling realloc()
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152255">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152255</A>
+
+</PRE>
+</BODY>
+</HTML>

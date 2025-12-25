@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文の複数の句に (プリプロセス後の状態で) 同一のコードがある [OPT-40_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文の複数の句に (プリプロセス後の状態で) 同一のコードがある [OPT-40_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、以下のすべての条件を満たす場合に違反をレポートします。
+- プリプロセス後の switch 文で、2 つの句 (case または default) が同一である
+- switch 文の句に break、continue、または return 文が含まれている
+- 重複するコードがささいなものではない (単純なケースは無視されます)
+
+関連ルール
+PB-67
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはプリプロセス後のコードをチェックします。そのため、以下のように処理されます。
+- 同じコードに展開されるマクロは同一とみなされます。
+- 空白、コメント、プリプロセッサ ディレクティブは無視されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+switch 文の複数の句で同じコードが使用されている場合、
+実装のミスであるか、コードがリファクタリングの候補であることを示唆しています。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_switch_1(int x, int y, int z)
+{
+    switch (x) {                      /* 違反 - コードの誤り */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 1);
+            break;
+        default:
+            x = foo(x, y, z, 3);
+            break;
+    }
+    
+    switch (x) {                      /* 違反 - 不要な重複 */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 1);
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_switch_1(int x, int y, int z)
+{
+    switch (x) {                    /* OK */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 3);
+            break;
+    }
+    
+    switch (x) {                    /* OK */
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 1);
+            break;
+    }
+    
+    switch (x) {                    /* OK - 単純なケースはレポートされない */
+        case 1:
+            x = y;
+            break;
+        case 2:
+            x = y;
+            break;
+    }
+    
+    switch (x) {                    /* OK - case 句に break、continue、return
+                                       文がない */
+        case 0 :
+            x = foo(x, y, z, 1);
+        case 1:
+            y = x + 1;
+        case 2:
+            x = foo(x, y, z, 1);
+        case 3:
+            y = x + 3;
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用 NULL 标识符; 而是使用 0 替代 [JSF-175]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用 NULL 标识符; 而是使用 0 替代 [JSF-175]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+指针不应该与NULL比较或赋予值NULL，而应用0代替。
+宏NULL是C++空指针常量的定义实现，
+这个实现被定义为多种方式，包括 0，0L，(void*)0。
+该规则在代码中的每一个标识符NULL处报告违规。
+（不仅仅是比较和赋值）
+因为它假定每个使用NULL的地方都应该用0代替。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果一个 NULL 标识符不是一个宏 (例如是一个常数变量)
+那么这条规则将会(在声明和使用中)报告出违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+由于 C++ 的强类型检查，该规则建议使用0，
+而不是任何建议的NULL宏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stddef.h&gt;
+
+void foop(int* p);
+int* ptr = NULL;      // 违规
+
+int* foo(int* par ) {
+    int* ptr1 = NULL; // 违规
+    
+    if(par == NULL){  // 违规
+        return NULL;  // 违规	
+    } else {
+    	foop(NULL);   // 违规
+    	return par;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stddef.h&gt;
+
+void foop(int* p);
+int* ptr = 0;          // OK
+
+int* foo(int* par ) {
+    int* ptr1 = 0;     // OK
+    
+    if(par == 0){      // OK
+        return 0;      // OK	
+    } else {
+    	foop(0);       // OK
+    	return par;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 12 Pointers and References - Rule 42
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 175
+
+</PRE>
+</BODY>
+</HTML>

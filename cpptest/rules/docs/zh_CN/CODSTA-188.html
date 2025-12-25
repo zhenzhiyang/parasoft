@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要混淆窄字符串、宽字符串和函数 [CODSTA-188]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要混淆窄字符串、宽字符串和函数 [CODSTA-188]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"将窄字符串参数传递给宽字符串函数或
+将宽字符串参数传递给窄字符串函数可能会导致意外和未定义的行为。
+由于宽字符和窄字符在大小上的差异，可能会出现缩放问题。
+因为宽字符串由 null 宽字符终止，并且可以包含 null 字节，
+所以确定长度也是有问题的。"
+[CERT-STR38-C]
+
+此规则检测指向普通 char 类型的指针和指向 wchar_t 类型的指针之间
+函数参数的隐式或显式转换。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止意外的和未定义的行为。
+混淆窄字符串和宽字符串可能导致缓冲区溢出或数据截断。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;wchar.h&gt;
+
+void narrowFunc(char* pn);
+void wideFunc(wchar_t* pw);
+
+void f(char* ns){
+    char    na[] =  "123";
+    wchar_t wa[] = L"123";
+
+    wideFunc(ns);                    /* 违规 */
+    wideFunc(na);                    /* 违规 */
+    narrowFunc(wa);                  /* 违规 */
+    strlen(wa);                      /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;wchar.h&gt;
+
+void narrowFunc(char* pn);
+void wideFunc(wchar_t* pw);
+
+void f(char* ns){
+    char    na[] =  "123";
+    wchar_t wa[] = L"123";
+
+    narrowFunc(ns);                  /* OK */
+    narrowFunc(na);                  /* OK */
+    wideFunc(wa);                    /* OK */
+    strlen(na);                      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR38-C. Do not confuse narrow and wide character strings and functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR38-C.+Do+not+confuse+narrow+and+wide+character+strings+and+functions">https://wiki.sei.cmu.edu/confluence/display/c/STR38-C.+Do+not+confuse+narrow+and+wide+character+strings+and+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,193 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+防止环境注入 [APSC_DV-002560-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+防止环境注入 [APSC_DV-002560-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查直接来自终端用户的未验证数据用于定义环境变量的情况.
+
+当不安全的数据被传入以下方法时将会报告违规:
+
+   * int setenv(const char*, const char*, int)
+   * int unsetenv(const char*)
+   * int putenv(char*)
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+类型: 基于输入的攻击
+
+如果未验证的数据进入系统属性, 这可能会允许攻击者对系统进行破坏.
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认为哪些数据源是
+受污染数据源。可以指定以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和来自 MFC 的 CFile)
+   * 低级输入 (Windows API, POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点函数的参数
+   * 网络
+   * 套接字
+
+“验证方法” 参数允许您指定可以验证受污染数据的方法。
+该规则假设，如果调用某个验证方法，则参数、目标对象
+和返回值都是良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁用，则规则
+     不认为该方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明方法的类
+     型的完全限定名。您可以对任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中配置的信
+      息将应用于在给定类的子类中定义的具有指定名称的方法。
+      请注意，这适用于实例和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将清除调用
+     它的对象。
+- "返回已验证数据" - 如果启用，该方法将清除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。列出由
+      逗号分隔从1开始的参数索引，或使用 '*' 指定所有已
+      清除的方法参数。
+  
+“不要考虑受受污染的数字数据” 参数允许您指定规则如何
+处理数字数据。如果启用了此规则，则该规则假定数值数据
+(包括原始数据类型和对象)不会受到污染，即使它来自不可
+信的源。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经验
+证的违规。如果启用，数据流分析不会检查是否可以从函数
+的开始处到达冲突的路径。在复杂的情况下，当限制分析深
+度使流分析无法完成违反验证过程时，启用该参数可能很有
+用，但它可能导致报告误报。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+查看安全相关性部分。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static void commandInjection_r(FILE* f)
+{
+	char value[200];
+	fread(value, sizeof(char), 200, f); /* Reading env var value from a file */
+	setenv("VARNAME", value, 1); /* Environment injection */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在使用数据之前先对其进行验证：
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* validate(char*); /* properly implement validation function */
+
+static void commandInjection(FILE* f)
+{
+	char value[200];
+	fread(value, sizeof(char), 200, f); /* Reading env var value from a file */
+	setenv("VARNAME", validate(value), 1); /* OK, protected from command injection provided that validate() is implemented properly */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+OWASP API Security Top 10-2019
+API8-Injection
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

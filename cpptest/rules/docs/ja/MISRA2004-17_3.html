@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同じ配列を指している場合を除き、ポインター型に &gt;、&gt;=、&lt;、&lt;= を適用してはならない [MISRA2004-17_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同じ配列を指している場合を除き、ポインター型に &gt;、&gt;=、&lt;、&lt;= を適用してはならない [MISRA2004-17_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ポインターを比較すると、2 つのポインターが同じオブジェクトを指していない
+場合、未定義の動作が発生します。」
+[MISRA-C:2004]
+
+このルールは、同じオブジェクトまたは配列を指していないポインターまたは
+配列型の式を比較している場合に違反をレポートします。
+
+関連ルール
+BD-PB-PTRCMP
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは関係演算子の直接のオペランドが次のいずれかである場合にだけ
+違反をレポートします: 変数、パラメーター、'&amp;a'、'a.b'、または 'a-&gt;b' 式。
+ルールはフローをチェックしないため、異なるパスでどのようにポインターに代入
+されるかによって、エラーを誤検出する、またはエラーを検出できない
+場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1( int* p ) {
+    int a1[3];
+    int a2[4];
+    int* p1 = a1;
+    int* p2 = a2;
+    int* p3 = 0;
+
+    if (p1 &lt; p2);   // 違反
+    if (p1 &lt; p3);   // 違反
+    if (p1 &lt; p);    // 違反 - 'p' がどこを指しているかわからない
+}
+
+struct S {
+    int ms1;
+    int ms2;
+};
+
+void fs1() {
+    S s1;
+    S s2;
+    &amp;s1.ms1 &gt; &amp;s2.ms1;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+同じオブジェクトまたは配列を指すポインター同士だけを比較します。
+
+/* 正しいコード例 */
+void f1( ) {
+    int a1[3];
+
+    int* p1 = a1;
+    int* p2 = &amp;a1[2];
+
+    if (p1 &lt; p2);           // OK
+}
+
+struct S {
+    int ms1;
+    int ms2;
+};
+
+void fs1() {
+    S s1;
+    &amp;s1.ms1 &gt; &amp;s1.ms2;      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+
+</PRE>
+</BODY>
+</HTML>

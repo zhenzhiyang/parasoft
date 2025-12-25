@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用字符串字面量作为等号或关系运算符的操作数 [CODSTA-148]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用字符串字面量作为等号或关系运算符的操作数 [CODSTA-148]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个字符串字面量用作等号或关系运算符的
+一个操作数，那么它不是比较字符串的内容，
+而是字符串中的第一个元素的地址。这样的比较
+可能不是我们所期望的事情。
+
+如果等号或关系运算符的一个操作数是一个字符串字面量，
+另一个操作数是一个指针或数组类型，那么规则将报告一个
+违规。
+
+
+例外:
+
+如果一个字符串字面量比较的是一个 null 指针常量，
+将不会报告违规。
+
+#include &lt;stdio.h&gt;
+
+#define CHECK_VALUE(pointer)      \
+    if(pointer != NULL)           \
+      return pointer;             \
+    else                          \
+      return "";
+
+char* foo(char* str) {
+    CHECK_VALUE("string")         // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助识别可能产生无意识结果的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(char* str) {
+    if(str == "str"){          // 违规
+        //...
+    }
+}
+
+void foo2(char arr[]) {
+    if("str" != arr){          // 违规
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include&lt;string.h&gt;
+
+void foo1(char* str) {
+
+    if(strcmp(str, "str") == 0){          // OK - 使用库函数 'strcmp'
+        //...
+    }
+}
+
+void foo2(char arr[]) {    
+    if(strncmp(arr, "str", 4) == 0){      // OK - 使用库函数 'strncmp'
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

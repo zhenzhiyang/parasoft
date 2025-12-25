@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得在新分配的内存上执行指针算术运算 [PB-61]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得在新分配的内存上执行指针算术运算 [PB-61]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果直接在 'malloc', 'calloc', 'realloc' 或 'new'的
+结果上执行指针算术运算，这条规则报告一个违规。例如：
+    malloc(s) + x
+    T *p = new T - 10;
+    return calloc(n, s) - ptr;
+
+当你在新分配的内存上执行指针算术运算，你可能：
+- 内存泄露，因为你没有指向该分配的内存区域
+  开始的指针或者你根本没有任何指针
+- 当你指向到分配内存区域之前会引起非法的内存访问
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+检测可能的内存泄漏和无效的内存访问。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;stddef.h&gt;
+
+ptrdiff_t foo(int x)
+{
+    /* Addition */
+    int *p = x + (int*) malloc(10); /* 违规 */
+
+    /* Subtraction */
+    (int*)malloc(20) - 2; /* 违规 */
+
+    /* 指针差别 */
+    /* 以下的代码也是非法的因为
+     指针没有指向相同的数组*/
+    return (int*) malloc(sizeof(int)) - p; /* 违规 */
+}
+void bar(size_t nmemb, size_t size)
+{
+    void *p = (int*)calloc(nmemb, size) + 1; /* 违规 */
+    (int*)realloc(p, nmemb * size + 1) - 1; /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 没有引起违规则代码示例 */
+
+#include &lt;stdlib.h&gt;
+void bar(int x)
+{
+    int *p = (int*) malloc(10); /* OK */
+    int *q = x + p; /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

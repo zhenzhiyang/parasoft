@@ -1,0 +1,174 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナーが異なるイテレーターを比較しない [BD-CO-ITINVCOMP]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナーが異なるイテレーターを比較しない [BD-CO-ITINVCOMP]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、コンテナーが異なるイテレーターを比較している場合に違反を
+レポートします。
+
+イテレーターに対して以下の演算子を使用している場合、比較とみなされます。
+	operator&gt;
+	operator&lt;
+	operator&gt;=
+	operator&lt;=
+	operator==
+	operator!=
+	operator-
+
+以下の型のコンテナーをチェックします。
+
+  	std::list
+  	std::map
+  	std::multimap
+  	std::set
+  	std::multiset
+  	std::vector
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コンテナーが異なるイテレーターを比較すると、実装定義または未定義の振る舞いが
+発生する可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+void comp_vect()
+{
+    std::vector&lt;int&gt; myvector1;
+    std::vector&lt;int&gt; myvector2;
+
+    for (std::vector&lt;int&gt;::iterator it = myvector1.begin(); it != myvector2.end(); ++it) { // 違反
+        //...
+    }
+}
+
+void comp_iter(std::list&lt;int&gt;&amp; l1, std::list&lt;int&gt;&amp; l2)
+{
+    if (l1.begin() == l2.end()) {    // 違反
+            //...
+    }
+}
+
+void def_iter()
+{
+    std::list&lt;int&gt; mylist1;
+    std::list&lt;int&gt; mylist2;
+
+    comp_iter(mylist1, mylist2);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+void comp_vect()
+{
+    std::vector&lt;int&gt; myvector;
+
+    for (std::vector&lt;int&gt;::iterator it = myvector.begin(); it != myvector.end(); ++it) { // OK
+        //...
+    }
+}
+
+void comp_iter(std::list&lt;int&gt;&amp; l1, std::list&lt;int&gt;&amp; l2)
+{
+    if (l1.begin() == l1.end()) { // OK
+            //...
+        if (l2.begin() == l2.end()) { // OK
+                //...
+        }
+    }
+}
+
+void def_iter()
+{
+    std::list&lt;int&gt; mylist1;
+    std::list&lt;int&gt; mylist2;
+
+    comp_iter(mylist1, mylist2);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+CTR53-CPP. Use valid iterator ranges
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

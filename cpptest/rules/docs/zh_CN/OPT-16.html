@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应内联包含递归、循环或虚函数调用的全局函数 [OPT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应内联包含递归、循环或虚函数调用的全局函数 [OPT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"将大多数内联限制为小的、经常调用的函数。"
+规则不允许内联用于：
+带有循环的全局函数，全局递归函数和具有虚
+函数调用的全局函数。
+参见你: OPT-17, OPT-18
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这有助于调试以及二进制可升级性，最小化潜
+在代码的膨胀，并最大限度地提高程序运行速度。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+inline void sampleFunction( int p ) {  // 违规
+    for (int i = 0; i &lt; 10; i++) {
+        p = p + i;
+    }
+}
+
+inline void otherFunction( ) {       // 违规
+    otherFunction( );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void sampleFunction( int p ) {       // OK 
+    for (int i = 0; i &lt; 10; i++) {
+        p = p + i;
+    }
+}
+
+void otherFunction( ) {              // OK
+    otherFunction( );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 30
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Classes and Functions: Implementation", Item 33
+
+</PRE>
+</BODY>
+</HTML>

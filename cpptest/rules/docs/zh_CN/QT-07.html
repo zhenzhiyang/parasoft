@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要通过调用 QThread::terminate() 来强制线程终止 [QT-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要通过调用 QThread::terminate() 来强制线程终止 [QT-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要通过调用 QThread::terminate() 强制终止线程。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此功能很危险,不鼓励使用。根据操作系统调度策略,线程可以立即终止,也可以不立即终止。
+线程可以在其代码路径中的任何位置终止。修改数据时可以终止线程。线程无法自行清理,解
+开任何保持的互斥锁等。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyQThread : public QThread
+{
+    Q_OBJECT
+
+public:
+    void terminate();
+    void run();
+    MyQThread();
+
+private:
+    Q_DISABLE_COPY(MyQThread)
+};
+
+void MyQThread::terminate()
+{
+    QThread::terminate(); // 违规
+}
+
+void foo(){
+    MyQThread qt;
+    qt.terminate();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 QThread::terminate()。 而是从线程的 run() 函数返回,或抛出
+异常并在 run() 结束时捕获它。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

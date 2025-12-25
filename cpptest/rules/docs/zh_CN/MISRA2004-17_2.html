@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指针减法仅适用于同一数组元素的地址指针 [MISRA2004-17_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指针减法仅适用于同一数组元素的地址指针 [MISRA2004-17_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“仅当两个指针指向（或至少表现为它们指向）同一数组对象时，
+指针的相减才会给出明确的结果。”
+[MISRA-C:2004]
+
+
+此规则检测指针或数组类型的表达式之间的减法没有指向同一数组。
+
+参见: BD-PB-PTRCMP
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查流，这可能导致报告错误肯定或错误否定违例，
+具体取决于在不同路径上分配指针的方式。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则使您可以避免未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1( int* p ) {
+    int a1[3];
+    int a2[4];
+    int* p1 = a1;
+    int* p2 = a2;
+    int* p3 = 0;
+    int ptrdiff;
+
+    ptrdiff = p1 - p2;   // Violation
+    ptrdiff = p1 - p3;   // Violation
+    ptrdiff = p1 - p;    // Violation - it is not known where 'p' points
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过仅减去指向同一对象或数组的指针来修复代码。
+
+/* Examples of correct code */
+void f1( ) {
+    int a1[3];
+
+    int* p1 = a1;
+    int* p2 = &amp;a1[2];
+    int ptrdiff;
+
+    ptrdiff = p1 - p2;   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+</PRE>
+</BODY>
+</HTML>

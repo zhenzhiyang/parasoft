@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new と delete はいつも一緒に提供する [MRM-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new と delete はいつも一緒に提供する [MRM-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「クラス専用のオーバーロード operator new は、これに対応する
+オーバーロード operator delete と必ず対になっていなければ
+ならない。同じことが、配列型式の new[] と delete[] にも当てはまる。」
+
+パラメーターの数が同じで、最初に 1 つを除くパラメーターの型も同一の場合、
+解放関数の宣言と割り当て関数の宣言は対応しています。
+
+new 式でメモリを割り当て、後にオブジェクトの初期化が例外のスローで終了した場合、適切な解放関数が見つかったときは解放関数が呼び出され、生成されたオブジェクトを
+格納していたメモリが解放されます。
+適切な解放関数が存在しない場合は、メモリ リークが発生する可能性が高いでしょう。
+
+関連ルール
+MRM-26、MRM-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』の
+ルール 45 は C++test 標準に合わせて変更されています。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+非配置構文の解放関数の宣言に 2 つのパラメーターがあり、2 番目は std::size_t
+型である場合、この関数は 1 つのパラメーターを持つ非配置構文の割り当て関数に
+対応します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+オーバーロードされた new 演算子が失敗した場合の擬似的なメモリ リークを防ぎます。
+対応する new および delete 演算子が同じ条件を共有するのを確実にします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+class MemoryPool;
+class A {
+public:
+    void * operator new(std::size_t);                 // 違反
+    void * operator new(std::size_t, MemoryPool&amp;);    // 違反
+    void * operator new(std::size_t, float*);         // 違反
+    void operator delete(void*, std::size_t, float*);
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;new&gt;
+class MemoryPool;
+class A {
+public:
+    void * operator new(std::size_t);              // OK
+    void * operator new(std::size_t, MemoryPool&amp;); // OK
+    void * operator new(std::size_t, float*);      // OK
+    void operator delete(void*);
+    void operator delete(void*, MemoryPool&amp;);
+    void operator delete(void*, float*);
+};
+
+class B {
+public:
+    // non-placement allocation function
+    void * operator new(std::size_t);              // OK
+    // non-placement deallocation function
+    void operator delete(void*, std::size_t);
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. ISO/IEC 14882:2003(E) C++ standard
+   Sections 5.3.4, 3.7.3
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 45
+
+  『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+   ハーブ・サッター、アンドレイ・アレキサンドレスク著
+   浜田 真理訳 浜田 光之監修
+   2005年 ピアソン・エデュケーション刊
+   「クラス設計と継承」ルール 45
+
+3. SEI CERT C++ Coding Standard
+   DCL54-CPP. Overload allocation and deallocation functions as a pair in the
+   same scope
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL54-CPP.+Overload+allocation+and+deallocation+functions+as+a+pair+in+the+same+scope">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL54-CPP.+Overload+allocation+and+deallocation+functions+as+a+pair+in+the+same+scope</A>
+
+</PRE>
+</BODY>
+</HTML>

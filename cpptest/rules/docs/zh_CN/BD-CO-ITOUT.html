@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要访问超出范围的迭代器 [BD-CO-ITOUT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要访问超出范围的迭代器 [BD-CO-ITOUT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测迭代器越界使用，当一个
+初始迭代器向后移动；一个末尾迭代
+器向前移动或存取时将报告一个违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个违规示例：
+
+#include &lt;list&gt;
+
+using namespace std;
+
+int* itout_bad(list&lt;int&gt; &amp;list_to_reverse)
+{
+    int* tab = new int [list_to_reverse.size()];
+    unsigned int i = 0;
+
+    list&lt;int&gt;::iterator iter = list_to_reverse.end();
+    while (i &lt; list_to_reverse.size()) {
+        tab[i] = *iter; // VIOLATION
+        iter--;
+        i++;
+    }
+    return tab;
+}
+
+迭代器 "iter" 指向 "list_to_reverse" 
+的末尾，而list的末尾元素只是一个标识
+符并不是一个真实的值
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+应该在存取数值之前向后移动迭代器或
+修改代码使用反向迭代器
+
+#include &lt;list&gt;
+
+using namespace std;
+
+int* itout_fixed(list&lt;int&gt; &amp;list_to_reverse)
+{
+    int* tab = new int [list_to_reverse.size()];
+    unsigned int i = 0;
+
+    list&lt;int&gt;::reverse_iterator iter = list_to_reverse.rbegin();
+    while (i &lt; list_to_reverse.size()) {
+        tab[i] = *iter; // FIXED
+        ++iter;
+        ++i;
+    }
+    return tab;
+}
+
+</PRE>
+</BODY>
+</HTML>

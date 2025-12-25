@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+NULL ポインタを間接参照してはいけない [JSF-174_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+NULL ポインタを間接参照してはいけない [JSF-174_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数がポインタを返し、その後ポインタが間接参照される場合、プログラムは
+ポインタが NULL でないことをまず確認しなければならない。」
+制御文の条件に間接参照されていないポインタが含まれている場合、このポインタは
+チェック済みであると見なされます。このような場合、ルールは制御文が実際に null
+ポインタの間接参照を防ぐために使用されているかどうかをチェックせずに、違反の
+レポートを抑制します。
+
+関連ルール
+MISRA-107_b、BD-PB-NP
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードがより安全になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int* ret_ptr(int* p){
+    return p;
+}
+
+void func(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    /* ここでポインタ 'ptr' をチェックする必要がある */
+    i = *ptr;    /* 違反 - ポインタ 'ptr' は null の可能性がある */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int* ret_ptr(int* p){
+    return p;
+}
+
+int check(int* p){
+    if(p == 0)
+        return 0;
+    if(p &gt; 0)
+        return 1;
+}
+
+void func1(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(ptr){
+    	i = *ptr;    /* OK - ポインタ 'ptr' は 'if' 条件でチェックされている */
+    }
+
+}
+
+void func2(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(!ptr){
+        return;
+    }
+    i = *ptr;       /* OK - ポインタ 'ptr' は 'if' 条件でチェックされている */
+
+}
+
+void func3(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(check(ptr)){
+    	i = *ptr;   /* OK - ポインタ 'ptr' は 'if' 条件でチェックされている */
+    }
+}
+
+void func4(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(ptr == 0){
+        i = *ptr;    /* OK - ポインタ 'ptr' は 'if' 条件でチェックされている
+                        'if' 条件は正しくないが、ルールはこのようなケースを
+                        チェックしない。この問題を検出するには、
+                        バグ探偵ルール BD-PB-NPを使用する */
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines - Rule 107
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 174
+
+3. <A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

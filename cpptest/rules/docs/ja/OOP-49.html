@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポリモーフィックな型で基底クラスから派生クラスへのキャストを行うべきではない [OOP-49]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポリモーフィックな型で基底クラスから派生クラスへのキャストを行うべきではない [OOP-49]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラス型をそのクラスから派生された別のクラス型に変換すると、ダウンキャストが
+発生します。ポリモーフィズムは階層のインターフェイスと実装を強固に分離すること
+を可能にします。明示的なキャストは、この抽象化のレイヤーを無視するため、
+結合性と依存性が高くなります。」
+
+「キャストが適正であることを保証する何らかのメカニズムがないかぎり、
+基底クラスから派生クラスへのキャストは安全ではありません。」
+
+関連ルール
+OOP-28, OOP-29, OOP-35, OOP-50
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不正なキャストを防ぎ、抽象化レイヤーが無視されないようにします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    D const *d = (D*) &amp;b;  // 違反	
+    d-&gt;foo();
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const = 0;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    b.foo();               // OK - 仮想関数が使用されている
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-2-3. Casts from a base class to a derived class should not be performed
+   on polymorphic types
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数の戻り値を互換性のない型の変数に代入してはならない [PB-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数の戻り値を互換性のない型の変数に代入してはならない [PB-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、関数の呼び出しが、互換性のない型の式に代入されている
+場合に違反をレポートします。
+関連ルール
+MISRA-043, PORT-14, MISRA2004-10_1_g, PB-05, PB-06, PB-11
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、以下の型に互換性があるとみなします。
+ - typedefs
+ - 参照
+ - const または volatile 修飾子だけが異なる型
+ - 基底型と派生型
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データの損失を防ぎ、コードの可読性と保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned int ret_unsigned_int();
+int* ret_pointer_int();
+
+void foo1(signed int signed_int, void* pointer_void){
+    unsigned short unsigned_short;
+
+    signed_int = ret_unsigned_int();        // 違反
+    unsigned_short = ret_unsigned_int();    // 違反
+    pointer_void = ret_pointer_int();       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+unsigned int ret_unsigned_int();
+int* ret_pointer_int();
+
+void foo1(signed int signed_int, void* pointer_void){
+    unsigned short unsigned_short;
+
+    signed_int = (signed int)ret_unsigned_int();          // OK
+    unsigned_short = (unsigned short)ret_unsigned_int();  // OK
+    pointer_void = (void*)ret_pointer_int();              // OK
+}
+
+// 違反がレポートされないケース
+
+typedef int UINT;
+
+UINT ret_typedef_int();
+signed int ret_signed_int();
+const int ret_const_int();
+int&amp; ret_reference_int();
+char* ret_pointer_char();
+
+void foo2(){
+    int int_type;
+    const char* const_pointer_char;
+	
+    int_type = ret_typedef_int();            // OK
+    int_type = ret_signed_int();             // OK
+    int_type = ret_const_int();              // OK
+    int_type = ret_reference_int();          // OK
+    const_pointer_char = ret_pointer_char(); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,185 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'for' 循环的第二个子句应格式正确 [MISRAC2012-RULE_14_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'for' 循环的第二个子句应格式正确 [MISRAC2012-RULE_14_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"for 循环应格式正确" [MISRA C:2012 Rule 14.2]
+
+"循环计数器定义为满足以下条件的对象、数组元素或结构体成员：
+1.它具有标量类型；
+2.它的值会在循环实例的每一个迭代里
+  单调变化
+3.它参与退出循环的决策。"
+[MISRA C:2012 Section 8.14]
+
+"循环控制标志定义为单个标识符，该标识符表示在 Second 子句中使用的本质上为布尔类型的对象。"
+[MISRA C:2012 Section 8.14.2]
+
+下列情况下将会报告违规:
+- 'for' 语句的第二个子句不包含循环计数器。
+- 'for' 语句的第二个子句包含一个在 'for'               循环体内修改的对象(除了循环控制符)。
+- 'for' 语句的第二个子句包含一个持久副作用的表达式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设循环计数器是一个对象、一个数组元素
+或在某种条件下使用的结构或联合体成员，并且
+在 'for' 语句的第三子句中进行了修改。
+
+该规则假定在以下情况下对象被修改了：
+- 用于赋值运算符左边的操作数
+- 用于自增或自减运算符的操作数
+- 它传递给函数作为参考 non-const 对象
+  (除了通用参考)
+- 它的地址传递给函数指针 non-const 对象
+  (除了由指针调用的函数)。
+
+"副作用是指可能影响执行状态的
+特定执行点. 下列这些
+程序中的副作用被认为是持续的:
+- 修改一个文件;
+- 修改一个对象;
+- 访问一个 volatile 对象。
+调用函数时, 可能引起副作用。修改文件
+或访问 volatile 对象对于函数的调用来说是
+持续性的。 然而任何被函数调用修改的对象，当函数
+函数返回值时它的生命周期就结束了， 不会影响调用者的执行状态。
+这种类型的副作用对应调用者认为不是持续的。" [MISRA C:2012 Appendix J; Glossary]
+
+对于函数调用，此规则仅检查直接调用的函数是否包含持久性副作用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+" 'for' 语句提供了通用循环工具。使用
+受限制的循环形式使代码更易于查看和分析。"
+[MISRA C:2012 Rule 14.2]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果在'for'语句的条件下使用的数组元素或成员与第三条中修改的对象仅以下一项不同，则该规则可能不会报告违规：
+- 算术或赋值运算符，
+- 布尔、浮点常量或字符串常量，
+- 函数调用
+- sizeof 或条件运算符
+- 转换。
+在这种情况下，规则可能会错误地将此类对象视为循环计数器。
+
+/* In the examples below the rule finds loop counters */
+int fooint1();
+int fooint2();
+
+void foo() {
+    int arr[3];
+    int i;
+
+    for(; arr[1 + 1]; arr[1 - 1]++);         /* should be Violation */
+    for(; arr[fooint1()]; arr[fooint2()]++); /* should be Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int i, j;
+
+    /* The second clause of a 'for' statement contains an object
+     * that is modified inside the loop body: 'j' */
+    for (i = 0; i &lt; j; i++) {                                  /* Violation */
+        j += 2;
+    }
+
+    /* The second clause of a 'for' statement contains
+     * an expression that has a persistent side effect */
+    for(i = 0; i = 10; i++) { }                                /* Violation */
+
+    /* The second clause of a 'for' statement
+     * does not contain a loop counter */
+    for(i = 0; i &lt; 10; ) { }                                   /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef enum {false, true} Bool;
+
+void foo()
+{
+    int i, j;
+    Bool flag = false;
+
+    for(i = 0; i &lt; 10; i++) { }            /* OK */
+
+    for (i = 0; i &lt; 10 &amp;&amp; flag; i++) {     /* OK */
+        flag = true;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.2
+   Section 8: Rules, 8.14: Control statement expressions
+   Appendix J; Glossary
+
+</PRE>
+</BODY>
+</HTML>

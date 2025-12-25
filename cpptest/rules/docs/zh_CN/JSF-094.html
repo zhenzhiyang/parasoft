@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对继承的非虚拟函数进行重定义 [JSF-094]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对继承的非虚拟函数进行重定义 [JSF-094]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"非虚拟函数是静态约束的。从本质上讲，非虚拟函数
+会隐藏起相应的基类型版本。因此，某个特定的衍生类
+对象将表现为一个基类型对象或者一个取决于其访问方
+式的衍生类对象 - 通过基类型指针/引用或者衍生类的
+指针/引用。为了避免出现具有二元性的行为，禁止对非
+虚拟函数进行重定义。"[3]
+
+如果在衍生类里一个成员函数被声明并且该成员函数与
+其在基类的非虚拟成员函数拥有相同名字、cv-限定符
+(const/volatile 函数) 和等效参数声明，则该规则报告违规。
+
+因为基类的成员函数不是虚拟没有覆盖 - 衍生类的函数
+就覆盖了基类的函数。
+
+要检查衍生类的成员函数覆盖了基类的成员函数
+并且 cv-限定符不相同或者参数声明不等效，
+则使用规则 OOP-53。
+
+请参阅: OOP-53
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+等效参数声明如下:
+- 完全相同的
+- 唯一的区别在于使用等效的typedef "types"
+- 唯一的区别在于指针 * 对 数组 []
+- 唯一的区别在于一个是函数，另一个是指向同一函数类型的指针。
+- 唯一的区别在于 const 和/或 volatile 的存在与否
+- 唯一的区别在于它们的默认参数
+
+规则还报告静态函数处的违规:
+  struct Base {
+    static void foo();
+    void bar();
+  };
+  struct Derived : public Base {
+    void foo();         // 违规
+    static void bar();  // 违规
+  };
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能防止对调用函数的错误解释。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    void foo1();
+};
+
+class Derived : public Base{
+public:
+    void foo1();                                 // 违规
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();   // calls Base::foo1()
+    d-&gt;foo1();   // calls Derived::foo1()
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1();
+};
+
+class Derived : public Base{
+public:
+    void foo1();                                 // OK
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();   // calls Derived::foo1()
+    d-&gt;foo1();   // calls Derived::foo1()
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-2-1. Non-virtual public or protected member functions shall not be
+   redefined in derived classes
+
+2. C++ standard (ISO/IEC 14882:2003)
+   Section 10.3 Virtual functions, Section 13.1 Overloadable declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 94
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.2 Derived classes shall not conceal functions that are inherited from their bases
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Inheritance and Object-Oriented Design", Item 37
+
+6. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 36
+
+</PRE>
+</BODY>
+</HTML>

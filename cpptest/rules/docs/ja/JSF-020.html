@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+setjmp マクロおよび longjmp 関数は、用いてはならない [JSF-020]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+setjmp マクロおよび longjmp 関数は、用いてはならない [JSF-020]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準ヘッダー ファイル &lt;setjmp.h&gt; を #include してはならず、&lt;setjmp.h&gt; が
+提供すると指定されている機能を使用してはなりません。」
+[MISRA C:2012 Rule 21.4 with Amendment 3]
+
+「'setjmp' および 'longjmp' は通常の関数呼び出しメカニズムの回避を
+可能にします。これらを使用すると、未定および未指定の動作につながる
+可能性があります。」[MISRA C:2012]
+
+ルールは以下の機能の使用を違反としてレポートします。
+- 'longjmp' 関数
+- 'jmp_buf' 型
+- 'setjmp' マクロ
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、&lt;setjmp.h&gt; ヘッダー ファイルの機能と同じ名前を持つ
+すべての識別子を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+処理系定義および未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;setjmp.h&gt;
+jmp_buf mark;                       // 違反
+
+void f1( void ) {
+    int jmpret;
+    jmpret = setjmp( mark );        // 違反
+
+    longjmp( mark, -1 );            // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+&lt;setjmp.h&gt; ヘッダーの機能を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M17-0-5. The setjmp macro and the longjmp function shall not be used
+
+2.  ISO/IEC 9899:1990 Programming languages -- C
+    7.6 Nonlocal jumps &lt;setjmp.h&gt;
+
+3.  ISO/IEC 9899:1999 Programming languages -- C
+    7.13 Nonlocal jumps &lt;setjmp.h&gt;
+
+4.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.5 Libraries, AV Rule 20
+
+5.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 17, Rule 17-0-5
+
+6.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 21.10.2 The standard header file &lt;csetjmp&gt; shall not be used
+
+7.  MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+    3 Consequential Amendments
+    3.1.2 Consistency of terminology regarding header file inclusion
+
+8.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 21.4
+
+9.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 20, Rule 20.7
+
+10. Origin: Misra Guidelines - Rule 122
+
+11. SEI CERT C Coding Standard
+    MSC22-C. Use the setjmp(), longjmp() facility securely
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC22-C.+Use+the+setjmp%28%29%2C+longjmp%28%29+facility+securely">https://wiki.sei.cmu.edu/confluence/display/c/MSC22-C.+Use+the+setjmp%28%29%2C+longjmp%28%29+facility+securely</A>
+
+12. SEI CERT C++ Coding Standard
+    ERR52-CPP. Do not use setjmp() or longjmp()
+    <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046492">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046492</A>
+
+13. The Power of Ten - Rules for Developing Safety Critical Code.
+    Rule 1
+
+</PRE>
+</BODY>
+</HTML>

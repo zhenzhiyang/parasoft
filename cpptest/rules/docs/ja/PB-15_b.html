@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数の除算の剰余が意図せず破棄されるのを防ぐ [PB-15_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数の除算の剰余が意図せず破棄されるのを防ぐ [PB-15_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+除算 ('/') のオペランドは、算術型または列挙型を持つべきです。
+通常の算術変換は、オペランドに対して実行され、結果の型を決定
+します。どちらかのオペランドが浮動小数点型の場合、結果は浮動
+小数点型です。その他の場合、両方のオペランドに対して汎整数拡張
+が行われ、結果は整数型です。
+
+このルールは、2 つの整数値を除算した結果が、浮動小数点型のほうがふさわしい式
+(浮動小数点型への代入、浮動小数点型のパラメーターとして関数に渡される、浮動小数点型の
+戻り型で関数から返される) で使用されている場合、違反をレポートします。除算で
+明示的なキャストが使用されている場合は、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、データの損失を防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = a/b;     // 違反
+   f = 10 + a/b;       // 違反
+   get_float(a/2);     // 違反
+   return 10/b - 2.0;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo1(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = (double)a/b;   // OK
+   f = 10 + a/(float)b;      // OK
+   get_float(a/2.0F);        // OK
+   return 10.0/b - 2.0;      // OK
+}
+
+/* 違反がレポートされない例 */
+double ret_double(int);
+
+void foo2()
+{
+   int a = 3;
+   int b = 4;
+   int arr[3];
+   double d;
+   
+   d = (double)(a/b);     // OK - 明示的なキャスト
+   d = 10 + (int)(a/b);   // OK - 明示的なキャスト
+   d = ret_double(a/b);   // OK
+   a = arr[a/b];          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 48
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对关联容器使用判定相等数值为 true 的比较函数 [AUTOSAR-A25_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对关联容器使用判定相等数值为 true 的比较函数 [AUTOSAR-A25_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"创建一个使用 less_equal 作为比较方式的 set 集合， 然后在此 set
+中插入 10:
+set&lt;int, less_equal&lt;int&gt; &gt; s;
+s.insert(10); 
+s.insert(10); // 现在尝试再次插入 10:
+
+对于这次插入的调用，set 集合必须要知道是否已经存在 10.为了更加容易
+理解,当 set 做此操作的时候会发生什么,我们称最初插入的 10 为 10A,称
+正试图插入的 10 为10B.此 set 在其内部数据结构中查找用于插入 10B 的
+位置.最终需要检查 10B 是否与 10A 相同.对于关联容器来说,"相同" 的定
+义是等价,所以 set 测试以了解 10B 和 10A 是否是等价的.当执行此测试
+时,它自然会使用 set 的比较函数.在这个例子中,就是指&lt;= 操作符，因为
+我们指定了 less_equal 为 set 的比较函数,并且 less_equal 表示操作
+符。因此 set 检查看看这个表达式是否为真(true):
+
+!(10A&lt;= 10B)&amp;&amp;!(10B&lt;= 10A) // 测试 10A 和 10B 是否等价
+
+由于 10A 和 10B 都是 10,所以很清楚地知道 10A &lt;= 10B 为 true.同样清
+楚的是, 10B &lt;= 10A 也为 true.因此上面的表达式可简化为 !(true)&amp;&amp;!(true)
+再进一步简化为 false &amp;&amp; false 结果即为 false. 也就是说, set 集合判
+定10A 和 10B 不是等价的,因此不是相同的,换句话说,可以将 10B 和 10A 
+一起插入到容器中.从技术上讲,这样的操作会产生不确定的行为,但是几乎普遍
+的结果是 set 最终会得到两个值为 10 的副本，这意味着其不再是一个 set 了."
+参见: STL-17
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"通过使用 less_equal 作为我们的比较类型,我们已经破坏了容器!此外,任何
+对于相等数值判定返回 true 的比较函数都会做同样的事.按照定义相等的值并
+不是等价!"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt; int, less_equal&lt;int&gt; &gt; setInt;  // 违规
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt; int, less&lt;int&gt; &gt; setInt;        // OK
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A25-4-1. Ordering predicates used with associative containers and STL
+   sorting and related algorithms shall adhere to a strict weak ordering
+   relation
+
+2. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 3, item 21
+
+3. SEI CERT C++ Coding Standard
+   CTR57-CPP. Provide a valid ordering predicate
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR57-CPP.+Provide+a+valid+ordering+predicate">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR57-CPP.+Provide+a+valid+ordering+predicate</A>
+
+</PRE>
+</BODY>
+</HTML>

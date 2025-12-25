@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+混合モードの演算子をサポートする場合、演算子を非メンバ関数にする [CODSTA-CPP-20]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+混合モードの演算子をサポートする場合、演算子を非メンバ関数にする [CODSTA-CPP-20]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+混合モードの演算では、コンパイラはコンストラクターを使用して暗黙的な
+変換を行うことができます。この種の暗黙的な型変換は、すべての関数呼び出しの
+すべてのパラメーターで使用できますが、パラメーター リストにリストされている
+パラメーターだけが対象であり、メンバー関数が呼び出されるオブジェクトは
+対象になりません。交換可能な二項演算子をオーバーロードするメンバー演算子
+関数が半分しか動作しないのはこのためです。
+
+混合モードの演算をサポートするには、演算子を非メンバー関数にし、
+コンパイラが暗黙的な型変換をすべての引数に対して実行できるようにします。
+関数がクラスの非パブリック メンバーにアクセスする必要がある場合、関数を
+フレンドとして定義するべきです。
+
+このルールは、クラスに暗黙的な変換に使用できるコンストラクターがあり、
+次の非仮想二項演算子関数を定義している場合に違反をレポートします。
++, -, *, /, %, &gt;, &gt;=, &lt;, &lt;=, ==, !=, ||, &amp;&amp;, |, ^, &amp;
+また、&lt;&lt; 演算子または &gt;&gt; 演算子がメンバー関数として定義されている場合、
+常に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「&gt;&gt; 演算子および &lt;&lt; 演算子をメンバー関数として定義するべきではありません。
+これらの演算子がメンバー関数である場合、関数を呼び出すときに String 
+オブジェクトを左辺に置かなければなりません。
+ そのような決まりは誰にとってもわかりにくいものです。
+f が &gt;&gt; 演算子および &lt;&lt; 演算子である場合、f を非メンバー関数にします。また、
+f がクラス C の非パブリック メンバーにアクセスする必要がある場合、
+f を C のフレンドにします。」 [Effective C++ - Item 19]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混合モードの演算に関して一貫性のある振る舞いを保証します。
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1();
+    C1(int);
+    const C1 operator+(const C1&amp; rhs) const;          // 違反
+    const C1 operator-(const C1&amp; rhs) const{          // 違反
+      return C1((*this).mem - rhs.mem);
+    }
+private:
+    int mem;
+};
+
+void fooadd1() {
+    C1 c1;
+  
+    c1 = c1 + 2;
+    c1 = c1 - 2;
+//  c1 = 2 + c1; // このコードはコンパイルできない
+//  c1 = 2 - c1; // このコードはコンパイルできない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1();
+    C1(int);
+    friend const C1 operator-(const C1&amp; lhs, const C1&amp; rhs); // OK
+private:
+    int mem;
+};
+
+const C1 operator+(const C1&amp; lhs, const C1&amp; rhs);            // OK
+const C1 operator-(const C1&amp; lhs, const C1&amp; rhs){            // OK
+    return C1(lhs.mem - rhs.mem);
+}
+
+void fooadd1() {
+    C1 c1;
+  
+    c1 = c1 + 2;
+    c1 = c1 - 2;
+    c1 = 2 + c1; // このコードはコンパイルできない
+    c1 = 2 - c1; // このコードはコンパイルできない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 16.6.1 Symmetrical operators should only be implemented as non-member functions
+
+3. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Classes and Functions:
+   Design and Declaration", Item 19
+
+</PRE>
+</BODY>
+</HTML>

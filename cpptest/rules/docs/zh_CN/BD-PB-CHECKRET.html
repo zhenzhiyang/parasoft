@@ -1,0 +1,254 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+持续检查非 void 函数的返回值 [BD-PB-CHECKRET]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+持续检查非 void 函数的返回值 [BD-PB-CHECKRET]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测声明返回值函数中的返回值
+
+检测如下形式的返回值：
+- 条件语句中的返回值(if, switch, while 等)
+- 二元运算符表达是 &gt;, &lt;, &gt;=, &lt;=, !=, == 中的返回值
+- 返回的值作为参数传递给验证函数
+
+返回值的含义：
+- 将其作为参数传递给除验证方法之外的方法
+- 解引用指针、访问字段、调用函数等
+
+下列返回值将不会被检测：
+- 检测之前使用
+- 没有检测过
+- 没有使用
+
+此规则仅适用于一个方法的范围，因此传递到另一个
+方法的返回值不被检查。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+如果返回值不做检测，攻击者可能让函数失败或返回
+异常值，这将导致程序不可预知的行为。如：一个程
+序调用一个函数来删除特权，但是不检查返回代码以
+确保特权被成功删除，那么程序可能会继续使用更高
+的权限运行。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“未检查比率阀值”选项用于配置报告违规的阀值。
+检测调用方法的返回值比率，如果低于阀值将报
+告违规。
+默认值为 0.2
+
+“验证函数”选项配置检查返回值的函数列表
+如果函数的返回值作为“验证函数”的参数，那么
+该函数也将被检测
+
+下述选项可以配置函数详情：
+
+* '启用' 选项可以临时的禁用一些函数
+
+* '完整的类型名或命名空间' 选项可以输入
+  函数声明完整的类型名称或命名空间可以
+  使用通配符 '*' 来表示该函数在任意的类
+  型或命名空间中，或者是全局函数
+
+* '函数名称' 即为函数名
+
+* '+ 在子类中定义' 用来表明该函数定义在
+  该类或者是其子类中
+  注意这些函数可以是实例化的也可以是未实例化的
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+检测函数返回值可以帮助避免由于异常状态或
+条件导致的程序崩溃、不可预知的行为
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+int function_with_error_code() {
+  int ret;
+  //...
+  return ret;
+}
+
+void handle_error();
+
+void usual_function_1() {
+    int rv = function_with_error_code();
+    if (rv == -1) {
+        handle_error();
+    }
+}
+
+void usual_function_2() {
+    if (function_with_error_code()) {
+        handle_error();
+    }
+}
+
+void usual_function_3() {
+    int rv = function_with_error_code();
+    if (rv &lt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_4() {
+    if (function_with_error_code() &gt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_5() {
+    int rv;
+    if ((rv = function_with_error_code()) &gt; 0) {
+        handle_error();
+    }
+}
+
+void unusual_function() {
+    function_with_error_code(); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int function_with_error_code() {
+  int ret;
+  //...
+  return ret;
+}
+
+void handle_error();
+
+void usual_function_1() {
+    int rv = function_with_error_code();
+    if (rv == -1) {
+        handle_error();
+    }
+}
+
+void usual_function_2() {
+    if (function_with_error_code()) {
+        handle_error();
+    }
+}
+
+void usual_function_3() {
+    int rv = function_with_error_code();
+    if (rv &lt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_4() {
+    if (function_with_error_code() &gt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_5() {
+    int rv;
+    if ((rv = function_with_error_code()) &gt; 0) {
+        handle_error();
+    }
+}
+
+int unusual_function() {
+    int rv = function_with_error_code();
+    if(rv == -1){
+        handle_error();
+    }
+    return rv;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-252: Unchecked Return Value
+<A HREF="http://cwe.mitre.org/data/definitions/252.html">http://cwe.mitre.org/data/definitions/252.html</A>
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.7
+
+</PRE>
+</BODY>
+</HTML>

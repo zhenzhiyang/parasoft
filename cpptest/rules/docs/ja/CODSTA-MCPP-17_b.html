@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外側のラムダから参照によってローカル オブジェクトをキャプチャしてはならない [CODSTA-MCPP-17_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外側のラムダから参照によってローカル オブジェクトをキャプチャしてはならない [CODSTA-MCPP-17_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトがラムダで参照によってキャプチャされる場合、オブジェクトの
+存続期間はラムダの存続期間とは結び付けられていません。
+ラムダ オブジェクトが参照キャプチャされたオブジェクトのスコープから外れると、
+ラムダ式を実行した場合、参照キャプチャされたオブジェクトにアクセスするため、
+未定義の動作を引き起こします。」[AUTOSAR C++14]
+
+このルールは、内側のラムダが関数スコープで定義された外側のラムダから参照によって
+ローカル変数またはパラメーターをキャプチャしている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ リークにつながるダングリング参照を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+auto f1(int p) {
+    auto out = [p](){
+        int i = p;
+	    auto inn = [&amp;i](){   // 違反
+            return i;
+        };
+	    return inn;
+    };
+    return out();
+}
+
+void f() {
+    auto fp1 = f1(12);
+
+    int j = fp1();               // 未定義の動作
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+auto f1(int p) {
+    auto out = [p](){
+        int i = p;
+	    auto inn = [i](){    // OK
+            return i;
+        };
+	    return inn;
+    };
+    return out();
+}
+
+void f() {
+    auto fp1 = f1(12);
+    int j = fp1();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-4. A lambda expression object shall not outlive any of its reference-
+   captured objects
+
+2. SEI CERT C++ Coding Standard
+   EXP61-CPP. A lambda object must not outlive any of its reference captured
+   objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

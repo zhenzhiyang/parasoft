@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对逻辑表达式进行位运算 [GJB8114-R_1_6_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对逻辑表达式进行位运算 [GJB8114-R_1_6_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则用于检测代码中是否有在布尔值件使用了位操作符，如果有则会报告违规。
+这种情况的出现通常是用错了操作符号，例如把“&amp;&amp;”误写为“&amp;”。
+ 
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Exanple 1:
+/*********************************
+* 禁止位操作符作用于布尔值
+*********************************/
+void static_p(void){
+    unsigned int y=2u;
+    bool flag=false;
+    flag=flag &amp; (y==2u);	//违规
+}
+
+Example 2:
+int main(void) 
+{ 
+    int x = 0, y = 1, z = 2; 
+    if((x == 1) | (y == 2))  //违背1 
+    { 
+        z = 3; 
+} 
+    if((x == 3) &amp; (y == 4))  //违背2 
+    { 
+        z = 5; 
+    } 
+    return (0); 
+} 
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+void static_p(void){
+    unsigned int y=2u;
+    bool flag=false;
+    flag=flag &amp;&amp; (y==2u);	//OK
+}
+
+Example 2:
+int main(void) 
+{ 
+    int x = 0, y = 1, z = 2; 
+    if((x == 1) || (y == 2))  //遵循1 
+    { 
+        z = 3; 
+} 
+    if((x == 3) &amp;&amp; (y == 4))  //遵循2 
+    { 
+        z = 5; 
+    } 
+    return (0); 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+GJB8114 5.6.1.4 准则 R-1-6-4
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for ループの初期化式は、1 つのループ パラメータの値を初期化する以外の処理を行ってはならない [CODSTA-52]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for ループの初期化式は、1 つのループ パラメータの値を初期化する以外の処理を行ってはならない [CODSTA-52]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+for ループの初期化式は、1 つのループ パラメータの値を初期化する以外の処理を
+行ってはなりません。
+このルールは、for ループの初期化式が以下の条件を満たす場合に違反をレポートします。
+- 2 つ以上の変数を宣言している
+- 2 つ以上の代入を使用している
+- for ループ パラメーターの初期化以外の式がある
+
+関連ルール
+CODSTA-49、CODSTA-53、MISRA2004-13_5
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2, var2 = 3; var1 &gt; 0; var1--){}        // 違反
+    
+    for(int i = 0, j = 2; i &lt; 10, j &lt; 20; i++, j++){}  // 違反
+    
+    for(var2 = var1++; var2 &gt; 0; var2--){}             // 違反
+	
+    for(var1 == 0; var1 &lt; 10; var1++){}                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2; var1 &gt; 0; var1--){}               // OK
+    
+    for(int i = 0; i &lt; 10; i++){                    // OK
+        for(int j = 2; j &lt; 20; j++){                // OK
+        	
+        }
+    }
+    
+    var1 = var2;
+    for( ; var1 &gt; 0; var1--){}                      // OK
+    
+    for(var1 = (var2 + 10) * 5; var1 &gt; 0; var1--){} // OK   
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-4. For-init-statement and expression should not perform actions other
+   than loop-counter initialization and modification
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 198
+
+</PRE>
+</BODY>
+</HTML>

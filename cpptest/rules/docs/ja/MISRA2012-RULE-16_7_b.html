@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 式では、実質的なブール型になる値を用いてはならない [MISRA2012-RULE-16_7_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 式では、実質的なブール型になる値を用いてはならない [MISRA2012-RULE-16_7_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+規格は、switch 文の制御式で整数型を使用することを要求します。
+ブール型を実装するために使用される型は整数型であるため、
+switch 文をブール式によって制御することは可能です。
+この場合は if-else 構造の方が適しています。
+
+
+以下の型の変数、パラメーター、式が switch 文の条件として使用されている場合、
+このルールは違反をレポートします。
+  - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+  - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+     'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義された char 型
+    -- short または int 型
+    -- 2 つの列挙定数を含む列挙型
+  - 上記の型への参照
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+実質的なブール型を switch 文の条件で使用することを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Boolean {FALSE, TRUE};
+typedef enum {FALSE_T, TRUE_T} BOOL_T;
+
+typedef int bool_type;
+typedef int BOOL_TYPE;
+
+void fn1()
+{
+    enum Boolean e;
+    BOOL_T et;
+    bool_type bt;
+    BOOL_TYPE BT;
+  
+    switch(e){          // 違反
+        //...
+    }
+    switch(et){         // 違反
+        //...
+    }
+    switch(bt){         // 違反
+        //...
+    }
+    switch(BT){         // 違反
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Boolean {FALSE, TRUE};
+
+void fn1()
+{
+    enum Boolean e;
+  
+    if(e){              // OK
+        //...
+    } else {
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 15, Rule 15.4
+
+2. Misra Guidelines - Rule 63
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 16.7
+
+</PRE>
+</BODY>
+</HTML>

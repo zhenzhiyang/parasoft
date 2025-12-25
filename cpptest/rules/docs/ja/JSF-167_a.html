@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+2 つの整数型の除算の結果を浮動小数点型に代入してはいけない [JSF-167_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+2 つの整数型の除算の結果を浮動小数点型に代入してはいけない [JSF-167_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+除算 ('/') のオペランドは、算術型または列挙型を持つべきです。
+通常の算術変換は、オペランドに対して実行され、結果の型を決定
+します。2 つの整数値の除算の結果は、float 型または double 型に
+渡されますが、整数値です。
+
+2 つの整数値の除算の結果が、浮動小数点型の変数に渡される場合、浮動小数点型の
+パラメーターとして関数に渡される場合、または浮動小数点型の戻り型で関数から
+返される場合、このルールは違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、データの損失を防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = a/b;  // 違反
+   f = a/b;         // 違反
+   get_float(a/2);  // 違反
+   return 10/b;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = (double)a/b;  // OK
+   f = a/(float)b;          // OK
+   get_float(a/2.0F);       // OK
+   return 10.0/b;           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 167
+
+</PRE>
+</BODY>
+</HTML>

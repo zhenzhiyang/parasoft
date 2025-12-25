@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数型の変換によるデータの損失を避ける [BD-PB-INTDL]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数型の変換によるデータの損失を避ける [BD-PB-INTDL]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、整数値をより狭い型にキャストした結果、データの損失が発生する
+場合に違反をレポートします。
+次の場合に違反がレポートされます。
+* 結果の型で値を表現できない、かつ
+* 結果の型の幅が元の型の幅より狭い
+
+関連ルール
+BD-PB-INTVC
+
+デフォルトでは、キャストされる値が -1 の場合、違反はレポートされません。
+「アグレッシブ モード」パラメーターの説明を参照してください。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+通常、整数をより狭い型に変換すると、上位ビットが切り捨てられます。上位ビットに
+データが格納されていた場合、データは失われます。そのため、整数キャストの結果が
+誤っている可能性があり、データが失われているため正しい結果を取り戻すことは
+不可能です。これは、値がループを制御したり、セキュリティ上の決定を行ったり、
+メモリの割り当て、コピー、連結などのオフセットまたはサイズを決定したりするのに
+使用されている場合、セキュリティクリティカルな問題になります。
+SECURITY RELEVANCE
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[アグレッシブ モード] - このオプションがオンの場合、キャストされる値が -1 の
+場合も違反がレポートされます。
+このオプションは、デフォルトではオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの損失を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+short test_cast_(int x)
+{
+    return x; // 違反(123000 は SHRT_MAX(32767) より大きい)
+}
+
+void test_cast()
+{
+    test_cast_(123000);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+整数型の変換の前に値の範囲を検証します。
+
+short repair_cast_(int x)
+{
+    if ( x &gt;= -32768 &amp;&amp; x &lt;= 32767){
+        return x; // 違反ではない
+    }
+    return 0;
+}
+
+void repair_cast()
+{
+    repair_cast_(123000);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-197: Numeric Truncation Error
+<A HREF="https://cwe.mitre.org/data/definitions/197.html">https://cwe.mitre.org/data/definitions/197.html</A>
+
+CWE-681: Incorrect Conversion between Numeric Types
+<A HREF="https://cwe.mitre.org/data/definitions/681.html">https://cwe.mitre.org/data/definitions/681.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+SEI CERT C Coding Standard
+INT08-C. Verify that all integer values are in range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range">https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range</A>
+
+SEI CERT C Coding Standard
+INT31-C. Ensure that integer conversions do not result in lost or misinterpreted data
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+High Integrity C++ Coding Standard
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+AUTOSAR C++14 Coding Guidelines
+Rule A4-7-1 An integer expression shall not lead to data loss
+
+</PRE>
+</BODY>
+</HTML>

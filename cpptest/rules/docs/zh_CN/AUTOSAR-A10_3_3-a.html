@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在 final 类中引入 virtual 函数 [AUTOSAR-A10_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在 final 类中引入 virtual 函数 [AUTOSAR-A10_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“将一个类声明为 final 明确指定该类不能被
+继承。 在类内部声明一个 virtual 函数可以指定
+该函数在不符合的继承的类中可以被重载”。
+[AUTOSAR A10-3-3]
+
+
+“将一个类声明为final可以将其明确记录为叶类，
+因为它不能用作基类。 因此，在此类中引入 virtual 函数
+是多余的，因为该函数永远不能在派生类中被覆盖。”
+[HIC++ v4.0, Rule 9.1.5]
+
+在 final 类中声明 virtual 函数时该规则会检测。
+
+
+例外:
+
+如果在 final 类中声明了 virtual 函数，则规则不会触发
+重载基类中的函数，并声明为 'final'。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可读性并提高代码的一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+  public:
+    virtual void foo();                   // OK
+};
+
+class Derived final : public Base {
+  public:
+    void foo() override;                  // Violation
+    virtual void bar();                   // Violation
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+  public:
+    virtual void foo();                   // OK
+};
+
+class Derived final : public Base {
+  public:
+    void foo() final;                     // OK
+    void bar();                           // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-3-3. Virtual functions shall not be introduced in a final class
+
+2. High Integrity C++ Coding Standard
+   9.1.5. Do not introduce virtual functions in a final class
+
+</PRE>
+</BODY>
+</HTML>

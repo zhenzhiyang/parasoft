@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+有默认值的非静态成员不能在构造函数初始化列表中使用 [HICPP-12_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+有默认值的非静态成员不能在构造函数初始化列表中使用 [HICPP-12_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+非静态成员在构造的时候不能被多次初始化。
+通过初始化列表初始化成员，该成员在基类
+中进行初始化，将导致代码逻辑混乱
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果非静态成员在基类中被初始化，那么不
+能被用于初始化列表
+
+
+例外:
+
+拷贝构造函数、移动构造函数在该规则中不做
+检测，因为如果启用将于 12.4.2规则造成冲
+突：“确保构造函数初始化所有的基类静态、
+非静态成员”[HIC++ v4.0, Rule 12.4.3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高初始化成员代码的洁净度
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class A {
+  public:
+    // initialization list
+    A()
+        : member_1(1), member_2(1) // 违规
+    {}
+
+  private:
+    int32_t member_1;
+    int32_t member_2 = 0; // 违规
+    int32_t member_3 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class A {
+  public:
+    // 初始化列表
+    A()
+        : member_1(1) // OK. member_2 从初始化列表中被移除
+    {}
+
+  private:
+    int32_t member_1;
+    int32_t member_2 = 0; // OK
+    int32_t member_3 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   12.4.3. Do not specify both an NSDMI and a member initializer in a
+   constructor for the same non static member
+
+</PRE>
+</BODY>
+</HTML>

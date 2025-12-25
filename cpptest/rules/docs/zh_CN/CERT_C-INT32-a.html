@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免有符号整数溢出 [CERT_C-INT32-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免有符号整数溢出 [CERT_C-INT32-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+当整数值增加到因太大而不能存储在相关
+联表示中的值时，会导致整数溢出。如整
+数为有符号整数，则会导致未定义行为。
+
+同理，当整数值减小到因太小而无法存储
+在相关联表达中的值时，会导致整数下溢。
+如整数为有符号整数，则会导致未定义行为。
+
+此规则在有符号整数算法操作中整数出现
+上溢或下溢报告违规。
+
+请参阅 BD-PB-INTWRAP
+   
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.1
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+有符号整数溢出会导致未定义行为。
+
+整数溢出有时会引发缓冲区溢出，其可用于
+执行任意代码，也会导致内存损坏。这通常
+超出了程序的隐式安全策略范围。
+
+如果结果值被用于敏感区域，那么非期望的
+整数溢出就会非常危险，例如:
+- 任何指针算术的整数操作数，包括数组索引
+- 一个可变长度数组的声明的赋值表达式
+- 方括号 [] 前的后缀表达式或数组对象的元素
+   的下标指定的方括号 [] 中的表达式
+- 类型为 size_t 或 rsize_t 的函数参数 (例如，
+   内存分配函数的参数)
+- 循环条件
+- 重要的安全代码
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+'溢出时违规' - 启用该参数后，当发生溢出，
+即算术运算的结果大于给定类型的上界值时，
+将报告违规行为。
+该选项默认启用。
+
+'下溢时违规' - 启用该参数后，当发生下溢，
+即算术运算的结果小于给定类型的下界值时，
+将报告违规行为。
+该选项默认启用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则有助于你防止未定义行为。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void example() {
+    signed char c = 127;
+    c += 1; // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在算术运算前使用更广泛的类型或先验证范围:
+
+void repair() {
+    signed char c = 127;
+    if (c &lt; 127) {
+        c += 1; // 未违规
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-190: Integer Overflow or Wraparound
+<A HREF="http://cwe.mitre.org/data/definitions/190.html">http://cwe.mitre.org/data/definitions/190.html</A>
+
+CWE-191: Integer Underflow (Wrap or Wraparound)
+<A HREF="http://cwe.mitre.org/data/definitions/191.html">http://cwe.mitre.org/data/definitions/191.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+SEI CERT C Coding Standard
+INT08-C. Verify that all integer values are in range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range">https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range</A>
+
+SEI CERT C Coding Standard
+INT32-C. Ensure that operations on signed integers do not result in overflow
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow">https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow</A>
+
+High Integrity C++ Coding Standard
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+AUTOSAR C++14 Coding Guidelines
+Rule A4-7-1 An integer expression shall not lead to data loss
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド記憶域期間を持つオブジェクトのアドレスを静的記憶域期間を持つオブジェクトに代入してはならない [CODSTA-231]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド記憶域期間を持つオブジェクトのアドレスを静的記憶域期間を持つオブジェクトに代入してはならない [CODSTA-231]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトの生存期間が終了すると、オブジェクトのアドレスは不定になります。
+不定のアドレスを使用すると、結果は未定義の動作です。」
+[MISRA C:2012]
+
+ルールは、スレッド記憶域期間を持つオブジェクトのアドレスが、静的記憶域
+期間を持つオブジェクトに代入されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「識別子が記憶域クラス指定子 _Thread_local 付きで宣言されたオブジェクトは、
+スレッド記憶域期間を持ちます。その生存期間は、オブジェクトが作成されたスレッドの
+実行期間全体であり、格納された値はスレッド開始時に初期化されます。」 [ISO/IEC 9899:2011]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは制御フローをチェックしません。たとえば、スレッドローカル
+記憶域を持つオブジェクトのアドレスが、まずローカル ポインターに
+代入され、その後で該当ポインターがより範囲の広い別のポインターに
+代入されている場合、ルールは違反をレポートしません。
+
+#include "threads.h"
+
+int* gptr;
+
+void foo() {
+    static thread_local int thlocal;
+    int* lptr;
+    lptr = &amp;thlocal;
+    gptr = lptr;                                   // 違反はレポートされない
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include "threads.h"
+
+int* gptr;
+
+void func(void *id)
+{
+    static thread_local int thlocal;
+    gptr = &amp;thlocal;                               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+オブジェクトのアドレスをより広いスコープを持つ別のオブジェクトに
+代入しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.6
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.10 Rule 18.6
+
+3. ISO/IEC 9899:2011 Programming languages -- C
+   6.2.4 Storage durations of objects
+
+</PRE>
+</BODY>
+</HTML>

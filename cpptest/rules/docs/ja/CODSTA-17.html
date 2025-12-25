@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+NULL 識別子を使用してはならない。代わりに 0 を使用する [CODSTA-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+NULL 識別子を使用してはならない。代わりに 0 を使用する [CODSTA-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ポインターを NULL と比較したり、ポインターに NULL を割り当てたりしてはなりません。
+代わりに 0 を使用します。NULL マクロは、実装定義の C++ null ポインター定数
+であり、0, 0L, and (void*)0 など、さまざまに定義されています。」
+
+このルールは、ポインターとの比較やポインターへの代入だけでなく、すべての NULL
+識別子を違反としてレポートします。NULL は 0 に置き換えるべきです。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+NULL 識別子がマクロ (定数変数) でない場合も、宣言および使用箇所に違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+C++の型チェックは強力であるため、ルールは NULL マクロの可能性があるものの
+代わりに単純な 0 を使用することを推奨します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stddef.h&gt;
+
+void foop(int* p);
+int* ptr = NULL;      // 違反
+
+int* foo(int* par ) {
+    int* ptr1 = NULL; // 違反
+    
+    if(par == NULL){  // 違反
+        return NULL;  // 違反	
+    } else {
+    	foop(NULL);   // 違反
+    	return par;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stddef.h&gt;
+
+void foop(int* p);
+int* ptr = 0;          // OK
+
+int* foo(int* par ) {
+    int* ptr1 = 0;     // OK
+    
+    if(par == 0){      // OK
+        return 0;      // OK	
+    } else {
+    	foop(0);       // OK
+    	return par;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 12 Pointers and References - Rule 42
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 175
+
+</PRE>
+</BODY>
+</HTML>

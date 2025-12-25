@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有成员变量都应该在构造函数中初始化 [INIT-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有成员变量都应该在构造函数中初始化 [INIT-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+'class' 和 'struct' 的构造函数应该初始化所有的成员变量.
+
+规则检查成员变量是否被初始化:
+- 在构造函数初始化列表的
+- 在构造函数体内的
+- 在构造函数调用的函数体内的 (检查三层函数嵌套)
+- 直接在类中的 (C++11).
+
+如果没有构造函数 只会对 'class' 报告违规. 
+您可以启用规则 INIT-15 来检查对于 'struct' 的违规.
+
+参见: INIT-10, INIT-14, INIT-15, MISRA-030
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则假定成员变量可以通过将其非 const 指针
+传递给外部函数来初始化。
+
+静态或具有类(class)或结构(struct)类型的成员变量
+被忽略。 静态变量不应该在构造函数中初始化。
+类/结构变量应该在它们自己的构造函数中初始化。
+
+如果在构造函数中调用了默认拷贝赋值操作符，则这条
+规则假定所有成员变量都初始化。
+
+如果在构造函数中当前类的成员函数被调用，并且类具有
+非可访问体，则这条规则假定所有成员变量都被初始化。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止读取未初始化的变量.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C( );
+private:
+    int mem_a;
+    int mem_b;
+    int mem_c;
+    int mem_d;
+    int mem_e;
+};
+C::C( ) {} //  违规 - mem_a, mem_b, mem_c, mem_d, mem_e - 未初始化
+
+class D {  // 违规 - 无构造函数
+public:
+    int mem_a;
+};
+struct E { // OK - mem_a 类型没有构造函数 - 违规报告在类 D
+    E() {}
+private:
+    D mem_a;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C( );
+    void init();
+    void init2();
+    void getPtr(int *);
+private:
+    int mem_a;  // 在构造函数初始化列表中初始化
+    int mem_b;  // 在构造函数体初始化
+    int mem_c;  // 在构造器调用的函数 'init' 中初始化
+    int mem_d;  // 在'init'调用的函数 'init2' 中初始化 
+    int mem_e;  // 它的非常量指针传入了一个外部函数.
+};
+void C::init() {
+    mem_c = 2;
+    init2();
+}
+void C::init2() {
+    mem_d = 2;
+}
+C::C( ) : mem_a( 0 ) { // OK - 所有成员都已经初始化
+    mem_b = 1;
+    init();
+    getPtr(&amp;mem_e);
+}
+
+class D {  // OK
+public:
+    D() : mem_a(0) {}
+    int mem_a;
+};
+struct E {  // OK
+    E() {}
+private:
+    D mem_a;
+};
+
+struct F { // OK - 不会违规报告在没有构造函数的 'struct'
+    void foo();
+    int mem_a;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-1. Constructors shall explicitly initialize all virtual base classes,
+   all direct non-virtual base classes and all non-static data members
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   12.4.2. Ensure that a constructor initializes explicitly all base classes
+   and non-static data members
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+6. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+</PRE>
+</BODY>
+</HTML>

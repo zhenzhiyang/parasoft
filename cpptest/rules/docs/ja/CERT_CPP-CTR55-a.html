@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 より大きい値の定数をイテレーターに加算またはイテレーターから減算してはならない [CERT_CPP-CTR55-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 より大きい値の定数をイテレーターに加算またはイテレーターから減算してはならない [CERT_CPP-CTR55-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「結果の値がコンテナーの境界をオーバーフローする可能性があるような汎整数型
+式をポインターまたはランダム アクセス イテレーターに加算またはそれらから
+減算してはなりません。」[CERT-CTR55-CPP]
+
+コンテナーに十分な次の要素があるかどうかわからない場合、各インクリメントの間に
+終わりかどうかをチェックする必要があります。
+
+このルールは、1 より大きい値を持つ整数定数、列挙型定数、または定数変数が
+単一のステップでランダム アクセス イテレーターに加算、またはイテレーターから減算
+されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはコードにオーバーフローに対する適切な防御が実装されているか
+どうかをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。加算式でランダム アクセス イテレーターが
+使用され、結果がコンテナーの境界外の値になる場合、動作は未定です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void f1() {
+    std::vector&lt;int&gt; v;
+    for(std::vector&lt;int&gt;::iterator it; it != v.end(); it += 2) {  // 違反
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void f1() {
+    std::vector&lt;int&gt; v;
+    for(std::vector&lt;int&gt;::iterator it; it != v.end(); ++it) {     // OK
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   CTR55-CPP. Do not use an additive operator on an iterator if the result
+   would overflow
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR55-CPP.+Do+not+use+an+additive+operator+on+an+iterator+if+the+result+would+overflow">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR55-CPP.+Do+not+use+an+additive+operator+on+an+iterator+if+the+result+would+overflow</A>
+
+</PRE>
+</BODY>
+</HTML>

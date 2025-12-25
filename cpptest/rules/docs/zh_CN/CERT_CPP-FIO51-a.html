@@ -1,0 +1,209 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+确保资源已释放 [CERT_CPP-FIO51-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+确保资源已释放 [CERT_CPP-FIO51-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则有助于确保分配的资源在所有的路径被释放。这条规则在应用程序中
+资源被泄露的执行路径上报告违规。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+关闭资源失败可能导致资源匮乏，这可能会有安全问题。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"假设资源引用可以通过以下类型的第三方方法存储" 
+参数集允许您确定当对资源的引用可能由第三方函数存储时此规则的严格度。例如, 
+如果有一个第三方函数 SpecialCollection::add()，并将一个资源作为
+参数传递给这个函数，那么它将存储在一个集合中，然后通过遍历集合来关闭它。
+由于数据流分析不知道任意第三方函数的确切行为，因此它以以下任一种方式工作:
+
+   * 当"任何函数" 参数启用(默认方法), 数据流流分析假设，如果资源被传递到函数
+             中，任何第三方函数都可以存储对资源的引用。 如果稍后使用存储的引用关闭资源，
+             这将防止规则报告误报。 然而，如果函数不存储对资源的引用，这也可能导致一些
+             漏报(真正的泄漏不会被报告为违规)。
+    
+   * 当"接受可以拥有资源引用为参数的函数" 参数启用, 数据
+             流分析假设一个函数可以存储对资源的引用，如果它接受一个额外的参数，可以用
+             来存储一个指针或对给定资源的引用。 如果稍后使用存储的引用关闭资源，这将防
+             止规则报告误报。然而，如果函数不存储对资源的引用，这也可能导致一些漏报(
+             真正的泄漏不会被报告为违规)。
+   
+   * 当"具有名称匹配模式的函数" 参数启用, 数据流分析假设，如果资源被传递到方法
+             中，任何匹配regex的第三方方法都可以存储对资源的引用。如果稍后使用存储的引
+             用关闭资源，这将防止规则报告误报。然而，如果函数不存储对资源的引用，这也可能
+             导致一些漏报(真正的泄漏不会被报告为违规)。
+   
+   * 在禁用所有参数的情况下，数据流分析采用一种更激进的方法，它假定第三方方法不会
+             以任何方式影响资源。这种方法可能会导致一些误报，但它不会忽略默认方法可能遗漏
+             的任何真正的泄漏。
+
+"报告未验证的违规" 参数可能导致更多的违规，但也可能导致更多的误报。 在这种模式下，
+流分析将不检查从函数的开始是否可以达到违反路径。在一些复杂的情况下，受限的分析深度
+可能会阻止数据流分析完成违规验证程序。如果发生这种情况，则只能在打开该参数时发现违规。
+
+本规则处理的资源类型可在测试配置部分查看和编辑:
+静态分析 -&gt; 数据流分析高级选项 -&gt; 资源
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+对关闭资源启用严格的政策可以增强应用程序的健壮行，防止出现资源匮乏的情况。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+如下是一个违规示例。
+
+#include &lt;stdio.h&gt;
+
+static void fileAllocation()
+{
+    FILE* p = fopen("file.name", "r");
+}
+
+static void fileReallocation()
+{
+    FILE* p = fdopen(0, "r");
+    p = freopen("file.name", "r", p);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+如下代码不会出发违规:
+
+#include &lt;stdio.h&gt;
+
+static void fileAllocation()
+{
+    FILE* p = fopen("file.name", "r");
+    fclose(p);
+}
+
+static void fileReallocation()
+{
+    FILE* p = fdopen(0, "r");
+    p = freopen("file.name", "r", p);
+    fclose(p);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Weaknesses On the Cusp
+CWE-401: Missing Release of Memory after Effective Lifetime
+<A HREF="https://cwe.mitre.org/data/definitions/401.html">https://cwe.mitre.org/data/definitions/401.html</A>
+
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-772: Missing Release of Resource after Effective Lifetime
+<A HREF="http://cwe.mitre.org/data/definitions/772.html">http://cwe.mitre.org/data/definitions/772.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+SEI CERT C Coding Standard
+CON30-C. Clean up thread-specific storage
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON30-C.+Clean+up+thread-specific+storage">https://wiki.sei.cmu.edu/confluence/display/c/CON30-C.+Clean+up+thread-specific+storage</A>
+
+SEI CERT C Coding Standard
+FIO22-C. Close files before spawning processes
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO22-C.+Close+files+before+spawning+processes">https://wiki.sei.cmu.edu/confluence/display/c/FIO22-C.+Close+files+before+spawning+processes</A>
+
+SEI CERT C Coding Standard
+FIO42-C. Close files when they are no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO42-C.+Close+files+when+they+are+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/c/FIO42-C.+Close+files+when+they+are+no+longer+needed</A>
+
+SEI CERT C Coding Standard
+MEM00-C. Allocate and free memory in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+SEI CERT C Coding Standard
+MEM12-C. Consider using a goto chain when leaving a function on error when using and releasing resources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM12-C.+Consider+using+a+goto+chain+when+leaving+a+function+on+error+when+using+and+releasing+resources">https://wiki.sei.cmu.edu/confluence/display/c/MEM12-C.+Consider+using+a+goto+chain+when+leaving+a+function+on+error+when+using+and+releasing+resources</A>
+
+SEI CERT C Coding Standard
+MEM31-C. Free dynamically allocated memory when no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed</A>
+
+SEI CERT C Coding Standard
+WIN30-C. Properly pair allocation and deallocation functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/WIN30-C.+Properly+pair+allocation+and+deallocation+functions">https://wiki.sei.cmu.edu/confluence/display/c/WIN30-C.+Properly+pair+allocation+and+deallocation+functions</A>
+
+SEI CERT C++ Coding Standard
+ERR57-CPP. Do not leak resources when handling exceptions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR57-CPP.+Do+not+leak+resources+when+handling+exceptions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR57-CPP.+Do+not+leak+resources+when+handling+exceptions</A>
+
+SEI CERT C++ Coding Standard
+FIO51-CPP. Close files when they are no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO51-CPP.+Close+files+when+they+are+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO51-CPP.+Close+files+when+they+are+no+longer+needed</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-0-2 At least the basic guarantee for exception safety shall be provided for all operations. In addition, each function may offer either the strong guarantee or the nothrow guarantee
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-1-4 If a function exits with an exception, then before a throw, the function shall place all objects/resources that the function constructed in valid states or it shall delete them
+
+OWASP API Security Top 10-2019
+API4-Lack of Resources &amp; Rate Limiting
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa4-lack-of-resources-and-rate-limiting.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa4-lack-of-resources-and-rate-limiting.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002000: The application must terminate all network connections associated with a communications session at the end of the session.
+
+</PRE>
+</BODY>
+</HTML>

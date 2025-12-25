@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+结构体或联合体或类的所有成员变量应该被命名 [JSF-156]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+结构体或联合体或类的所有成员变量应该被命名 [JSF-156]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"所有结构体（或类或联合体）的成员变量都应该被命名且仅可通过名字访问。 
+在内存中读写未名空间是易出错的。"
+
+"假如结构体的元素仅可通过名字访问，程序员需要确定位字段是存储在结构体中的。"
+
+如果类/结构体/联合体中声明了未命名的位字段类型成员变量，本规则将报告违规。
+
+参见: MISRA2004-3_5, MISRA2004-6_4
+
+
+例外:
+
+宽度为零的未命名位字段是可以的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防使用了不可访问的数据。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef signed int t;
+
+struct S {
+    unsigned :4;          /* 违规*/
+    const t:5;            /* 违规*/
+    enum E{E1, E2} :5;    /* 违规*/
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef signed int t;
+
+struct S {
+    unsigned       bf1:4;    /* OK */
+    const t        bf2:5;    /* OK */
+    enum E{E1, E2} bf3:5;    /* OK */
+    
+    unsigned :0; /* OK - 例外 */
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin:  Misra Guidelines rule 113
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 156
+
+</PRE>
+</BODY>
+</HTML>

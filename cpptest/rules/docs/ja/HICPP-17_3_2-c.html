@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+rvalue 参照を転送する場合、'std::move' 関数を使用する [HICPP-17_3_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+rvalue 参照を転送する場合、'std::move' 関数を使用する [HICPP-17_3_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::move 関数は、rvalue 参照を無条件で rvalue にキャストします。いっぽう、
+std::forward 関数は、rvalue を使用して引数が初期化された場合にだけ同じように
+動作します。(...)
+rvalue 参照を他の関数に転送する場合、rvalue 参照は常に rvalue に
+結び付けられるため、std::move を使用するべきです。」
+[AUTOSAR A18-9-2]
+
+このルールは、転送参照ではない rvalue 参照パラメーターが 'std::move' 以外の
+関数の引数として渡されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+転送参照は CODSTA-MCPP-13_b ルールでチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの一貫性と明確性を向上させるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(arg);                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::move' 関数を使用して rvalue 参照を渡します。
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(std::move(arg));       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-9-2. Forwarding values to other functions shall be done via:
+   (1) std::move if the value is an rvalue reference,
+   (2) std::forward if the value is forwarding reference.
+
+2. High Integrity C++ Coding Standard
+   17.3.2. Use std::forward to forward universal references
+
+3. Scott Meyers, "Effective Modern C++: 42 Specific ways to improve your use
+   C++11 and C++14", O'Reilly, Copyright 2015,
+   Chapter 5: "Rvalue References, Move Semantics, and Perfect Forwarding",
+   Item 25
+
+</PRE>
+</BODY>
+</HTML>

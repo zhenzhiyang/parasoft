@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应该使用 'PTHREAD_CANCEL_ASYNCHRONOUS'参数来调用函数'pthread_setcanceltype()' [CERT_C-POS47-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应该使用 'PTHREAD_CANCEL_ASYNCHRONOUS'参数来调用函数'pthread_setcanceltype()' [CERT_C-POS47-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+pthread_setcanceltype（）将调用线程的可取消类型设置为第一个参数中给出的值。
+ 新的取消类型可以设置为以下之一：
+PTHREAD_CANCEL_ASYNCHRONOUS - 线程可以随时取消
+PTHREAD_CANCEL_DEFERRED - 取消请求被延迟，直到线程调用作为取消点的函数
+
+此规则检测何时使用PTHREAD_CANCEL_ASYNCHRONOUS值调用pthread_setcanceltype（）函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+帮助避免异步（立即）取消线程，这可能是危险的，对大多数线程
+而言立即取消线程是不安全的，如果线程可以随时取消，则无法安
+全地预留资源。因此，应用程序无法知道线程被取消是这些资源的
+状态是什么。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+volatile int a = 5;
+volatile int b = 10;
+
+pthread_mutex_t global_lock = PTHREAD_MUTEX_INITIALIZER;
+
+void* worker_thread(void* dummy) {
+    int i;
+    int c;
+
+    pthread_setcanceltype(PTHREAD_CANCEL_ASYNCHRONOUS, &amp;i);    // 违规
+    while (1) {
+        pthread_mutex_lock(&amp;global_lock);
+        c = b;
+        b = a;
+        a = c;
+        pthread_mutex_unlock(&amp;global_lock);
+    }
+    return NULL;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不应该使用'PTHREAD_CANCEL_ASYNCHRONOUS'参数来调用函数'pthread_setcanceltype（）'
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS47-C. Do not use threads that can be canceled asynchronously
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS47-C.+Do+not+use+threads+that+can+be+canceled+asynchronously">https://wiki.sei.cmu.edu/confluence/display/c/POS47-C.+Do+not+use+threads+that+can+be+canceled+asynchronously</A>
+
+2. 2008 Linux Foundation, written by Michael Kerrisk
+   Linux Programmer's Manual PTHREAD_SETCANCELSTATE
+   <A HREF="http://man7.org/linux/man-pages/man3/pthread_setcancelstate.3.html">http://man7.org/linux/man-pages/man3/pthread_setcancelstate.3.html</A>
+
+</PRE>
+</BODY>
+</HTML>

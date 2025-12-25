@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Test Executable Using Keil uVision4 and ULINKPro Interface (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="jre" value="java" />
+
+        <SetProperty key="emb_dbg" value="true" />
+
+        <Echo
+            msg="This execution flow template contains sections to be filled with project specific data${EOL}please review it and adjust to suit your environment.${EOL}"
+        />
+
+        <!-- Properties for managing uVision /-->
+        <!-- Value should be uV project build output axf file.
+             Note: original executable will be replaced with C++test created test executable to automate debugger actions /-->
+        <SetProperty key="uv_proj_exe" value="${uvision:project_executable}" uiEditable="true" displayName="uVision project executable location"/>
+
+        <!-- Value should be the "uV2" project file.
+             Note: original project will be used to call debugger with test executable /-->
+        <SetProperty key="uv_proj" value="${uvision:project_file}" uiEditable="true" displayName="uVision project file"/>
+
+        <!-- Value should be the uVision IDE executable
+             Note: Uv4.exe will be used to deploy and run the test executable /-->
+        <SetProperty key="uv_exe" value="${uvision:ide_executable}" uiEditable="true" displayName="uVision IDE executable file"/>
+
+        <!--  Value should be the path to directory where uV2 project file is located.
+             Note: this location will be used as a default place for storing C++test generated debugger script files/-->
+        <SetProperty key="uv_proj_dir" value="${uvision:project_directory}" uiEditable="true" displayName="uVision project directory" />
+
+        <!--  Value should be the name of the uVision project target that is designed to be used with C++test
+             Note: this target will be used when running uVision for testing/-->
+        <SetProperty key="uv_target" value="${uvision:project_target}" uiEditable="true" displayName="uVision project's target" />
+
+        <!--  Value should be the path to the uVision debugger script that will handle the necesary initialization/-->
+        <SetProperty key="uv_dbg_init_script" value="" uiEditable="true" displayName="uVision debugger initialization script" />
+
+        <!--  Value should be the name of the symbol that is called at the end of the test executable execution
+             Note: When the debugger reaches this symbol tests execution is assumed to be done /-->
+        <SetProperty key="test_exec_exit" value="_sys_exit" uiEditable="true" displayName="Executable exit point (function name or address)" />
+
+        <!-- C++test testing products replaces the original uv project executable /-->
+        <SetProperty key="uv_test_exe" value="${cpptestproperty:uv_proj_exe}" search="\\" replace="\\\\" />
+        <SetProperty key="raw_log_file" value="${cpptest:testware_loc}\cpptest_results.raw" search="\\" replace="\\\\" />
+        <SetProperty key="init_script" value="${cpptestproperty:uv_dbg_init_script}" search="\\" replace="\\\\" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+        
+        <AppendIncludedTestCases />
+        
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" additionalFlags="-DCPPTEST_USE_ITM_COMMUNICATION=1" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptestproperty:uv_proj_exe}"/>
+
+        <GenExtToolsPsrc/>
+
+        <CustomStep
+            id="db_scr_gen" 
+            label="Preparing Debugger Script..."
+            commandLine="&quot;${cpptest:cfg_dir}/../bin/tja&quot; &quot;TEST_EXECUTABLE=${cpptestproperty:uv_test_exe}&quot; &quot;RESULTS_LOG=${cpptestproperty:raw_log_file}&quot; &quot;TEST_EXEC_EXIT=${cpptestproperty:test_exec_exit}&quot; &quot;INITIALIZATION_SCRIPT=${cpptestproperty:init_script}&quot; &quot;DEBUG=${cpptest:run_in_debugger}&quot; &quot;${cpptest:cfg_dir}/templates/for_recipes/uvision_ulinkPro_itm.tja&quot; &quot;--psrc=${cpptest:testware_loc}/tja.psrc&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptestproperty:uv_proj_dir}/cpptest.ini"
+            result="${cpptestproperty:uv_proj_dir}/cpptest.ini"
+        />
+
+        <CustomStep
+            id="start_scr_gen" 
+            label="Preparing Starter Script..."
+            commandLine="&quot;${cpptest:cfg_dir}/../bin/tja&quot; &quot;UV3_EXE=${cpptestproperty:uv_exe}&quot; &quot;UV3_PROJECT=${cpptestproperty:uv_proj}&quot; &quot;UV3_TARGET=${cpptestproperty:uv_target}&quot; &quot;${cpptest:cfg_dir}/templates/for_recipes/uvision_starter.tja&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptestproperty:uv_proj_dir}/starter.bat"
+            result="${cpptestproperty:uv_proj_dir}/starter.bat"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="uv_run"
+            label="Running tests..."
+            commandLine="cmd /c &quot;${cpptestproperty:uv_proj_dir}/starter.bat&quot;"
+            workingDir="${cpptestproperty:uv_proj_dir}"
+            result=""
+            dependencyFiles=""
+            runInDebugger="${cpptest:run_in_debugger}"
+        />
+
+        <CustomStep
+            id="res_col"
+            label="Collecting results - start ..."
+            commandLine="&quot;${cpptest:cfg_dir}/../runtime/listeners/rs232_listener/listener.exe&quot; -v -rm -fi &quot;${cpptest:testware_loc}/cpptest_results.raw&quot; -cn &quot;1b@${cpptest:testware_loc}/cpptest_results.tlog&quot; -cn &quot;2b@${cpptest:testware_loc}/cpptest_results.clog&quot; -sf &quot;${cpptest:testware_loc}/sync&quot;"
+            workingDir="${cpptest:testware_loc}"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+      
+    </RunnableExecution>
+
+    <FinalizeExecution timeout="10000">
+        <ClearTempCoverageData />
+        <TerminateProcessStep jobId="res_col" />
+    </FinalizeExecution>
+    
+</FlowRecipeTemplate>

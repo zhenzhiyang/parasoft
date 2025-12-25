@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run application executable</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="app_binary" value="${cpptest:testware_loc}/${project_name}.exe" uiEditable="true" displayName="Test application binary" />
+        <SetProperty key="app_cmd_line" value="&quot;${cpptest:testware_loc}/${project_name}.exe&quot;" uiEditable="true" displayName="Application command line" />
+        <SetProperty key="tlog" value="${cpptest:testware_loc}/cpptest_results.tlog" uiEditable="true" displayName="Test results" />
+        <SetProperty key="clog" value="${cpptest:testware_loc}/cpptest_results.clog" uiEditable="true" displayName="Coverage results" />
+        
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_apprunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_apprunner.cpp"
+            testLogFile="${cpptestproperty:tlog}"
+            covLogFile="${cpptestproperty:clog}"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" autoBuildDefault="false" />
+
+        <LinkStep result="${cpptestproperty:app_binary}"/>
+
+        <RemoveFileStep
+            file="${cpptestproperty:tlog}"
+        />
+        
+        <RemoveFileStep
+            file="${cpptestproperty:clog}"
+        />
+
+        <CustomStep
+            id="app_run"
+            label="Running application..."
+            commandLine="${cpptestproperty:app_cmd_line}"
+            workingDir="${cpptest:test_exec_work_dir}"
+            result="${cpptestproperty:tlog}"
+            passWindowsCmdlineDirectly="true"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptestproperty:tlog}"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptestproperty:clog}"
+        />
+    </RunnableExecution>
+    
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

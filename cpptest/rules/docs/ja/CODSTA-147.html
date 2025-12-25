@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関係演算子 &lt;、&gt;、&gt;=、&lt;= を使用してポインターと NULL を比較してはならない [CODSTA-147]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関係演算子 &lt;、&gt;、&gt;=、&lt;= を使用してポインターと NULL を比較してはならない [CODSTA-147]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「同じ集成体または共用体を指していない (また単に同じ配列オブジェクト
+を超えていない) ポインターを関係演算子を使用して比較した場合、
+動作は未定義です」[ISO/IEC 9899:1999]
+
+関係演算子 (&lt;、&lt;=、&gt;、&gt;=) を使用してポインターと null ポインターを比較した場合、
+C 言語では振る舞いは未定義であり、C++ 言語では誤った振る舞いにつながる
+可能性があります。ポインターの値は、負の値ではないアドレスまたはポインターが
+オブジェクトを指していないことを表す null ポインター定数です。null ポインター定数は
+ゼロに評価される汎整数型定数式またはそのような値の void* 型へのキャストです。
+ポインター値が null ポインター定数かどうかをチェックする場合は、
+等価演算子 (==、!=) を使用するべきです。
+
+このルールは、関係演算子の片方のオペランドが型へのポインターであり、
+もう片方のオペランドとして定数値 0 が直接またはキャストの後に使用されて
+いる場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、未定義の振る舞いや誤った振る舞いを防ぐことができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo() {
+    int* ptr;
+    
+    if(ptr &gt; 0){         // 違反
+        //...
+    }
+    
+    if(ptr &lt; (int*)0){   // 違反
+        //...
+    }
+    
+    if(NULL &gt;= ptr){     // 違反
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo() {
+    int* ptr;
+    
+    if(ptr != 0){         // OK
+        //...
+    }
+    
+    if(ptr == (void*)0){  // OK
+        //...
+    }
+    
+    if(NULL == ptr){      // OK
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.8 Relational operators
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.8 Relational operators
+
+</PRE>
+</BODY>
+</HTML>

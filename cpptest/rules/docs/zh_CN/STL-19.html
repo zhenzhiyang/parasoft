@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 distance 和 advance 将容器的 const_iterators 转换为 iterators [STL-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 distance 和 advance 将容器的 const_iterators 转换为 iterators [STL-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"强制转换 const iterators 为 iterators 是不明智的，甚至对于 vector
+和 string， 因为它的可移植性值得怀疑。使用 distance() 和
+advance() 来转换一个容器的 const_iterators 为 iterators。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码的可移植性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// Compiles with vc++ 6.0
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void foo( ) {
+    typedef vector&lt;int&gt; IntVector;
+    typedef vector&lt;int&gt;::iterator Iter;
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+
+    ConstIter citer;
+
+    Iter iter = const_cast&lt;Iter&gt;( citer );   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void goo( ) {
+    typedef vector&lt;int&gt; IntVector;
+    typedef vector&lt;int&gt;::iterator Iter;
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+
+    IntVector v;
+    ConstIter citer;
+
+    Iter iter( v.begin( ) );
+    advance( iter, distance&lt;ConstIter&gt;( iter, citer ) ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 4, item 27
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

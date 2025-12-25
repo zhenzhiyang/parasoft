@@ -1,0 +1,187 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想基底クラスのコンストラクターで、非仮想基底クラスの初期化されていない非静的メンバー変数を使用してはならない [INIT-13_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想基底クラスのコンストラクターで、非仮想基底クラスの初期化されていない非静的メンバー変数を使用してはならない [INIT-13_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コンストラクターの初期化リストで、仮想基底クラスのコンストラクターに非仮想基底クラスの
+非静的データメンバーを渡してはいけません。なぜなら、その時点でメンバー変数はまだ初期化
+されていないからです。
+
+C++ 言語規格は初期化の順序を次のように規定しています。
+  1. 仮想基底クラスの初期化
+  2. 直接的な基底クラスの初期化
+  3. 非静的データ メンバーの初期化
+  4. コンストラクター本体の実行
+
+
+このルールは、仮想基底クラスのコンストラクター (上記のステップ 1 で実行される)
+のコンストラクター初期化リストで非仮想基底クラス (上記のステップ 2 で実行される) の
+メンバー変数を使用している場合に違反をレポートします。変数の値またはアドレスが使用
+されたときに違反がレポートされます。
+
+関連ルール
+INIT-13、INIT-13_a、INIT-13_c
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールは、メンバー変数が仮想基底クラスおよび非仮想基底クラスの両方から
+   継承されている場合、チェックを行いません (そのような変数に対して違反はレポート
+   されません)。そのようなケースは、INIT-13_c ルールでチェックされます。
+   例:
+    struct A {
+      int a;
+      A ( int );
+    };
+    struct B : public virtual A {
+      B ( );
+    };
+    struct C : public A {
+      C ( );
+    };
+    struct D : public B, public C { // "A" は仮想基底であると同時に非仮想基底である
+      D () :
+        A ( C::a ) // "a" メンバーに対して違反はレポートされない
+      {
+      }
+    };
+
+2. 特定のコンパイラ オプションが指定されている場合、または一部のコンパイラでは、
+   クラスのスコープで初期化される const メンバーに対しては違反がレポート
+   されない場合があります。
+   例:
+    struct B {
+      const int x = 1;
+    };
+    struct V {
+      V ( int );
+    };
+    struct S : public virtual V, public B {
+      S () :
+        V ( x )    //違反はレポートされない
+      {
+      }
+    };
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+初期化されていない値が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct VirtualBase {
+    VirtualBase ( int );
+    VirtualBase ( int* );
+};
+struct NonvirtualBase {
+    int m;
+};
+struct Derived : public virtual VirtualBase, public NonvirtualBase {
+    Derived ( char );
+    Derived ( short );
+    Derived ( int );
+};
+Derived::Derived (char) :
+    VirtualBase ( this-&gt;m )    // 違反
+{
+}
+Derived::Derived ( short ) :
+    VirtualBase ( m )          // 違反
+{
+}
+Derived::Derived ( int ) :
+    VirtualBase ( &amp;m )         // 違反
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct VirtualBase {
+    VirtualBase ( int );
+    int y;
+};
+struct NonvirtualBase {
+    int m;
+};
+struct Derived : public virtual VirtualBase, public NonvirtualBase {
+    Derived ( char );
+    Derived ( NonvirtualBase *d );
+    Derived ( short );
+};
+Derived::Derived ( char ) :
+    VirtualBase ( sizeof m )   // OK - "sizeof" のオペランド
+{
+}
+Derived::Derived ( NonvirtualBase *d ) :
+    VirtualBase ( d-&gt;m )       // OK - 指定されていないオブジェクトのメンバー
+{
+}
+Derived::Derived ( short ) :
+    VirtualBase ( y )          // OK - 非仮想基底クラスのメンバーではない
+{
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2003 Programming languages -- C++
+   12.6.2 Initializing bases and members, point 5
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+</PRE>
+</BODY>
+</HTML>

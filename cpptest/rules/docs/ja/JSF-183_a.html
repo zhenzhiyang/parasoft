@@ -1,0 +1,84 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインターの static_cast を使用しない [JSF-183_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインターの static_cast を使用しない [JSF-183_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「動的オブジェクトへのポインタに対し、static_cast を使用しないこと：
+dynamic_cast、リファクタリング、再設計など、安全な方法は他にある。」
+「static_cast をより強力な dynamic_cast に置き換えることを検討しよう。
+そうすれば、static_cast がいつ安全でいつ危険か覚えておく必要がなくなる」
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの安全性と信頼性を向上させます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class B {};
+class D : public B {};
+
+void foo( B* pb, D* pd ) {
+    B* pb2 = static_cast&lt;B*&gt;( pd );     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class B {};
+class D : public B {};
+
+void foo( B* pb, D* pd ) {
+    B* pb2 = dynamic_cast&lt;B*&gt;( pd );     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 93
+
+ 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+  ハーブ・サッター、アンドレイ・アレキサンドレスク著
+  浜田 真理訳 浜田 光之監修
+  2005年 ピアソン・エデュケーション刊
+「型安全」ルール 93
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 183
+
+</PRE>
+</BODY>
+</HTML>

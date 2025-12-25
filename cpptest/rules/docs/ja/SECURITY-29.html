@@ -1,0 +1,70 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非推奨の C ルーティン ulimit() を使用しない [SECURITY-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非推奨の C ルーティン ulimit() を使用しない [SECURITY-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+ulimit() C ルーティンは非推奨です。
+代わりに getrlimit()、setrlimit()、sysconf() を使用します。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+安全でない、非推奨の C ルーティンが使われるのを防ぎます。 
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;ulimit.h&gt;
+
+void foo(int cmd, long newlimit)
+{
+    ulimit(cmd, newlimit);  // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;sys/types.h&gt;
+#include &lt;sys/resource.h&gt;
+#include &lt;unistd.h&gt;
+
+void foo(int who, struct rlimit *rlim)
+{
+    getrlimit(who, rlim);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

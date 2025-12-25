@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std アルゴリズムに空のコンテナー イテレーターを宛先として渡さない [BD-CO-EMPCON]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std アルゴリズムに空のコンテナー イテレーターを宛先として渡さない [BD-CO-EMPCON]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、以下の &lt;algorithm&gt; ヘッダーのいずれかの関数の宛先/出力
+空のコンテナーとして空のコンテナーへのイテレーターが渡されている場合、
+違反をレポートします。
+    std::copy
+    std::copy_backward
+    std::copy_if
+    std::copy_n
+    std::fill_n
+    std::generate_n
+    std::merge
+    std::move
+    std::move_backward
+    std::partition_copy
+    std::remove_copy
+    std::remove_copy_if
+    std::replace_copy
+    std::replace_copy_if
+    std::reverse_copy
+    std::rotate_copy
+    std::set_difference
+    std::set_intersection
+    std::set_symmetric_difference
+    std::set_union
+    std::transform
+    std::unique_copy
+
+ルールは以下のコンテナー型をチェックします。
+    std::deque
+    std::forward_list
+    std::list
+    std::multiset
+    std::unordered_set
+    std::unordered_multiset
+    std::set
+    std::vector
+   
+このルールは、デフォルトのコンストラクターによってコンテナーが作成されるか、
+0 に等しいパラメーターを使用して clear() または resize() を呼び出したことにより、
+コンテナーのサイズが 0 に縮小された場合、コンテナーは空であるとみなします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「データを格納するのに十分な大きさがないコンテナーにデータをコピーすると、
+バッファー オーバーフローが発生します。このようなエラーを防ぐには、宛先
+コンテナーの大きさに基づいてコピーされるデータを制限するか、より望ましい方法
+としては、宛先コンテナーが、コピーされるデータを格納するのに十分な大きさを
+持っていることを保証します。」
+[SEI CERT C++ Coding Standard, CTR52-CPP]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+恣意的なコードが実行されたり、機密データが公開されるなど、バッファー オーバー
+フローに起因するセキュリティ上の脅威を防ぐのに役立ちます。
+「セキュリティとの関連」を参照してください。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+デフォルトのコンストラクターを使用して std::forward_list オブジェクトが作成された
+場合、ルールは違反を誤検出する可能性があります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int&gt; &amp;src) {
+    std::vector&lt;int&gt; dest;
+    std::copy(src.begin(), src.end(), dest.begin()); // 違反
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+コピーされた要素を格納できるよう、宛先の vector を初期化する必要があります。
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int&gt; &amp;src) {
+    // Initialize dest with src.size() default-inserted elements
+    std::vector&lt;int&gt; dest(src.size());
+    std::copy(src.begin(), src.end(), dest.begin()); // 違反ではない
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+CTR52-CPP. Guarantee that library functions do not overflow
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR52-CPP.+Guarantee+that+library+functions+do+not+overflow">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR52-CPP.+Guarantee+that+library+functions+do+not+overflow</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

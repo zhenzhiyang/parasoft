@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在 "if", "for", "while", 和 "do while" 语句中声明变量 [OPT-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在 "if", "for", "while", 和 "do while" 语句中声明变量 [OPT-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要在 "if", "for", "while", 和 "do while" 中声明变量.
+因为这样的声明会由于隐藏了在全局范围中声明的相同命名的变量
+而导致混乱。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止代码编写的不明确.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int bar( int&amp; x );
+int lookup( int&amp; x );
+
+void foo( int x ){
+    if (x == 0) {
+        int y;         // 违规
+        y = bar(x);
+    }
+    for (x = 0; x &lt; 2;x++) {
+        int y;         // 违规
+        y = lookup(x);
+        bar(y);
+    }
+    while (x &lt; 0) {
+        int y;         // 违规
+        y = bar(x);
+    }
+    do {
+        int y;         // 违规
+        y = bar(x);
+    } while (x &lt; 0);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int bar( int&amp; x );
+int lookup( int&amp; x );
+
+void foo( int x ){
+    int y;            // OK
+    if (x == 0) {
+        y = bar(x);
+    }
+    for (x = 0; x &lt; 2;x++) {
+        y = lookup(x);
+        bar(y);
+    }
+    while (x &lt; 0) {
+        y = bar(x);
+    }
+    do {
+        y = bar(x);
+    } while (x &lt; 0);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

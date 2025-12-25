@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+識別子は同一の翻訳単位において内部リンケージと外部リンケージを同時に持ってはならない [MISRA-024]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+識別子は同一の翻訳単位において内部リンケージと外部リンケージを同時に持ってはならない [MISRA-024]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「記憶域クラス指定子 'extern' を付けて宣言された識別子のスコープ内で、
+同じ識別子の先行する宣言が参照可能な場合、前の宣言で内部リンケージまたは
+外部リンケージが指定されていると、後の宣言での識別子のリンケージは
+前の宣言のものと同じになります。参照可能な先行する宣言がない場合、
+または前の宣言でリンケージが指定されていない場合、識別子は外部
+リンケージを持ちます。」[ISO/IEC 9899:1999]
+
+「翻訳単位内で同じ識別子に内部リンケージと外部リンケージの両方が指定
+されている場合、振る舞いは未定義です。」[ISO/IEC 9899:1999]
+
+このルールは以下の場合に違反をレポートします。
+- 関数またはオブジェクトが明示的に 'extern' 指定子付きで宣言されているが、
+  同じ翻訳単位内に内部リンケージを持つ別の宣言がある。
+- 関数またはオブジェクトが無名の名前空間で明示的に 'extern' 指定子付きで
+  宣言されている。
+- 関数またはオブジェクトが明示的に 'static' 指定子付きで宣言されているが、
+  同じ翻訳単位内に外部リンケージを持つ別の宣言がある。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「内部リンケージを持つ名前と外部リンケージを持つ名前の両方があると、
+どちらのオブジェクトを指しているのかが明らかでないため、混乱を招く
+おそれがあります。」[JSF]
+
+このルールは、コードの可読性を改善し、混乱や未定義の振る舞いを防ぐのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int x1;
+static int x2;
+static void f1();
+static void f2(){}
+
+extern int x1;         // 違反
+extern void f1(){}     // 違反
+
+void foo( ) {
+    extern int x2;     // 違反
+    extern void f2();  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+static int x1;
+extern int x2;
+static void f1();
+
+extern int x3;         // OK
+static void f1(){}     // OK
+
+void foo( ) {
+    extern int x2;     // OK
+    extern void f2();  // OK
+}
+
+void f2(){}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.2 Linkages of identifiers
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 138
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.2 Internal linkage should be specified appropriately
+
+4. Origin:  Misra Guidelines - Rule 24
+
+5. SEI CERT C Coding Standard
+   DCL36-C. Do not declare an identifier with conflicting linkage
+   classifications
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL36-C.+Do+not+declare+an+identifier+with+conflicting+linkage+classifications">https://wiki.sei.cmu.edu/confluence/display/c/DCL36-C.+Do+not+declare+an+identifier+with+conflicting+linkage+classifications</A>
+
+</PRE>
+</BODY>
+</HTML>

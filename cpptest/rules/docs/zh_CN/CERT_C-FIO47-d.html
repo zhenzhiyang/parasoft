@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在调用字符串格式化函数时，格式字符串中的'%u'格式说明符及其对应的参数之间不应存在不匹配 [CERT_C-FIO47-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在调用字符串格式化函数时，格式字符串中的'%u'格式说明符及其对应的参数之间不应存在不匹配 [CERT_C-FIO47-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+编译器不会检查变量函数的变量参数的类型。
+因此，程序员负责确保它们在默认参数提升后与相应的参数兼容。” [DCL11-C.]
+
+此规则标识字符串参数中包含的格式说明符指定的类型与传递给字符串格式化函数调用的相应参数的类型之间的不匹配。
+
+该规则检测“printf”函数在何处调用:
+a)与字符串参数中的“%u”、“%lu”、“%Iu”或“%I32u”格式说明符对应的函数参数不是:
+-无符号字符、无符号短整型、无符号整型或无符号长整型的参数/变量/表达式
+- typedefs到上述类型
+- int或long类型的常量，范围在0到4294967295之间
+
+b)与字符串参数中的“%hu”格式说明符对应的函数参数不是:
+-无符号字符或无符号短整型的参数/变量/表达式
+- typedefs到上述类型
+- 0至65535范围内的常数
+
+c)与字符串参数中的“%hhu”格式说明符对应的函数参数不是:
+-无符号char类型的参数/变量/表达式
+-将类型定义为无符号char类型
+-常数，范围为0至255
+
+d)与字符串参数中的“%llu”格式说明符对应的函数参数不是:
+-无符号长整型的参数/变量/表达式
+-将类型定义为上述类型
+- 长整型常数
+
+规则检测“scanf”函数在何处调用:
+a)与字符串参数中的“%u”、“%lu”、“%Iu”或“%I32u”格式说明符对应的函数参数不是:
+-指向无符号char、无符号short、无符号int或无符号long类型的指针
+
+b)与字符串参数中的“%hu”格式说明符对应的函数参数不是:
+-指向无符号char或无符号short类型的指针
+
+c)与字符串参数中的“%hhu”格式说明符对应的函数参数不是:
+-指向无符号char类型的指针
+
+d)与字符串参数中的“%llu”格式说明符对应的函数参数不是:
+-指向无符号长整型的指针
+
+此规则检查满足以下条件的字符串格式化函数:
+-它们的名称包括“printf”或“scanf”，例如printf()、fprintf()、scanf()、fscanf()(不区分大小写)
+-它们是参数可变函数，前面省略字符串类型的参数
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查字符串类型参数中的格式说明符数量和可选函数参数的数量是否相等(请参阅PB-50规则来比较这些数字)。
+
+此规则仅检测不匹配的“%u”、“%lu”、“%Iu”、“%I32u”、“%hu”、“%hhu”和“%llu”格式说明符
+(请参阅以下规则检查其他格式说明符类型:PB-45、PB-46、PB-47、PB-49)。
+
+这个规则假设字符串参数中的以下值是格式说明符:
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n, %[
+其他值不受支持，在确定函数调用的相应参数时将被忽略。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止异常程序终止或意外信息披露。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    int i;
+    unsigned short us;
+    float f;
+    long long ll;
+
+    scanf("Value unsigned int: %u", &amp;i);             // 违规
+    printf("Value unsigned int: %u", i);             // 违规
+    scanf("Value unsigned short: %hu", &amp;f);          // 违规
+    printf("Value unsigned short: %hu", f);          // 违规
+    scanf("Value unsigned char: %hhu", &amp;us);         // 违规
+    printf("Value unsigned char: %hhu", us);         // 违规
+    scanf("Value unsigned long long: %llu", &amp;ll);    // 违规
+    printf("Value unsigned long long: %llu", 100);   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过更改格式说明符或参数类型来修复代码。
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int ui;
+    unsigned short us;
+    unsigned char uc;
+    unsigned long long ull;
+
+    scanf("Value unsigned int: %u", &amp;ui);             // OK
+    printf("Value unsigned int: %u", ui);             // OK
+    scanf("Value unsigned short: %hu", &amp;us);          // OK
+    printf("Value unsigned short: %hu", us);          // OK
+    scanf("Value unsigned char: %hhu", &amp;uc);          // OK
+    printf("Value unsigned char: %hhu", uc);          // OK
+    scanf("Value unsigned long long: %llu", &amp;ull);    // OK
+    printf("Value unsigned long long: %llu", 100ull); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,215 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+#ifdef および #ifndef プリプロセッサ ディレクティブと defined() 演算子を除いて、プリプロセッサ ディレクティブ内のすべてのマクロ識別子は、使用する前に定義される必要がある [PREPROC-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+#ifdef および #ifndef プリプロセッサ ディレクティブと defined() 演算子を除いて、プリプロセッサ ディレクティブ内のすべてのマクロ識別子は、使用する前に定義される必要がある [PREPROC-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プリプロセッサ ディレクティブで識別子を使用しようとしたとき、その識別子が
+定義されていないと、プリプロセッサが警告を出さずに値がゼロであるとみなす
+場合があります。
+'#ifdef'、'#ifndef' および 'defined()' はマクロの存在をテストするために
+あるため、除外されます。
+
+プリプロセス識別子は、#define ディレクティブを使用するか、コンパイラ
+呼び出しのオプションとして指定することで定義できます。ただし、#define
+ディレクティブを使用するほうが適切です。」[MISRA C:2004 Rule 19.11]
+
+#if/#elif ディレクティブでマクロ識別子が使用されており ('defined'
+演算子のオペランドとしての使用を除く)、マクロが定義されていない可能性が
+ある場合、違反がレポートされます。
+
+ルールは、以下の場合にだけマクロ識別子が定義されているとみなします。
+
+1. 以前に #define ディレクティブで定義されている。定義は無条件でなければ
+   なりません。例:
+   #ifdef UNIX
+   #  define MACRO1 1
+   #  define MACRO2 2
+   #else
+   #  define MACRO1 -1
+   #endif
+   /* MACRO1 は定義済み、MACRO2 は未定義とみなされる */
+
+2. マクロ識別子が定義されたかをチェックするプリプロセッサ ディレクティブ #ifdef、
+   #ifndef、#if または #elif  のコンテキストで使用されている。
+   例:
+   #ifdef MACRO
+      /* MACRO は定義されている */
+   #endif
+
+どちらの場合も、#define または #ifdef (または同様のもの) によるチェックは、
+マクロを使用しているのと同じファイルになければなりません。例:
+   /* --- file.h --- */
+   #define MACRO
+   /* --- file.c --- */
+   #include "file.h"
+   /* MACRO は未定義とみなされる */
+
+関連ルール
+MISRA2004-19_11_b
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+#if/#elif/#else のブランチで #undef が使用されている場合、マクロは未定義であると
+みなされます。例:
+   #define MACRO
+   #ifdef UNIX
+   #  undef MACRO
+   #endif
+   /* UNIX マクロが未定義でも MACRO は未定義とみなされる */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+#if および #elif ディレクティブで未定義のマクロが使用されるのを防ぎます。これは、
+プリプロセッサが警告を出さない場合、検出されない可能性があります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. #if/#elif 内の論理式はサポートされていません。例:
+   #if defined(MACRO) &amp;&amp; MACRO &gt; 0 /* MACRO 未定義とみなされ */
+   #endif                          /* 違反がレポートされる */
+   #if defined(MACRO1) &amp;&amp; !defined(MACRO2)
+   /* MACRO1 および MACRO2 は未定義とみなされ、これらのマクロを使用すると */
+   /* 違反がレポートされる */
+   #endif
+
+2. 簡単な制御フローの解析だけが行われます。例:
+   #define MACRO1
+   #ifdef MACRO1
+   #define MACRO2
+   #endif
+   /* MACRO2 は未定義とみなされる */
+
+3. 事前定義マクロおよびコマンドライン マクロはサポートされていません。これらの
+   マクロを使用する前に定義済みかどうかをチェックする必要があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#if M &gt; 0        /* 違反 - マクロは定義されなかった */
+#endif
+
+#define M 1
+#undef M
+#if M &gt; 0        /* 違反 - マクロは使用する前に定義されなかった */
+#endif
+
+#ifdef X
+  #define M 1
+#endif
+#if M &gt; 0        /* 違反 - マクロは条件付きで定義された */
+#endif
+
+#if defined(M) &amp;&amp; M &gt; 0  /* 違反 - 論理式はサポートされていない */
+#endif
+
+#if defined(M) &amp;&amp; defined(N)  /* 論理式はサポートされていない */
+  #if M &gt; 0                   /* 違反 */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M 1
+#elif defined(R)
+  #define M 2
+#endif
+#if M &gt; 1   /* 違反 - マクロは条件付きで定義された */
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define M1 1
+#if M1 &gt; 0        /* OK - マクロは定義済み */
+#endif
+
+#undef M1
+#ifdef M1
+  #if M1 &gt; 0      /* OK - マクロは定義された場合にだけ使用される */
+  #endif
+#endif
+
+#ifndef M1
+//...
+#else
+  #if M1 &gt; 0      /* OK - マクロは定義された場合にだけ使用される */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M1 1
+#elif defined(R)
+  #define M1 2
+#else
+  #define M1 3
+#endif
+#if M1 &gt; 1   /* OK - マクロは無条件で定義される */
+#endif
+
+#ifndef M2
+#error M2 is not defined
+#endif
+#if M2 &gt; 0 /* OK - M2 が定義されていない場合、 #error ディレクティブは前処理を中止する */
+#endif
+
+#if !defined(M3)
+#define M3 1
+#endif
+#if M3 &gt; 1   /* OK - M3 は定義されている */
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.11
+
+</PRE>
+</BODY>
+</HTML>

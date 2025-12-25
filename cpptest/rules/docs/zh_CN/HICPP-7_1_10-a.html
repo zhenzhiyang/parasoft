@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对于涉及编译时常量的断言使用static_assert [HICPP-7_1_10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对于涉及编译时常量的断言使用static_assert [HICPP-7_1_10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果static_assert的表达式不是true，则会生成一个编译错误。问题诊断得越早越好。
+问题最早能被诊断出来是在编写代码时。" [HIC++ v4.0,Rule 7.1.10]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用static_assert将运行时检查转换为编译时故障，从而提高错误检测。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cassert&gt;
+template &lt;typename T, int N&gt; bool f(T i) {
+    // Violation
+    assert(
+        (sizeof(T) * 8) == N &amp;&amp;
+        " Expect that the size of the type matches the value specified by N");
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cassert&gt;
+template &lt;typename T, int N&gt; bool f(T i) {
+    // OK
+    static_assert(
+        (sizeof(T) * 8) == N,
+        " Expect that the size of the type matches the value specified by N");
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.10. Use static assert for assertions involving compile time constants
+
+</PRE>
+</BODY>
+</HTML>

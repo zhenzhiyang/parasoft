@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数パラメータとして使用する場合、無名の istream_iterator オブジェクトではなく、istream_iterator の名前を使用する [STL-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数パラメータとして使用する場合、無名の istream_iterator オブジェクトではなく、istream_iterator の名前を使用する [STL-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「C++ で最も奇妙な解析に注意しよう」
+関数パラメータとして使用する場合は、無名の istream_iterator 
+オブジェクトではなく、istream_iterator の名前を使用します。
+C++ の一般的な規則では、関数宣言と解釈できるものの多くは、
+関数宣言とみなされます。コードのあいまいさを排除する最も
+優れた方法は、データの宣言で無名の istream_iterator オブジェクトを
+使用するという流行の方法をやめ、反復子に名前を付けることです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+保守性を向上させ、コードがあいまいになるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;iterator&gt;
+#include &lt;fstream&gt;
+
+using namespace std;
+
+void foo()
+{
+    ifstream dataFile("ints.dat");
+	
+    list&lt;int&gt; data2(istream_iterator&lt;int&gt;(dataFile),  // 違反
+	                istream_iterator&lt;int&gt;()); 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;iterator&gt;
+#include &lt;fstream&gt;
+
+using namespace std;
+
+void foo()
+{
+	ifstream dataFile(" ints.dat");
+	istream_iterator&lt;int&gt; dataBegin(dataFile);
+	istream_iterator&lt;int&gt; dataEnd;
+					 
+	list&lt;int&gt; data(dataBegin,dataEnd);     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 6 項
+
+</PRE>
+</BODY>
+</HTML>

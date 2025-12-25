@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在无限循环中有退出点 [CODSTA-85]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在无限循环中有退出点 [CODSTA-85]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"这条规则适用于有意无退出点的循环
+(例如，进程调度程序)。它应该是静态
+可证明这个循环不能终止。"
+如果一个循环语句(while, do while, for)
+中有退出点，这条规则将报告一个违规。
+只有空或者简单常量条件的循环被检查。
+这条规则假定如果包含如下内容循环能被终止：
+- break
+- return
+- goto 语句跳到循环外边的标签
+- 抛出的异常没有被循环内的try/catch截获
+- 访问标准函数: exit, abort 或 _Exit
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则不检查被调用的函数 - 如果在循环 
+内部的被调函数中存在一个终止的退出点
+这条规则不会报告违规。	
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规范防止不当地终止了不能被终止的循环。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(){
+    for(;;){
+        // code
+        break;     // 违规
+    }
+
+    while(1){
+        // code
+        return;    // 违规
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(){
+    for(;;){      // OK
+        // code
+    }
+
+    while(1){     // OK
+        // code
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+必须采取预防措施以防止头文件的内容被引用两次 [MISRA2004-19_15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+必须采取预防措施以防止头文件的内容被引用两次 [MISRA2004-19_15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当一个编译单元包含复杂的多层次头文件嵌套关系
+可能会出现个别头文件加载多次的情况。
+在最好的情况下，这个可能会引起混乱。 
+或者它导致定义重复或者冲突，结果可能会出现未定义或者错误行为。"
+该规则通过下述的机制来检查预防文件 
+使用多次头文件定义。
+
+#ifndef AHDR_H
+#define AHDR_H
+/* 以下几行代码会
+被预处理器排除
+如果该文件包含头文件多于一次。*/
+...
+#endif
+
+非此即彼,以下代码会被使用：
+
+#ifdef AHDR_H
+#error Header file is already included
+#else
+#define AHDR_H
+/* 以下几行代码会
+被预处理器排除
+如果该文件包含头文件多于一次。*/
+...
+#endif
+
+参见: PFO-02, PFO-07, 和PFO-08.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免未定义和错误行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* foo.h */
+/* 违规 - 文件不包含多包容机制 */
+
+/* foo.hh */
+/* Violation - 文件不包含多包容机制 */
+
+/* foo.c */
+#include "foo.h"
+#include "foo.hh"
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* foo.h */
+/* OK */
+#ifndef FOO_H
+#define FOO_H
+/* code here */
+#endif
+
+/* foo.hh */
+/* OK */
+#ifdef FOO_HH
+#error Header file is already included
+#else
+#define FOO_HH
+#endif
+
+/* foo.c */
+#include "foo.h"
+#include "foo.hh"
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 19
+
+</PRE>
+</BODY>
+</HTML>

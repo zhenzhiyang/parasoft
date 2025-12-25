@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+キャストでポインターの型から '_Atomic' 修飾子を取り除いてはならない [CODSTA-MC-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+キャストでポインターの型から '_Atomic' 修飾子を取り除いてはならない [CODSTA-MC-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「_Atomic 修飾子は atomic 型を指定します。atomic 型のサイズ、
+表現、アライメントは、対応する未修飾型のサイズ、表現、アライメントと
+同じである必要はありません。」[ISO/IEC 9899:2017]
+
+このルールは、ポインター型のオブジェクトに対する明示的なキャストで
+_Atomic 修飾子が取り除かれている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはネストされたポインターを 3 階層までチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「_Atomic 修飾子を取り除くと、オブジェクトのロック ステータスが迂回され、
+メモリ破壊につながる可能性があります。」[MISRA C:2012 Amendment 4]
+
+未定義の動作や誤った動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1( _Atomic int* ap )
+{
+    _Atomic int** app = 0;
+    int* ip1 = (int*)ap;                 /* 違反*/
+    int** ip2 = (int**)app;              /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void f1( _Atomic int* cp )
+{
+    _Atomic int** app = 0;
+    _Atomic int* ip1 = (int*)ap;         /* OK */
+    _Atomic int** ip2 = (int**)app;      /* OK */
+}
+
+/* ポインターから _Atomic 修飾子を取り除くのは許される */
+void f2( int* _Atomic ap )
+{
+    int* ip1 = (int*)ap;       /* OK - _Atomic はポイントされる型ではなく
+                                       ポインターから取り除かれる */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2017 Programming languages -- C
+   6.2.5 Types
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new と delete の定義を自分で書く場合は慣例に従う [MRM-12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new と delete の定義を自分で書く場合は慣例に従う [MRM-12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「しかし、operator delete はもっと簡単です。覚えておかなければならないのは、
+標準の C++ では、ヌル ポインタに delete を適用しても問題がないということです。
+したがって、自分で delete の定義を書く場合にも、これを尊重しなければなりません。」
+「メンバ関数の operator delete も簡単です。ただし、破棄されるメモリの大きさは
+チェックしなければなりません。クラス用の operator new は、「自身のクラスの大きさと
+違った量」のメモリ確保には ::operator new を呼び出しているかもしれません。すると、
+「自身のクラスの大きさと違った量」のメモリの解放には、::operator delete を呼び出す
+必要があるわけです。」
+
+関連ルール
+MRM-13
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+独自の delete 関数の振る舞いと、デフォルトの delete 演算子の振る舞いが
+一貫していることを保証します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;cstddef&gt;
+
+class Base {
+public:
+    static void* operator new( size_t size ) throw( std::bad_alloc );
+    static void operator delete( void* rawMemory, size_t size ) throw( );
+};
+
+void Base::operator delete( void* rawMemory, size_t size ) throw( ) {   // 違反
+    if (rawMemory == 0) return;
+    // rawMemory が指すメモリの解放
+    return;
+}
+
+void operator delete( void* rawMemory ) throw( ) {                      // 違反
+    // rawMemory が指すメモリの解放
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;cstddef&gt;
+
+class Base {
+public:
+    static void* operator new( size_t size ) throw( std::bad_alloc );
+    static void operator delete( void* rawMemory, size_t size ) throw( );
+};
+
+
+void Base::operator delete( void* rawMemory, size_t size ) throw( ) {   // OK
+    if (rawMemory == 0) return; 
+    if (size != sizeof( Base )) { 
+        ::operator delete( rawMemory );
+        return;
+    }
+    // rawMemory が指すメモリの解放
+    return;
+}
+
+void operator delete( void* rawMemory ) throw( ) {                      // OK
+    if (rawMemory == 0) return; 
+    
+    // rawMemory が指すメモリの解放
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 8章 51 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

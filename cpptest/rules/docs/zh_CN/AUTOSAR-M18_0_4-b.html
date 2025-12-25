@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用库 &lt;time.h&gt; 中的时间处理函数和宏 [AUTOSAR-M18_0_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用库 &lt;time.h&gt; 中的时间处理函数和宏 [AUTOSAR-M18_0_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标准头文件 &lt;time.h&gt; 不应该被 #include 包含，
+并且不应该使用 &lt;time.h&gt; 所提供的任何功能。
+
+时间和日期函数有未指定的、未定义的
+和实现定义的行为与它们相关。"
+[MISRA C:2012 Rule 21.10 with Amendment 3]
+
+该规则可以检测到以下带有&lt;time.h&gt;（或&lt;ctime&gt;）
+库中定义的函数和宏名称的标识符:
+time, clock, ctime, asctime, difftime, gmtime, 
+localtime, mktime, strftime,wcsftime, TIME_UTC, 
+CLOCKS_PER_SEC
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则还可以检测那些没有在&lt;time.h&gt;中定义，
+但与该头文件的宏或函数名称相同的标识符。
+
+int clock(void);
+
+void f1 ( void )
+{
+    int t = clock ( );    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则帮助您预防未指定、实现定义或未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;time.h&gt;
+
+void dangerFunction(time_t time);
+int main ()
+{
+    time_t rawtime;
+    struct tm * ptm;
+
+    time ( &amp;rawtime );          // 违规
+    ptm = gmtime ( &amp;rawtime );  // 违规
+    dangerFunction(rawtime);
+
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要用&lt;time.h&gt;头文件中定义的函数和宏的名称来标识。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M18-0-4. The time handling functions of library &lt;ctime&gt; shall not be used
+
+2. Origin: Misra Guidelines - Rule 127
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 18, Section 7, Rule 18-0-4
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.10
+
+6. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   3 Consequential Amendments
+   3.1.2 Consistency of terminology regarding header file inclusion
+
+7. ISO/IEC 9899:2011 Programming languages -- C
+   7.27 Date and time &lt;time.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

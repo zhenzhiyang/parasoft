@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+goto または switch 文で try または catch ブロックに制御を移してはならない [AUTOSAR-M15_0_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+goto または switch 文で try または catch ブロックに制御を移してはならない [AUTOSAR-M15_0_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「goto または switch 文によって try または catch ブロックに制御が移されている
+場合、プログラムの構成は適切ではありません。しかし、これに対してすべての
+コンパイラが診断メッセージを出力するとは限りません。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コンパイラによっては報告されないエラーを検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* コードは MSVC 6.0 でコンパイル可能 */
+class Exception{};
+void f ( int i )
+{
+    if ( 10 == i )
+    {
+        goto Label_10;
+    }
+    switch ( i )
+    {
+        case 1:
+            try
+            {
+                Label_10: // 違反
+                case 2:   // 違反
+                    break;
+            }
+            catch ( Exception e )
+            {
+            }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+class Exception{};
+void f ( int i )
+{
+    if ( 10 == i )
+    {
+        goto Label_10;
+    }
+    switch ( i )
+    {
+        case 1:   // OK
+            try
+            {
+                  // ... 
+            }
+            catch ( Exception e )
+            {
+            }
+        case 2:   // OK
+            break;
+    }
+    Label_10:     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-0-3. Control shall not be transferred into a try or catch block using a
+   goto or a switch statement
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-0-3
+
+</PRE>
+</BODY>
+</HTML>

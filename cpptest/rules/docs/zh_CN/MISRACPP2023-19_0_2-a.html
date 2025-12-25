@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得定义类函数宏 [MISRACPP2023-19_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得定义类函数宏 [MISRACPP2023-19_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在大多数情况下，可以用函数代替类函数宏。与类函数宏相比，
+函数有更多优点，例如其参数和返回类型都经过类型检查。
+
+此规则可检测类函数宏的定义，但下文所述的例外情况除外。
+
+
+例外:
+
+在某些情况下，无法用函数代替类函数宏，因此该规则允许
+使用包含 __LINE__ 、 __FILE__ 和 __func__ 标识符或
+# 和 ## 运算符的类函数宏。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则有助于避免错误，提高代码的可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define SUM(A,B) ((A)+(B))     // 违规
+
+void foo( int x, int y ) {
+    /* ... */
+    SUM( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int sum( int a, int b ) {      // OK
+    return (a + b);
+}
+
+void foo( int x, int y ) {
+    /* ... */
+    sum( x, y );
+    /* ... */
+}
+
+#define NAME( name ) int name = #name        // OK - 例外
+
+#define LOGGING( msg ) log( __func__, msg ); // OK - 例外
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.0.2 Function-like macros shall not be defined
+
+</PRE>
+</BODY>
+</HTML>

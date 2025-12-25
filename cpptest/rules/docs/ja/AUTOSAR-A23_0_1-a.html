@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果がただちに const iterator に変換される場合、const コンテナーの呼び出しを使用する [AUTOSAR-A23_0_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果がただちに const iterator に変換される場合、const コンテナーの呼び出しを使用する [AUTOSAR-A23_0_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準テンプレート ライブラリに、コンテナーへの const イテレーターを返す
+メソッドが導入されました。これらのメソッドを呼び出し、戻り値をただちに
+const_iterator に代入すると、暗黙の変換がなくなります。」
+[AUTOSAR A23-0-1]
+
+ルールは STL コンテナーで begin()、end()、rbegin()、rend() メソッドが
+呼び出されており、返された非 const イテレーターがただちに const_iterator に
+変換されている場合に違反をレポートします。代わりに cbegin()、cend()、
+crbegin()、cend() を呼び出すべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+明示的にキャスト演算子を呼び出して変換を行っている場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「2011 C++ 言語規格では、const イテレーターを返す名前付きのアクセサ―が導入
+されました。これらのメンバーを使用すると、'iterator' から 'const iterator' への暗黙の
+変換が不要になります。
+
+もう 1 つの利点は、プログラムのセマンティクスに影響を与えることなく、
+イテレーター オブジェクトの宣言を 'auto' を使用するように変更できることです。」
+[High Integrity C++ Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std::vector&lt;int32_t&gt; &amp;v) {
+    // Non-Compliant
+    for (std::vector&lt;int32_t&gt;::const_iterator iter = v.begin(), // 違反
+         end = v.end();                                         // 違反
+         iter != end; ++iter) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+begin() および end() の代わりに cbegin() および cend() メソッドを呼び出します。
+
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std::vector&lt;int32_t&gt; &amp;v) {
+    for (std::vector&lt;int32_t&gt;::const_iterator iter = v.cbegin(), // OK
+         end = v.cend();                                         // OK
+         iter != end; ++iter) {
+    }
+
+    for (auto iter = v.cbegin(), end = v.cend(); // OK かつおそらくこちらのほうがよい
+         iter != end; ++iter) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A23-0-1. An iterator shall not be implicitly converted to const_iterator
+
+2. High Integrity C++ Coding Standard
+   17.4.1. Use const container calls when result is immediately converted to a
+   const iterator
+
+</PRE>
+</BODY>
+</HTML>

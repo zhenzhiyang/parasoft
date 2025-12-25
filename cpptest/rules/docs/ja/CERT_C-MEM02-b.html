@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メモリ割り当て関数の結果をただちに割り当てられた型のポインターにキャストするべきである [CERT_C-MEM02-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メモリ割り当て関数の結果をただちに割り当てられた型のポインターにキャストするべきである [CERT_C-MEM02-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'malloc()' の結果を適切な型にキャストすると、コンパイラがその後の
+意図しないポインター変換を検出できます。個々のオブジェクトを
+割り当てる際の「適切なポインター型」とは、'malloc()' に渡された
+sizeof 式の引数型へのポインターです。」[CERT-MEM02-C]
+
+このルールは、標準 C メモリ割り当て関数 (malloc、calloc、realloc、align_alloc)
+の結果が、関数引数として使用された 'sizeof' 式のオペランドとは異なる
+型へのポインターにキャストされている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不適切なメモリの割り当てを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar()
+{
+    int *p = (int*)malloc(sizeof(char));           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar ()
+{
+    int *p = (int*)malloc(sizeof(int));            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MEM02-C. Immediately cast the result of a memory allocation function call
+   into a pointer to the allocated type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type">https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type</A>
+
+</PRE>
+</BODY>
+</HTML>

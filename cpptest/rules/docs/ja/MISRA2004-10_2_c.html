@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+浮動小数点型のより広い型への暗黙の変換を避ける [MISRA2004-10_2_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+浮動小数点型のより広い型への暗黙の変換を避ける [MISRA2004-10_2_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「以下のいずれかに当てはまる場合、浮動小数点型の式の値を暗黙的に別の型に変換しては
+なりません。
+- より広い浮動小数点型への変換ではない
+- 複合式
+- 関数の引数
+- 戻り値の型」
+
+このルールは、浮動小数点型の狭い型から広い型への変換が行われ、変換後の式が
+複合式、関数の引数、または戻り値の式である場合に違反をレポートします。
+
+より広い型から狭い型への変換は、MISRA2004-10_2_b ルールによって
+検出されます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「「複合式」という用語は、以下に当てはまらない式を意味します。
+- 定数式
+- lvalue (オブジェクト)
+- 関数の戻り値」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「すべての演算が一貫性のある型で実行されるという原則を守ることで、
+プログラマの混乱を避けることができます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void getDouble(double d);
+
+double foo1( ) {
+    double d1, d2;
+    float f1, f2;
+
+    d1 = f1 + f2 + d2;  // 違反
+    getDouble(f1);      // 違反
+    return 10.0f;       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void getDouble(double d);
+
+double foo1( ) {
+    double d1, d2;
+    float f1, f2;
+
+    d1 = f1 + (f2 + d2);   // OK
+    getDouble((double)f1); // OK
+    return 10.0;           // OK
+}
+
+// 正しいコードの例
+float retFloat();
+void foo2(){
+    double d1, d2;
+    float f1, f2;
+    float* pf;
+    
+    d1 = d2 + f1 + f2;   // OK
+    d1 = *pf;            // OK
+    d1 = retFloat();     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+   『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+    MISRA-C 研究会 編
+    2006年 日本規格協会
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. SEI CERT C Coding Standard
+   FLP03-C. Detect and handle floating-point errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

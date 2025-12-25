@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要なローカル変数を避ける [OPT-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要なローカル変数を避ける [OPT-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ローカル変数が宣言されているが関数の本体内で使用されていない、
+または削除しても機能が変わらない式でだけ使用されている場合、違反をレポートします。
+
+
+関連ルール
+OPT-02、OPT-03
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、明示的に宣言されたコンストラクターまたはデストラクターを持つ
+クラスまたは構造体型の変数に対しては違反をレポートしません。
+
+ルールは、ラムダ式によってキャプチャされた変数に対しては違反をレポート
+しません。ラムダはキャプチャするすべての変数を使用するとみなされます。
+関連ルール
+CODSTA-MCPP-18_a, CODSTA-MCPP-18_b
+
+void func() 
+{
+    int i = 2;     // No violation (although 'i' is not used inside the lambda)
+    auto lambda = [&amp;]() 
+    { 
+    };
+    lambda();
+}
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不要なローカル変数を排除すると、効率と可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+};
+
+int func(int p) {
+    A a;       // 違反
+    int i = 0; // 違反
+    i = p;
+    i++;
+    return p;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();
+};
+
+int func(int p) {
+    A a;       // OK - コンストラクターの暗黙的な呼び出しが他のアクションを引き起こす可能性がある
+    int i = 0; // OK
+    i = p;
+    i++;
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC13-C. Detect and remove unused values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC13-C.+Detect+and+remove+unused+values">https://wiki.sei.cmu.edu/confluence/display/c/MSC13-C.+Detect+and+remove+unused+values</A>
+
+</PRE>
+</BODY>
+</HTML>

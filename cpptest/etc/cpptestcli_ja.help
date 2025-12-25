@@ -1,0 +1,127 @@
+構文: cpptestcli [options]
+
+オプション:
+-config %CONFIG_URL%
+    必須オプション。実行する C/C++test コンフィギュレーション %CONFIG_URL% を
+    指定します。%CONFIG_URL% は、URL、ビルトイン コンフィギュレーション名、
+    またはローカル ファイルへのパスとして解釈されます。
+    例:
+      ファイル名による指定:
+          -config "mylocalconfig.properties"
+      URL による指定:
+          -config "http://intranet.acme.com/cpptest/team_config.properties"
+      ビルトイン コンフィギュレーション:
+          -config "builtin://Check Coding Standards"
+          -config "Generate and Run Unit Tests"
+      ユーザー定義コンフィギュレーション:
+          -config "user://My First Configuration"
+      チーム コンフィギュレーション:
+          -config "team://Team Configuration"
+          -config "team://teamconfig.properties"
+-data %WORKSPACE_DIR%
+    使用するワークスペース ディレクトリの場所を指定します。
+    指定されていない場合、デフォルトのワークスペースが使用されます。
+-resource %RESOURCE%
+    テスト スコープに追加するリソースのパス %RESOURCE% を指定します。
+    複数のリソースを指定するには、オプションを複数回使用します。リソースの
+    パスにスペースまたはその他の非英数文字が含まれる場合、引用符で囲みます。
+    %RESOURCE% が ".properties" の場合、"com.parasoft.eclipse.checker.core.resources"
+    キーの値がコロン (:) で区切られたリソースのリストとして解釈されます。
+    この方法では、1 つのプロパティ ファイルだけを指定できます。コマンドラインで
+    リソースが指定されていない場合、ワークスペース全体がテストされます。
+    例:
+      -resource "MyProject"
+      -resource "/MyProject/src"
+      -resource "/MyProject/src/MyClass.cpp"
+      -resource testedprojects.properties
+-dtp.autoconfig %PROJECT@SERVER:PORT%
+    サーバーに保存された共有設定を使用して自動設定を行うための DTP プロジェクト、
+    サーバー名、およびポート番号を指定します。
+    例:
+      -dtp.autoconfig MyProject@dtp.acme.com:8888
+-include %PATTERN%
+-exclude %PATTERN%
+    テスト中に対象に含める/除外するファイルを指定します。
+    ファイル名またはパスを指定するパターンです。ワイルドカード * および ? を使用
+    できます。また、特殊なワイルドカード ** を使用して 1 つまたは複数のパス名
+    セグメントを指定できます。
+    例:
+      -include **/Bank.cpp (Bank.cpp ファイルをテストする)
+      -include **/ATM/Bank/*.cpp (ATM/Bank フォルダーのすべての .cpp ファイルをテストする)
+      -include c:/ATM/Bank/Bank.cpp (c:/ATM/Bank/Bank.cpp ファイルだけをテストする)
+      -exclude **/internal/** ("internal" フォルダー内のファイル以外のすべてをテストする)
+      -exclude **/*Test.cpp (Test.cpp で終わるファイル以外のすべてをテストする)
+    拡張子が.lst のファイルを指定した場合、このファイルはパターン リスト ファイルとして扱われます。
+    ファイル中の各行が1 つのパターンとして扱われます。
+    例:
+      -include c:/include.lst
+      include.lst の内容:
+        **/Bank.cpp
+        **/ATM/Bank/*.cpp
+        c:/ATM/Bank/Bank.cpp
+-bdf %BDF_FILE%
+    ビルド データ ファイル (.bdf ファイル) からプロジェクトを作成します。
+    ビルド データ ファイルを作成するには、コンパイラ/リンカーの接頭辞として 
+    cpptestscan ユーティリティを使うか、ビルド コマンド全体の接頭辞として
+    cpptesttrace ユーティリティを使ってプロジェクトをビルドします。
+    詳細は『C/C++test ユーザーズ ガイド』の「プロジェクトの作成」セクションを参照
+    してください。
+    例:
+      -bdf "cpptestscan.bdf"
+-gpj %GPJ_PROJECT%
+    Green Hills Software の GPJ プロジェクトをインポートします。
+    指定されたプロジェクトはルートプロジェクトとして扱われます。つまり、
+    テスト可能なすべてのサブプロジェクトがインポートされます。
+    例:
+      -gpj "MyProject.gpj"
+-import %ECLIPSE_PROJECT%
+    既存の Eclipse プロジェクトをワークスペースにインポートします。%ECLIPSE_PROJECT%
+    には以下を指定します。
+        .project ファイル - 選択されたプロジェクトがインポートされます。
+        ディレクトリ - 選択されたディレクトリ内のすべての Eclipse プロジェクトおよび
+                       サブディレクトリがインポートされます。
+    例:
+      -import ".project"
+      -import "c:\DevelRootDir"
+-fail
+    違反がレポートされた場合、ゼロではない終了コードを返すことによってビルドを
+    失敗させます。
+-publish
+    生成されたレポートを DTP にアップロードします。
+-report %REPORT_FILE%
+    指定されたファイル/場所 %REPORT_FILE% に HTML レポートを生成します。
+-settings %CUSTOM_CONFIG_FILE%
+     ファイルからカスタム設定を読み取ります。
+     %CUSTOM_CONFIG_FILE% は %KEY%=%VALUE% 形式のエントリを含む既存の
+     コンフィギュレーション ファイル (.properties) でなければなりません。
+     このオプションは複数回指定できます (同じキーのエントリは上書きされます)。
+     -property も参照してください。
+     例:
+       -settings CompanyWideConfig.properties
+-property %KEY%=%VALUE%
+     カスタム設定エントリを設定します。
+     このオプションは複数回指定できます (同じキーのエントリは上書きされます)。
+     -settings も参照してください。
+     例:
+       -property report.dtp.publish=true
+-showdetails
+    詳細な進捗情報を出力します。
+-showsettings
+    現在の設定とカスタマイズを出力します。
+-appconsole %OUTPUT%
+    C/C++test のコンソール出力を指定された %OUTPUT% にリダイレクトします。
+    例:
+    -appconsole stdout (コンソール出力を標準出力にリダイレクトします)
+    -appconsole console.out (コンソール出力を console.out ファイルにリダイレクトします)
+-nobuild
+    テスト対象プロジェクトのビルドを行いません。
+-version
+    バージョン情報を表示します。
+-list-configs
+    利用可能なテスト コンフィギュレーションを表示します。
+-list-compilers
+    利用可能なコンパイラ コンフィギュレーションを表示します。
+-encodepass <plain password>
+    指定されたパスワードの暗号化されたバージョンを生成します。
+-machineid
+    マシン ID を表示します。

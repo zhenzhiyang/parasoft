@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入演算子のオペランドの型には互換性がなければならない [PB-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入演算子のオペランドの型には互換性がなければならない [PB-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、代入のオペランドの型に互換性がない場合、違反をレポートします。
+以下の型は互換性があると見なされます
+- 同じ型
+- 型の typedef
+- 型への参照
+- const または volatile 修飾子だけが異なる型
+派生クラスのオブジェクトまたは派生クラスのオブジェクトへの参照/ポインターが
+基底クラスのオブジェクトへの参照/ポインターに代入されている場合、違反は
+レポートされません。
+
+関連ルール
+PORT-14, MISRA2004-10_1_a, MISRA2004-10_1_d, PB-05, PB-11
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの損失を防ぎ、コードの可読性と保守性を向上させます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+void foo1(signed int a, int&amp; ref, int* ptr){
+    const short cs = 10;
+    unsigned int b;
+    float f;
+    void* pvoid;
+
+    b = a;        // 違反
+    b = ref;      // 違反
+    a = f;        // 違反
+    pvoid = ptr;  // 違反
+    b = cs + 10;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+typedef unsigned int u_int;
+
+void foo1(u_int a, u_int&amp; ref, int* ptr){
+    short s;
+    unsigned int b;
+    float f;
+    void* pvoid;
+
+    b = a;                // OK
+    b = ref;              // OK
+    a = (unsigned int)f;  // OK
+    pvoid = (void*)ptr;   // OK
+    s = 10;               // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

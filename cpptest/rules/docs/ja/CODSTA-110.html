@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリの入出力関数を使用してはいけない [CODSTA-110]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリの入出力関数を使用してはいけない [CODSTA-110]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、&lt;stdio.h&gt; の関数に適用されるほか、そのワイド文字版である、
+C99 規格のセクション 7.24.2 および 7.24.3 で規定された &lt;wchar.h&gt; の関数に
+適用されます。
+
+stdio.h ヘッダーで宣言された関数呼び出しがある場合、および wchar.h ヘッダーで
+宣言された以下の関数がある場合、このルールは違反をレポートします。
+fwprintf, fwscanf, wprintf, wscanf, swprintf, swscanf, vwprintf, vfwprintf, 
+vswprintf, vwscanf, vfwscanf, vswscanf, fgetwc, fgetws, fputwc, fputws, 
+getwc, putwc, ungetwc, fwide, getwchar, putwchar
+
+関連ルール: MISRA2004-20_9
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+規定されていない、未定義の実装定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo1 ()
+{
+    char str[20];
+    scanf ("%s",str);                 // 違反
+    printf("string %s", str);         // 違反
+}
+
+void foo2 ()
+{
+    FILE * pFile;
+    pFile = fopen ("myfile.txt","w"); // 違反 
+    if (pFile!=NULL)
+    {
+        fputs ("string",pFile);       // 違反 
+        fclose (pFile);               // 違反 
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+標準ライブラリの入出力関数を使用してはいけません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.6
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   7.9 Input/output &lt;stdio.h&gt;
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.19 Input/output &lt;stdio.h&gt;
+   7.24.2 Formatted wide character input/output functions
+   7.24.3 Wide character input/output functions
+
+4. SEI CERT C Coding Standard
+   ERR02-C. Avoid in-band error indicators
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR02-C.+Avoid+in-band+error+indicators">https://wiki.sei.cmu.edu/confluence/display/c/ERR02-C.+Avoid+in-band+error+indicators</A>
+
+</PRE>
+</BODY>
+</HTML>

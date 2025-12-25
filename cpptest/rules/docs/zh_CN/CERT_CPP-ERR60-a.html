@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+异常对象必须是不可抛出复制构造函数 [CERT_CPP-ERR60-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+异常对象必须是不可抛出复制构造函数 [CERT_CPP-ERR60-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“抛出异常异常副本，即初始化一个临时对象，
+称为异常对象。临时变量是一个lvalue，用于
+初始化在匹配处理程序中声明的变量。” 
+[ISO/IEC 14882-2014]
+
+“作为异常抛出的对象的复制构造函数必须声
+明为noexcept，包括任何隐含定义的复制构造
+函数。” [CERT-ERR60-CPP]
+
+此规则检测从'std::exception'类继承的类是
+否包含'std::string'类型的成员变量的声明。
+如果该类的复制构造函数是隐式定义的，那么它
+不会声明'noexcept'，因为'std::string'的
+复制构造函数没有声明'noexcept'。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当类具有显式定义的复制构造函数并具有非抛
+出异常规范时，此规则不会触发。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您防止未定义的行为。
+“如果异常对象类型的复制构造函数在复制
+初始化期间抛出，则调用std::terminate()，
+这会导致未定义的行为。” [CERT-ERR60-CPP]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+#include &lt;string&gt;
+
+class E : public std::exception {                            // Violation
+    std::string msg;
+public:
+    E(const char *m) : msg(m) {}
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+class E : public std::exception {                            // OK
+    std::string msg;
+public:
+    E(const char *m) : msg(m) {}
+    E(const E &amp; _e) noexcept;
+};
+
+class E2 : public std::exception {                           // OK
+    std::runtime_error msg;
+public:
+    E2(const char *m) : msg(m) {}
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   ERR60-CPP. Exception objects must be nothrow copy constructible
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   15.1 Throwing an exception
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,211 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 "else" 语句块中不应存在无法访问的代码 [CERT_C-MSC12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 "else" 语句块中不应存在无法访问的代码 [CERT_C-MSC12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"这条规则检查在任何情况下都不能覆盖到的代码、并且在编译阶段就能被识别到。
+对于能够访问到但是从不执行的代码将从这条规则检查范围中排除 (例如，防御性程序代码)。
+如果某部分代码没有控制流路径从相关的输入点进入表明是覆盖不到的。"
+
+如果 if-else 结构中条件内部的 'if' 语句总是为真，并且 'else' 语句包含
+不可访问的代码，将报告违规。
+
+请参阅: MISRA2004-13_7 (group)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免无用代码。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则仅检查如下的总是为真的条件:
+- 相同的变量用作相等运算符 '==' 的两个操作数 [例如: if(a==a)...]
+- 使用了非 0 的数字常量
+  [例如: if(42) ... ]
+-数值常量用作等式或关系运算符的两个操作数
+  [例如: if(42 &gt;= 24) ... ]
+- 逻辑运算符 '||' 与上述任何条件一起用作左操作数
+  [例如: if((a==a) || (x &lt; y)) ... ]
+
+  // 规则检测不到的代码示例
+
+  typedef struct S {int mem;} ST;
+  void foo2(int i){
+      ST st;
+
+      if(st.mem == st.mem) {     // 未检查表达式
+
+      } else {
+          i++;                   // 不可访问的代码
+      }
+
+      if((2-2) &lt;= 1 || i &gt; 0) {  // 未检查表达式
+
+      } else {
+          i++;                   // 不可访问的代码
+      }
+  }
+
+该规则可能会报告模板函数的违规行为，具体取决于
+模板实例化参数。 这可能会导致看似误报的情况，例如:
+
+  template &lt;int C&gt;
+  int f() {
+      if (C) {        // 根据实例化参数，
+          return 1;   // 可始终为 true 或 false
+      } else {        // 当使用 &lt;0&gt; 进行实例化时，此处存在违规
+          return C;
+      }
+  }
+
+  void instance()
+  {
+      f&lt;0&gt;();         // else 在 f&lt;0&gt; 中可访问
+      f&lt;1&gt;();         // else 在 f&lt;1&gt; 中不可访问
+  }
+
+仅使用 f&lt;1&gt;()，不显示违规。 但是，由于模板函数的每个实例都独立于其他实例进行检查，
+因此模板中将显示违规，因为 f&lt;0&gt;() 已被实例化，并且该实例的违规是正确的。这可能会
+导致 "else" 子句永远无法访问的误解，这不一定是正确的。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int i){
+    if(i == i) {
+        // ...
+    } else {        // 违规
+        i++;        // 无法访问的代码
+    }
+
+    if(1) {
+        // ...
+    } else {        // 违规
+        i++;        // 无法访问的代码
+    }
+
+    if(0 &lt;= 1) {
+        // ...
+    } else {        // 违规
+        i++;        // 无法访问的代码
+    }
+
+    if(0 &lt;= 1 || i &gt; 0) {
+        // ...
+    } else {        // 违规
+        i++;        // 无法访问的代码
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 正确代码示例
+void foo1(int i){
+    if(i == 0) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i &lt;= 1 || i &gt; 5) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M0-1-1. A project shall not contain unreachable code
+
+2.  High Integrity C++ Coding Standard
+    1.2.1. Ensure that all statements are reachable
+
+3.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.24 Flow Control Structures, AV Rule 186
+
+4.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 0, Rule 0-1-1
+
+5.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 0.0.1 A function shall not contain unreachable statements
+
+6.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 2.1
+
+7.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 14
+
+8.  Origin: Misra Guidelines - Rule 52
+
+9.  SEI CERT C Coding Standard
+    MSC07-C. Detect and remove dead code
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+10. SEI CERT C Coding Standard
+    MSC12-C. Detect and remove code that has no effect or is never executed
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

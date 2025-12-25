@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+位字段的类型应具有已定义的大小 [CODSTA-233]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+位字段的类型应具有已定义的大小 [CODSTA-233]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在与硬件接口或符合通信协议时，允许使用位字段。因此它们只能具有定义大小的类型。
+此规则可以检测类型大小未定义的位字段。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定具有定义的大小的类型只有固定宽度整数类型：std::int8_t, std::int16_t, 
+std::int32_t, std::int64_t, std::uint8_t, std::uint16_t, std::uint32_t, 
+std::uint64_t,和枚举类型（如果已经显式声明了固定宽度整数类型）。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助防止实施定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum E
+{
+    E1, E2
+};
+
+struct S
+{
+    char var1 : 2;     // 违规
+    E var2 : 2;        // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+enum E : std::int32_t
+{
+    E1, E2
+};
+
+struct S
+{
+    std::int8_t var1 : 2;     // OK
+    E var2 : 2;               // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A9-6-1. Data types used for interfacing with hardware or conforming to
+   communication protocols shall be trivial, standard-layout and only contain
+   members of types with defined sizes.
+
+</PRE>
+</BODY>
+</HTML>

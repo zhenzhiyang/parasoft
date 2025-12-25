@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果函数的声明包含异常规范，则该函数只能抛出指定类型的异常 [MISRA2008-15_5_3_h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果函数的声明包含异常规范，则该函数只能抛出指定类型的异常 [MISRA2008-15_5_3_h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果用异常规范声明的函数抛出了规范中未
+包含的类型的异常，则调用函数unexpected()。
+此函数的行为可以在项目中重写，但默认情况
+下会导致抛出std::bad_exception异常。
+如果在异常规范中没有列出std::bad_exception，
+那么将调用terminate()，导致实现定义的程序终止。”[MISRA C++:2008]
+
+该规则检测具有动态异常规范的函数何时抛出异常或调用抛出异常规范不允许的异常的函数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查只有两个级别的嵌套函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止未定义的行为。
+
+
+缺点：
+
+一些编译器(最著名的是Microsoft Visual Studio c++编译器)
+可能会忽略一些异常规范。这也取决于使用的编译器选项。
+在这种情况下，不会报告任何违规行为。
+
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Exception{};
+
+void foo ( )
+{
+    throw ( 21 );
+}
+
+void goo ( ) throw ( Exception )  // Violation
+{
+    foo ( );
+}
+
+void bar ( ) throw ( )            // Violation
+{
+    foo ( );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Exception{};
+
+void foo ( )
+{
+    throw ( 21 );
+}
+
+void goo ( ) throw ( Exception, int ) // OK
+{
+    foo ( );
+}
+
+void bar ( ) throw ( int )            // OK
+{
+    foo ( );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-5-2, Rule 15-5-3
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   15.4 Exception specifications
+   15.5.1 The std::terminate() function
+
+5. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+6. SEI CERT C++ Coding Standard
+   ERR55-CPP. Honor exception specifications
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR55-CPP.+Honor+exception+specifications">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR55-CPP.+Honor+exception+specifications</A>
+
+</PRE>
+</BODY>
+</HTML>

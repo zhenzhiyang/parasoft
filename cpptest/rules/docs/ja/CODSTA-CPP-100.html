@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パディング ビットを含む可能性があるクラスのオブジェクトを C の標準ライブラリ関数で比較してはならない [CODSTA-CPP-100]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パディング ビットを含む可能性があるクラスのオブジェクトを C の標準ライブラリ関数で比較してはならない [CODSTA-CPP-100]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「T 型のオブジェクトのオブジェクト表現は、sizeof(T) を N としたとき、
+T 型のオブジェクトが占める N 個の unsigned char オブジェクトの並びです。
+オブジェクトの値表現は T 型の値を保持するビットのセットです。」
+[ISO/IEC 14882-2014]
+
+「クラスにはビットフィールド データ メンバー、データメンバー間に挿入された
+パディング、仮想メソッドのディスパッチをサポートするための vtable、異なる
+アクセス権限で宣言されたデータ メンバーなどが含まれる場合があります。
+そのような型では、オブジェクトの値表現の一部ではないオブジェクト表現のビットに
+アクセスすると、ビットへのアクセス方法によっては、未定義の動作を引き起こす
+可能性があります。」
+[CERT-CPP-EXP62]
+
+このルールは、パディング ビットを含む可能性があるクラスへのポインターが
+標準ライブラリ関数 'memcmp' および 'strcmp' への引数として渡されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは以下の場合にクラスがパディング ビットを含むと仮定します。
+-クラスのサイズが、クラスに含まれるすべての非静的メンバー変数のサイズを合計したものよりも大きい
+-クラスに非静的メンバー変数としてビットフィールドが含まれる
+-クラスにブール型または列挙型の非静的メンバー変数が含まれる
+-クラスにサイズがゼロより大きい基底クラスがある
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムの未定義の動作または異常な動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+struct S {
+    char c;
+    long l;
+};
+
+void foo(S &amp;s1, S &amp;s2) {
+    std::memcmp(&amp;s1, &amp;s2, sizeof(S));        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+struct S1 {
+    long l1;
+    long l2;
+};
+
+void foo1(S1 &amp;s11, S1 &amp;s12) {
+    std::memcmp(&amp;s11, &amp;s12, sizeof(S1));     // OK
+}
+
+struct S2 {
+    char c;
+    long l;
+    friend int operator==(const S2 &amp;al, const S2 &amp;ar) {
+        return al.c == ar.c &amp;&amp; al.l == ar.l;
+    }
+};
+
+void foo2(S2 &amp;s21, S2 &amp;s22) {
+    s21 == s22;                              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-0-2. Bitwise operations and operations that assume data representation
+   in memory shall not be performed on objects
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   3.9 Types
+
+3. SEI CERT C++ Coding Standard
+   EXP62-CPP. Do not access the bits of an object representation that are not part of the object's value representation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP62-CPP.+Do+not+access+the+bits+of+an+object+representation+that+are+not+part+of+the+object%27s+value+representation">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP62-CPP.+Do+not+access+the+bits+of+an+object+representation+that+are+not+part+of+the+object%27s+value+representation</A>
+
+</PRE>
+</BODY>
+</HTML>

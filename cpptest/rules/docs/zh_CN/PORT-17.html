@@ -1,0 +1,85 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能直接使用 'i64' 或者 'L' 后缀 [PORT-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能直接使用 'i64' 或者 'L' 后缀 [PORT-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在代码中使用了常量后缀，你将需要为了使用在 64位架构上
+修改代码，因为'L'或'l'后缀 (意味着长整型)在 Windows(64位)
+上是一个32位的类型。Windows(64位) 使用'i64'后缀。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在文件中间增加统一定义的宏将使代码变得通用，它将可以在
+UNIX(64位) 和 Windows(64位) 操作系统上被编译。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(){
+    long l;
+    unsigned long ul;
+    l = 123456789l;   // 违规
+    l = 123456789L;   // 违规
+    ul = 123456789ul; // 违规
+    ul = 123456789uL; // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#ifdef _WIN64
+   #define CONST3264(a) (a##i64)
+#else
+   #define CONST3264(a) (a##L)
+#endif
+
+void foo(){
+    long l;
+    unsigned long ul;
+    l = CONST3264( 123456789 );   // OK
+    ul = CONST3264( 123456789u ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

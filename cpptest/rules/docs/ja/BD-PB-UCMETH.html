@@ -1,0 +1,269 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+到達できないメソッドを避ける [BD-PB-UCMETH]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+到達できないメソッドを避ける [BD-PB-UCMETH]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、到達できない関数、または到達できない関数を経由した場合にだけ
+到達可能な関数に対して違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+到達できず、実行できない関数は、デッド コードであると考えられます。
+そのような関数は、品質が低いことや、ソースコードに修正が必要な問題が
+あることを表している場合があります。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[到達できない関数だけから呼ばれている関数をレポートする]
+このパラメーターに true を設定すると、到達できない関数から呼ばれている関数も
+到達できないものとして定義します。結果として、到達できない関数から呼ばれている
+関数に対しても違反がレポートされます。
+    デフォルト値は false です。
+        
+[非メンバー関数をレポートする] グループは、非メンバー関数に対するルールの動作を
+指定します。 
+
+[外部リンケージを持つ]
+このパラメーターに true を設定すると、到達できない外部リンケージ関数に対して
+違反がレポートされます。
+    デフォルト値は false です。
+
+[内部リンケージを持つ]
+このパラメーターに true を設定すると、到達できない内部リンケージ関数に対して
+違反がレポートされます。
+    デフォルト値は true です。
+
+[メンバー関数をレポートする] グループは、メンバー関数に対するルールの動作を
+指定します。  
+
+[public アクセスを持つ]
+このパラメーターに true を設定すると、到達できない public メンバー関数に対して
+違反がレポートされます。
+    デフォルト値は false です。
+
+[protected アクセスを持つ]
+このパラメーターに true を設定すると、到達できない protected メンバー関数に対して
+違反がレポートされます。
+    デフォルト値は true です。
+    
+[private アクセスを持つ]
+このパラメーターに true を設定すると、到達できない private メンバー関数に対して
+違反がレポートされます。
+    デフォルト値は true です。   
+   
+[テンプレート クラスのメソッドを無視する] パラメーターに true が設定されている場合、
+テンプレート クラスの到達できないメソッドに対しては違反がレポートされません。
+テンプレート クラスの仮想メソッドは、呼び出されなくてもインスタンス化されます。
+    デフォルト値は false です。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+到達できない関数は、コードの品質が低いことやバグを表している場合があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のコードでは、開発者は switch 文のコードをコピー&amp;ペーストした後、
+メソッド名を変更するのを忘れています。
+
+#include &lt;iostream&gt;
+using namespace std;
+
+class SimpleCalculatorBad {
+private:
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int substract(int a, int b) {
+        return a - b;
+    }
+
+    int multiply(int a, int b) {
+        return a * b;
+    }
+
+    int divide(int a, int b) { // 違反: 到達できないメソッド
+        return a / b;
+    }
+
+public:
+    void runCalculation() {
+        int a, b, result;
+        char operation;
+
+        cin &gt;&gt; a &gt;&gt; operation &gt;&gt; b;
+
+        switch (operation) {
+        case '+':
+            result = add(a, b);
+            break;
+        case '-':
+            result = substract(a, b);
+            break;
+
+        case '*':
+            result = multiply(a, b);
+            break;
+
+        case '/':
+            result = multiply(a, b);
+            break;
+        }
+
+        cout &lt;&lt; result &lt;&lt; endl;
+    }
+};
+
+int main() {
+    SimpleCalculatorBad * calculator = new SimpleCalculatorBad();
+    calculator-&gt;runCalculation();
+    delete calculator;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+
+class SimpleCalculatorFixed {
+private:
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int substract(int a, int b) {
+        return a - b;
+    }
+
+    int multiply(int a, int b) {
+        return a * b;
+    }
+
+    int divide(int a, int b) { // 違反ではない
+        return a / b;
+    }
+
+
+public:
+    void runCalculation() {
+        int a, b, result;
+        char operation;
+
+        cin &gt;&gt; a &gt;&gt; operation &gt;&gt; b;
+
+        switch (operation) {
+        case '+':
+            result = add(a, b);
+            break;
+        case '-':
+            result = substract(a, b);
+            break;
+
+        case '*':
+            result = multiply(a, b);
+            break;
+
+        case '/':
+            result = divide(a, b); // 修正
+            break;
+        }
+
+        cout &lt;&lt; result &lt;&lt; endl;
+    }
+};
+
+int main() {
+    SimpleCalculatorFixed * calculator = new SimpleCalculatorFixed();
+    calculator-&gt;runCalculation();
+    delete calculator;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-561: Dead Code
+<A HREF="http://cwe.mitre.org/data/definitions/561.html">http://cwe.mitre.org/data/definitions/561.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 2.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.2.4 Functions with limited visibility should be used at least once
+
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC07-C. Detect and remove dead code
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

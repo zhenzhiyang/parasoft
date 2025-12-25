@@ -1,0 +1,290 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+翻訳単位内に定義されていないマクロを前処理指令 #if および #elif で使用してはならない [MISRA2004-19_11_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+翻訳単位内に定義されていないマクロを前処理指令 #if および #elif で使用してはならない [MISRA2004-19_11_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+前処理指令の中で識別子を使用する場合、識別子が定義されていないと、
+プリプロセッサが何も警告を出さずに値をゼロと仮定する場合があります。
+#ifdef、#ifndef および defined() はマクロが存在するかどうかのテスト
+のために用意されているので、ルールからは除外されます。
+
+前処理識別子は、#define 指令の使用によって、またはコンパイラ呼び出し時に
+指定されたオプションによって、定義されることがあります。ただし、#define 指令の
+使用を推奨します。[MISRA C:2004 Rule 19.11]
+
+#if/#elif 指令の中でマクロ識別子が使用されていて (defined 演算子のオペランドを除く)、
+マクロが定義されていない可能性がある場合、このルールは違反をレポートします。
+
+現在の翻訳単位の別のファイルにマクロのための #define があるか、マクロが
+定義されているかどうかがチェックされている場合、違反はレポートされません。
+
+上記のアルゴリズムの詳細については「注意」セクションを参照してください。
+
+
+関連ルール
+MISRA2004-19_11
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、次の場合にだけ現在のファイルにマクロ識別子が定義されていると推定します。
+
+1. マクロ識別子が #define 指令で前に定義されている。定義は無条件でなければならない。
+    例:
+   #ifdef UNIX
+   #  define MACRO1 1
+   #  define MACRO2 2
+   #else
+   #  define MACRO1 -1
+   #endif
+   /* MACRO1 は定義されている、MACRO2 は未定義と推定される */
+
+2. または、マクロ識別子が前処理指令 #ifdef, #ifndef, #if, #elif の文脈で使用されていて
+   マクロ識別子が前に定義されたかどうかを前処理指令がチェックしている。
+   例:
+   #ifdef MACRO
+      /* MACRO は定義されている */
+   #endif
+
+どちらの場合も、#define または #ifdef (または同様のもの) のチェックはマクロ使用と同じファイル中になければなりません。
+
+上記のアルゴリズムによって、マクロ M が現在のファイルで未定義であることが
+検出された場合、現在の翻訳単位中の他のファイルをスキャンして #define M、
+#ifndef M、#ifdef M、および #if ... defined(M) ディレクティブが検索されます。
+ディレクティブが見つからなかった場合にだけ、違反がレポートされます。
+例:
+   /* header.h */
+   #ifdef UNIX
+   #  define M 1
+   #endif
+   /* source.c */
+   #include "header.h"
+   #if M &gt; 0 /* この時点でマクロ M が source.c ファイルに定義されていない
+                ことが検出されたが、この翻訳単位中の他のファイルで  "#define M"
+                が見つかったため、違反はレポートされない。
+   #endif
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、#if および #elif 指令での未定義マクロの使用を防止します。
+そのような使用は、プリプロセッサが警告を出さない場合、検出されない可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. #if/#elif の中の論理式はサポートされません。
+   例:
+   #if defined(MACRO) &amp;&amp; MACRO &gt; 0 /* MACRO は定義されていないと推定される */
+   #endif                          /* 違反がレポートされる*/
+   #if defined(MACRO1) &amp;&amp; !defined(MACRO2)
+   /*  MACRO1 と MACRO2 の両方が未定義であると推定され、 */
+   /* これらのマクロの使用が違反になる */
+   #endif
+
+2. 制御フローの単純な解析だけが実行されます。
+    例:
+   #define MACRO1
+   #ifdef MACRO1
+   #define MACRO2
+   #endif
+   /* MACRO2 は未定義と推定される */
+
+3. 定義済みマクロおよびコマンドライン マクロはサポートされません。そのような
+    マクロが使用される場合、使用の前にマクロが定義されているかどうかチェックする
+    必要があります。
+
+4. 他のファイル内の #define、#ifdef、#ifndef、#if defined() がスキャンされますが、
+    マクロが実際に定義されているかどうかはチェックされません。
+   例:
+   /* header1.h */
+   #ifndef M1
+   #  define M2 1
+   #endif
+
+   /* header2.h */
+   #define M3 1
+
+   /* source.c */
+   #include "header1.h"
+   #if M1 &gt; 0 /* 違反はレポートされない -  他のファイルで #ifndef M1 が見つかった */
+   #endif
+   #if M2 &gt; 0 /* 違反はレポートされない - 他のファイルで #define M2 が見つかった*/
+   #endif
+   #if M3 &gt; 0 /* 違反はレポートされない - 他のファイルで #define M3 が見つかった */
+   #endif
+   #include "header2.h"
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#if M &gt; 0        /* 違反 - マクロが定義されていない */
+#endif
+
+#define M 1
+#undef M
+#if M &gt; 0        /* 違反 - マクロが使用の前に定義されていない */
+#endif
+
+#ifdef X
+  #define M 1
+#endif
+#if M &gt; 0        /* 違反 - マクロが条件付きで定義されている */
+#endif
+
+#if defined(M) &amp;&amp; M &gt; 0  /* 違反 - 論理式はサポートされていない */
+#endif
+
+#if defined(M) &amp;&amp; defined(N)  /* 論理式はサポートされていない */
+  #if M &gt; 0                   /* 違反 */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M 1
+#elif defined(R)
+  #define M 2
+#endif
+#if M &gt; 1   /* 違反 - マクロが条件付きで定義されている */
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define M1 1
+
+#if M1 &gt; 0        /* OK - マクロが定義されている */
+#endif
+
+#undef M1
+
+#ifdef M1
+  #if M1 &gt; 0      /* OK - マクロは定義されている場合にだけ使用される */
+  #endif
+#endif
+
+#ifndef M1
+//...
+#else
+  #if M1 &gt; 0      /* OK - マクロは定義されている場合にだけ使用される */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M1 1
+#elif defined(R)
+  #define M1 2
+#else
+  #define M1 3
+#endif
+#if M1 &gt; 1   /* OK -マクロが無条件で定義されている */
+#endif
+
+#ifndef M2
+#error M2 is not defined
+#endif
+#if M2 &gt; 0 /* OK -  M2 が定義されていない場合、#error ディレクティブによって前処理が中断される */
+#endif
+
+#if !defined(M3)
+#define M3 1
+#endif
+#if M3 &gt; 1   /* OK - M3 を定義しなければならない */
+#endif
+
+/* header.h: */
+#define M4 1
+#ifndef M5
+#if defined(M6)
+#endif
+#endif
+/* source.c: */
+#include "header.h"
+#if M4 &gt; 1  /* OK - header.h に #define M4 がある */
+#endif
+#if M5 &gt; 1  /* OK - header.h に #ifndef M5 がある */
+#endif
+#if M6 &gt; 1  /* OK - header.h に #if defined(M6) がある */
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-7. Undefined macro identifiers shall not be used in #if or #elif pre-
+   processor directives, except as operands to the defined operator
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-7
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.1.3 All identifiers used in the controlling expression of #if or #elif preprocessing directives shall be defined prior to evaluation
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.9
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 97
+
+</PRE>
+</BODY>
+</HTML>

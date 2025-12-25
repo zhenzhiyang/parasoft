@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+前方参照でのオーバーロードを避ける [CODSTA-MCPP-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+前方参照でのオーバーロードを避ける [CODSTA-MCPP-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+パラメーターとして前方参照を受け取る関数は、さまざまなケースで呼び出される場合が
+あります。前方参照はほとんどすべてのデータ型として提示できるため、そのような
+関数はどのパラメーターに対しても完全一致としてインスタンス化できます。そのため、
+前方参照を受け取る関数は想定より多く呼び出されるため、前方参照での
+オーバーロードは避けるべきです。
+
+このルールは、前方参照パラメーターでオーバーロードしている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「「前方参照」パラメーターを受け取るオーバーロード関数を '=delete' 宣言することは
+このルールの違反ではありません。
+他のオーバーロードに一致しないよう (SFINAE によって) 制約された「forwarding 
+コンストラクター」の宣言も、このルールに違反しません。」[AUTOSAR A13-3-1]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、ほとんどの場合誤りであり、理解やデバッグが困難な
+予期しない、あるいは誤ったプログラムの振る舞いにつながる、前方参照に
+よるオーバーロードを避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt; void foo(T&amp;&amp; t);
+template &lt;typename T&gt; void foo(const T&amp; t);     // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前方参照パラメーターでのオーバーロードを避けます。
+
+#include &lt;type_traits&gt;
+struct S2 {
+  template&lt;class Type&gt;
+  S2(Type&amp;&amp; param, std::enable_if_t&lt;Type::value1,int&gt; = 0) { }
+  S2(S2&amp;&amp; param){ }                                            // OK - 例外
+};
+
+template &lt;typename T&gt; void f1(T&amp;&amp; par) = delete;
+void f1(int&amp; par);                                             // OK - 例外
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-3-1. A function that contains "forwarding reference" as its argument
+   shall not be overloaded
+
+2. High Integrity C++ Coding Standard
+   13.1.2. If a member of a set of callable functions includes a universal
+   reference parameter, ensure that one appears in the same position for all
+   other members
+
+3. Programming languages -- C++ ISO/IEC 14882:2011 
+   8.3.2 References, 13 Overloading
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 5: "Rvalue References, Move Semantics, and Perfect Forwarding.",
+   Item 26: "Avoid overloading on universal references"
+
+</PRE>
+</BODY>
+</HTML>

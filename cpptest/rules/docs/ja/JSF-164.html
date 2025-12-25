@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シフト演算子の右側のオペランドの値は、0 以上かつ左辺のオペランドのビット幅未満でなければならない [JSF-164]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シフト演算子の右側のオペランドの値は、0 以上かつ左辺のオペランドのビット幅未満でなければならない [JSF-164]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、適切ではないシフト演算を検出します。いくつかのパラメーターに基づいて
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[負の値のシフトに対して違反をレポートする] : true に設定すると、シフト演算子の
+左辺のオペランドが負の値の場合に違反がレポートされます。デフォルト値は true です。
+
+[負の値によるシフトに対して違反をレポートする] : true に設定すると、シフト演算子の
+右辺のオペランドが負の値の場合に違反がレポートされます。デフォルト値は true です。
+
+[大きすぎる値によるシフトに対して違反をレポートする] : true に設定すると、シフト演算子の
+右辺のオペランドが左辺のオペランドのビット数と同じがそれより大きい場合に違反を
+レポートします。デフォルト値は true です。
+
+[次の型を基準として左辺のオペランドのビット数を計算]: 左辺のオペランドのビット数を
+計算する方法を指定します。選択肢は以下のとおりです。
+* 標準型 (デフォルト値)
+* MISRA C の実質型
+* MISRA C++ の潜在型
+
+[シフトの結果としてオーバーフローが発生する場合に違反をレポートする] : 
+true に設定すると、シフト演算の結果としてオーバーフローが発生する場合に違反が
+レポートされます。デフォルト値は true です。
+
+[符号なしの値をシフトした結果としてオーバーフローが発生する場合に違反をレポートする] : 
+true に設定すると、シフト演算の結果としてオーバーフローが発生し、左辺のオペランドが
+符号なし型の場合に違反がレポートされます。デフォルト値は false です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+long long* getRandomNumbersBad()
+{
+    long long* res = new long long[8];
+    for (int i = 7; i &gt;= 0; i--) {
+        int nextRand = rand() % (1 &lt;&lt; 8);
+        res[i] = nextRand &lt;&lt; (8 * i); // 違反
+    }
+    return res;
+}
+
+上記のサンプルでは、最初の 4 回の反復処理では、シフトするビットが多すぎるために
+オーバーフローが発生します。
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+long long* getRandomNumbersOK()
+{
+    long long* res = new long long[8];
+    for (int i = 7; i &gt;= 0; i--) {
+        int nextRand = rand() % (1 &lt;&lt; 8);
+        res[i] = (long long)nextRand &lt;&lt; (8 * i); // OK
+    }
+    return res;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 12.2
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+SEI CERT C Coding Standard
+INT34-C. Do not shift an expression by a negative number of bits or by greater than or equal to the number of bits that exist in the operand
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT34-C.+Do+not+shift+an+expression+by+a+negative+number+of+bits+or+by+greater+than+or+equal+to+the+number+of+bits+that+exist+in+the+operand">https://wiki.sei.cmu.edu/confluence/display/c/INT34-C.+Do+not+shift+an+expression+by+a+negative+number+of+bits+or+by+greater+than+or+equal+to+the+number+of+bits+that+exist+in+the+operand</A>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.21 Operators, AV Rule 164
+
+High Integrity C++ Coding Standard
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+</PRE>
+</BODY>
+</HTML>

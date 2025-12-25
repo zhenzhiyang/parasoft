@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数呼び出しまたは関数マクロの呼び出しを含むストリーム引数を使用して 'getc()'、'putc()'、'getwc()'、または 'putwc()' を呼び出さない [CODSTA-228_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数呼び出しまたは関数マクロの呼び出しを含むストリーム引数を使用して 'getc()'、'putc()'、'getwc()'、または 'putwc()' を呼び出さない [CODSTA-228_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「副作用のあるストリーム引数を指定して 'getc()' および 'putc()'、そしてこれらの
+ワイド文字版である 'getwc()' および 'putwc()' を呼び出してはいけません。
+これらのマクロがアンセーフ マクロとして実装されている場合、マクロに渡された
+ストリーム引数は、複数回評価される可能性があります。
+[SEI CERT C Coding Standard]
+
+このルールは、'getc()'、'putc()'、'getwc()'、'putwc()' 関数または関数マクロの
+呼び出しに渡されたストリーム引数に関数の呼び出しまたは関数マクロの呼び出しが
+含まれている場合に違反をレポートします。これらの演算子の使用は
+望ましくない副作用の原因になる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、識別子の後に開き括弧 '(' があるパターンを呼び出し
+として検出します。
+
+「このルールは、'putc()' の文字引数または putwc() のワイド文字引数には
+適用されません。これらは 1 回だけ評価されることが保証されています。」
+[CERT-C-FIO41]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作や未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+void func(const char *file_name)
+{
+    int c = getc(fopen(file_name, "r"));                    // 違反
+    putc(c++, fopen(file_name, "w"));                       // 違反
+
+    wint_t c2 = getwc(fopen(file_name, "r"));               // 違反
+    putwc(L'A', fopen(file_name, "w"));                     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+void func(const char *file_name)
+{
+    FILE *fptr  = fopen(file_name, "r");
+    if (!fptr)
+    {
+        // エラー処理
+    }
+
+    int c = getc(fptr);                                     // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "w");
+    if (!fptr)
+    {
+        // エラー処理
+    }
+    putc(c++, fptr);                                        // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "r");
+    if (!fptr)
+    {
+        // エラー処理
+    }
+    wint_t c2 = getwc(fptr);                                // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "w");
+    if (!fptr)
+    {
+        // エラー処理
+    }
+    wchar_t wc;
+    putwc(L'A', fptr);                                      // OK
+    fclose(fptr);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   FIO41-C. Do not call getc(), putc(), getwc(), or putwc() with a stream
+   argument that has side effects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO41-C.+Do+not+call+getc(),+putc(),+getwc(),+or+putwc()+with+a+stream+argument+that+has+side+effects">https://wiki.sei.cmu.edu/confluence/display/c/FIO41-C.+Do+not+call+getc(),+putc(),+getwc(),+or+putwc()+with+a+stream+argument+that+has+side+effects</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数调用的可行函数集合应该要么不包括函数特化，要么只包括函数特化 [TEMPL-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数调用的可行函数集合应该要么不包括函数特化，要么只包括函数特化 [TEMPL-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“函数调用的可行函数集合应该要么不包括
+函数特化，要么只包括函数特化。如果一个
+函数和一个函数模板的特化在重载解析之后
+被认为等价，那么非特化函数会在函数特化
+中被选择。”
+
+
+例外:
+
+“此规定不适用于拷贝构造函数或拷贝赋值运算符。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止编写的代码可能与开发人员的期望不一致。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f ( short b){}                    // Example 1
+template &lt;typename T&gt; void f ( T ){}   // Example 2
+
+void b ( short s )
+{
+    f ( s );      // 违规 - Calls Example 1
+    f ( s + 1 );  // 违规 - Calls Example 2
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void f ( short b){}                    // Example 1
+template &lt;typename T&gt; void f ( T ){}   // Example 2
+
+void b ( short s )
+{
+    f&lt;&gt; ( s );      // OK - Calls Example 2
+    f&lt;&gt; ( s + 1 );  // OK - Calls Example 2
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-8-2
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

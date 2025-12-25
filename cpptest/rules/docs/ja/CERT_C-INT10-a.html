@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+剰余演算子 '%' のオペランドは符号なし整数型でなければならない [CERT_C-INT10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+剰余演算子 '%' のオペランドは符号なし整数型でなければならない [CERT_C-INT10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C89 (および従来の K&amp;R 実装) では、オペランドが負数の場合の剰余演算子の
+意味は処理系定義でした。C99 でこの動作は変更され、C11 でもその変更が
+引き継がれています。すべての C コンパイラが厳密に C 言語規格に準拠している
+わけではないため、幅広いプラットフォームでさまざまなコンパイラを使用して
+実行する必要がある場合、% 演算子の動作に依存してはいけません。」
+[CERT-INT10-C]
+
+このルールは、剰余演算子のオペランドが符号なし型以外の整数型である
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+符号なし型でなくても、正の値を持つ整数定数または列挙定数は、剰余演算子の
+オペランドとして使用できます。
+
+void f1(unsigned int index)
+{
+    unsigned int remainder;
+    remainder = index % 5;      // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「符号付きオペランドを指定した剰余演算子の結果が常に正の値であるという
+誤った仮定をすると、境界外のメモリ アクセスやその他の欠陥のあるロジックに
+つながる可能性があります。」
+[CERT-INT10-C]
+
+未定義および処理系定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1(int index, int size)
+{
+    unsigned int remainder;
+    remainder = (index + 1) % size;           // 違反
+    remainder %= size;                        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void f1(unsigned int index, unsigned int size)
+{
+    unsigned int remainder;
+    index = (index + 1) % size;               // OK
+    index %= size;                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT10-C. Do not assume a positive remainder when using the % operator
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152120">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152120</A>
+
+</PRE>
+</BODY>
+</HTML>

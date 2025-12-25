@@ -1,0 +1,201 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通常の算術変換が行われる演算子の 2 つのオペランドは、同じ実質的な型カテゴリでなければならない [MISRA2012-RULE-10_4_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通常の算術変換が行われる演算子の 2 つのオペランドは、同じ実質的な型カテゴリでなければならない [MISRA2012-RULE-10_4_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語では、プログラマにかなりの自由が許されており、異なる算術型の間で
+代入を自動的に行うことができます。しかし、暗黙的な変換を使用すると、意図しない結果
+につながり、値、符号、精度の損失の可能性があります。」
+
+「通常の算術変換が行われる演算子の 2 つのオペランドは、同じ実質的な型カテゴリで
+なければなりません。このルールは、通常の算術変換で記述されている演算子に
+適用されます。これには、シフトを除くすべての 2 項演算子、論理演算子 &amp;&amp;、
+論理演算子 || およびカンマ演算子が含まれます。インクリメントおよびデクリメント
+演算子は、このルールの対象外です。」[MISRA C:2012 Rule 10.4]
+
+このルールは、次の演算子のオペランドの実質的な型が異なる場合に違反をレポートします。
++(binary), -(binary), *, /, %, &lt;, &gt;, &lt;=, &gt;=, !=, ==, &amp;(binary), |, ^, +=, -=, 
+/=, *=, ^=, |=, &amp;=, %=
+
+「実質的なブール型」という用語は、MISRA C:2012 規約で定義されていますが、
+ツールによっては、その他の「実質的なブール型」の識別方法がある場合もあります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、次のいずれかとして定義される型を「実質的なブール型」とみなします。
+  - C99 標準ライブラリ 'stdbool' で定義された _Bool 型
+  - 関係演算子、等価演算子、論理演算子の結果
+ - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+ - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+    'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義される char 型
+    -- short または int 型
+    -- 2 つの列挙子を持つ列挙型
+
+「実質的なブール型」の内部で定義された列挙定数は「実質的なブール型」を持ちます。
+
+値が '0' および '1' の整数定数は「実質的なブール型」の定数とみなされます。
+
+typedef enum {false, true}  bool;   /* 実質的なブール型 */
+void foo(void) {
+    bool b;
+    signed int i;
+    if(b != 0);  /* OK */
+    if(i != 0);  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「一般的な形式の文字操作が可能なよう、次の使用は許されます。
+1. 2 項演算子 + および += の 1 つのオペランドが実質的な文字型であり、もう 1 つの
+   オペランドが実質的な signed 型または実質的な unsigned 型である場合。
+2. 2 項演算子 - および -= の左辺のオペランドが実質的な文字型であり、右辺の
+   オペランドが実質的な signed 型または実質的な unsigned 型である場合。」
+3. このルールが適用される演算子は、一方のオペランドが実質的な実浮動
+   小数点型であり、もう一方のオペランドが実質的な複素数浮動小数点型
+   であることが許されます。条件演算子の場合、この例外は 2 番目と 3 番目の
+   オペランドに適用されます。」
+[MISRA C:2012 Rule 10.4 with Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「MISRA の本質的な型モデルが強制するような、より厳密な型付けを使用すると、
+開発者が期待する結果を出力するものだけに暗黙的な変換を制限できます。」
+[MISRA C:2012 Rule 10.4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef enum {EN1, EN2} TE1;        /* 実質的な列挙型 */
+enum EN{ EN11, EN12 };              /* 実質的な列挙型 */
+enum {E1, E2};                      /* 実質的な signed 型 */
+typedef unsigned short      ushort; /* 実質的な unsigned 型 */
+typedef enum {false, true}  bool;   /* 実質的なブール型 */
+
+void foo()
+{
+    TE1 te1;
+    enum EN e1;
+    float fl;
+    ushort us;
+    bool b;
+    long l;
+    _Complex float cf;
+
+    us + 1;          /* 違反 - "unsigned" + "signed" */
+    10 - '1';        /* 違反 - "signed"   - "character" */
+    1u + E2;         /* 違反 - "unsigned" + "signed" */
+    fl += 1;         /* 違反 - "floating" += "signed" */
+    b * te1;         /* 違反 - "boolean"  * "enum" */
+    us / 'a';        /* 違反 - "unsigned" / "character" */
+    b &amp; 2;           /* 違反 - "boolean"  &amp; "signed" */
+    l - 2u;          /* 違反 - "signed"   - "unsigned" */
+    if(b == E1);     /* 違反 - "boolean"  == "enum" */
+    if(EN2 &lt; EN11);  /* 違反 - "enum&lt;TE1&gt;" &lt; "enum&lt;EN&gt;" */
+    cf + us;         /* 違反 - "complex float" + "unsigned" */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+typedef enum {EN1, EN2} TE1;        /* 実質的な enum 型 */
+enum {E1, E2};                      /* 実質的な signed type */
+typedef enum {false, true}  bool;   /* 実質的なブール型 */
+
+void foo()
+{
+    TE1 te1;
+    float fl;
+    double d;
+    bool   b;
+    unsigned short ush;
+    _Complex float cf;
+
+    '1' - '0';      /* OK - "character" - "character" */
+    10  + '1';      /* OK - "signed"    + "character" - 例外*/
+    E1  + E2;       /* OK - "signed"    + "signed" */
+    fl  += d;       /* OK - "floating"  + "floating" */
+    ush / 2u;       /* OK - "unsigned"  / "unsigned" */
+    if(b == true);  /* OK - "boolean" ==  "boolean" */
+    if(EN2 &lt; te1);  /* OK - "enum&lt;TE1&gt;" * "enum&lt;TE1&gt;" */
+    cf  + fl;       /* OK - "complex floating"  + "real floating" - 例外*/
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.4
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.9 Rule 10.4
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

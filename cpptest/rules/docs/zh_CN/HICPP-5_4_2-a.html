@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将表达式转换为枚举类型 [HICPP-5_4_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将表达式转换为枚举类型 [HICPP-5_4_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果值不在枚举范围内，则将整数强制转换为枚举类型的结果
+是不确定的. 在不同的枚举类型之间的转换亦是如此. 
+因此, 应避免转换为枚举类型." [HIC++ v4.0, Rule 5.4.2]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止非预期的数据改变.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Colors { RED, GREEN = 2, BLUE };
+void bar() {
+    Colors color = static_cast&lt;Colors&gt;(1000); // Violation
+    if (1000 == color)                        // may be false
+    {
+    }
+}
+void foo() {
+    Colors color = static_cast&lt;Colors&gt;(1); // Violation
+    switch (color)                         // the value is unspecified
+    {
+    case RED:
+    case GREEN:
+    case BLUE:
+        break;
+    default:
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Colors { RED, GREEN = 2, BLUE };
+void bar() {
+    Colors color = RED; // Ok
+    if (RED == color) {
+    }
+}
+void foo() {
+    Colors color = BLUE; // Ok
+    switch (color) {
+    case RED:
+    case GREEN:
+    case BLUE:
+        break;
+    default:
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.4.2. Do not cast an expression to an enumeration type
+
+</PRE>
+</BODY>
+</HTML>

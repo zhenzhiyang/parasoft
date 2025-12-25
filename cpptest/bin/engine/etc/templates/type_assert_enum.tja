@@ -1,0 +1,93 @@
+$$
+#<Template name="Enum type $MODE$">
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+$if DISABLE_ENUM_POST_CONDITIONS_IN_AUTOGEN_TESTCASES:\$
+#        <Property key="DISABLE_IN_AUTOGEN" />
+$end\$
+#    </Properties> 
+#    <Inputs>
+#        <Input name="USE_DATA_SOURCES" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseDataSourcesProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input> 
+#        <Input name="USE_WIZARD_ASSERTIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseWizardAssertionsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="DATA_SOURCE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DataSourceColumnCollector">
+$if TYPENAME == "":\$
+#                <Argument name="VAR_NAME" value="A#E($TYPE_FIRST_PART$)#$$VAR_NAME$$"/>
+$else:\$
+#                <Argument name="VAR_NAME" value="A#E($TYPENAME$)#$$VAR_NAME$$"/>
+$end\$
+#                <Argument name="VAR_VALUE" value="$VALUES[0]$"/>
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_WIZARD"/>
+#                <Property key="USE_DATA_SOURCES"/>
+#                <Property key="GENERATE_POST_ASSERTIONS"/>
+#            </Properties>
+#        </Input> 
+#        <Input name="EXPECTED_VALUE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.generator.tja.ItemChooserProvider">
+#                <Argument name="VALUE" value="ACTUAL" />
+$for value in VALUES:\$
+#                <Argument name="VALUE" value="$value$"/>
+$end\$
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_AUTOGEN"/>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_assert_enum_xml.tja";\$
+$$else:\$$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_ENUM($TYPE_FIRST_PART$, "$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_ENUM($$TYPENAME$$, "$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_REPORT_ENUM($TYPE_FIRST_PART$, "$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_REPORT_ENUM($$TYPENAME$$, "$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$$    if EXPECTED_VALUE == "ACTUAL":\$$
+$$      if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_ENUM($TYPE_FIRST_PART$, "$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$      else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_ENUM($$TYPENAME$$, "$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$      end\$$
+$$    else:\$$
+$$      if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_ASSERT_ENUM_EQUAL($TYPE_FIRST_PART$, $$EXPECTED_VALUE$$, ( $$VAR_NAME$$ ) );
+$$      else:\$$
+$$INDENT$$CPPTEST_ASSERT_ENUM_EQUAL($$TYPENAME$$, $$EXPECTED_VALUE$$, ( $$VAR_NAME$$ ) );
+$$      end\$$
+$$    end\$$
+$$  else:\$$
+$$    if TYPENAME == "":\$$
+$$INDENT$$/* CPPTEST_ASSERT_ENUM_EQUAL($TYPE_FIRST_PART$, $DEFAULT$, ( $$VAR_NAME$$ ) ); */
+$$    else:\$$
+$$INDENT$$/* CPPTEST_ASSERT_ENUM_EQUAL($$TYPENAME$$, $DEFAULT$, ( $$VAR_NAME$$ ) ); */
+$$    end\$$
+$$  end\$$
+$$end\$$
+$$end;\$$

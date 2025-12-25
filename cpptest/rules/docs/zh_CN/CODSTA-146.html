@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+从一个面向字符的标准输入输出 I/O 函数返回的一个值不应该隐式转换为一个小于的 'int' 类型 [CODSTA-146]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+从一个面向字符的标准输入输出 I/O 函数返回的一个值不应该隐式转换为一个小于的 'int' 类型 [CODSTA-146]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当一个原始类型强制转换为一个较小的原始类型时，
+那个大值的高阶位在转换中将会丢失，可能导致
+不等于原始值的一个意想不到的值。" [CWE-197]
+
+面向字符的标准库 I/O 函数返回 'int' 值如EOF，
+所以它们的结果不应该被转换成更小的类型。
+
+如果从 I/O 函数返回的值被隐式地转换为一个更小的类型，
+那么规则报告一个违规。
+
+规则检查如下返回的值:
+
+- 全局函数:
+    fgetc, getc, getchar, fputc, putc, putchar, ungetc
+
+- 从 basic_istream 类或继承自 basic_istream
+  类的成员函数:
+    get, peek
+
+- 从 basic_streambuf 类或继承自 basic_streambuf
+  类的成员函数:
+    snextc, sbumpc, sgetc, sputbackc, sungetc, sputc, underflow, uflow,
+    pbackfail, overflow
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循这条规则防止数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void foo1()
+{
+    FILE* pFile;
+    char c;
+
+    do {
+        c = getc (pFile);    // 违规 - 隐式转换 'int'
+                             // 为 'char' 类型导致截断
+    } while (c != EOF);
+}
+
+#ifdef __cplusplus
+#include &lt;fstream&gt;
+
+void foo2 ()
+{
+    char str[256];
+    std::ifstream is(str);
+    char c;
+
+    while (1)
+    {
+        c = is.get();        // 违规 - 隐式转换 'int'
+                             // 为 'char' 类型导致截断
+        if(c == -1)
+            break;
+    }
+    is.close();
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void foo1()
+{
+    FILE* pFile;
+    int c;
+
+    do {
+        c = getc (pFile);     // OK
+    } while (c != EOF);
+}
+
+#ifdef __cplusplus
+#include &lt;fstream&gt;
+
+void foo2 ()
+{
+    char str[256];
+    std::ifstream is(str);
+    char c;
+
+    while (1)
+    {
+        is.get(c);            // OK
+        if(!is.good() )
+            break;
+    }
+    is.close();
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-197: Numeric Truncation Error
+   <A HREF="http://cwe.mitre.org/data/definitions/197.html">http://cwe.mitre.org/data/definitions/197.html</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免产生通用字符名称的占位符串联 [PREPROC-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免产生通用字符名称的占位符串联 [PREPROC-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"对于类似对象和函数的调用过程中,在替换列表被重复检查替换宏名称之前,每个"##"占位符
+(不是来自参数)被删除之前结合之前的预处理标记进行判断.如果不是有效的预处理标记,
+则行为未定义. [ISO/IEC 14882:2003]
+
+"如果字符序列与语法匹配，一个通用字符名的名称是由标记连接产生的,
+这种行为是未定义的." [ISO/IEC 14882:2003]
+
+此规则检测何时在宏定义中使用‘##’运算""符可能会产生一个通用字符名称.
+
+可见于: MISRA2004-19_13, PREPROC-16
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+通用字符名称的格式为\ uhhhh或\ Uhhhhhhhh,
+其中h代表十六进制数字.该规则假定可以通过令牌生成通用字符名称
+当一个'##'预处理标记前面有一个宏时串联参数,然后是一个宏参数
+或一个开始的标记用十六进制数字.
+
+Examples of incorrect code:
+    #define M1(a, b) ( a##b )              /* 违规 */
+    #define M2(a) ( a##23 )                /* 违规 */
+    #define M3(a) ( a##FF )                /* 违规 */
+    #define M4(a) ( a##abc )               /* 违规 */
+Examples of correct code:
+    #defien M5(a, b) ( prefix_##a = b )    /* OK */
+    #defien M6(a) ( prefix_##a )           /* OK */
+    #defien M7(a) ( a##_suffix )           /* OK */
+    #define M8(a) ( a##xyz )               /* OK */
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可以预防一些未定义的行为.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define M1(a, b, v) a##b = v        /* 违规 */
+
+void foo(void) {
+    int \u07f0;
+    M1(\u07, f0, 3);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define M1(a, v) a = v              /* OK */
+
+void foo(void) {
+    int \u07f0;
+    M1(\u07f0, 3);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.10.3.3 The ## operator, 5.1.1.2 Translation phases
+   6.4.3 Universal character names
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   16.3.3 The ## operator, 2.1 Phases of translation
+
+3. SEI CERT C Coding Standard
+   PRE30-C. Do not create a universal character name through concatenation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE30-C.+Do+not+create+a+universal+character+name+through+concatenation">https://wiki.sei.cmu.edu/confluence/display/c/PRE30-C.+Do+not+create+a+universal+character+name+through+concatenation</A>
+
+</PRE>
+</BODY>
+</HTML>

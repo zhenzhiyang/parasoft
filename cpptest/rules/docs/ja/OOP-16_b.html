@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デストラクターから仮想関数を呼び出してはいけない [OOP-16_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デストラクターから仮想関数を呼び出してはいけない [OOP-16_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+デストラクターの中では、仮想関数は "仮想" ではありません。
+デストラクターの実行中に仮想関数が呼ばれると、常にデストラクターの型に解決
+されます。さらに、デストラクターから純粋仮想関数を呼び出したときの
+振る舞いは未定義です。
+同じことがコンストラクターにもあてはまりますが、このルールはデストラクターだけを
+チェックします。
+コンストラクターをチェックするには、OOP-16 ルールを有効にします。
+
+一般的に、デストラクターでの仮想関数の使用はエラーを招きやすく、メモリ リークから
+プログラムのクラッシュまで、さまざまな欠陥につながるおそれがあります。 
+
+このルールは、デストラクターからの仮想関数の呼び出しを検出します。
+
+関連ルール
+OOP-16、BD-PB-VDTOR、BD-PB-VCTOR
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、仮想関数がデストラクターから直接呼び出されている場合に
+だけ違反をレポートします。間接的な呼び出しは検出されません。
+
+class A {
+    ~A();
+    virtual void fVirt();
+    virtual void fNonVirt();
+};
+
+void A::fVirt(){}
+void A::fNonVirt(){ fVirt(); }
+A::~A(){ A::fNonVirt(); }       // 違反はレポートされない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの信頼性と保守性を向上させ、アプリケーションの実行時バグを検出できる
+可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    ~Base( ) {
+        finalize_Base( );          // 違反
+    }
+    virtual void finalize_Base( );
+};
+
+class Derived : public Base {
+        Derived* derived;
+public:
+    ~Derived( ) {
+        finalize_Base( );           // 違反
+        finalize_Derived1( );       // 違反
+        this-&gt;finalize_Derived2( ); // 違反
+    }
+    virtual void finalize_Derived1( );
+    virtual void finalize_Derived2( );
+};
+
+void Base::finalize_Base(){}
+void Derived::finalize_Derived1( ) {}
+void Derived::finalize_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    ~Base( ) {
+        Base::finalize_Base( );        // OK
+    }
+    virtual void finalize_Base( );
+};
+
+class Derived : public Base {
+        Derived* derived;
+public:
+    ~Derived( ) {
+        Base::finalize_Base( );        // OK
+        Derived::finalize_Derived1( ); // OK
+        derived-&gt;finalize_Derived2( ); // OK
+        not_virtual( );                // OK
+    }
+    virtual void finalize_Derived1( );
+    virtual void finalize_Derived2( );
+    void not_virtual( );
+};
+
+void Base::finalize_Base(){}
+void Derived::finalize_Derived1( ) {}
+void Derived::finalize_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+「コンストラクタ、デストラクタ、およびコピー代入演算子」 ルール 49
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+
+2. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 2 章 9 項
+
+3. Scott Meyers and Martin Klaus, "Examining C++ Program Analyzers", 
+   Dr. Dobbs' Journal, the February 1997, 
+   Chapter: "Constructors/Destructors/Assignment", Item 13
+   <A HREF="http://www.aristeia.com/ddjpaper1_frames.html">http://www.aristeia.com/ddjpaper1_frames.html</A>
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71.1
+5. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+6. ISO/IEC 14882:2003 Programming languages -- C++
+   10.4 Abstract classes, point 6
+   12.7 Construction and destruction, point 3
+7. SEI CERT C++ Coding Standard
+   OOP50-CPP. Do not invoke virtual functions from constructors or destructors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors</A>
+
+</PRE>
+</BODY>
+</HTML>

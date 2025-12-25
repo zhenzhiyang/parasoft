@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要なラムダ キャプチャを避ける [CODSTA-MCPP-18_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要なラムダ キャプチャを避ける [CODSTA-MCPP-18_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ラムダ キャプチャでは、ラムダ式のボディにローカル ラムダ式のスコープの
+識別子を含めることができます。
+ラムダ キャプチャには、単純なキャプチャ (識別子または 'this')、キャプチャ デフォルト
+(&amp;、=)、または init キャプチャを含めることができます。ラムダ キャプチャ リスト内の
+要素が不要な場合、削除するべきです。
+
+このルールは、ラムダ キャプチャ リストの不要な要素に対して違反をレポートします。
+ルールは、キャプチャするエンティティがラムダ式のボディで使用されていない場合に、
+要素は不要であると判断します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、キャプチャ デフォルトだけを含むラムダ キャプチャをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの可読性を改善し、混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、テンプレート関数で使用されているラムダ式に対しては、違反をレポート
+しません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct A {
+    int *m;
+
+    void func(int p) {
+        int i;
+        auto a1 = [i, p](int a)     // 違反 - キャプチャに不要な 'p'
+                  {
+                      return a + i;
+                  };
+        auto a2 = [i, this](int a)  // 違反 - キャプチャに不要な 'this'
+                  {
+                      return a + i;
+                  };
+        auto a3 = [&amp;, i](int a)     // 違反 - 不要なデフォルト キャプチャ
+                  {
+                      return a + i;
+                  };
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A {
+    int *m;
+
+    void func(int p) {
+        int i;
+        auto a1 = [i](int a)             // OK
+                  {
+                      return a + i;
+                  };
+        auto a2 = [i, this](int a)       // OK
+                  {
+                      return a + i + *m;
+                  };
+        auto a3 = [i](int a)             // OK
+                  {
+                      return a + i;
+                  };
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+2. Programming Languages — C++
+   ISO/IEC 14882:2014
+   5.1.2 Lambda expressions
+
+</PRE>
+</BODY>
+</HTML>

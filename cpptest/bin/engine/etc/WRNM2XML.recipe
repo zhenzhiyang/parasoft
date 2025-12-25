@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Extract symbols from VxWorks image (license required)</Name>
+    <TestExecutionModeHint>UnitTesting, ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+
+        <Echo
+            msg="This recipe needs customization:${EOL} - review the symbols' listing util (&quot;nm&quot; property)${EOL} - review the symbols' listing options (&quot;nm_opts&quot; property)${EOL} - review the Java Runtime Environment (&quot;jre&quot; property)${EOL} - review the path to generated file with symbols (&quot;sym_file&quot; property)${EOL} - set the &quot;img&quot; property to the path to VxWorks image you want to scan for symbols${EOL}"
+        />
+
+        <!-- By default the recipe is set up to use the common 'nm' tool.
+          For Wind River you can switch to the GNU or the DIAB toolchains
+          by commenting/uncommenting appropriate property settings.
+          You can always introduce your own configuration as well. -->
+
+        <SetProperty key="nm" value="nmpentium" uiEditable="true" displayName="Symbols listing tool name (&apos;nm&lt;arch&gt;&apos; or &apos;ddump&apos;)" />
+        <!--SetProperty key="nm" value="nmpentium" /-->                                 <!-- GNU toolchain in Workbench -->
+        <!--SetProperty key="nm" value="nmsimpc" /-->                                   <!-- GNU toolchain in Tornado -->
+        <!--SetProperty key="nm" value="ddump" /-->                                     <!-- DIAB toolchain -->
+
+        <SetProperty key="nm_opts" value="-g -p --defined-only --no-demangle" uiEditable="true" displayName="Symbols listing options" />  <!-- default 'nm' & GNU toolchain -->
+        <!--SetProperty key="nm_opts" value="-Ng" /-->                                  <!-- DIAB toolchain in Workbench -->
+        <!--SetProperty key="nm_opts" value="-Nph" /-->                                 <!-- DIAB toolchain in Tornado -->
+
+        <SetProperty key="sym_file" value="${cpptest:testware_loc}/libSym.xml" uiEditable="true" displayName="Path to generated file with symbols" />
+        <SetProperty key="img" value="" uiEditable="true" displayName="Path to a VxWorks image to scan for symbols" />
+
+        <SetProperty key="jre" value="java" />
+
+        <CustomStep
+            id="nm"
+            label="Extracting symbols..."
+            commandLine="&quot;${cpptestproperty:nm}&quot; ${cpptestproperty:nm_opts} &quot;${cpptestproperty:img}&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/libnm.out"
+            stdOut="${cpptest:testware_loc}/libnm.out"
+            hideStdOut="true"
+            okExitCode="0"
+        />
+
+        <CustomStep
+            id="nm2xml"
+            label="Creating external symbols list..."
+            commandLine="&quot;${cpptestproperty:jre}&quot; -cp &quot;${cpptest:utils_dir}&quot; LSISymLstGen libnm.out &quot;${cpptestproperty:sym_file}&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptestproperty:sym_file}"
+            okExitCode="0"
+        />
+
+    </RunnableExecution>
+
+</FlowRecipeTemplate>

@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+泛型选择的控制表达式应具有与其标准类型匹配的基本类型 [MISRAC2012-RULE_23_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+泛型选择的控制表达式应具有与其标准类型匹配的基本类型 [MISRAC2012-RULE_23_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"泛型选择所选择的关联必须符合设计代码时
+所使用的类型系统，以便有用且一致。
+根据 MISRA 准则编写的代码受基本类型系统
+的约束，因此，如果所选类型与控制表达式的
+基本类型不一致，则泛型选择将违反用于设计
+的类型系统。
+由于泛型选择按名称选择标准类型，因此如果
+与基本类型和标准类型不一致的参数一起使用，
+它们可能会暴露此差异。" [MISRA C:2012 Amendment 3]
+
+此规则检测泛型选择的控制表达式的基本类型
+与其标准类型不同的情况。
+
+
+例外:
+
+"由于最低等级类型规则，此规则不适用于整数
+常量表达式，这些表达式本质上具有比 'int'
+更低的有符号或无符号类型，它们既不是字符
+常量，也不是本质上的布尔值。" [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1()
+{
+    short s = 0;
+    GENERIC (s + 1);                   // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过确保控制表达式的基本类型与其标准类型相同来修复代码。
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1()
+{
+    short s = 1;
+    GENERIC ((int)(s + 1));            // OK
+    GENERIC (10);                      // OK - Exception
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.6
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Appendix D Essential types
+
+</PRE>
+</BODY>
+</HTML>

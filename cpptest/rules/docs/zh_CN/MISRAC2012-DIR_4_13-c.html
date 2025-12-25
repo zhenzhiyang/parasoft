@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用无效的指针释放资源 [MISRAC2012-DIR_4_13-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用无效的指针释放资源 [MISRAC2012-DIR_4_13-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查使用未验证的指针释放资源的情况。
+当满足下列条件的指针用于释放资源时报告违规:
+
+   * 指向字符串常量。
+   * 由整型常量转换而来的指针 (野指针).
+   * 通过将地址操作应用于参数、全局、局部或静态变量而获得的指针
+   (尝试在非堆内存中释放指针)。
+   * 没有指向申请内存块的起始位置。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+启用选项 "Report unvalidated violations" 可能导致报告更多的违规. 
+在这种模式下, 数据流分析不会检查违规的路径是否完整。 在一些复杂的
+情形下, 限制数据流分析的深度可能会阻碍违规的验证过程。 在这种情况下, 
+只有启用该选项才能查找到违规。
+
+这条规则所处理的资源类型可在测试配置以下部分中查看和编辑:
+静态分析-&gt;数据流分析高级设置-&gt;资源
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例。
+
+#include &lt;stdlib.h&gt;
+
+#define SIZE 100
+
+int buffer[SIZE];
+
+void process(int size)
+{
+    int* data = buffer;
+    if (size &gt; SIZE) {
+        data = (int*)malloc(size*sizeof(int));
+    }
+    /* do something with the data buffer */
+    free(data);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+下面的代码不会触发违规:
+
+#include &lt;stdlib.h&gt;
+
+#define SIZE 100
+
+int buffer[SIZE];
+
+void process(int size)
+{
+    int* data = buffer;
+    if (size &gt; SIZE) {
+        data = (int*)malloc(size*sizeof(int));
+    }
+    /* do something with the data buffer */
+    if (size &gt; SIZE) {
+        free(data);
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.2
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+MEM34-C. Only free memory allocated dynamically
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM34-C.+Only+free+memory+allocated+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM34-C.+Only+free+memory+allocated+dynamically</A>
+
+</PRE>
+</BODY>
+</HTML>

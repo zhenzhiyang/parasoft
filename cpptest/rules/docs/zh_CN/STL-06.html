@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当用作函数参数时，应使用 istream_iterator 名字而不是匿名的 istream_iterator 对象 [STL-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当用作函数参数时，应使用 istream_iterator 名字而不是匿名的 istream_iterator 对象 [STL-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"警惕C + +中最棘手的解析。"
+当用作函数参数时，应使用 istream_iterator 名字而不是匿名的
+ istream_iterator 对象在C++中有一条通用的规则，说道 
+几乎任何东西将作为一个函数的声明解析。
+防止模棱两可的代码的最佳解方案是从使用匿名的
+istream_iterator对象在数据声明的方法中退出，
+简单的使用迭代器的名字。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码的可维护性以及防止产生模棱两可的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;iterator&gt;
+#include &lt;fstream&gt;
+
+using namespace std;
+
+void foo()
+{
+    ifstream dataFile("ints.dat");
+	
+    list&lt;int&gt; data2(istream_iterator&lt;int&gt;(dataFile),  // 违规
+	                istream_iterator&lt;int&gt;()); 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;iterator&gt;
+#include &lt;fstream&gt;
+
+using namespace std;
+
+void foo()
+{
+    ifstream dataFile(" ints.dat");
+    istream_iterator&lt;int&gt; dataBegin(dataFile);
+    istream_iterator&lt;int&gt; dataEnd;
+				 
+    list&lt;int&gt; data(dataBegin,dataEnd);     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+Standard Template Library", Chapter 1, item 6
+
+</PRE>
+</BODY>
+</HTML>

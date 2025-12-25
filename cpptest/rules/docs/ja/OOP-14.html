@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+private 継承ではなくコンポジションを使用する [OOP-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+private 継承ではなくコンポジションを使用する [OOP-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「可能ならコンポジションを使う。private 継承はそうせざるを
+得ないときにだけ使う」
+
+「private 継承がデザインの方針として有効になるのは、is-a 関係にない
+クラス同士で、片方が片方の protected メンバを使ったり、仮想関数を
+オーバーライドしたい場合です。ただし、そのような場合でも、より複雑な
+デザインになりますが、コンポジションと public 継承を使って、同じような
+仕組みを作ることができます。private 継承を賢く使うのは、他の代替案を
+すべて検討し、それが自分のソフトウエアを作るためのベストな方法だと
+わかったときにだけ、ということになります。」
+
+このルールは、private 継承に対して違反をレポートします。
+private 継承ではなくコンポジションを使うかどうかをユーザーが決定する必要があります。
+
+関連ルール
+OOP-37
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「コンポジションと違い、private 継承では、EBO が働くことがある。これは、オブジェクトの
+サイズをなるべく小さくしようとするライブラリ開発者には重要かもしれない。」
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+ルールは、データがないクラスの private 継承に対しては違反をレポートしません。
+そのようなクラスには非 static データ メンバーや仮想関数、仮想基底クラスがありません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「2 つの理由で、public 継承とコンポジションを使う方法の方が、private 継承を使う方法より
+よい場合があると言えるのです。まず、「Widget の派生クラスを作れるようにしたいが、その派生
+クラスでは onTick を再定義してほしくない」と考える場合があります。また、「Widget のコンパイル
+依存性を最小にしたい」と考える場合があります。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base();
+    virtual void f1();
+};
+
+class Derived : private Base {  // 違反
+private:
+    virtual void f1();
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base();
+    virtual void f1();
+};
+
+class Derived{                   // OK
+private:
+    class DBase : public Base {  // OK
+        virtual void f1();
+    };
+
+    DBase db;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 6 章 39 項
+
+</PRE>
+</BODY>
+</HTML>

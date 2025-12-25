@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+变量声明中的局部变量名不应该用括号括起来 [MISRACPP2023-6_0_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+变量声明中的局部变量名不应该用括号括起来 [MISRACPP2023-6_0_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在涉及表达式语句和声明的语法中存在歧义:最左边的子表达式是
+函数风格的显式类型转换的表达式语句与第一个声明符以括号 '('
+开头的声明语句没有区别。在这些情况下，语句是一个声明。" 
+[ISO/IEC 14882:2017]
+
+这条规则检测在变量声明中用圆括号括起来的局部变量名。  
+
+请参阅: FORMAT-48、PB-79
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则仅检测声明变量的名称是唯一由括号括起来的标识符的情况。  
+
+这条规则不使用显式初始化器检查变量。
+
+当使用类似函数的宏来声明变量，并且变量名用作宏参数时，
+这条规则会触发:  
+
+#define DECL(var) int var
+
+void f() {
+  DECL(i);   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+用括号括住变量名的变量声明类似于表达式。 
+这条规则帮助您提高代码的可读性，并防止将声明与表达式混淆  
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S1 {
+    int ms1;
+};
+
+S1 s1;
+
+void f1() {
+    S1(s1);         // 违规
+}
+
+void f2() {
+    int(i1);        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过从声明中删除不必要的括号来修复代码。  
+
+struct S1 {
+    int ms1;
+};
+
+S1 s1;
+
+void f1() {
+    S1 s2 = s1;     // OK
+}
+
+void f2() {
+    int i1 = 0;     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   9.8 Ambiguity resolution
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.1 Block scope declarations shall not be visually ambiguous
+
+3. SEI CERT C++ Coding Standard
+   DCL53-CPP. Do not write syntactically ambiguous declarations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations</A>
+
+</PRE>
+</BODY>
+</HTML>

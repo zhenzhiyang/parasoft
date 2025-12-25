@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数应该解析为在编译单元前面中声明的函数 [MISRA2008-14_6_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数应该解析为在编译单元前面中声明的函数 [MISRA2008-14_6_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"参数相关查找（ADL）在为被调用函数的名称执行查找时，
+向搜索到的范围集合中添加其他关联的命名空间。 
+对于函数模板，ADL在函数模板的实例化时执行，
+因此可能调用模板后声明的函数。" [MISRA C++:2008 Rule 14-6-2]
+
+此规则检测在模板函数中调用模板后声明的函数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+" 为了确保在使用从属参数调用函数时不会发生ADL，
+为了确保调用带有相关的参数的函数时，ADL不会发生，
+后缀表达式表示被调用函数可以是一个限定的名称或一个括号表达式。"
+[MISRA C++:2008 Rule 14-6-2]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助您避免对函数调用后声明的函数的意外调用，并避免混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void b ( int );
+template &lt;typename T&gt; void f(T const &amp; t)
+{
+    b(t);           // 违规 - Calls NS::b declared after f
+}
+
+namespace NS
+{
+    struct A
+    {
+        operator int ( ) const;
+    };
+    void b(A const &amp;) {
+    }
+}
+
+int main()
+{
+    NS::A a;
+    f(a);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void b ( int );
+template &lt;typename T&gt; void f(T const &amp; t)
+{
+    ::b(t);        // OK - Calls ::b
+}
+
+namespace NS
+{
+    struct A
+    {
+        operator int ( ) const;
+    };
+    void b(A const &amp;) {
+    }
+}
+
+int main()
+{
+    NS::A a;
+    f(a);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 14, Rule 14-6-2
+
+</PRE>
+</BODY>
+</HTML>

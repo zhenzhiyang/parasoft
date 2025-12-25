@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::unique_ptr::release' 関数を使用してはならない [MRM-62_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::unique_ptr::release' 関数を使用してはならない [MRM-62_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+動的メモリは、'std::make_unique' または 'std::vector' などの機能を使用して
+自動的に管理するべきです。
+
+このルールは、'std::unique_ptr::release' 関数が呼び出されているか、
+そのアドレスが取得されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ リークを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+struct S
+{
+    S();
+    ~S();
+};
+
+void del(S* foo)
+{
+    delete foo;
+}
+
+void f1()
+{
+    std::unique_ptr&lt;S&gt; managed_foo(new S);
+    del(managed_foo.release());                      // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::unique_ptr::release' 関数を使用しないようにします。
+
+#include &lt;memory&gt;
+
+struct S
+{
+    S();
+    ~S();
+};
+
+void f()
+{
+    std::unique_ptr&lt;S&gt; v1 = std::make_unique&lt;S&gt;();    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.2 Dynamic memory shall be managed automatically
+
+</PRE>
+</BODY>
+</HTML>

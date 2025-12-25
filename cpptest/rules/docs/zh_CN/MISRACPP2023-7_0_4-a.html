@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+位运算符和补码运算符的操作数应为 unsigned 类型 [MISRACPP2023-7_0_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+位运算符和补码运算符的操作数应为 unsigned 类型 [MISRACPP2023-7_0_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当位运算符和补码运算符的操作数没有
+unsigned 类型时，此规则会进行报告。
+
+此规则检查以下运算符:
+* 二元位运算符及其复合版本: &amp;、|、^、&amp;=、|=、^=
+* 一元补码运算符 ~
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则有助于避免意外或未定义的行为。
+只有在符号位不受影响的情况下，才能保
+证位运算的结果是确定的。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int p, unsigned int q)
+{
+    p &amp; 1u;         // 违规 - 左操作数不是 unsigned 操作数
+    2 | 3;          // 违规 2x - 两个操作数都不是 unsigned 操作数
+    q ^ p;          // 违规 - 右操作数不是 unsigned 操作数
+    ~p;             // 违规 - 操作数不是 unsigned 操作数
+
+    q &amp;= p;         // 违规 - 右操作数不是 unsigned 操作数
+    p |= (p + 3u);  // 违规 - 左操作数不是 unsigned 操作数
+    p ^= p;         // 违规 2x - 两个操作数都不是 unsigned 操作数
+}
+
+enum E : signed long { V };
+void bar(signed char p) {
+    V &amp; 1u;         // 违规 - 左操作数不是 unsigned 操作数
+    ~p;             // 违规 - 操作数不是 unsigned 操作数
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+正确代码示例:
+
+void foo(int p, unsigned int q, unsigned short r)
+{
+    q &amp; 1u;                 // OK - 两个操作数都是 unsigned 操作数
+    2u | 3u;                // OK - 两个操作数都是 unsigned 操作数
+    q ^ r;                  // OK - 两个操作数都是 unsigned 操作数
+    ~((unsigned int)p);     // OK - 操作数是 unsigned 操作数
+
+    p &lt;&lt; 3;                 // OK - 规则不检查移位运算符
+}
+
+enum E : unsigned long { V };
+void bar(unsigned char p)
+{
+    V &amp; 1u;                 // OK - 两个操作数都是 unsigned 操作数
+    ~p;                     // OK - 操作数是 unsigned 操作数
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.4 The operands of bitwise operators and shift operators shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

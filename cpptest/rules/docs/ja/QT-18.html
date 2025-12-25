@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Qt オブジェクトに対し非定数関数を呼び出さない [QT-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Qt オブジェクトに対し非定数関数を呼び出さない [QT-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+オブジェクトから非定数関数によって値が取り出され、定数式の中で
+使用される場合、違反がレポートされます。
+たとえば、QList::at(int) は定数関数であり、[] 演算子 (list_obj[i]) は
+非定数関数です。非定数関数が使用されると、データ参照を使用して
+実際にデータが変更されるかどうかが不明なため、暗黙的に共有
+されたクラスは、データを共有データから分離するしかありません。
+
+   list_obj[i] = 1234;    // Set new value
+   list_obj.at(i) = 1234; // Not possible, const T &amp; at (int i) const
+
+次のような意図を理解できるコンパイラもあるので、コンパイラの性能に
+依存することに注意してください。
+    const T &amp; operator[] (int i) const
+
+一般的には、コンパイラ任せにしないよう、強く推奨します。
+コンパイラが違いを理解できない場合、暗黙のデータ共有の分離が
+過度に発生するため、大幅に速度が落ちる可能性があります。
+そのため、定数変数が目的である場合、定数のみの関数を使用すべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Qt には多くの暗黙的に共有されたクラスがあります。クラスは非常に
+少ないオーバーヘッドでデータを共有しますが、オブジェクトで非定数
+関数が呼び出された場合、データを分離し、ディープ コピーを実行します。
+ディープ コピーは、「通常の」コピーおよび内部構造の更新を伴うので
+重い処理です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtCore/QList&gt;
+
+// Using the non-const operator[](int) function
+int main(int argc, char **argv)
+{
+    QList&lt;int&gt; list_obj;
+    list_obj &lt;&lt; 10 &lt;&lt; 100 &lt;&lt; 1000;
+    
+    QList&lt;int&gt; copy = list_obj; // 共有コピーを作成
+    for (int i = 0; i &lt; list_obj.size(); ++i)
+        printf("Index %d: %d\n", i, list_obj[i]); // 違反 分離
+    
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtCore/QList&gt;
+
+// Using the const at(int) function
+int main(int argc, char **argv)
+{
+    QList&lt;int&gt; list_obj;
+    list_obj &lt;&lt; 10 &lt;&lt; 100 &lt;&lt; 1000;                   // OK
+    list_obj[1] = 20;                                // OK  
+    
+    QList&lt;int&gt; copy = list_obj; // 共有コピーを作成
+    for (int i = 0; i &lt; list_obj.size(); ++i)
+        printf("Index %d: %d\n", i, list_obj.at(i)); // OK
+    
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

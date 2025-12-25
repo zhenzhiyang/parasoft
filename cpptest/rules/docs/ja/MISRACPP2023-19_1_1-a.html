@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+defined 前処理演算子は、2 つの標準形式のうち、いずれかの形式を用いなければならない [MISRACPP2023-19_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+defined 前処理演算子は、2 つの標準形式のうち、いずれかの形式を用いなければならない [MISRACPP2023-19_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'defined' 前処理演算子では次の 2 つの形式だけが許可されています。
+defined ( 識別子 )
+defined 識別子
+他の形式は制約違反ですが、すべてのコンパイラがこれをレポートする
+わけではありません。」[MISRA C++:2008]
+
+「#if または #elif 前処理指令を展開中に defined トークンを生成することも
+未定義の振る舞いにつながるため、これを避けるべきです。」[MISRA C++:2008]
+
+このルールは以下を検出します。
+- #if 1または #elif 指令内で使用されている 'defined' 前処理演算子の後に
+  1 つの識別子または開き括弧が続いていない
+- 'define' 前処理演算子を含むマクロが #if または #elif 指令内で展開
+  されている (マクロが同一ファイル内で以前に #define 指令を使用して
+  定義されている場合のみ)
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#if defined X &gt; Y             // 違反
+#endif
+
+#define DEFINED defined
+#if DEFINED(X)                // 違反
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#if defined X                 // OK
+#endif
+#if defined (X)               // OK
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-1-1. The defined pre-processor operator shall only be used in one of
+   the two standard forms
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-1-1
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.1.1 The defined preprocessor operator shall be used appropriately
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

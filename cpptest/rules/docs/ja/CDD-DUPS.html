@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列リテラルの重複を避ける [CDD-DUPS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列リテラルの重複を避ける [CDD-DUPS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは重複する文字列リテラルを検出します。すべてのテスト対象コードから、重複する文字列リテラルを探し出します。重複コードが同一ファイル内にある場合も、別のファイルに
+ある場合も検出できます。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v9.2
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+* 重複の最小数 (デフォルト値 5)
+  この最小数以上の繰り返しが見つかった場合、違反をレポートします。
+
+* 重複文字列の最小長 (デフォルト値 3)
+  このパラメーター値より短い文字列リテラルはレポートされません。
+
+* 文字列リテラルを無視する
+  正規表現に一致する文字列リテラルはレポートされません。
+
+[発見された重複コードをレポート] パラメータを使用すると、重複文字列リテラルを検索するスコープを変更できます。
+
+* テスト スコープの任意の場所 (デフォルト)
+  テスト スコープ内のすべての文字列リテラルの重複がレポートされます。
+
+* 同一プロジェクト中
+  同じプロジェクトにある文字列リテラルの重複だけがレポートされます。
+  
+* 同一ファイル中
+  同じファイルにある文字列リテラルの重複だけがレポートされます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+可読性と保守性が向上します。
+文字列リテラルが繰り返し使用される場合は、文字列を定数に格納するべきです。
+繰り返し使用されているすべての文字列リテラルを探し出して 1 つずつ値を変更する
+より、1 つの文字列定数を変更するほうがずっと簡単です。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+const char* foo(int a, int b) 
+{
+    if (a &gt; 0) {
+        return "pass";    // 重複文字列
+    }
+    if (b &gt; 0) {
+        return "pass";    // 重複文字列
+    }
+    if (a &lt; b) {
+        return "pass";    // 重複文字列
+    }
+    if (a == b) {
+        return "pass";    // 重複文字列
+    }
+    if (a + b &gt; 0) {
+        return "pass";    // 重複文字列
+    }
+    return "fail";
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const char* foo(int a, int b) 
+{
+    const char* pass = "pass";
+    if (a &gt; 0) {
+        return pass;
+    }
+    if (b &gt; 0) {
+        return pass;
+    }
+    if (a &lt; b) {
+        return pass;
+    }
+    if (a == b) {
+        return pass;
+    }
+    if (a + b &gt; 0) {
+        return pass;
+    }
+    return "fail";
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+N/A
+
+</PRE>
+</BODY>
+</HTML>

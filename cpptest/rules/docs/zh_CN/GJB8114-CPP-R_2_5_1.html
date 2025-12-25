@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止将不相关的指针类型强制转换为对象指针类型 [GJB8114-CPP-R_2_5_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止将不相关的指针类型强制转换为对象指针类型 [GJB8114-CPP-R_2_5_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+禁止将不相关的指针类型强制转换为对象指针类型。
+"一个指向对象类型的指针和一个指向不同类型对象的指针之间不能执行强制转换。
+如果新指针类型需要严格对齐，这种转换可能无效。
+指针类型可以如下分类：
+-指向对象指针
+-指向函数指针
+-指向void类型指针
+-空指针常量(数值0强制转换成void类型*)。"
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则不检查const或volatile类型的指针。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止不正确的指针校准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+struct S
+{
+    int i;
+    int j;
+    int k;
+};
+class C
+{
+public:
+    int i;
+    int j;
+    int k;
+    C(void);
+    virtual ~C(void);
+};
+C::C(void) : i(0), j(0), k(0)
+{
+}
+C::~C(void)
+{
+}
+int main(void)
+{
+    S *s = new S;
+    s-&gt;i = 0;
+    s-&gt;j = 0;
+    s-&gt;k = 0;
+    C *c = reinterpret_cast&lt;C *&gt;(s);   //违背 1
+    //...
+    return (0);
+}
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11
+
+2. Origin: Misra Guidelines rule 45
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-7
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28.2 Data Representation, AV Rule 211
+
+5. ISO/DIS 26262
+   point 8.4.4
+
+6. GJB8114 6.5.1.1 准则R-2-5-1
+
+</PRE>
+</BODY>
+</HTML>

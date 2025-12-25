@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+算術演算子と代入演算子の標準形式を使用する [CODSTA-CPP-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+算術演算子と代入演算子の標準形式を使用する [CODSTA-CPP-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+二項演算子 @ (@ は +、-、*、/、^、%、|、&amp;、&gt;&gt;、&lt;&lt;) を、
+その代入形式 @= を使用して定義し、a@=b と a=a@b が同じ意味を持つようにします。
+これを実現する標準的な方法は、次のように @= を使用して @ を定義することです。
+
+T&amp; T::operator@=(const T&amp;){
+ // implementation
+ return *this;
+}
+
+T operator@( const T&amp; lhs, const T&amp; rhs){
+ T templ(lhs);
+ return temp @= rhs;
+}
+
+可能なら、@= を非メンバ関数にします。
+また @ の第一引数を値で受け取り、const 値を返すのが理想的です。
+
+このルールは、宣言された二項演算子 @ および @= が上に示した
+規約に沿っているかをチェックします。
+
+関連ルール
+CODSTA-CPP-28、CODSTA-CPP-52
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+演算子 @ を非メンバ関数にすると、右辺と左辺の両方のパラメータについて同じ暗黙の
+変換が可能になるという、望ましい性質を持つようになります。演算子 @ が第一引数を
+値で受け取ることにより、コンパイラが暗黙的にコピーを実行できるようになり、
+コンパイラが最適化を適用できる余地が増えます。
+演算子 @ が const 値を返すようにすると、a + b = c のような、意味のないコードが
+書けなくなるという利点がありますが、次のような、場合によっては便利な構文も書けなくなる
+という欠点もあります。
+a = (b + c).replace(pos, n, d)
+このコードは、文字列 b、c を連結し、いくつかの文字を置換し、最終的な結果を
+a に代入するという処理を一度に行っています。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class A{
+public:
+    A( const A&amp; );
+    A operator+=( A&amp; a ){}
+    A operator-=( A&amp; a ){}
+    A&amp; operator-( A&amp; a ){}   // 違反 - 演算子メソッドの結果のクラスは
+                             //             直接型でなければならない
+                             //           - 演算子メソッドはグローバルでなければならない
+    A operator*=( A&amp; a ){}   // 違反 - 関数の戻り値型はクラスへの参照で
+                             //             なければならない
+                             //           - *= 関数の最後のfunction演算は
+                             //             return *this でなければならない
+};
+A operator+( A&amp; a, A&amp; b ){   // 違反 - return 文が適切でない...
+    return a.operator+=( a );//           - 一時ローカル変数を宣言し、
+                             //             第 1 パラメータで初期化する
+};
+
+A operator*( A&amp; a, A&amp; b ){   // 違反 - ルールの説明の例と
+                             //             異なる
+    A tmp(a);    
+    return tmp += b;         // 違反 - 演算名が正しくない
+    return tmp *= b;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class A{
+public:
+    A&amp; operator+=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+    A&amp; operator-=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+    A&amp; operator*=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+};
+A operator-( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp -= b;         // OK
+}
+
+A operator+( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp += b;         // OK
+};
+
+A operator*( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp *= b;         // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「関数と演算子」ルール 27
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

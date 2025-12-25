@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使谓词常量成为纯函数 [CERT_CPP-CTR58-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使谓词常量成为纯函数 [CERT_CPP-CTR58-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"谓词是指一个返回布尔值(或者其他可以被隐式转
+换为布尔值的东西)的函数.一个纯函数是指返回值
+只依赖于其参数的函数.如果 f 是一个纯函数并且
+x 和 y 是对象,f(x, y) 的返回值只可以根据 x
+或 y 的值改变而改变.有必要在谓词类中声明
+operator() 常量以实现正确的行为,但是这并
+不是足够的.一个正确行为的 operator() 当然是
+常量,但是还不只如此.它还是一个纯函数."
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果试图去更改谓词类型可能有的任何数据成员,
+规则就会从检测到错误后禁用编译器.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+int global;
+class Widget{};
+
+class MeetsThreshold: public std::unary_function&lt;Widget, bool&gt; {
+public:
+    bool operator( ) ( const Widget&amp; ) {    // 违规
+        return ++global == 0;
+    }
+private:
+    size_t current, n_;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+class SampleVol: public std::unary_function&lt;int, bool&gt; {
+    bool operator( ) ( const int&amp; b ) const {   // OK
+        int a = 0;
+        return a == b;
+    }
+public:
+    size_t current, n_;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A25-1-1. Non-static data members or captured values of predicate function
+   objects that are state related to this object's identity shall not be
+   copied
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Algorithms", Rule 87
+
+4. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 6, item 39
+
+5. SEI CERT C++ Coding Standard
+   CTR58-CPP. Predicate function objects should not be mutable
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR58-CPP.+Predicate+function+objects+should+not+be+mutable">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR58-CPP.+Predicate+function+objects+should+not+be+mutable</A>
+
+</PRE>
+</BODY>
+</HTML>

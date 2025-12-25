@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在指针类型上使用 sizeof 操作符来指定通过 'malloc'， 'calloc' 或 'realloc' 函数分配的内存大小 [CERT_C-MEM35-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在指针类型上使用 sizeof 操作符来指定通过 'malloc'， 'calloc' 或 'realloc' 函数分配的内存大小 [CERT_C-MEM35-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则会报告一个违规当有如下函数时：
+'malloc', 'calloc', or 'realloc' 用来分配内存并且
+所在内存大小的计算是通过指针指向类型而非实际的类型
+使用指向类型的指针代替实际的类型来作为所占内存的大小
+会使sizeof操作符返回指针的类型(在32位平台上是4)。
+参见: PB-32
+
+
+例外:
+
+规则不会检查由'malloc','calloc', 或 'realloc'函数分配的内存块赋给多级指针
+的情况. 在这些情况下，规则假定sizeof操作符在指针上的使用是正确的。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免不正确的内存分配。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+typedef struct Str
+{
+   int m1;
+   int m2;
+}*pS;
+   
+void foo(int n) 
+{
+   pS var = (pS) malloc(n * sizeof(pS));         // Violation
+   free(var);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+typedef struct Str
+{
+   int m1;
+   int m2;
+}*pS;
+
+void foo(int n)
+{
+   pS var = (pS) malloc(n * sizeof(Str));        // OK
+   free(var);
+}
+
+void goo(int n)
+{
+   int **var = (int**) malloc(n * sizeof(int*)); // OK - Exception
+   free(var);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. SEI CERT C Coding Standard
+   MEM35-C. Allocate sufficient memory for an object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM35-C.+Allocate+sufficient+memory+for+an+object">https://wiki.sei.cmu.edu/confluence/display/c/MEM35-C.+Allocate+sufficient+memory+for+an+object</A>
+
+</PRE>
+</BODY>
+</HTML>

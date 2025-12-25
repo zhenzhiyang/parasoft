@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应仅使用 ISO/IEC 14882:2014 中定义的转义序列 [CODSTA-CPP-60_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应仅使用 ISO/IEC 14882:2014 中定义的转义序列 [CODSTA-CPP-60_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用未定义的转义序列会导致未定义的行为。
+定义的转义序列 (ISO/IEC 14882:2014) 是: \', \", \?, \\, \a, \b,
+\f, \n, \r, \t, \v, \&lt;Octal Number&gt;, \x&lt;Hexadecimal Number&gt;." [AUTOSAR A2-13-1]
+
+该规则检测字符常量或字符串常量何时包含不用于定义转义序列或创建通用字符名称的 '\' 字符。
+
+请参阅: NAMING-48
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"通用字符名称（\u hex-quad 和 \U hex-quad hex-quad）也可以在字符和字符串字面量中使用" [AUTOSAR A2-13-1]
+
+如果通用字符名称的值是正确的，此规则允许在 'u' 或 'U' 之前每次使用 '\' 并且不检查
+。
+
+该规则不会检测原始字符串中的'\'字符。 在原始字符串中，不会处理任何转义序列。
+
+该规则不会检测 #include 指令中使用的 '\' 字符。
+这些字符在任何情况下都不应在#include 指令中使用，并且被另一条规则禁止。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1( char c, const char* s )
+{
+    c = '\k';           // 违规
+    s = "dir1\dir2";    // 违规
+    s = " \ unknown";   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+void f1( char c, const char* s )
+{
+    c = '\t';           // OK
+    s = "name \n";      // OK
+    s = "\u1234";       // OK
+    s = R"(abc \def)";  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-13-1. Only those escape sequences that are defined in ISO/IEC 14882:2014
+   shall be used
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.13.1 Within character literals and non raw-string literals, \ shall only be used to form a defined escape sequence or universal character name
+
+</PRE>
+</BODY>
+</HTML>

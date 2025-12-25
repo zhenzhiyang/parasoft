@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确定义终止处理函数 [CERT_CPP-OOP56-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确定义终止处理函数 [CERT_CPP-OOP56-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+terminate_handler的需求是在不返回调用者的情况下终止程序的执行。
+
+此规则检测注册为终止处理程序返回的函数——而不是终止执行或抛出异常。
+
+函数可以通过调用set_terminate()函数注册为终止处理程序。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+"未能满足替换处理程序所需的行为导致未定义的行为。"
+[OOP56-CPP. Honor 替换处理要求]
+
+这条规则帮您避免未定义的行为
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个违规的示例:
+ 
+#include &lt;exception&gt;
+#include &lt;cstdlib&gt;
+
+void term1() {
+    extern int some_condition;
+    if (some_condition) {
+        exit(0);
+    }
+} // 违规
+
+int foo(void) {
+    std::set_terminate(term1);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+#include &lt;cstdlib&gt;
+
+void term1() {
+    extern int some_condition;
+    if (some_condition) {
+        
+    }
+    exit(0);
+} 
+
+int foo(void) {
+    std::set_terminate(term1);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+OOP56-CPP. Honor replacement handler requirements
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP56-CPP.+Honor+replacement+handler+requirements">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP56-CPP.+Honor+replacement+handler+requirements</A>
+
+</PRE>
+</BODY>
+</HTML>

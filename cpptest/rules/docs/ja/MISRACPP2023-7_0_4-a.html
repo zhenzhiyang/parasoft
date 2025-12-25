@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット演算子および補数演算子のオペランドは符号なしの型でなければならない [MISRACPP2023-7_0_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット演算子および補数演算子のオペランドは符号なしの型でなければならない [MISRACPP2023-7_0_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ビット演算子および補数演算子のオペランドが符号なし型では
+ない場合に違反をレポートします。
+
+以下の演算子がチェックされます。
+* 2 項ビット演算子およびその複合版: &amp;, |, ^, &amp;=, |=, ^=
+* 単項補数演算子 ~
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作または未定義の動作を防ぐのに役立ちます。
+ビット演算の結果は、符号ビットが影響を受けない場合にだけ
+定義済みであることが保証されています。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int p, unsigned int q)
+{
+    p &amp; 1u;         // 違反 - 左辺のオペランドが符号なしではない
+    2 | 3;          // 違反 2x - どちらのオペランドも符号なしではない
+    q ^ p;          // 違反 - 右辺のオペランドが符号なしではない
+    ~p;             // 違反 - オペランドが符号なしではない
+
+    q &amp;= p;         // 違反 - 右辺のオペランドが符号なしではない
+    p |= (p + 3u);  // 違反 - 左辺のオペランドが符号なしではない
+    p ^= p;         // 違反 2x - どちらのオペランドも符号なしではない
+}
+
+enum E : signed long { V };
+void bar(signed char p) {
+    V &amp; 1u;         // 違反 - 左辺のオペランドが符号なしではない
+    ~p;             // 違反 - オペランドが符号なしではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 正しいコードの例:
+
+void foo(int p, unsigned int q, unsigned short r)
+{
+    q &amp; 1u;                 // OK - どちらのオペランドも符号なし
+    2u | 3u;                // OK - どちらのオペランドも符号なし
+    q ^ r;                  // OK - どちらのオペランドも符号なし
+    ~((unsigned int)p);     // OK - オペランドは符号なし
+
+    p &lt;&lt; 3;                 // OK - ルールはシフト演算子をチェックしない
+}
+
+enum E : unsigned long { V };
+void bar(unsigned char p)
+{
+    V &amp; 1u;                 // OK - どちらのオペランドも符号なし
+    ~p;                     // OK - オペランドは符号なし
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.4 The operands of bitwise operators and shift operators shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

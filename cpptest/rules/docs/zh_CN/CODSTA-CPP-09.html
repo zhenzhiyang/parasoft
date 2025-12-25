@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用强制类型转换符 reinterpret_cast [CODSTA-CPP-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用强制类型转换符 reinterpret_cast [CODSTA-CPP-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不要试图使用 reinterpret_cast 去强制编译器 
+重新解释一个对象的 bits 位为不同类型的对象的 
+bits 位。这种使用方式导致维护代码类型不安全，
+ reinterpret_cast 引发的行为可能多种多样。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止数据被重新表示，那样将对代码的 
+安全性和稳定性造成重大影响。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A{};
+class B{};
+
+void foo( ) {
+    A *a;
+    B *b = reinterpret_cast&lt;B*&gt;( a );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A{};
+class B{};
+
+void foo( ) {
+    A *a;
+    void *pv = a;
+    B *b = static_cast&lt;B*&gt;( pv );      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-2-4. reinterpret_cast shall not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 92
+
+3. High Integrity C++ Coding Standard
+   5.4.1. Only use casting forms: static cast (excl. void*), dynamic cast or
+   explicit constructor call
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 183
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.5 reinterpret_cast shall not be used
+
+</PRE>
+</BODY>
+</HTML>

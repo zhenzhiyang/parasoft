@@ -1,0 +1,103 @@
+$$
+#<Template name="Builtin type post-condition check">
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+#    </Properties> 
+#    <Inputs>
+#        <Input name="USE_DATA_SOURCES" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseDataSourcesProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="USE_WIZARD_ASSERTIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseWizardAssertionsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="DATA_SOURCE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DataSourceColumnCollector">
+$     if TYPE_SIG == "FLOAT":\$
+#                <Argument name="VAR_NAME" value="A#F#$$VAR_NAME$$"/>
+$     elif TYPE_SIG == "INTEGER":\$
+#                <Argument name="VAR_NAME" value="A#I#$$VAR_NAME$$"/>
+$     elif TYPE_SIG == "UINTEGER":\$
+#                <Argument name="VAR_NAME" value="A#U#$$VAR_NAME$$"/>
+$     elif TYPE_SIG == "BOOL":\$
+#                <Argument name="VAR_NAME" value="A#B#$$VAR_NAME$$"/>
+$     elif TYPE_SIG == "CHAR":\$
+#                <Argument name="VAR_NAME" value="A#C#$$VAR_NAME$$"/>
+$     else:\$
+#                <Argument name="VAR_NAME" value="A#$$VAR_NAME$$"/>
+$     end\$
+#                <Argument name="VAR_VALUE" value="0"/>
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_WIZARD"/>
+#                <Property key="USE_DATA_SOURCES"/>
+#                <Property key="GENERATE_POST_ASSERTIONS"/>
+#            </Properties>
+#         </Input>
+#        <Input name="EXPECTED_VALUE" type="string" >
+#            <Source location="tja://builtin/$BUILTIN_TYPE_DIR$/value" />
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.generator.tja.ItemChooserProvider">
+#				 <Argument name="VALUE" value="ACTUAL" />
+#				 <Argument name="PROP_PREFFERED" value="" />
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_AUTOGEN"/>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_assert_builtin_xml.tja";\$
+$$else:\$$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME == "":\$$
+$$INDENT$$CPPTEST_REPORT_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_REPORT_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_DATA_SOURCES == "TRUE":\$$
+$     if TYPE_SIG == "FLOAT":\$
+$$INDENT$$CPPTEST_ASSERT_FLOAT_EQUAL_DELTA(CPPTEST_DS_GET_$TYPE_SIG$("[OUT].$$VAR_NAME$$"), ( $$VAR_NAME$$ ), 0.01 );
+$     else:\$
+$$INDENT$$CPPTEST_ASSERT_$TYPE_SIG$_EQUAL(CPPTEST_DS_GET_$TYPE_SIG$("[OUT].$$VAR_NAME$$"), ( $$VAR_NAME$$ ) );
+$     end\$
+$$  elif USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$     if TYPE_SIG == "FLOAT":\$
+$$      if EXPECTED_VALUE == "ACTUAL":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$      else:\$$
+$$INDENT$$CPPTEST_ASSERT_FLOAT_EQUAL_DELTA($$EXPECTED_VALUE$$, ( $$VAR_NAME$$ ), 0.01 );
+$$      end\$$
+$     else:\$
+$$      if EXPECTED_VALUE == "ACTUAL":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$      else:\$$
+$$INDENT$$CPPTEST_ASSERT_$TYPE_SIG$_EQUAL($$EXPECTED_VALUE$$, ( $$VAR_NAME$$ ) );
+$$      end\$$
+$     end\$
+$$  else:\$$
+$     if TYPE_SIG == "FLOAT":\$
+$$INDENT$$/* CPPTEST_ASSERT_FLOAT_EQUAL_DELTA(0, ( $$VAR_NAME$$ ), 0.01 ); */
+$     else:\$
+$$INDENT$$/* CPPTEST_ASSERT_$TYPE_SIG$_EQUAL(0, ( $$VAR_NAME$$ ) ); */
+$     end\$
+$$  end\$$
+$$end\$$
+$$end;\$$

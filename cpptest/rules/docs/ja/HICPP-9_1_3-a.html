@@ -1,0 +1,202 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+const メンバー関数は const ではないクラス データへのポインターまたは参照を返してはならない [HICPP-9_1_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+const メンバー関数は const ではないクラス データへのポインターまたは参照を返してはならない [HICPP-9_1_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトが const クラス型として宣言されている場合、そのオブジェクトでは
+const メンバ関数だけを呼び出せます。const メンバ関数に関する一般的な期待として、
+const メンバ関数が呼び出されるときにオブジェクトのステートが変更されてはなりません。
+しかし、const 関数から const でないポインタまたはクラス データへの参照が
+返されると、オブジェクトの概念ステートを変更できてしまいます。」
+
+関連ルール
+CODSTA-CPP-06、OOP-12、OOP-36
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+以下のものがクラス データへのハンドルであるとみなされます。
+- メンバー変数/メンバー関数への参照
+- メンバー変数/メンバー関数へのポインター
+- コンストラクターで割り当てられるデータまたはデストラクターで割り当て解除される
+   データへのポインター/参照
+
+静的変数はクラス データとみなされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトの内部ステートがクライアントに公開されるのを防ぎ、クライアントが
+勝手にオブジェクトのステートを変更するのを防ぎます。オブジェクト指向
+プログラミングの要であるデータのカプセル化を推進します。コードの保守性を向上
+させます。また、const 関数が const として振る舞うのを助けます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test(int &amp; p) : _i(p)
+        {
+            _k = new int; // _k の参照先がクラス データになる
+        }
+        int* GetI1() const
+        {
+            return &amp;_i; // 違反
+        }
+    protected:
+        int&amp; GetI2() const
+        {
+            return _i; // 違反
+        }
+        int * GetI3() const
+        {
+            return _k; // 違反
+        }
+    private:
+        int &amp; _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        Child() : Test(z)
+        {
+        }
+        void foo() const
+        {
+            GetI2() = 0; // const の可能性があるオブジェクトの変更
+            *(GetI3()) = 0; // const の可能性があるオブジェクトの変更
+        }
+    private:
+        int z;
+};
+void bar()
+{
+    const Child c;
+    *(c.GetI1()) = 0; // const の可能性があるオブジェクトの変更
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test(int &amp; p) : _i(p)
+        {
+            _k = new int; // _k の参照先がクラス データになる
+        }
+        const int* GetI1() const
+        {
+            return &amp;_i; // OK
+        }
+    protected:
+        const int&amp; GetI2() const
+        {
+            return _i; // OK
+        }
+        const int * GetI3() const
+        {
+            return _k; // OK
+        }
+    private:
+        int &amp; _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        Child() : Test(z)
+        {
+        }
+        void foo() const
+        {
+            // GetI2() = 0; // コンパイル不可能 - const オブジェクトを変更できない
+            // *(GetI3()) = 0; // コンパイル不可能 - const オブジェクトを変更できない
+        }
+    private:
+        int z;
+};
+void bar()
+{
+    const Child c;
+    // *(c.GetI1()) = 0; // コンパイル不可能 - const オブジェクトを変更できない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M9-3-1. Const member functions shall not return non-const pointers or
+   references to class-data
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「クラス設計と継承」 ルール 42
+
+4. High Integrity C++ Coding Standard
+   9.1.3. Do not return non-const handles to class data from const member
+   functions
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 7, Rule 9-3-1
+
+6. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 29
+
+7. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 5 章 28 項
+
+</PRE>
+</BODY>
+</HTML>

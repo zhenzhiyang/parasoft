@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typedef の名前は、その基本型の名前と同じにするべきではない [CODSTA-CPP-88]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typedef の名前は、その基本型の名前と同じにするべきではない [CODSTA-CPP-88]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「あるスコープで typedef 指定子を使用してそのスコープで宣言された型の名前を
+再定義することで、typedef 指定子がすでに参照している型を参照できます。」
+[ISO/IEC 14882]
+
+C++ は、使いやすさのために、形名がオブジェクト宣言または型キャストで使用
+されるときに、形名の前にキーワード class、struct、union、または enum を
+付けることを要求しません。そのため、基本型と同じ名前を使った typedef の使用は
+合理的ではありません。
+
+class、struct、union、または enum 型への直接の typedef の名前が基本型の名前と
+同じである場合、このルールは違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールはコードの可読性と効率性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+extern "C" として typedef が定義されている場合、このルールは違反をレポートします。
+
+extern "C" typedef struct cc {int x; int y;} cc; // 違反がレポートされる
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct vector {int x; int y;} vector;     // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct vector {int x; int y;};        // OK
+typedef struct S {int x; int y;} ST;  // OK - typedef の名前が異なる
+typedef ST S;                         // OK - 直接の typedef だけがチェックされる
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882 Programming languages -- C++
+   7.1.3 The typedef specifier
+
+</PRE>
+</BODY>
+</HTML>

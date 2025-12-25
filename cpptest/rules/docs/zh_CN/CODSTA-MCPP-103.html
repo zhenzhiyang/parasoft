@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应在非瞬态 lambda 中显式捕获变量 [CODSTA-MCPP-103]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应在非瞬态 lambda 中显式捕获变量 [CODSTA-MCPP-103]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当非瞬态 lambda 使用隐式捕获的变量时，此规则将报告
+该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"在下列情况下，lambda 是瞬态的
+* 直接调用; 或
+* 传递给一个不存储它的函数。
+
+在下列情况下，函数不存储 lambda:
+* 函数在与 lambda 相同的翻译单元中定义;
+* 只有将 lambda 作为参数传递时，才复制或移动该 lambda;
+* 函数只调用 lambda 和/或将 lambda 传递给另一个不存储 lambda 的函数。
+[MISRA C++:2023]
+
+"此规则适用于按值捕获和按引用捕获"。
+[MISRA C++:2023]
+
+
+例外
+
+* 此规则不报告默认的捕获; 只在实际使用捕获的变量时报告。
+* 此规则不适用于未实例化模板中的 lambda。
+* 此规则不适用于 'this' 指针的隐式捕获。该情况由 CODSTA-MCPP-104 规则进行检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+调用 lambda 时，此规则有助于避免被捕获变量的悬空指针和引用。
+
+"为 lambda 表达式捕获的变量命名可以明确其依赖关系。
+这使得通过引用捕获的变量和通过值捕获的指针更容易识别，
+有助于确保在调用 lambda 时它们不会悬空。
+
+瞬态 lambda 不会出现该问题，因此无需显式捕获其变量"。
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f()
+{
+    int var = 0;
+    auto l = [&amp;]() { return var; }; // 违规 - 'var' 被隐式捕获
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void f()
+{
+    int var = 0;
+    auto l = [&amp;var]() { return var; }; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.1.2 Variables should be captured explicitly in a non-transient lambda
+
+</PRE>
+</BODY>
+</HTML>

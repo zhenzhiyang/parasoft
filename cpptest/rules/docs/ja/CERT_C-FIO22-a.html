@@ -1,0 +1,222 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+リソースが解放されていることを確認する [CERT_C-FIO22-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+リソースが解放されていることを確認する [CERT_C-FIO22-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、割り当てられたリソースが、すべてのパスで割り当て解除されることを
+保証するのに役立ちます。このルールの違反は、アプリケーション中でリソースがリーク
+している実行パスを表します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+リソースをクローズし忘れると、リソースの枯渇を招く恐れがあります。
+リソースの枯渇はセキュリティに影響する場合があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[次の型のサードパーティのメソッドによってリソースへの参照が格納される可能性があると仮定する]
+パラメーターを使用して、リソースへの参照がサードパーティのメソッドによって
+格納される可能性がある場合に、どの程度厳密にチェックするかを指定できます。
+例えば、SpecialCollection::add() というサードパーティのメソッド があり、
+このメソッドへのパラメーターとしてリソースが渡される場合、リソースが
+コレクションに格納され、後にコレクションの反復処理によってクローズされる
+可能性があります。フロー解析にはサードパーティのメソッドの正確な振る舞いが
+わからないため、次のいずれかの方法で動作します。
+   * [任意の関数] パラメーターが有効な場合 (デフォルト値)、フロー解析は、任意のサードパーティの
+     メソッドにリソースが渡された場合、メソッドがリソースへの参照を格納する可能性が
+     あると仮定します。このように設定すると、格納された参照を使用して後でリソースが
+     クローズされている場合に、違反が誤検出されるのを防ぎます。しかし、この設定では
+     実際のリークが違反として検出されない場合もあります。
+
+   * [リソース参照または任意のメンバー関数をホストする可能性があるパラメーターを受け取る関数]
+     パラメーターが有効な場合、フロー解析は、関数がポインターまたは特定のリソースを格納するのに
+     使用される追加のパラメーターを受け取る場合、関数がリソースへの参照を格納する可能性があると
+     みなします。このアプローチは、格納された参照を使用して後でリソースがクローズされる場合に
+     違反が誤検出されるのを防ぎます。ただし、関数がリソースへの参照を格納していない場合、
+     実際のリークを見落とす (違反として検出されない) 可能性もあります。
+   
+   * [名前が次のパターンに一致する関数] パラメーターがオンの場合、フロー解析は
+     正規表現に一致する任意のサードパーティ メソッドにリソースが渡されたとき、メソッドは
+     リソースへの参照を格納する可能性があるとみなします。このアプローチは、格納された参照を
+     使用して後でリソースがクローズされる場合に違反が誤検出されるのを防ぎます。ただし、関数が
+     リソースへの参照を格納していない場合、実際のリークを見落とす (違反として検出されない) 
+     可能性もあります。
+   
+   * すべてのパラメーターがオフの場合、フロー解析はより積極的なアプローチを採り、サードパーティの
+     メソッドがリソースに影響を与えないとみなします。このアプローチでは、誤検出の可能性が
+     ありますが、デフォルトのアプローチでは見逃される可能性がある実際のリークを見落とすことは
+     ありません。
+
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+このルールによって処理されるリソースのタイプは、次のテスト コンフィギュレーション セクションで参照/編集できます。
+[静的解析] -&gt; [フロー解析の詳細設定] -&gt; [リソース]
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+リソースにクローズに関して厳しいポリシーを適用すると、リソースの枯渇を防ぎ、アプリケーションを
+より堅牢にするのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+static void fileAllocation()
+{
+    FILE* p = fopen("file.name", "r");
+}
+
+static void fileReallocation()
+{
+    FILE* p = fdopen(0, "r");
+    p = freopen("file.name", "r", p);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+static void fileAllocation()
+{
+    FILE* p = fopen("file.name", "r");
+    fclose(p);
+}
+
+static void fileReallocation()
+{
+    FILE* p = fdopen(0, "r");
+    p = freopen("file.name", "r", p);
+    fclose(p);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+2022 CWE Weaknesses On the Cusp
+CWE-401: Missing Release of Memory after Effective Lifetime
+<A HREF="https://cwe.mitre.org/data/definitions/401.html">https://cwe.mitre.org/data/definitions/401.html</A>
+
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-772: Missing Release of Resource after Effective Lifetime
+<A HREF="http://cwe.mitre.org/data/definitions/772.html">http://cwe.mitre.org/data/definitions/772.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+SEI CERT C Coding Standard
+CON30-C. Clean up thread-specific storage
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON30-C.+Clean+up+thread-specific+storage">https://wiki.sei.cmu.edu/confluence/display/c/CON30-C.+Clean+up+thread-specific+storage</A>
+
+SEI CERT C Coding Standard
+FIO22-C. Close files before spawning processes
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO22-C.+Close+files+before+spawning+processes">https://wiki.sei.cmu.edu/confluence/display/c/FIO22-C.+Close+files+before+spawning+processes</A>
+
+SEI CERT C Coding Standard
+FIO42-C. Close files when they are no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO42-C.+Close+files+when+they+are+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/c/FIO42-C.+Close+files+when+they+are+no+longer+needed</A>
+
+SEI CERT C Coding Standard
+MEM00-C. Allocate and free memory in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+SEI CERT C Coding Standard
+MEM12-C. Consider using a goto chain when leaving a function on error when using and releasing resources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM12-C.+Consider+using+a+goto+chain+when+leaving+a+function+on+error+when+using+and+releasing+resources">https://wiki.sei.cmu.edu/confluence/display/c/MEM12-C.+Consider+using+a+goto+chain+when+leaving+a+function+on+error+when+using+and+releasing+resources</A>
+
+SEI CERT C Coding Standard
+MEM31-C. Free dynamically allocated memory when no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/c/MEM31-C.+Free+dynamically+allocated+memory+when+no+longer+needed</A>
+
+SEI CERT C Coding Standard
+WIN30-C. Properly pair allocation and deallocation functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/WIN30-C.+Properly+pair+allocation+and+deallocation+functions">https://wiki.sei.cmu.edu/confluence/display/c/WIN30-C.+Properly+pair+allocation+and+deallocation+functions</A>
+
+SEI CERT C++ Coding Standard
+ERR57-CPP. Do not leak resources when handling exceptions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR57-CPP.+Do+not+leak+resources+when+handling+exceptions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR57-CPP.+Do+not+leak+resources+when+handling+exceptions</A>
+
+SEI CERT C++ Coding Standard
+FIO51-CPP. Close files when they are no longer needed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO51-CPP.+Close+files+when+they+are+no+longer+needed">https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO51-CPP.+Close+files+when+they+are+no+longer+needed</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-0-2 At least the basic guarantee for exception safety shall be provided for all operations. In addition, each function may offer either the strong guarantee or the nothrow guarantee
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-1-4 If a function exits with an exception, then before a throw, the function shall place all objects/resources that the function constructed in valid states or it shall delete them
+
+OWASP API Security Top 10-2019
+API4-Lack of Resources &amp; Rate Limiting
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa4-lack-of-resources-and-rate-limiting.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa4-lack-of-resources-and-rate-limiting.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002000: The application must terminate all network connections associated with a communications session at the end of the session.
+
+</PRE>
+</BODY>
+</HTML>

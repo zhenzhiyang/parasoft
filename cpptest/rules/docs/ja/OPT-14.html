@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+値ではなく参照でオブジェクトを渡す [OPT-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+値ではなく参照でオブジェクトを渡す [OPT-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールはオブジェクトが参照ではなく値で渡されている場合にエラーを
+検出します。オブジェクトの参照渡しは、新しいオブジェクトが生成されず、
+また「スライシング問題」を避けることができるので、値渡しより効率的です。
+
+関連ルール
+PB-20、PB-23、OPT-33
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+オブジェクトが小さい場合、参照渡しより値渡しのほうが効率が良いケースもあります 。
+C++ の型システムにより、また QString、RWCString および CString が
+暗黙的に共有されるという事実により、これらは int または他の基本型のように
+扱われます。
+
+このルールは、スマート ポインター scoped_ptr、scoped_array、
+unique_ptr、shared_ptr、shared_array、auto_ptr、intrusive_ptr、
+weak_ptr に対して違反をレポートしません。関数にスマート ポインターを扱う
+操作がある場合、それらは値で渡すべきです。
+
+ルールは、仮想関数がオブジェクトを値で返す場合、違反をレポートしません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの一貫性と実行時のパフォーマンスを向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const A violation( A a ) {       // 違反 - パラメーターを値で渡している
+        return a;                    // 違反 - 値で返している
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const A&amp; valid( const A &amp;a ) {   // OK
+        return a;                    // OK
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 9 Function - 9.1 Function Arguments - Rec. 43
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+    ハーブ・サッター、アンドレイ・アレキサンドレスク著
+    浜田 真理訳 浜田 光之監修
+    2005年 ピアソン・エデュケーション刊
+   「設計スタイル」ルール 09
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 125
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Design and Declaration", Item 22
+
+6. スコット・メイヤーズ 著  小林健一郎 訳
+  『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+   2006 年 株式会社ピアソン・エデュケーション  第 1 章 3 項
+
+7. スコット・メイヤーズ 著  小林健一郎 訳
+  『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+   2006 年 株式会社ピアソン・エデュケーション  第 4 章 20 項
+
+</PRE>
+</BODY>
+</HTML>

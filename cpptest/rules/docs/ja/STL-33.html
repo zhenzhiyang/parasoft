@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+独自に作成したループよりアルゴリズムの呼び出しを優先して使用する [STL-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+独自に作成したループよりアルゴリズムの呼び出しを優先して使用する [STL-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「独自に作成したループよりアルゴリズムの呼び出しを優先して
+使おう
+
+多くの C++ プログラマにとって、アルゴリズムを呼び出すより
+ループを書く方が自然であり、(中略) ループを読み取る方が気楽である。
+それでも、本項ではアルゴリズム呼び出しの方が好ましいことを
+説明する。実際、本項では、独自に作成された「あらゆる」ループ
+よりアルゴリズム呼び出しの方が通常は優れていることを説明
+する。なぜそんなことが言えるのだろうか。
+それには、次の 3 つの理由がある。
+
+-  効率: 多くの場合、プログラマが作成するループよりアルゴリズムの
+方が効率的である。
+-  正確さ: アルゴリズムを呼び出す場合よりループを作成する場合の方が
+エラーが発生しやすい。
+-  保守性: 多くの場合、アルゴリズム呼び出しを使ったコードの方が、
+対応する明示的ループより単純明快でわかりやすい。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの効率、正確さ、保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void foo()
+{
+    const int VECTOR_SIZE = 8 ;
+    vector&lt;int&gt; Numbers(VECTOR_SIZE) ;
+    vector&lt;int&gt;::iterator start, end, it ;
+    start = Numbers.begin() ;   
+    end = Numbers.end() ;       
+	
+    for(it = start; it != end; it++)  // 違反
+        cout &lt;&lt; *it;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void print(int n)
+{
+    cout &lt;&lt; n;
+}
+
+void foo()
+{
+    const int VECTOR_SIZE = 8 ;
+    vector&lt;int&gt; Numbers(VECTOR_SIZE) ;
+    vector&lt;int&gt;::iterator start, end, it ;
+    start = Numbers.begin() ;   
+    end = Numbers.end() ;       
+    
+    for_each(start, end, print) ;     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 7 章  第 43 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,177 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+程序不应超过(c90)标准规定的编译限制 [CODSTA-174_b_c90]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+程序不应超过(c90)标准规定的编译限制 [CODSTA-174_b_c90]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"程序不应超过其实现的编译
+限制. 最小编译单元限制是由
+编程标准实现的但是实现的同时可能会提供更高的限制."
+[MISRA C:2012 Rule 1.1]
+
+规则检查当超过 C90 标准制定的最小编译单元的情况:
+- 宏名称中的 31 个字符 
+- 在最小编译单元中同时定义 1024 个宏标识符 
+  (在同一个文件中定义超过 1024 个宏
+   将会报告违规)
+- 逻辑源代码行中的 509 个字符
+- 字符串文字或宽字符串文字中的 509 个字符
+- 8 个嵌套级别的条件包含
+- 带括号的表达式或声明符的 32 个嵌套级别
+  (在 C90 标准中，声明符的限制是 31 个嵌套级别，
+    但此规则检查声明符和表达式的相同限制 (32))
+- 一个宏定义中包含 31 个参数  
+- 一个宏调用中包含 31 个参数 
+  (仅当宏调用定义在同一文件中才会
+  报告违规)
+
+参见: CODSTA-174_a_c90
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果需要的话，可以使用 Rule Wizard 改变默认的限制.
+例如, 如果您需要将宏命名初始字符的限制
+增加到 63, 改变如下定义:
+
+  # characters in a macro name 
+  LimitTxt_MacroNameLength = 31
+
+to:
+
+  # characters in a macro name 
+  LimitTxt_MacroNameLength = 63
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为同时增加代码的可读性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* More then 31 characters in a macro name */
+#define MAC_OBJ_901234567890123456789012  B  /* Violation */
+
+/* More than 1024 macro identifiers defined in the current file */
+/* Violation will be reported at the begin of file */
+#define M1    1
+/* ... */
+#define M1025 1025
+
+/* More than 8 nesting levels of conditional inclusion */
+#ifdef  NAME1
+#ifdef  NAME2
+#ifdef  NAME3
+#ifdef  NAME4
+#ifdef  NAME5
+#ifdef  NAME6
+#ifdef  NAME7
+#ifdef  NAME8
+#ifdef  NAME9  /* Violation */
+...
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+
+/* More than 31 parameters in one macro definition */
+/* Violation in a line below */
+#define ADD32(X1,X2,X3,X4,X5,X6,X7,X8,X9,X10,X11,X12,X13,X14,X15,        \
+              X16,X17,X18,X19,X20,X21,X22,X23,X24,X25,X26,X27,X28        \
+              ,X29,X30,X31,X32) (X1*X31)
+
+void foo(){
+    /* More than 31 arguments in one macro invocation */
+    ADD32(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,  /* Violation */
+          21,22,23,24,25,26,27,28,29,30,31,32);
+}
+
+void foo2(int n)
+{
+    /* More than 509 characters in a character string literal
+       or wide string literal */
+    char* str = "123456789... 500 chars in this line ...7890"  /* Violation */
+                "1234567890";
+
+    /* More than 32 nesting levels of parenthesized declarators */
+    int (((((((((( (((((((((( ((((((((((                       /* Violation */
+        ((( i )))
+        )))))))))) )))))))))) ))))))))));
+
+    /* More than 32 nesting levels of parenthesized expression */
+    i = (((((((((( (((((((((( ((((((((((                       /* Violation */
+        ((( 10 * n )))
+        )))))))))) )))))))))) ))))))))));
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要超过编程的最小单元限制.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 1.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   5.2.4.1 Translation limits
+
+</PRE>
+</BODY>
+</HTML>

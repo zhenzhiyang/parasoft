@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+範囲外のイテレーターにアクセスしない [BD-CO-ITOUT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+範囲外のイテレーターにアクセスしない [BD-CO-ITOUT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、イテレーターが範囲外でアクセスされている場合に違反を検出
+します。開始イテレーターが前に移動されている場合、または終了イテレーター
+が後ろに移動されている場合に違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+
+using namespace std;
+
+int* itout_bad(list&lt;int&gt; &amp;list_to_reverse)
+{
+    int* tab = new int [list_to_reverse.size()];
+    unsigned int i = 0;
+
+    list&lt;int&gt;::iterator iter = list_to_reverse.end();
+    while (i &lt; list_to_reverse.size()) {
+        tab[i] = *iter; // 違反
+        iter--;
+        i++;
+    }
+    return tab;
+}
+
+
+イテレーター iter は、list_to_reverse の最後に設定された後にアクセスされています。
+しかし、終了要素はリストの最後を示す単なるマーカーであり、実際の値を表しては
+いません。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+イテレーターを前に移動してからアクセスするか、reverse_iterator を使用する
+ようコードを修正する必要があります。
+
+#include &lt;list&gt;
+
+using namespace std;
+
+int* itout_fixed(list&lt;int&gt; &amp;list_to_reverse)
+{
+    int* tab = new int [list_to_reverse.size()];
+    unsigned int i = 0;
+
+    list&lt;int&gt;::reverse_iterator iter = list_to_reverse.rbegin();
+    while (i &lt; list_to_reverse.size()) {
+        tab[i] = *iter; // 修正
+        ++iter;
+        ++i;
+    }
+    return tab;
+}
+
+</PRE>
+</BODY>
+</HTML>

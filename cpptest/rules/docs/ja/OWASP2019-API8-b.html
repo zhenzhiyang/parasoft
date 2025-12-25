@@ -1,0 +1,197 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+汚染されたデータを出力コンソールに出力してはならない [OWASP2019-API8-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+汚染されたデータを出力コンソールに出力してはならない [OWASP2019-API8-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、汚染されている可能性があるデータが、出力コンソールにメッセージとして出力
+されている場合に違反をレポートします。
+標準出力 (stdout) および標準エラー (stderr) に出力する以下の関数がサポートされています。
+    
+    * int printf ( const char * format, ... );
+    * int putchar ( int character );
+    * int puts ( const char * str );
+    * int vprintf ( const char * format, va_list arg );
+    * void perror ( const char * str );
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+汚染されたユーザー データをコンソールに書き込むと、攻撃者がコンソール出力を偽造したり、
+コンソールに悪意のあるコンテンツが出力される可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[汚染データのソース] パラメーターを使用して、汚染されたデータのソースとみなす
+データソースを指定できます。以下のソースを指定できます。
+
+   * ファイル
+   * パイプ
+   * ストリーム指向の API (std::istream、CArchive および MFC の CFile)
+   * 低レベルの入力 (Windows API、POSIX)
+   * コンソール
+   * 環境変数
+   * エントリ ポイント メソッドのパラメーター
+   * ネットワーク
+   * ソケット
+
+[検証関数] パラメータを使用すると、汚染されたデータを検証する関数を指定できます。
+検証関数のいずれかが呼び出された場合、パラメーター、ターゲット オブジェクト、戻り値は
+良性であるとみなされます。
+関数を設定するには、以下の列に値を入力します。
+
+- [有効]  検証関数を有効または無効にします。無効化すると、ルールは関数を検証関数として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+  
+- ["this" オブジェクトは検証されている] 列を有効に設定した場合、メソッドはメソッドが呼び出されたオブジェクトを
+  無害化することを表します。
+
+- [検証されたデータを返すメソッド] 列を有効に設定した場合、関数は戻り値を無害化します。
+
+- [検証されるパラメーター] 列に値を設定した場合、メソッドはパラメーターを無害化します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+影響を受ける場合は '*' を指定します。
+
+[数字データを汚染されているとみなさない] パラメーターは、数字データの扱いを指定します。
+有効にすると、数字データ (プリミティブ データ型およびオブジェクト) は、信頼されていない
+ソースから取得されていても汚染されていないとみなされます。
+
+[未検証の違反をレポートする] 未検証の違反のレポートを有効または無効にします。
+有効にすると、フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない一部の複雑なケースでは、このオプションをオンにすると役に立つ場合がありますが、
+誤検出が発生する可能性もあります。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「セキュリティとの関連」セクションを参照してください。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void printStory(FILE* f)
+{
+	char storyName[50];
+	fread(storyName, sizeof(char), 50, f); /* ファイルからエッセイを読み取り */
+	printf("%s", storyName);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+データを使用する前に検証します。
+
+#include &lt;stdio.h&gt;
+
+char* validate(char*); /* 適切に実装された検証関数 */
+
+void printStory(FILE* f)
+{
+	char storyName[50];
+	fread(storyName, sizeof(char), 50, f); /* ファイルからエッセイを読み取り */
+	printf("%s", validate(storyName));
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+OWASP API Security Top 10-2019
+API8-Injection
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+MISRA C:2012 Amendment 1, Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

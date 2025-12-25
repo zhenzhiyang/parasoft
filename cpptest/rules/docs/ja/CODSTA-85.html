@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+無限ループ内の終了ポイントを避ける [CODSTA-85]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+無限ループ内の終了ポイントを避ける [CODSTA-85]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「このルールは、終了しないよう意図された反復 (プロセス スケジューラ内の
+ループなど) に対して適用されます。そのようなループは、反復が終了できない
+ことが常に証明可能でなければなりません。」
+このルールは、反復文 (while、do while、for) に終了ポイントがある場合に
+違反をレポートします。
+空の条件を持つループ、または簡単な定数の条件を持つループだけがチェックされます。
+ループに以下のものがある場合、ループは終了できるとみなされます。
+- break
+- return
+- ループ外のラベルへの goto
+- ループ内の try/catch によってキャッチされない throw
+- 次の標準関数の呼び出し: exit、abort または _Exit
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、呼び出し先の関数をチェックしません。ループから呼び出された関数
+内に終了ポイントがあり、それがループを停止させる場合、ルールは違反をレポート
+しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+終了してはならないループの意図しない終了を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(){
+    for(;;){
+        // code
+        break;     // 違反
+    }
+
+    while(1){
+        // code
+        return;    // 違反
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(){
+    for(;;){      // OK
+        // code
+    }
+
+    while(1){     // OK
+        // code
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 2
+
+</PRE>
+</BODY>
+</HTML>

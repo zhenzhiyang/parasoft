@@ -1,0 +1,78 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+NULL 終端子のない文字列を適切に処理していない関数を使用してはならない [SECURITY-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+NULL 終端子のない文字列を適切に処理していない関数を使用してはならない [SECURITY-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「strlen() 関数は、文字列が NULL で終わっていない場合、または NULL 終端子が
+失われるような方法で使用された場合、問題につながる可能性があります。
+strlen() を使用すると、境界条件の判定に関する off-by-one エラーが発生しやすく
+なります。これは、長さが strlen(buf) の文字列をコピーするには、実際は NULL 終端子
+を含めて strlen(buf)+1 文字をコピーする必要があるからです。コピーの結果である
+NULL 終端子のない文字列に対して、後で strlen() などの関数を実行すると、問題が
+発生する可能性があります。」
+このルールは、次の関数が使用されている場合、違反をレポートします。
+strlen、lstrlen、_tcslen、_mbslen、and wcslen
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファー オーバーフローやセキュリティの問題を引き起こす可能性のある
+関数が使われるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;string.h&gt;
+
+void foo()
+{
+    char buffer[61] = "string example";
+    unsigned int len;
+    len = strlen(buffer);               // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+strlen、lstrlen、_tcslen、_mbslen、および wcslen 関数を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/852-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/852-BSI.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

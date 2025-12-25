@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用松弛原子 [HICPP-18_3_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用松弛原子 [HICPP-18_3_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果不按顺序为原子变量排序内存，CPU可能会重新排序
+内存操作. 结果，理解代码的正确性将是极其困难的，
+因为在线程之间缺乏完整的事件排序.
+如果检测到对原子变量的宽松操作，规则将报告违规.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止非预期的内存操作重新排序，从而提高代码质量
+阻止竞态条件的发生.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;atomic&gt;
+#include &lt;cstdint&gt;
+
+template &lt;typename T&gt; class CountingConsumer {
+  public:
+    explicit CountingConsumer(T *ptr, int32_t counter)
+        : m_ptr(ptr), m_counter(counter) {}
+
+    void consume(int data) {
+        m_ptr-&gt;consume(data);
+
+        if (m_counter.fetch_sub(1,
+                                std::memory_order_release) == 1) { // Violation
+            delete m_ptr;
+        }
+    }
+
+    T *m_ptr;
+    std::atomic&lt;int32_t&gt; m_counter, test;
+    int i;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;atomic&gt;
+#include &lt;cstdint&gt;
+
+template &lt;typename T&gt; class CountingConsumer {
+  public:
+    explicit CountingConsumer(T *ptr, int32_t counter)
+        : m_ptr(ptr), m_counter(counter) {}
+
+    void consume(int data) {
+        m_ptr-&gt;consume(data);
+
+        if (m_counter.fetch_sub(1, std::memory_order_acquire) == 1) { // OK
+            delete m_ptr;
+        }
+    }
+
+    T *m_ptr;
+    std::atomic&lt;int32_t&gt; m_counter, test;
+    int i;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.3.6. Do not use relaxed atomics
+
+</PRE>
+</BODY>
+</HTML>

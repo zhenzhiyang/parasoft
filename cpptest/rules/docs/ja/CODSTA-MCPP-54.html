@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::array の rvalue 参照を作成しない [CODSTA-MCPP-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::array の rvalue 参照を作成しない [CODSTA-MCPP-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::array クラスは C スタイルの配列のラッパーです。std::array を
+移動するコストは、移動される配列の要素に比例します。
+多くの場合、&amp; または const &amp; を使用して配列を渡すことで、このような
+コストなしで必要な機能を提供できます。」[High Integrity C++ Coding Standard]
+
+このルールは、'std::array' の rvalue 参照が以下のいずれかに使用されている場合に
+違反をレポートします。
+- 関数の戻り値型
+- 変数またはパラメーターの型 (宣言の型)
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と効率を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;array&gt;
+
+std::array&lt;int, 10&gt; garr;
+std::array&lt;int, 10&gt; &amp;&amp; rvgarr = std::move(garr);     // 違反
+
+void foo(std::array&lt;int, 10&gt; &amp;&amp;);                    // 違反
+
+std::array&lt;int, 10&gt; &amp;&amp; bar() {                       // 違反
+  std::array&lt;int, 10&gt; &amp;&amp; rvlarr = std::move(garr);   // 違反
+  return std::move(rvlarr);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::array&amp;&amp;' ではなく 'std::array&amp;' を使用します。 
+
+#include &lt;array&gt;
+
+std::array&lt;int, 10&gt; garr;
+std::array&lt;int, 10&gt; &amp; rgarr = garr;                  // OK
+
+void foo(std::array&lt;int, 10&gt; &amp;);                     // OK
+
+std::array&lt;int, 10&gt; &amp; bar() {                        // OK
+  std::array&lt;int, 10&gt; &amp; rlarr = garr;                // OK
+  return rlarr;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.3.5. Do not create an rvalue reference of std::array
+
+</PRE>
+</BODY>
+</HTML>

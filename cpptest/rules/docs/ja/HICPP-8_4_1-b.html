@@ -1,0 +1,202 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放されたリソースを使用してはならない [HICPP-8_4_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放されたリソースを使用してはならない [HICPP-8_4_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、解放済みのリソースを使用している場合に違反をレポートします。解放済みのリソースを
+指すポインターまたは参照が以下のように使用されている場合に違反をレポートします。
+
+   * 関数から返されている
+   * 関数のパラメーターとして渡されている
+   * 算術で使用されている
+   * 間接参照されている
+   * 変数/フィールド/配列要素に代入されている
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[解放されたリソースを指すポインタと null 値が比較された場合に違反をレポートする] チェックボックス
+解放されたリソースを指すポインタと null 値が比較された場合の違反をレポートするか抑制するかを指定
+します。これが許されるかどうかは、コード記述ポリシーやアプリケーションの設計によります。
+デフォルトでは、このような違反はレポートされません。
+
+[解放されたリソースを指すポインタと別のポインタが比較された場合に違反をレポートする] チェックボックス
+解放されたリソースを指すポインタと別のポインタが比較された場合の違反をレポートするか抑制するかを指定
+します。これが許されるかどうかは、コード記述ポリシーやアプリケーションの設計によります。
+デフォルトでは、このような違反はレポートされません。
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+このルールによって処理されるリソースのタイプは、次のテスト コンフィギュレーション セクションで参照/編集できます。
+[静的解析] -&gt; [フロー解析の詳細設定] -&gt; [リソース]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+解放されたリソースを使用したことによる、毎回同じように表れるとは限らない、分かりにくい
+エラーを防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int compute(int* buffer, const int size)
+{
+    int result = 0;
+    // perform computations
+    delete[] buffer;
+    return result;
+}
+
+void process(const int size)
+{
+    int* buffer = new int[size];
+    int result = compute(buffer, size);
+    delete[] buffer;
+    // do something
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+compute() 関数の delete を削除します。
+
+int compute(int* buffer, const int size)
+{
+    int result = 0;
+    // perform computations
+    return result;
+}
+
+void process(const int size)
+{
+    int* buffer = new int[size];
+    int result = compute(buffer, size);
+    delete[] buffer;
+    // do something
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-416: Use After Free
+<A HREF="http://cwe.mitre.org/data/definitions/416.html">http://cwe.mitre.org/data/definitions/416.html</A>
+
+2019 CWE Weaknesses On the Cusp
+CWE-415: Double Free
+<A HREF="http://cwe.mitre.org/data/definitions/415.html">http://cwe.mitre.org/data/definitions/415.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.2, Rule 22.6
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+High Integrity C++ Coding Standard
+8.4.1 Do not access an invalid object or an object with indeterminate value
+
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+FIO46-C. Do not access a closed file
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO46-C.+Do+not+access+a+closed+file">https://wiki.sei.cmu.edu/confluence/display/c/FIO46-C.+Do+not+access+a+closed+file</A>
+
+SEI CERT C Coding Standard
+MEM00-C. Allocate and free memory in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+SEI CERT C Coding Standard
+MEM01-C. Store a new value in pointers immediately after free()
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+SEI CERT C Coding Standard
+MEM30-C. Do not access freed memory
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory">https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory</A>
+
+SEI CERT C++ Coding Standard
+EXP54-CPP. Do not access an object outside of its lifetime
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP54-CPP.+Do+not+access+an+object+outside+of+its+lifetime">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP54-CPP.+Do+not+access+an+object+outside+of+its+lifetime</A>
+
+SEI CERT C++ Coding Standard
+MEM50-CPP. Do not access freed memory
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM50-CPP.+Do+not+access+freed+memory">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM50-CPP.+Do+not+access+freed+memory</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A3-8-1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

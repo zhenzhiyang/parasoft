@@ -1,0 +1,213 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーライドする仮想関数のパラメータはオーバーライドされる関数と同じデフォルト引数を使用するか、デフォルト引数を指定してはならない [MISRA2008-8_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーライドする仮想関数のパラメータはオーバーライドされる関数と同じデフォルト引数を使用するか、デフォルト引数を指定してはならない [MISRA2008-8_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「継承されたデフォルト パラメーター値を再定義してはいけません。なぜなら、
+仮想関数 (オーバーライドするべき唯一の関数) は動的にバインドされるのに
+対して、デフォルト パラメーター値は静的にバインドされるからです。」
+[Effective C++: Third Edition, Item 37]
+
+「オーバーライドする関数でパラメーターのデフォルト引数が
+異なっている場合、呼び出しで使用される値は、呼び出しが基底オブジェクトを
+通じて行われるか、派生オブジェクトを通じて行われるかによって異なります。
+これは開発者の期待に反している可能性があります。」
+[MISRA C++:2008 Rule 8-3-1]
+
+このルールは、継承された仮想関数のパラメーターがデフォルトのパラメーター値と
+異なる値で再定義されている場合に違反をレポートします。デフォルト パラメーター
+値として使用されている式が両方とも同じ表現である場合にだけ、デフォルト パラメーター
+値の再定義が許されます。オーバーライドしている関数でデフォルト パラメーター値が
+再定義されていない場合、違反はレポートされません。
+
+関連ルール
+OOP-32、OOP-33
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+テンプレート パラメーターに依存するデフォルトのパラメーター値は、
+関数呼び出しでデフォルト値が使用されている場合にだけチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、どのデフォルト パラメーター値が使用されたのかが誤って解釈されるのを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void func1(int i = 1);
+};
+
+class Derived: public Base
+{
+public:
+    virtual void func1(int i = 0);    // 違反
+};
+
+void foo(Derived&amp; d){
+    Base&amp; b = d;
+    b.func1();         // 1 のデフォルトを使用する
+    d.func1();         // 0 のデフォルトを使用する
+}
+
+// 違反がレポートされるコードの例
+
+int fcall1(int);
+int fcall2(int);
+const int x = 1;
+
+class Base2
+{
+public:
+    virtual void func1(int i = 1u);
+    virtual void func2(int i = 1+2);
+    virtual void func3(short i = (short)1);
+    virtual void func4(int i = x);
+    virtual void func5(int i = fcall1(1));
+};
+
+class Derived2: public Base2
+{
+public:
+    virtual void func1(int i = 1);         // 違反
+    virtual void func2(int i = 2+1);       // 違反
+    virtual void func3(short i = 1);       // 違反
+    virtual void func4(int i = 1);         // 違反
+    virtual void func5(int i = fcall2(1)); // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void func1(int i = 1);
+};
+
+class Derived: public Base
+{
+public:
+    virtual void func1(int i = 1);    // OK
+};
+
+void foo(Derived&amp; d){
+    Base&amp; b = d;
+    b.func1();         // 1 のデフォルトを使用する
+    d.func1();         // 1 のデフォルトを使用する
+}
+
+// 正しいコードの例
+
+int fcall1(int);
+int fcall2(int);
+const int x = 1;
+
+class Base2
+{
+public:
+    virtual void func1(int i = 1u);
+    virtual void func2(int i = 1+2);
+    virtual void func3(short i = (short)1);
+    virtual void func4(int i = x);
+    virtual void func5(int i = fcall1(1));
+    virtual void func6(int i);
+    virtual void func7(int i = 1);
+};
+
+class Derived2: public Base2
+{
+public:
+    virtual void func1(int i = 1u);          // OK - 接尾辞が追加された
+    virtual void func2(int i = 1+2);         // OK - 式が変更された
+    virtual void func3(short i = (short)1);  // OK - キャストが追加された
+    virtual void func4(int i = x);           // OK - 同じ変数が使用されている
+    virtual void func5(int i = fcall1(1));   // OK - 同じ引数の同じ関数の
+                                             //      呼び出しが使用されている
+    virtual void func6(int i = 1);           // OK - 基底クラスにデフォルト値が
+                                             //      定義されていない
+    virtual void func7(int i);               // OK - 値は再定義されていない
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M8-3-1. Parameters in an overriding virtual function shall either use the
+   same default arguments as the function they override, or else shall not
+   specify any default arguments
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards,"
+   Addison-Wesley, (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 38
+
+4. High Integrity C++ Coding Standard
+   9.1.2. Make default arguments the same or absent when overriding a virtual
+   function
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 95
+
+6. MISRA C++:2008 - Guidelines for the use of the C++ language
+   in critical systems, Chapter 6, Section 8, Rule 8-3-1
+
+7. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Inheritance
+   and Object-Oriented Design", Item 38
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 37
+
+</PRE>
+</BODY>
+</HTML>

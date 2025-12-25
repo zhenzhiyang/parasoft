@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パラメーターは、管理対象オブジェクトを関数が置き換える場合にだけ  'std::shared_ptr' または 'std::unique_ptr' への非 const lvalue 参照として宣言するべきである [AUTOSAR-A8_4_12-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パラメーターは、管理対象オブジェクトを関数が置き換える場合にだけ  'std::shared_ptr' または 'std::unique_ptr' への非 const lvalue 参照として宣言するべきである [AUTOSAR-A8_4_12-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「呼び出し先の関数が渡された 'std::unique_ptr' によって管理されるオブジェクトを
+置換する (たとえば代入演算子や reset メソッドの呼び出しによって) と想定される
+場合にだけ、lvalue 参照として渡すことが推奨されます。その他の場合は、
+潜在型オブジェクトへの lvalue 参照として渡すことが推奨されます。[AUTOSAR A8-4-12]
+
+「呼び出し先の関数が少なくとも 1 つのコード パスで管理対象オブジェクトを
+置換する (たとえば代入演算子や reset メソッドの呼び出しによって) と想定される
+場合にだけ、'std::shared_ptr' への lvalue 参照を渡すことが推奨されます。
+その他の場合は、潜在型オブジェクトへの lvalue 参照として渡すことが推奨されます。
+[AUTOSAR A8-4-13]
+
+このルールは、関数パラメーターの型がスマート ポインター  'std::unique_ptr' または
+'std::shared_ptr' への非 const lvalue 参照であり、以下の条件を満たす場合に
+違反をレポートします。
+- パラメーターに対して代入演算子、ムーブ演算子、reset() 関数のいずれも
+  呼び出されていない
+- パラメーターが非 const 参照型のオブジェクトに代入されていない
+- パラメーターのアドレスが非 const オブジェクトへのポインターに代入されていない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、コードをより明確にするのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class C { int m; };
+
+void use_shared_C(const std::shared_ptr&lt;C&gt;&amp; lval);
+void use_C(C c);
+
+void foo(std::shared_ptr&lt;C&gt;&amp; lval) {               // 違反
+    use_shared_C(lval);
+};
+
+void bar(std::unique_ptr&lt;C&gt;&amp; lval) {               // 違反
+    use_C(*lval);
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+非 const lvalue 参照を const lvalue 参照または潜在型オブジェクトへの
+参照に置き換えます。
+
+#include &lt;memory&gt;
+
+class C { int m; };
+
+void use_shared_C(const std::shared_ptr&lt;C&gt;&amp; lval);
+void use_C(C c);
+
+void foo(const std::shared_ptr&lt;C&gt;&amp; lval) {         // OK
+    use_shared_C(lval);
+};
+
+void bar(C&amp; lval) {                                // OK
+    use_C(lval);
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12 A std::unique_ptr shall be passed to a function as:
+   (1) a copy to express the function assumes ownership
+   (2) an lvalue reference to express that the function replaces the managed object.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-13 A std::shared_ptr shall be passed to a function as:
+   (1) a copy to express the function shares ownership
+   (2) an lvalue reference to express that the function replaces the managed object
+   (3) a const lvalue reference to express that the function retains a reference count.
+
+</PRE>
+</BODY>
+</HTML>

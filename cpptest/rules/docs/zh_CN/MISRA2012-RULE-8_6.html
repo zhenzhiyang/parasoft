@@ -1,0 +1,249 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有外部链接的标识符应该只有一个外部定义 [MISRA2012-RULE-8_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有外部链接的标识符应该只有一个外部定义 [MISRA2012-RULE-8_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+具有外部链接的标识符不得有超过一个外部定义 [GLOBAL-ONEEXTERNDEF]
+
+
+说明
+
+
+"如果标识符在多个编译单元中存在或根本没有定义存在，则属于未定义的行为。
+即使定义是相同的，根据规则也不允许在不同文件中使用多个定义。如果声明不
+同或将标识符初始化为不同的值，则属于未定义的行为。"
+[MISRA C:2012 Rule 8.6]
+
+当带有外部链接的标识符 (对象或函数) 拥有超过一个定义时，此规则会检测到
+该情况。
+
+另请参阅: GLOBAL-NOEXTERNDEF
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则分析测试范围内文件中的声明和定义。因此，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+此规则会基于所选测试范围下所有文件进行扫描分析。因此，推荐在测试时，选择
+一个单独、完整、可链接的模块进行扫描分析。
+
+
+
+例外:
+
+"除模板和内联函数外，不允许在不同的翻译单元中使用多个定义，即使这些定义相同"。
+ [MISRA C++:2008 Rule 3-2-4]
+此规则不会检查模板类的成员和模板函数。
+此规则允许内联函数有多个定义。
+对于在未命名的命名空间中声明的对象和函数，此规则不会报告违规。
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止未定义的行为。
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* C 语言代码示例
+ * 假定: 测试范围仅包含 'test1.c'、'test2.c' 及 'test.h'。
+ */
+
+/* test.h */
+extern int x1;
+extern int x2;
+int x3;                       /* 违规 - 作为临时定义，导致 'test2.c' 中存在 'x3' 的定义 */
+extern void foo1(void);
+extern void foo2(void);       /* 测试范围内没有 'foo2()' 的定义
+                                  - 规则不适用 */
+void foo3(void);              /* 测试范围内没有 'foo2()' 的定义
+                                  - 规则不适用 */
+
+/* test1.c */
+#include "test.h"
+int x1 = 0;                   /* 违规 - 对象 'x1' 有其他外部定义存在于 'test2.c' 中 */
+int x2;                       /* 违规 - 由于临时定义 'x2' 已经在翻译单元中定义，并同时
+								在 'test2.c' 中存在定义 */
+int x3 = 0;                   /* 违规 - 'x3' 有其他外部定义存在于 'test2.c' 中 */
+void foo1(void) { /*...*/ }   /* 违规 - 'foo1()' 有其他外部定义存在于 'test2.c' 中 */
+                              /* 由于上述临时定义，翻译单元已经包含 'x2' 的定义 */                              
+
+/* test2.c */
+#include "test.h"
+int x1 = 1;                   /* 违规 - 'x1' 有其他外部定义存在于 'test1.c' 中 */
+int x2 = 0;                   /* 违规 - 'x2' 有其他外部定义存在于 'test1.c' 中 */
+void foo1(void) { /*...*/ }   /*  - 'foo1()' 有其他外部定义存在于 'test1.c' 中 */
+                              /* 由于头文件 'test.h' 中的临时定义，翻译单元中已经
+							  包含 'x3' 的定义 */
+
+
+/* C++ 代码样例
+ * 假定: 测试范围仅包含 'test1.cpp'、'test2.cpp' 及 'test.h'。
+ */
+
+/* test.h */
+extern int x1;
+extern int x2;                /* 测试范围内没有 'x2' 的定义
+                                  - 规则不适用 */
+extern void foo1();
+extern void foo2();           /* 测试范围内没有 'foo2()' 的定义
+                                  - 规则不适用 */
+struct S {
+    void foo1();
+    void foo2();              /* 测试范围内没有 'S::foo2()' 的定义
+                                  - 规则不适用 */
+};
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 0;                   /* 违规 - 对象 'x1' 有其他外部定义存在于 'test2.cpp' 中 */
+void foo1() { /*...*/ }       /* 违规 - 'foo1()' 有其他外部定义存在于 'test2.c' 中 */
+void S::foo1(){ /*...*/ }     /* 违规 - 'S::foo1()' 有其他外部定义存在于 'test2.c' 中 */
+
+/* test2.cpp */
+#include "test.h"
+
+int x1;                       /* 违规 - 对象 'x1' 有其他外部定义存在于 'test2.cpp' 中 */
+void foo1() { /*...*/ }       /* 违规 - 'foo1()' 有其他外部定义存在于 'test2.c' 中 */
+void S::foo1(){ /*...*/ }     /* 违规 - 'S::foo1()' 有其他外部定义存在于 'test2.c' 中 */
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* C 语言代码示例
+ * 假定: 测试范围仅包含 'test1.c'、'test2.c' 及 'test.h'。
+ */
+
+/* test.h */
+extern int x1;
+extern int x2;
+extern int x3;                /* OK */
+extern void foo1(void);
+extern void foo2(void);       /* OK */
+                              /* OK - 移除未使用的 'foo3()' */
+
+/* test1.c */
+#include "test.h"
+int x1 = 0;                   /* OK - 测试范围内仅一处外部定义*/
+int x2;                       /* OK - 临时定义 */
+int x2 = 0;                   /* OK - 测试范围内仅一处外部定义 */
+int x3 = 0;                   /* OK - 测试范围内仅一处外部定义 */
+void foo1(void) { /*...*/ }   /* OK - 测试范围内仅一处外部定义 */
+
+/* test2.c */
+#include "test.h"
+void foo2(void);              /* OK - 声明 (非定义) */
+void foo2(void) { /*...*/ }   /* OK - 测试范围内仅一处外部定义 */
+
+/* C++ 语言代码示例
+ * 假定: 测试范围仅包含 'test1.cpp'、'test2.cpp' 及 'test.h'。
+ */
+
+/* test.h */
+extern int x1;                /* OK */
+extern int x2;                /* OK */
+extern void foo1(int);        /* OK */
+extern void foo1(int*);       /* OK */
+struct S1 {
+    void foo1();              /* OK */
+};
+struct S2 {
+    void foo1();              /* OK */
+};
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 1;                   /* OK - 测试范围内仅一处外部定义 */
+void foo1(int) { /*...*/ }    /* OK - 测试范围内仅一处外部定义 */
+void S1::foo1(){ /*...*/ }    /* OK - 测试范围内仅一处外部定义 */
+static int s1;                /* OK - 带内部链接的标识符 */
+const int c1 = 1;             /* OK - 带内部链接的标识符 */
+namespace {
+    int n1;                   /* OK - 未命名的命名空间中定义的标识符 */
+}
+inline void inl(){ /*...*/ }  /* OK - 测试范围内允许包含多个内联函数的定义 */
+
+/* test2.cpp */
+#include "test.h"
+int x2;                       /* OK - 测试范围内仅一处外部定义 */
+void foo1(int*) { /*...*/ }   /* OK - 测试范围内仅一处外部定义 */
+void S2::foo1(){ /*...*/ }    /* OK - 测试范围内仅一处外部定义 */
+static int s1;                /* OK - 带内部链接的标识符 */
+const int c1 = 1;             /* OK - 带内部链接的标识符 */
+namespace {
+    int n1;                   /* OK - 未命名的命名空间中定义的标识符 */
+}
+inline void inl(){ /*...*/ }  /* OK - 测试范围内允许包含多个内联函数的定义 */
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.6
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 3, Rule 3-2-4
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+4. AUTOSAR C++14 Coding Guidelines
+   M3-2-4. An identifier with external linkage shall have exactly one definition
+
+</PRE>
+</BODY>
+</HTML>

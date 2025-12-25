@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+return するべきでない関数から return してはならない [AUTOSAR-A7_6_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+return するべきでない関数から return してはならない [AUTOSAR-A7_6_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、"noreturn" 属性が宣言されている関数の return を違反としてレポートします。
+
+"noreturn" 属性が指定された関数は、例外をスローしたり、無限ループに入ったり、別の noreturn 関数を
+呼び出すことによって return することを禁じられています。
+
+この属性が宣言された標準関数は次のとおりです。
+    * std::_Exit,
+    * std::abort,
+    * std::exit, 
+    * std::quick_exit,
+    * std::unexpected, 
+    * std::terminate, 
+    * std::rethrow_exception, 
+    * std::throw_with_nested,
+    * std::nested_exception::rethrow_nested.
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+"noreturn" 属性が宣言された関数 'f' から return すると、悪用される可能性がある未定義の振る舞い
+につながります。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+実行時の予期しないエラーを防ぐのに役立ちます。C 言語規格では、"noreturn" 属性が
+宣言された関数が return したときの振る舞いは未定義であり、予期しない振る舞いに
+つながる可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のコードには違反がレポートされます (0 が渡されたとき関数が return しているため)
+ 
+#include &lt;cstdlib&gt;
+
+[[noreturn]] void example(int n) {
+    if (n &gt; 0) {
+        throw "Received positive input";
+    } else if (n &lt; 0) {
+        std::exit(0);
+    }
+} // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+次のコードでは、関数はどのパスでも return しません。
+
+[[noreturn]] void repair(int i) {
+    if (i &gt; 0) {
+        throw "Received positive input";
+    }
+    std::exit(0);
+} // 違反ではない
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.3 Section 8 - Rules, 2.3.13 Rule 17.9
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 9.6.4 A function declared with the [[noreturn]] attribute shall not return
+
+AUTOSAR C++14 Coding Guidelines
+Rule A7-6-1 Functions declared with the [[noreturn]] attribute shall not return
+
+SEI CERT C++ Coding Standard
+MSC53-CPP. Do not return from a function declared [[noreturn]]
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046346">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046346</A>
+
+C reference
+_Noreturn function specifier 
+<A HREF="https://en.cppreference.com/w/c/language/_Noreturn">https://en.cppreference.com/w/c/language/_Noreturn</A>
+
+C++ reference
+Attribute specifier sequence(since C++11), 
+<A HREF="http://en.cppreference.com/w/cpp/language/attributes">http://en.cppreference.com/w/cpp/language/attributes</A>
+
+</PRE>
+</BODY>
+</HTML>

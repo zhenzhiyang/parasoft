@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用户指定的C内部标识符应与前31个字符中的外部标识符不同 [PORT-35_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用户指定的C内部标识符应与前31个字符中的外部标识符不同 [PORT-35_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“ ISO标准要求内部标识符在前31个字段中必须不同
+字符以保证代码的可移植性。不得超过此限制，
+即使编译器支持它。该规则应适用于所有名称空间。
+ISO标准要求外部标识符在前6个中必须不同
+字符（无论大小写），以确保最佳的可移植性。
+但是，此限制特别严重，被认为是不必要的。
+该规则的目的是批准放宽ISO要求
+达到与现代环境相称的程度，应予以确认
+该实现支持31个字符/大小写的意义。”
+[MISRA C：2004 Rule 5.1]
+
+此规则检测内部标识符何时具有相同的前31个字符
+以其名称作为在同一文件中声明或定义的外部标识符
+翻译单位。
+
+该规则检查以下外部标识符：
+-具有内部或外部链接的变量和函数
+-类，结构，联合，typedef，enumerations 和枚举
+  在文件范围内定义的常量
+
+该规则检查以下内部标识符：
+-没有链接的变量和函数
+-功能参数
+- 标签
+-类，结构，联合，typedef，枚举和枚举常量
+  在块范围内定义的
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则比较所有名称空间中的标识符。
+该规则不报告具有相同名称的标识符。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可移植性。
+
+
+版本：
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void NE_4567890123456789012345678901_v1();
+void f1() {
+    int NE_4567890123456789012345678901_v2;       // Violation
+}
+
+static void NS_4567890123456789012345678901_v1();
+void f2(int NS_4567890123456789012345678901_v2);  // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过修改标识符的名称来修复代码。
+
+void NE_4567890123456789012345678901_v1();
+void f1() {
+    int NL_4567890123456789012345678901_v2;        // OK
+}
+
+static void NS_4567890123456789012345678901_v1();
+void f2(int NP_4567890123456789012345678901_v2);  // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5, Rule 5.1
+
+2. Origin: Misra Guidelines - Rule 11
+
+</PRE>
+</BODY>
+</HTML>

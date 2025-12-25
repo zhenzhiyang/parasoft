@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+自動変数へのポインターを引数として putenv() を呼び出さない [BD-PB-PUTENV]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+自動変数へのポインターを引数として putenv() を呼び出さない [BD-PB-PUTENV]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「putenv() 関数は、引数として渡された文字列のコピーを作成するのではなく、環境配列に文字列への
+ポインターを挿入します。自動保存期間を持つバッファーへのポインターが putenv() への引数として
+渡されると、関数が return し、スタック メモリがリサイクルされたとき、バッファーに割り当てられた
+メモリが上書きされる可能性があります。」
+[SEI CERT C Coding Standard, POS34-C. Do not call "putenv()" with a pointer to an 
+automatic variable as the argument]
+
+このルールは、自動変数へのポインターを引数として POSIX 関数 putenv() が呼び出されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「自動保存期間を持つバッファーへのポインターを putenv() への引数として指定すると、バッファーに
+意図しない値が設定される可能性があります。バッファーが使用されるタイミングと方法によっては、
+プログラムの予期しない振る舞いや、攻撃者に恣意的なコードの実行を許す原因にもなりかねません。」
+[SEI CERT C Coding Standard, POS34-C. Do not call "putenv()" with a pointer to an 
+automatic variable as the argument]
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、未定義の振る舞いを避け、攻撃者が恣意的なコードを実行するのを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int func(const char *var) {
+    char env[1024];
+    int retval = snprintf(env, sizeof(env),"TEST=%s", var);
+    if (retval &lt; 0 || (size_t)retval &gt;= sizeof(env)) {
+        /* Handle error */
+    }
+ 
+    return putenv(env);		// 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+環境変数を static として作成します。
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int func(const char *var) {
+    static char env[1024];
+ 
+    int retval = snprintf(env, sizeof(env),"TEST=%s", var);
+    if (retval &lt; 0 || (size_t)retval &gt;= sizeof(env)) {
+        /* Handle error */
+    }
+ 
+    return putenv(env);		// 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+POS34-C. Do not call putenv() with a pointer to an automatic variable as the argument
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument">https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument</A>
+
+</PRE>
+</BODY>
+</HTML>

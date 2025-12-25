@@ -1,0 +1,182 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+公共成员函数不应该返回指向私有的/受保护的类数据的非常量句柄 [HICPP-9_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+公共成员函数不应该返回指向私有的/受保护的类数据的非常量句柄 [HICPP-9_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通过实现包含成员函数的类接口，实现保留更多
+如何修改对象状态的控制以及协助允许在不影响调
+用端的情况来维护类的控制。返回的类拥有的数据
+句柄允许调用端在不使用任何的接口情况下，而
+对对象的状态做变更。" [AUTOSAR A9-3-1]
+
+此规则检测公共成员函数返回 non-const 引用或
+指向私有类数据的指针的情况。
+
+参见: CODSTA-CPP-06, CODSTA-CPP-77, OOP-12
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+类数据句柄是指:
+- 指向成员变量/成员函数的引用
+- 指向成员变量/成员函数的指针
+- 指向在构造函数分配或在析构函数释放的数据的
+  指针/引用静态变量不列为类数据。
+
+
+例外:
+
+"Non-const 运算符 [] 不受此规则约束。" 
+[High Integrity C++]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于改善封装，并防止数据被类设计者无意中修改。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // 使数据通过一个 "class-data" _k 指出
+        }
+        int* GetI1()
+        {
+            return &amp;_i; // 违规
+        }
+        int&amp; GetI2()
+        {
+            return _i; // 违规
+        }
+        int * GetI3()
+        {
+            return _k; // 违规
+        }
+    private:
+        int _i;
+        int * _k;
+};
+void foo()
+{
+    Test t;
+    *(t.GetI1()) = 0; // Encapsulation broken - 封装破损 - 可能改变私有类数据
+    t.GetI2() = 0; // Encapsulation broken - 封装破损 - 可能改变私有类数据
+    *(t.GetI3()) = 0; // Encapsulation broken - 封装破损 - 可能改变私有类数据
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // 使数据通过一个 "class-data" _k 指出
+        }
+        const int* GetI1()
+        {
+            return &amp;_i; // OK
+        }
+        const int&amp; GetI2()
+        {
+            return _i; // OK
+        }
+        const int * GetI3()
+        {
+            return _k; // OK
+        }
+    private:
+        int _i;
+        int * _k;
+};
+void foo()
+{
+    Test t;
+    // *(t.GetI1()) = 0; // 不可编译 - 不可能改变私有类数据
+    // t.GetI2() = 0; // 不可编译 - 不可能改变私有类数据
+    // *(t.GetI3()) = 0; // 不可编译 - 不可能改变私有类数据
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.8 Member Function Return Types - Rule 29
+
+2. AUTOSAR C++14 Coding Guidelines
+   A9-3-1. Member functions shall not return non-const "raw" pointers or
+   references to private or protected data owned by the class
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 42
+
+4. High Integrity C++ Coding Standard
+   9.1.4. Do not write member functions which return non-const handles to data
+   less accessible than the member function
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 9, Rule 9-3-2
+
+6. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 29
+
+7. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 30
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 28
+
+</PRE>
+</BODY>
+</HTML>

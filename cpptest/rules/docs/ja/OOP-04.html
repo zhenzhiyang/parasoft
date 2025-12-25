@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+2 つ以上の基底クラスから同じ名前の関数を継承しない [OOP-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+2 つ以上の基底クラスから同じ名前の関数を継承しない [OOP-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「まず、デザインに MI が入ると、複数の基底クラスから同じ名前 (関数や
+typedef などで) を継承してしまう可能性が出てきます。」
+
+このルールは、同じ名前のフィールドやメソッドが複数の親クラスに存在し、
+子クラスで再定義されていない場合にエラーをレポートします。
+
+関連ルール
+OOP-07、OOP-06、OOP-05、OOP-03
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードがあいまいになる可能性を検証します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class BaseOne {
+public:
+    int field;
+};
+
+class BaseTwo {
+public:
+    int field;
+    void foo( );
+};
+
+class BaseThree {
+public:
+    void foo( );
+};
+
+class MyClassOne: public BaseOne, public BaseTwo {};    // 違反
+
+class MyClassTwo: public BaseTwo, public BaseThree {};  // 違反
+
+class MyClassThree: public virtual BaseOne, public virtual BaseThree {};// OK
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class BaseOne {
+public:
+    int field;
+};
+
+class BaseTwo {
+public:
+    int field;
+    void foo();
+};
+
+class BaseThree {
+public:
+    void foo();
+};
+
+class MyClassOne: public virtual BaseOne, public virtual BaseTwo {};    // OK
+
+class MyClassTwo: public virtual BaseTwo, public virtual BaseThree {};  // OK
+
+class MyClassThree: public virtual BaseOne, public virtual BaseThree {};// OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 6 章 40 項
+
+</PRE>
+</BODY>
+</HTML>

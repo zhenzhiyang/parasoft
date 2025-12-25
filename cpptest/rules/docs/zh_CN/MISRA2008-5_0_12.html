@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+signed char 和 unsigned char 类型应该只能用于数值的存储和使用 [MISRA2008-5_0_12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+signed char 和 unsigned char 类型应该只能用于数值的存储和使用 [MISRA2008-5_0_12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"有 3 中不同的char类型, 简单的 char、带符号的 char 和不带符号的 char。
+带符号的 char 和不带符号的 char 应该被用于数值型数据，
+简单的 char 应该被用于字符型数据。
+简单的 char 类型的定义不应该被依赖。
+
+该规则会进行违规报告，
+如果带符号的 char 或者不带符号的 char类型被用于字符数据。
+
+请参阅: MISRA2004-6_1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则使代码具有更好的可读性并减少混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( signed char a ) {
+
+    if (a == 'A' || a == 'B' || a == 'C') /* 违规 - 带符号的 char 类型
+                                             和字符值进行比较 */
+    {
+      a = 'B';                          /* 违规 - 字符值
+                                           被分配给带符号的 char */
+    }
+}
+
+/* 错误代码示例 */
+
+void fooc(signed char puc);
+char foosc(int pi);
+
+signed char foo1(char p)
+{
+    unsigned char uc = 'x'; /* 违规 - 不带符号的 char 初始化 
+                                           字符数据 */
+    int i;
+    i = uc + p;             /* 违规 - 不带符号的 char 和
+                               简单的 char 在表达式中混合使用 */
+
+    fooc('y');              /* 违规 - 函数的字符值以参数形式
+                               和带符号的 char 参数类型一起使用 */
+
+    switch(uc){
+    case 1:
+         uc = foosc(1);  /* 违规 - 简单的 char 分配到不带符号的 char */
+         break;
+    case 'x':            /* 违规 - 字符数据在 switch 语句的
+                                        case 控制中使用不带符号的 char*/
+         uc = 'x' + uc;  /* 违规 - 不带符号的 char 和 简单的 char
+                                        在表达式中混合使用 */
+         break;
+    }
+
+    return '\0';  /* 违规 - 函数返回的字符值
+                                 和带符号的 char 返回类型一起使用*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo( signed char a ) {
+
+    if (65 &lt;= a &amp;&amp; a &lt;= 67)  /* OK */
+    {
+      a = 66;              /* OK */
+    }
+}
+
+/* 正确代码示例 */
+
+void fooc(char pc);
+char foosc(int pi);
+
+signed char foo1(char p)
+{
+    unsigned char uc = 0x78; /* OK */
+    int i;
+    i = uc + (int)p;         /* OK */
+
+    fooc('y');               /* OK */
+
+    switch(uc){
+    case 1:
+         uc = (unsigned char)foosc(1);  /* OK */
+         break;
+    case 0x78:               /* OK */
+         uc = 'x' + 10;      /* OK */
+         break;
+    }
+
+    return 0;                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-12. Signed char and unsigned char type shall only be used for the
+   storage and use of numeric values
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-12
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.3 The numerical value of a character shall not be used
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+5. SEI CERT C Coding Standard
+   INT07-C. Use only explicitly signed or unsigned char type for numeric
+   values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values">https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values</A>
+
+</PRE>
+</BODY>
+</HTML>

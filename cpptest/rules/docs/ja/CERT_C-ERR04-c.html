@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+stdlib.h または cstdlib ライブラリの関数 quick_exit() および _Exit() は使用してはならない [CERT_C-ERR04-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+stdlib.h または cstdlib ライブラリの関数 quick_exit() および _Exit() は使用してはならない [CERT_C-ERR04-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'std::abort()'、'std::quick_exit()'、および 'std::_Exit()' 関数は、プログラムを
+ただちに終了するために使用されます。'std::atexit()' で登録された exit ハンドラーは
+呼び出されず、自動、スレッド、または静的記憶域期間を持つオブジェクトの
+デストラクターも実行されません。これらの関数はファイルやネットワーク通信などの
+外部リソースを不定の状態のまま残す可能性があるため、アプリケーションの致命的な
+エラーへの直接的な対応としてのみ明示的に呼び出すべきです。」[CERT-ERR50-CPP]
+
+このルールは、C++ 言語のコードでは、'cstdlib' 標準ライブラリの 'std::quick_exit()' 
+および 'std::_Exit()' 関数の呼び出しを違反としてレポートします。
+C 言語のコードでは、'stdlib.h' 標準ライブラリの 'quick_exit()'、および 
+'_Exit()' 関数の呼び出しが検出されます。 
+
+関連ルール
+PB-75
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「'std::exit()' など、安全にデストラクターを実行し、リソースを適切に
+クリーンアップする終了関数を呼び出すことは許されます。」
+[CERT-ERR50-CPP]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+処理系定義の動作を防ぐのに役立ちます。書き込まれていないバッファー データがある
+オープン中のストリームが確実にフラッシュされ、オープン中のストリームがクローズされ、
+一次ファイルが削除されるようにできます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+
+void f1() {
+    std::quick_exit(0);   // 違反
+    std::_Exit(0);        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+'std::quick_exit' および 'std::_Exit' 関数の呼び出しを削除します。
+
+#include &lt;cstdlib&gt;
+
+void f1() {
+    std::exit(0);         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-2. Program shall not be abruptly terminated. In particular, an
+   implicit or explicit invocation of std::abort(), std::quick_exit(),
+   std::_Exit(), std::terminate() shall not be done
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.5.2 Program-terminating functions should not be used
+
+3. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.41 Rule 21.8
+
+4. SEI CERT C Coding Standard
+   ERR04-C. Choose an appropriate termination strategy
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR04-C.+Choose+an+appropriate+termination+strategy">https://wiki.sei.cmu.edu/confluence/display/c/ERR04-C.+Choose+an+appropriate+termination+strategy</A>
+
+5. SEI CERT C Coding Standard
+   ERR05-C. Application-independent code should provide error detection
+   without dictating error handling
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR05-C.+Application-independent+code+should+provide+error+detection+without+dictating+error+handling">https://wiki.sei.cmu.edu/confluence/display/c/ERR05-C.+Application-independent+code+should+provide+error+detection+without+dictating+error+handling</A>
+
+6. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,62 @@
+;===========================================
+; This is a template of a t32 PRACTICE
+; script. It uses  following variables:
+; $CORE$
+; $TEST_EXECUTABLE$
+; $RESULTS_LOG$
+; $TEST_EXEC_EXIT$
+; $DEBUG$
+
+;===========================================
+; initialize and start the debugger
+
+screen.always
+RESET
+SYStEM.CPU $CORE$
+SYStEM.Up
+
+;===========================================
+; Load the test executable
+DATA.LOAD.Elf "$TEST_EXECUTABLE$"
+
+;===========================================
+; Initialize fdx structures on target/sim 
+GO cpptestStartTransmission
+
+;===========================================
+; Initialize the FDX communication
+FDX.DISable
+FDX.METHOD BUFFERE
+FDX.OutChannel TestsSendChannel
+FDX.write TestsSendChannel "$RESULTS_LOG$" 1.
+FDX.EnableChannel TestsSendChannel 
+
+;===========================================
+; Set breakpoints
+$if DEBUG == "true":
+if len(BRKPTS) > 0:
+for b in BRKPTS:
+\$
+B.S \"$print b["DIR"],b["FILE_NAME"],$"\$b["LINE"]$
+$
+end
+end
+\$
+LIST
+$end\$
+B.S $TEST_EXEC_EXIT$
+
+;===========================================
+; Run tests
+GO
+
+$if DEBUG != "true":\$
+
+WAIT !run()
+
+;===========================================
+; Finalize fdx logging and exit
+FDX.CLOSE
+QUIT
+
+$end\$

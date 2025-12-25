@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー コンストラクターとコピー代入演算子は同じ public/protected/private パーミッションを持つべきである [MRM-40_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー コンストラクターとコピー代入演算子は同じ public/protected/private パーミッションを持つべきである [MRM-40_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コピー コンストラクターとコピー代入演算子を同じパーミッションで宣言します (たとえば両方とも
+private 宣言するなど)。
+
+2 つのメソッドは似た働きをするべきです。たとえば、一方を private 宣言してコピーを無効
+にする場合、おそらく他方も private 宣言する必要があるでしょう。
+
+関連ルール
+MRM-40_a
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+2 つのメソッドに異なるパーミッションを付与したい場合もあるでしょう。たとえば、
+コピー コンストラクターを public にして参照の初期化を可能にする一方、その後の
+オブジェクトへの代入は禁止したい場合などです (それにはコピー代入演算子を 
+private にする必要があります)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+クラス インターフェイスの一貫性を保ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A // 違反 - パーミッションが異なる
+{
+    public:
+        A(const A&amp;) {}
+    private:
+        A&amp; operator=(const A&amp;);
+};
+
+struct B // 違反 - パーミッションが異なる
+{
+        B&amp; operator=(const B&amp;);
+    protected:
+        B(const B&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A  // OK - パーミッションが同じ
+{ 
+    private:
+        A(const A&amp;) {}
+        A&amp; operator=(const A&amp;);
+};
+
+struct B // OK - 一方だけが宣言されている
+{ 
+        B&amp; operator=(const B&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

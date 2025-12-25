@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+泛型关联应列出适当的类型 [MISRAC2012-RULE_23_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+泛型关联应列出适当的类型 [MISRAC2012-RULE_23_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"由于标准没有强加约束，将关联列表中的类型
+限制为转换后的值的可能类型，因此有可能列
+出永远不符合选择条件的类型的关联。
+值转换将顶级限定、'decays' 数组和函数值移
+到指针中。因此，此类类型永远无法与控制表
+达式的转换值的类型匹配。列出它们不是违反
+约束，但没有任何有用的目的，几乎可以肯定
+是一个错误。
+这只影响对象类型，不对指向类型进行限定。
+在关联列表中列出未命名的结构或联合违反了
+此规则，因为每次出现结构声明列表都会创建
+一个不同的类型，因此它只能由默认关联匹配。"
+[MISRA C:2012 Amendment 3]
+
+此规则检测泛型关联具有以下类型的情况:
+- const 限定对象类型
+- volatile 限定对象类型
+- 原子对象类型
+- 数组类型
+- 函数类型
+- 未命名的结构或联合定义
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免错误和开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define M1(X) _Generic((X) \
+  , const int : 1 \
+  , default: 0 )
+
+void foo()
+{
+  const int ci = 0;
+  M1(ci);                                         // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过从泛型关联中删除不正确的类型来修复代码。
+
+#define M1(X) _Generic((X) \
+  , int : 1 \
+  , default: 0 )
+
+void foo()
+{
+  const int ci = 0;
+  M1(ci);                                         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.4
+
+</PRE>
+</BODY>
+</HTML>

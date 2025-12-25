@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用动态堆内存分配 [MISRAC2012-DIR_4_12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用动态堆内存分配 [MISRAC2012-DIR_4_12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"动态内存的使用可能导致内存不足的运行时故障，
+这是不希望发生的。内置的 'new' 和 'delete' 运算符,
+除了放置版本之外，请使用动态堆内存。函数 'calloc'、'malloc'、
+'realloc' 和 'free' 也使用动态堆内存。" [MISRA C++:2008]
+
+"不能使用 'calloc'、'malloc'、'realloc'、'aligned_alloc'
+和 'free' 等标识符，也不能扩展这些名称中的任何一个宏指令。"
+[MISRA C:2012 Amendment 2]
+
+该规则检测对 'calloc()'、'malloc()'、'realloc()'、
+'aligned_alloc()' 和 'free()' 函数的调用，以及 'new' 和
+'delete' 运算符的使用。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+您可以自定义规则来扩展或修改规则
+为使用动态内存分配而假定的函数列表。
+例如，如果指定列表第三方库中的已知函数列表,
+如果调用其中一个函数,则规则将触发.
+要配置函数的自定义列表，请在 RuleWizard 的 
+'Name' 块中添加或删除函数名称。
+默认情况下，'Name' 块已经包含了规则报告的函数的名称.
+
+
+例外:
+
+当使用新位置时，该规则不会触发.
+
+void f()
+{
+    unsigned char buf[sizeof(int)] ;
+    int* p = new (buf) int(3);                  // OK - 新位置
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"动态内存分配有一系列未指定的,未定义的和实现定义的行为，
+还有许多其他潜在的陷阱。
+动态堆内存分配可能会导致内存泄漏，数据不一致，
+内存耗尽，不确定性行为。"
+[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo1(){
+    int* p1 = (int*)malloc(10);  /* 违规 */
+    free(p1);                    /* 违规 */
+}
+
+#ifdef __cplusplus
+
+void foo()
+{
+    int * p = new int[10];       /* 违规 */
+    /* ... */
+    delete[] p;                  /* 违规 */
+}
+
+#endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+修改您的代码，避免使用 'new' 和 'delete' 运算符
+以及 'calloc()'、'malloc()'、'realloc()'、'aligned_alloc()'
+和 'free()' 函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A18-5-2. Non-placement new or delete expressions shall not be used
+
+2.  ISO/IEC 9899:1990 Programming languages -- C
+    7.10.3 Memory management functions
+
+3.  ISO/IEC 9899:1999 Programming languages -- C
+    7.20.3 Memory management functions
+
+4.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.26 Memory Allocation, AV Rule 206
+
+5.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical systems
+    Chapter 6, Section 18, Rule 18-4-1
+
+6.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 21.6.2 Dynamic memory shall be managed automatically
+
+7.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 21.6.1 Dynamic memory should not be used
+
+8.  MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+    2.10 Section 8 - Rules, 2.10.41 Rule 21.8
+
+9.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 7: Directives, Dir 4.12, Section 8: Rules, Rule 21.3
+
+10. Misra Guidelines - Rule 118
+
+11. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 20, Rule 20.4
+
+12. The Power of Ten - Rules for Developing Safety Critical Code.
+    Rule 3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+确保 less&lt;T&gt; 与操作符 &lt; 语义一致 [STL-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+确保 less&lt;T&gt; 与操作符 &lt; 语义一致 [STL-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C++ 程序员做的某些假设是可以原谅的。 (...) 他们假设
+使用 less 是等于使用 &lt; 操作符。 操作符 &lt; 不仅仅只是
+实现 less 的默认的方式， 这是程序员期望 less 要完成的功能。
+让 less 做一些除了调用 &lt; 操作符外的事情违反了程序员对其
+的期望。你不应该这样做。如果你使用 less (显式或者隐式)，
+请确保它是指 &lt; 操作符。 如果你希望使用其他标准来排序对象，
+创建一个特殊的不调用 less 的仿函数类。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"让 less 做一些除了调用 &lt; 操作符外的事情违反了程序员对其
+的期望。这就违背了称之为 "最小惊讶（对期望结果的误解）
+原则。" 这是无情的，意思是，不好的。(...)
+不要误导所有的程序员对 less 的定义模糊认识。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget {
+public:
+  
+    size_t weight() const;
+    size_t maxSpeed() const;
+};
+
+bool operator&lt;(const Widget&amp; lhs, const Widget&amp; rhs)
+{
+    return lhs.weight() &lt; rhs.weight();
+}
+
+template&lt;&gt; 
+struct std::less&lt;Widget&gt;:                                // 违规
+public 
+std::binary_function&lt; Widget, Widget, bool&gt; 
+{
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const  
+    {
+        return lhs.maxSpeed() &lt; rhs.maxSpeed();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget {
+public:
+  
+    size_t weight() const;
+    size_t maxSpeed() const;
+};
+
+bool operator&lt;(const Widget&amp; lhs, const Widget&amp; rhs)
+{
+    return lhs.weight() &lt; rhs.weight();
+}
+
+struct maxSpeedCompare:                                  // OK
+public binary_function&lt;Widget, Widget, bool&gt; {
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const
+    {
+        return lhs.maxSpeed() &lt; rhs.maxSpeed();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 6, item 42
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 high_integrity::thread 而不是 std::thread [HICPP-18_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 high_integrity::thread 而不是 std::thread [HICPP-18_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果类std::thread 拥有的线程仍然是可连接的，类std::thread的
+析构函数将会调用std::terminate类. 默认的行为可以通过使用包装
+类来提供.
+
+例如:
+//high_integrity.h
+namespace high_integrity {
+	enum ThreadExec: int32_t
+	{
+		DETACH,
+		JOIN,
+	};
+	template&lt;ThreadExec thread_exec&gt;
+	class thread {
+	public:
+		template&lt;class F, class ... Args&gt;
+		thread(F&amp;&amp; f, Args &amp;&amp;... args )
+		: m_thread ( std :: forward &lt;F&gt; (f), std :: forward &lt;Args &gt;( args )...)
+		{}
+		thread ( thread const &amp;) = delete;
+		thread ( thread &amp;&amp;) = default;
+		~ thread ()
+		{
+			if( m_thread . joinable ())
+			{
+				join_or_detach ();
+			}
+		}
+		inline void join () {m_thread . join ();}
+	private :
+		inline void join_or_detach ();
+	private :
+		std::thread m_thread;
+	};
+	template&lt;&gt; void thread&lt;ThreadExec::DETACH&gt;::join_or_detach() {
+		m_thread.detach();
+	}
+	template&lt;&gt; void thread&lt;ThreadExec::JOIN&gt;::join_or_detach() {
+		m_thread.join();
+	}
+}
+
+规则检查 std::thread 能够调用 std::terminate的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助识别和修复潜在缺陷.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;thread&gt;
+
+void f(int32_t);
+int32_t main() {
+    int32_t i;
+
+    std::thread t(f, i); // Violation - potentially calls std::terminate
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include "high_integrity.h"
+
+void f(int32_t);
+int32_t main() {
+    int32_t i;
+
+    high_integrity::thread t(f, i); // OK - will not call std::terminate
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.2.1. Use high integrity::thread in place of std::thread
+
+</PRE>
+</BODY>
+</HTML>

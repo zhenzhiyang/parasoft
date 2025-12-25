@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メモリ割り当て関数の結果をただちにキャストするべきである [CERT_C-MEM02-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メモリ割り当て関数の結果をただちにキャストするべきである [CERT_C-MEM02-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C の標準メモリ割り当て関数は、任意のオブジェクト型に暗黙的に変換を
+行うため、これらの関数の結果を割り当てられた型のポインターにキャストする
+ことを推奨します。そうすると、コンパイラがオブジェクトの意図された型と
+実際の型の不一致を検出して診断する確率が高まります。」[CERT-MEM02-C]
+
+このルールは、標準 C メモリ割り当て関数 (malloc、calloc、realloc、align_alloc)
+の呼び出しの結果が、ただちに何らかの型にキャストされていない場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトの意図された型と実際の型の不一致を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar()
+{
+    int *p = malloc(sizeof(int));                  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar ()
+{
+    int *p = (int*)malloc(sizeof(int));            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MEM02-C. Immediately cast the result of a memory allocation function call
+   into a pointer to the allocated type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type">https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type</A>
+
+</PRE>
+</BODY>
+</HTML>

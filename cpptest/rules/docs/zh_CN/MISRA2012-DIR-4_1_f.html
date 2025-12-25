@@ -1,0 +1,190 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解引用后不要检查空值 [MISRA2012-DIR-4_1_f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解引用后不要检查空值 [MISRA2012-DIR-4_1_f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测这样的情况，若一个在某个分支上已经
+做过是否为空判断的指针或引用，在该检测之前使
+用该指针。
+
+一类情况是在在重构过程中，空指针检测可能成为冗余。
+另一些情况则是一些被使用的指针需要检测为空,
+但开发人员错误的在检测该指针为空之前使用该指
+针。这容易引致空指针引用的异常。无论何种情况，
+这样一般都表明代码中存在一些问题，因此需要去
+检测是否会导致严重的问题。
+
+如何工作：
+该规则检测代码中判断指针为空是否冗余。
+为此，该规则将检测所有将判断指针是否
+为空（举例，变量"foo"）的代码路径。若
+查找所有路径过程中发现使用变量"foo"，
+则将报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当解引用和空指针检测在同一个函数中时，
+这几乎可以肯定表明存在某种逻辑错误。
+当两者在不同函数中时，在修复所报告问题
+前，需要仔细评审。即使最简单的解决方案
+直接去掉空指针检测代码，但该检测有可能
+与将来一些改变想违背。
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"假设以下函数可以传递任意的值"参数可用于配置
+指定可以传递任意值的函数。
+
+包含全局函数、内部链接函数、下列可见性的成员
+函数：复选框和表示成员功能可见性的单选按钮。
+
+"全局函数" 以及 "内部链接函数" 选项定义全局
+函数或内部链接函数（静态全局函数或匿名命名空
+间函数）"下列可见性的成员函数:" 参数定义成员
+函数。
+
+如果没有勾选，我们将假定没有任何成员函数可以
+传递任何值。
+如果勾选，这表明有一个函数子集可以传递任意的
+值
+
+下列选项：
+   * public 
+   * public, protected 
+   * member functions of any visibility (least aggressive, most accurate)
+
+使用默认配置报告更少的问题，同时几乎没有误报
+选择"public, protected" 以及 "functions with 
+internal linkage"通常也是适用的。您可能需要
+尝试不同的选项来确认最适合您代码的选项
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+帮你检测可能存在空指针引用的错误和找到
+无用代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这是一个由于逻辑问题触发违规的示例：
+
+#include "stdio.h"
+
+static void checkSequence(char cur[])
+{
+    if (cur[0] == '-') {
+        printf("Error: only positive values are permitted");
+        return;
+    }
+    // misplaced null check
+    if (cur == 0) {
+        printf("Error: null argument provided");
+        return;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+错位的 null 检查应该在数组处理代码之前:
+
+#include "stdio.h"
+
+static void checkSequence(char cur[])
+{
+    if (cur == 0) {
+        printf("Error: null argument provided");
+        return;
+    }
+    if (cur[0] == '-') {
+        printf("Error: only positive values are permitted");
+        return;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-476: NULL Pointer Dereference
+<A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

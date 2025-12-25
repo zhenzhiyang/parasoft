@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+A class type exception shall always be caught by reference [EXCEPT-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+A class type exception shall always be caught by reference [EXCEPT-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"If a class type exception object is caught by value, slicing occurs. That is,
+if the exception object is of a derived class and is caught as the base,
+only the base class's functions (including virtual functions) can be called. 
+Also, any additional member data in the derived class cannot be accessed."
+Rule detects class or struct type exception object that is caught by value.
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+"If the exception is caught by reference, slicing does not occur."
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase b ) // Violation - derived type objects will be
+    // caught as the base type
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase &amp;b ) // OK - exceptions caught by reference
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-5. A class type exception shall be caught by reference or const
+   reference
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-5
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.2 An exception of class type shall be caught by const reference or reference
+
+5. SEI CERT C++ Coding Standard
+   ERR61-CPP. Catch exceptions by lvalue reference
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference</A>
+
+</PRE>
+</BODY>
+</HTML>

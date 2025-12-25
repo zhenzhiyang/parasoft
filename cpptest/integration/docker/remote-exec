@@ -1,0 +1,10 @@
+#!/bin/bash
+
+if [ "$CPPTEST_IN_CONTAINER" = 1 ]; then
+	"$@"
+else
+	if [ -z "$CPPTEST_CONTAINER_NAME" ]; then
+		CPPTEST_CONTAINER_NAME=unspecified-cpptest-container
+	fi
+	docker exec --workdir $PWD --user $(id -u) --env CPPTEST_IN_CONTAINER=1 "$CPPTEST_CONTAINER_NAME" "$@"
+fi

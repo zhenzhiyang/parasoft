@@ -1,0 +1,200 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+グローバル名前空間には main、名前空間宣言、extern "C" 宣言だけを置く [MISRA2008-7_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+グローバル名前空間には main、名前空間宣言、extern "C" 宣言だけを置く [MISRA2008-7_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「名前を適切な名前空間で宣言すると、検索の際に見つかる名前を減らし、
+見つかった名前が開発者の期待どおりであることを保証するのに役立ちます。」
+
+このルールは、名前空間の外で宣言されたグローバル変数、型、グローバル関数を
+検出します。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+外部 C リンケージを持つ関数とオブジェクトの宣言に対して、このルールは違反を
+レポートしません。C++ の規格によると、C 言語リンケージを持つ関数の 2 つの宣言が、
+同じ関数名を持ち、異なる名前空間スコープに出現する場合、2 つの宣言は同じ関数を
+参照します。C 言語リンケージを持つオブジェクトの 2 つの宣言が、同じ名前を持ち、
+異なる名前空間スコープに出現する場合、2 つの宣言は同じオブジェクトを参照します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+多数の部分からなる大規模なプログラムでの名前の競合を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、クラスのフォワード宣言を検出しません。
+  struct S; // 違反はレポートされない
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo();             // 違反
+int x = 0;              // 違反
+typedef int int32_t;    // 違反
+
+struct S {              // 違反
+    // 外側の要素に対して違反がレポートされるため、
+    // 下記の宣言には違反はレポートされない
+    typedef int INT;
+    void bar();
+};
+
+// 外側の要素に対して違反がレポートされる
+struct {
+    int x;
+} *p;                   // 違反
+typedef enum {
+    E1
+} EE;                   // 違反
+
+void foo() {            // 違反
+    // 関数内で宣言された要素には、違反がレポートされない
+    typedef short int16_t;
+    struct LS {
+        int xx;
+    };
+}
+
+// friend 宣言はグローバル名前空間のスコープを持つ
+struct SF {                     // 違反
+    friend void fr_function();  // 違反
+};
+
+// "main" という名前のグローバル関数はグローバル名前空間に置くことができる
+int main() {
+    return 0;
+}
+
+// ルールは、"main" という名前の関数を名前空間内で宣言することを
+// 禁止しない
+namespace X {
+    bool main();
+}
+
+// 外部 C リンケージがある関数とオブジェクトは例外
+extern "C" {
+    void foo1C();   // OK
+    int iC;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+namespace N {
+    void foo();
+    int x = 0;
+    typedef int int32_t;
+    struct SF {
+        friend void fr_function();
+    };
+}
+
+// 匿名の名前空間も OK
+namespace {
+    struct S {
+        typedef int INT;
+        void bar();
+    };
+}
+
+// 複数の名前空間も  OK
+namespace K {
+namespace L {
+    struct {
+        int x;
+    } *p;
+    typedef enum {
+        E1
+    } EE;
+}
+}
+
+void N::foo() {
+    typedef short int16_t;
+    struct LS {
+        int xx;
+    };
+}
+
+int main() {
+    return 0;
+}
+
+namespace X {
+    bool main();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-3-1. The global namespace shall only contain main, namespace
+   declarations and extern "C" declarations
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.11 Namespaces, AV Rule 98
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-3-1
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.3 The only declarations in the global namespace should be main, namespace declarations and extern "C" declarations
+
+</PRE>
+</BODY>
+</HTML>

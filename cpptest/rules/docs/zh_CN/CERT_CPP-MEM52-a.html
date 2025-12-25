@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+检查 new 的返回值 [CERT_CPP-MEM52-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+检查 new 的返回值 [CERT_CPP-MEM52-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当操作符 'new' 无法满足一个内存分配请求时，它会抛出
+一个异常.以前是返回一个空指针,有些老的编译器仍然会
+这样处理." [Scott Meyers, Effective C++: Third Edition, Item 49]
+
+如果没有检查 new 的返回值,则此规则将会发出警告.
+
+这条规则要求以下的其中一个方法:
+- 操作符 'new' 的使用是直接放置在 'try-catch' 代码块中
+  (如果只有包含操作符 'new' 的函数调用被放置在 'try-catch' 
+  代码块中，那么仍然会报告违规).
+- 在紧接着使用操作符 'new' 的赋值或初始化之后,这个赋
+  值的指针在 'if' 条件内进行了检查.如果在条件中包含的
+  一个控制语句没有引用指针,那么这条规则假设这个指针也
+  已被检查 (即使它不是真正的检查).
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果操作符 'new' 的结果是直接传递给函数调用或者 'return' 语句,
+这条规则将不会报告违规.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当内存没分配时预防出现空指针.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define NULL 0
+class Exception {};
+
+struct A {
+    int* mA;
+};
+
+int foo()
+{
+    char *pc = new char;  // 违规 - 没有检查操作符 'new'
+    A* ap;
+    ap = new A();         // 违规 - 没有直接检查指针
+    ap-&gt;mA = new int;     // 违规 - 没有直接检查指针
+    if(ap == NULL){
+        return 0;
+    }
+    if(ap-&gt;mA == NULL){
+        return 0;
+    }
+    return 1;
+}
+
+void use() {
+    try {
+        foo();            // 应该直接检查在 'foo' 函数中被用于  
+                          // 'foo' 中的操作符 'new'
+    } catch (Exception e) {
+      
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define NULL 0
+class Exception {};
+int use(int* p);
+
+struct A {
+    int* mA;
+};
+
+int foo()
+{
+    try {
+        char *pc = new char;  // OK - 在 'try-catch' 代码块中使用
+    } catch (Exception e) {
+      
+    }
+    
+    A* ap;
+    ap = new A();             // OK - 在赋值后,直接检查了指针
+    if(ap == NULL){
+        return 0;
+    }
+    
+    ap-&gt;mA = new int;         // OK - 在 'if' 条件下使用的指针
+    if(use(ap-&gt;mA) &lt; 10){
+        return 0;
+    }
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 8, Item 49
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 7
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. SEI CERT C++ Coding Standard
+   MEM52-CPP. Detect and handle memory allocation errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

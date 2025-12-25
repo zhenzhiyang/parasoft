@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+确保字符串为零终止 [BD-PB-NZTS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+确保字符串为零终止 [BD-PB-NZTS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+使用标准库函数 strncpy 操作目标缓冲区地址，如果操作的
+字符串大小与缓冲区一致，这将导致目标字符串地址不以0做
+结尾。如果这些缓冲区在之后用于需要0结尾的字符串，这将
+导致缓冲区溢出。
+
+如果拷贝字符串的大小与目标缓冲区一致，该规则将报告一个
+违规  
+
+
+例外
+
+如果在strncpy之后，目标缓冲区插入0，该规则将不会报告违
+规，参见修复章节
+ 
+ 
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+缺少null字符可能会导致许多安全问题，
+最大的问题是潜在的缓冲区溢出。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“报告未经验证的违规”选项可以报告更多的违规
+信息，但是这将可能产生一些误报。该模式下数
+据流分析不检测违规路径的始末是否可以达到。
+在一些复杂情况下，受限的检测深度可能阻止分
+析进程，该情况下需要启用该选项。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void example(char* buf, char* input, int bufsize)
+{
+    strncpy(buf, input, bufsize); // Violation
+}
+
+void func(char* input)
+{
+    char buf[32];
+    example(buf, input, sizeof(buf));
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void repair_1(char* buf, char* input, int bufsize)
+{
+    memset(buf, 0, bufsize);
+    strncpy(buf, input, bufsize - 1); // OK
+}
+
+void func_1(char* input)
+{
+    char buf[32];
+    repair_1(buf, input, sizeof(buf));
+}
+
+void repair_2(char* buf, char* input, int bufsize)
+{
+    strncpy(buf, input, bufsize); // OK
+    buf[bufsize - 1] = '\0';
+}
+
+void func_2(char* input)
+{
+    char buf[32];
+    repair_2(buf, input, sizeof(buf));
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+CWE-170: Improper Null Termination
+<A HREF="http://cwe.mitre.org/data/definitions/170.html">http://cwe.mitre.org/data/definitions/170.html</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,183 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有虚拟成员函数的类，析构函数必须是虚拟的 [GJB8114-CPP-R_2_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有虚拟成员函数的类，析构函数必须是虚拟的 [GJB8114-CPP-R_2_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+具有虚拟成员函数的类，析构函数必须是虚拟的。
+在含有虚拟函数的类中声明虚拟析构函数将导致
+编译器为每个类都从继承对象中调用析构函数。
+本规则将检查您是否未为虚拟函数编写虚拟析构
+函数。
+参见：OOP-22，OOP-24，OOP-31
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止衍生类中的内存泄漏。含有虚拟函数的类倾
+向于用作基类型，因此其应包含虚拟析构函数以
+保证在通过指向该基类型的指针引用其衍生对象
+时能调用相应的析构函数。
+
+
+示例1：
+
+class A        // Violation
+{	
+    public:
+        ~A( );
+        virtual int foo( );
+};
+
+示例2：
+
+#include &lt;iostream&gt;
+using namespace std;
+class B
+{
+public:
+    B(void);
+    ~B(void);              //违背 1
+    virtual void f(int a) = 0;
+protected:
+    B(const B&amp;);
+    B&amp; operator=(const B&amp;);
+};
+B::B(void)
+{
+}
+B::~B(void)
+{
+}
+class D: public B
+{
+public:
+    D(void);
+    explicit D(int a);
+    ~D(void);              //违背 2
+    virtual void f(int a);
+private:
+    int* md;
+    D(const D&amp;);
+    D&amp; operator=(const D&amp;);
+};
+D::D(int a) : B(), md(new int)
+{
+    *md = a;
+}
+void D::f(int a)
+{
+    *md = a;
+}
+D::~D(void)
+{
+    delete md;
+    md = NULL;
+}
+int main(void)
+{
+    B* d = new D(1);
+    d-&gt;f(2);
+    delete d;
+    d = NULL;
+    return (0);
+}
+
+修复1：
+
+class A         // OK
+{	
+    public:
+        virtual ~A( );
+        virtual int foo( );
+};
+
+修复2：
+
+#include &lt;iostream&gt;
+using namespace std;
+class B
+{
+public:
+    B(void);
+    virtual ~B(void);      //遵循 1
+    virtual void f(int a) = 0;
+protected:
+    B(const B&amp;);
+    B&amp; operator=(const B&amp;);
+};
+B::B(void)
+{
+}
+B::~B(void)
+{
+}
+class D: public B
+{
+public:
+    D(void);
+    explicit D(int a);
+    virtual ~D(void);      //遵循 2
+    virtual void f(int a);
+private:
+    int* md;
+    D(const D&amp;);
+    D&amp; operator=(const D&amp;);
+};
+D::D(int a) : B(), md(new int)
+{
+    *md = a;
+}
+void D::f(int a)
+{
+    *md = a;
+}
+D::~D(void)
+{
+    delete md;
+    md = NULL;
+}
+int main(void)
+{
+    B* d = new D(1);
+    d-&gt;f(2);
+    delete d;
+    d = NULL;
+    return (0);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers，《高效C++：改善程序及设计的55种特定方法》
+第三版，Addison-Wesley，(C)2005 Pearson Education, Inc.,
+第2章，第7项
+
+2. GJB8114 6.3.1.1 准则R-2-3-1
+
+</PRE>
+</BODY>
+</HTML>

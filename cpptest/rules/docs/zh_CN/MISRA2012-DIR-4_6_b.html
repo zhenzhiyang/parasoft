@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typedef 应该被用来代替基本类型 [MISRA2012-DIR-4_6_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typedef 应该被用来代替基本类型 [MISRA2012-DIR-4_6_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"有符号基本数字类型和无符号的char，int，
+short，long， 和 float， double 类型不应该被使用，但是特定长度的
+typedef 可以使用。" [MISRA C:2004 Rule 6.3]
+
+如果下面的任何一种类型被直接使用，该规则将报告违规：
+        float, double, long double
+        float complex, double complex, long double complex
+        short, int, long, long long
+        signed char, unsigned char
+对于 "char" 类型，仅显示的有符号或显示的无符号char型会被检查。
+(不带修饰符的char类型不会被检查)。
+
+参见: MISRA2004-6_3, CODSTA-155
+
+
+例外:
+
+规则不会报告如下形式的违规
+- "main" 函数返回类型和参数
+- "extern" 声明
+- bit-fields
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+存储大小比较清晰。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果宏用于声明typedef可能出现误报。例如：
+    #define DEFINE_TYPE(name, type, bitsize) typedef type name ## bitsize
+    DEFINE_TYPE(uint, unsigned int, 32); /* 误报 */
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 例子 */
+static signed char a;      /* 违规 - no typedef */
+
+short int foo(             /* 违规 (for return type) */
+        short* v_short,    /* 违规 */
+        float&amp; r_float)    /* 违规 */
+{
+    double h;              /* 违规 */
+    const int z = 1;       /* 违规 */
+    return 1;
+}
+
+typedef short int * ptr;          /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确的示例代码 */
+typedef short int s16_t;        
+typedef double float64;         
+typedef const int cs32_t;       
+
+s16_t foo(                      /* OK */
+        s16_t* p_char,          /* OK */
+        float64 r_float)        /* OK */
+{
+    float64 h;                  /* OK */
+    cs32_t z = 1;               /* OK */
+    return 1;
+}
+
+typedef s16_t * ptr;            /* OK */
+
+struct STRUCT {
+        unsigned int i:2;       /* OK (bit-field) */
+};
+char ch;                        /* OK (plain char) */
+bool b;                         /* OK (boolean type) */
+extern signed char a;           /* OK (extern) */
+int main(int argc, char *argv[])/* OK ("main" return type and parameters) */
+{ 
+    return 0;
+} 
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.1 Data Abstraction - Port. Rec. 1
+
+2. High Integrity C++ Coding Standard
+   3.5.1. Do not make any assumptions about the internal representation of a
+   value or object
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 209
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+6. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.2 Section 7 - Directives, 2.2.1 Directive 4.6
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果がユニバーサル文字名になる可能性があるトークンの連結を行わない [PREPROC-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果がユニバーサル文字名になる可能性があるトークンの連結を行わない [PREPROC-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクト マクロの呼び出しでも関数マクロの呼び出しでも、
+他に置き換えるべきマクロ名がないか置換リストを再検査する前に、
+置換リスト内の (引数ではなく) 各 '##' プリプロセス トークンが削除され、
+前のプリプロセス トークンと後のプリプロセス トークンが連結されます。
+結果が有効なプリプロセス トークンではない場合、動作は未定義です。」
+[ISO/IEC 14882:2003]
+
+「トークンの連結によって生成された文字列がユニバーサル文字名の構文に
+一致する場合、動作は未定義です。」
+[ISO/IEC 14882:2003]
+
+このルールは、マクロ定義で使用されている '##' 演算子がユニバーサル
+文字名を生成する可能性がある場合に違反をレポートします。
+
+関連ルール
+MISRA2004-19_13, PREPROC-16
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ユニバーサル文字名は、\uhhhh または \Uhhhhhhhh という書式で、
+h は 16 進数です。
+ルールは、'##' プリプロセス トークンの前にマクロ パラメーターがあり、
+トークンの後にマクロ パラメーターまたは 16 進数で始まるトークンがある
+場合、トークンの連結の結果がユニバーサル文字名になる可能性があると
+みなします。
+
+Examples of incorrect code:
+    #define M1(a, b) ( a##b )              /* 違反 */
+    #define M2(a) ( a##23 )                /* 違反 */
+    #define M3(a) ( a##FF )                /* 違反 */
+    #define M4(a) ( a##abc )               /* 違反 */
+Examples of correct code:
+    #defien M5(a, b) ( prefix_##a = b )    /* OK */
+    #defien M6(a) ( prefix_##a )           /* OK */
+    #defien M7(a) ( a##_suffix )           /* OK */
+    #define M8(a) ( a##xyz )               /* OK */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define M1(a, b, v) a##b = v        /* 違反 */
+
+void foo(void) {
+    int \u07f0;
+    M1(\u07, f0, 3);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define M1(a, v) a = v              /* OK */
+
+void foo(void) {
+    int \u07f0;
+    M1(\u07f0, 3);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.10.3.3 The ## operator, 5.1.1.2 Translation phases
+   6.4.3 Universal character names
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   16.3.3 The ## operator, 2.1 Phases of translation
+
+3. SEI CERT C Coding Standard
+   PRE30-C. Do not create a universal character name through concatenation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE30-C.+Do+not+create+a+universal+character+name+through+concatenation">https://wiki.sei.cmu.edu/confluence/display/c/PRE30-C.+Do+not+create+a+universal+character+name+through+concatenation</A>
+
+</PRE>
+</BODY>
+</HTML>

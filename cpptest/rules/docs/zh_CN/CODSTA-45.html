@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+参数不应使用与成员变量相同的名称 [CODSTA-45]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+参数不应使用与成员变量相同的名称 [CODSTA-45]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个参数使用了与成员变量相同的名称，那么它隐藏了这个成员变量，
+可能会导致开发人员混淆。
+
+如果一个参数使用了与当前类成员变量相同的名称或基类的
+public/protected成员变量，该规则将报告违规。
+
+参见: CODSTA-44, CODSTA-CPP-83
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+隐藏的标识符会导致错误和混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    int basem;
+};
+
+class Derived : public Base {
+public:
+    void foo1(int basem){}     // Violation
+    void foo2(int member);     // OK - reported on definition
+private:
+    int member;
+};
+
+void Derived::foo2(int member){ // Violation
+    member = 10;                // possible mistake
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    int basem;
+};
+
+class Derived : public Base {
+public:
+    void foo1(int pbasem){}    // OK - the name of parameter was changed
+    void foo2(int member);     // OK
+private:
+    int member_D;
+};
+
+void Derived::foo2(int member){ // OK - the name of member variable was changed
+    member = 10;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

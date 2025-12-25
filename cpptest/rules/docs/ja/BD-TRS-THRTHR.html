@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッドでスレッドを作成するべきではない [BD-TRS-THRTHR]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッドでスレッドを作成するべきではない [BD-TRS-THRTHR]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、スレッドでスレッドを作成している場合に違反をレポートします。
+
+以下のスレッド作成関数が認識されます。
+
+&lt;threads.h&gt; (C Standard Library)
+	int thrd_create(thrd_t *thr, thrd_start_t func, void *arg)
+
+&lt;thread&gt; (C++ Standard Library)
+	std::thread::thread(Function&amp;&amp; f, Args&amp;&amp;... args)
+	
+&lt;pthread.h&gt; (POSIX)
+	int pthread_create(pthread_t *restrict thread, const pthread_attr_t *restrict attr, void *(*start_routine)(void *), void *restrict arg)
+
+&lt;processthreadsapi.h&gt; (Windows)
+	HANDLE CreateThread(LPSECURITY_ATTRIBUTES lpThreadAttributes, SIZE_T dwStackSize, LPTHREAD_START_ROUTINE lpStartAddress, LPVOID lpParameter, DWORD dwCreationFlags, LPDWORD lpThreadId)
+
+それ自体がスレッドのエントリ ポイントである関数でこれらの関数が (直接的または
+間接的に) 呼び出されている場合、違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+動的なスレッド作成は、特定の時点で実行されるスレッドの数を不確定にします。
+それによってエラーが起こりやすくなり、解析が難しくなります。
+また、スレッドの作成と破棄のオーバーヘッドは、予測が困難です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+同時に実行されるスレッドの数を予測可能に保ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_t thread1, thread2;
+
+void *fun02( void* ignore )
+{
+    // ...
+    return 0;
+}
+
+void *fun01( void* ignore )
+{
+    // ...
+    pthread_create(&amp;thread2, NULL, &amp;fun02, NULL); // 違反
+    return 0;
+}
+
+int main(void)
+{
+    pthread_create(&amp;thread1, NULL, &amp;fun01, NULL); // 違反ではない
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+スレッドでスレッドを作成しないようにします。
+
+#include &lt;pthread.h&gt;
+
+pthread_t thread1, thread2;
+
+void *fun02( void* ignore )
+{
+    // ...
+    return 0;
+}
+
+void *fun01( void* ignore )
+{
+    // ...
+    return 0;
+}
+
+int main(void)
+{
+    pthread_create(&amp;thread1, NULL, &amp;fun01, NULL); // 違反ではない
+    pthread_create(&amp;thread2, NULL, &amp;fun02, NULL); // 違反ではない
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.1 Section 7 - Directives, Dir 5.3
+
+</PRE>
+</BODY>
+</HTML>

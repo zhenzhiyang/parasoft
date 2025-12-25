@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用迭代器而不是常量迭代器,reverse_iterator,或 const_reverse_iterator [STL-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用迭代器而不是常量迭代器,reverse_iterator,或 const_reverse_iterator [STL-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用迭代器而不是常量迭代器, reverse_iterator, 或
+const_reverse_iterator。更倾向于使用迭代器 而不是常量迭代器
+和逆向迭代器的意义在于:
+- 插入和删除的某些版本需要迭代器。如果您希望
+  调用这些函数，您将会需要产生迭代器 ，而常量迭代器
+  和逆向迭代器将不会这样做。
+- 不可能显式地转换一个常量迭代器为一个迭代器
+- 从一个逆向迭代器到一个迭代器的转换可能需要在转换之后
+调整迭代器。
+
+所有这些原因共同让使用容器变得更加容易，更加高效，
+并且如果您使用迭代器而不是其它同类的常量迭代器
+和逆向迭代器，会让隐藏细小的缺陷的可能变得更小。
+
+从 const 正确性的角度 (可以肯定的是一个更有价值的角度)，
+远离 const_iterators 可以简单地避免潜在的执行方面
+似乎不合理的缺陷 (所有这些都有解决方法)， 但是一些
+容器的成员函数在关联迭代器的状态中，
+难以避免实际的结论是 const_iterators
+比起迭代器不仅缺乏有用性， 有时它们还会造成不值得
+的麻烦。"
+
+
+例外:
+
+常量容器。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高代码的效率和可移植性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+using namespace std;
+
+void sampleFunction(const std::vector&lt;int&gt; &amp;o)
+{
+    vector&lt;int&gt; v;
+    
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+    typedef vector&lt;int&gt;::iterator Iter;
+    
+    ConstIter c_it;
+    c_it= v.begin();                             // 违规  
+    c_it = o.begin();                            
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+using namespace std;
+
+void sampleFunction(const std::vector&lt;int&gt; &amp;o)
+{
+    vector&lt;int&gt; v;
+    
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+    typedef vector&lt;int&gt;::iterator Iter;
+    
+    ConstIter c_it;
+    Iter it = v.begin();                         // OK
+    c_it = o.begin();                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 4, item 26
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

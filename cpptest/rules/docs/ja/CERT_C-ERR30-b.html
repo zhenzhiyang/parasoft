@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+fopen の呼び出しの直後にファイル オープン エラーの処理を置く [CERT_C-ERR30-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+fopen の呼び出しの直後にファイル オープン エラーの処理を置く [CERT_C-ERR30-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+fopen の呼び出しの直後にファイル オープン エラーの処理を置きます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+IO エラーが起きた場合に、FILE ポインタにアクセスしてプログラムがクラッシュするのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int foo(int c)
+{
+    FILE* data = fopen("data.txt", "r"); // 違反
+
+    do {
+        c = getc(data);
+        /* ... */
+    } while (c != EOF);
+
+    FILE* data2;
+    data2 = fopen("data2.txt", "r");    // 違反
+
+    do {
+        c = getc(data2);
+       /* ... */
+    } while (c != EOF);
+
+    if (!data2)
+    {
+        /* ... */
+        return 0;
+    }
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int foo(int c) 
+{
+    FILE* data = fopen("data.txt", "r");   // OK
+
+    if (data) {
+        do {
+            c = getc(data);
+            /* ... */
+        } while (c != EOF);
+    } else {
+        printf( "File opening error" );
+        return 0;
+    }
+
+    FILE* data2;
+    data2 = fopen("data2.txt", "r");
+
+    if (!data2) {                           // OK
+        printf( "File opening error" );
+        return 0;
+    } else {
+        do {
+            c = getc(data2);
+            /* ... */
+        } while (c != EOF);
+    }	
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C Coding Standard
+   ERR30-C. Set errno to zero before calling a library function known to set
+   errno, and check errno only after the function returns a value indicating
+   failure
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152351">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152351</A>
+
+</PRE>
+</BODY>
+</HTML>

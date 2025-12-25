@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのジェネリック パラメータを持つテンプレート コンストラクタがある場合、コピー コンストラクタを宣言する [MISRA2008-14_5_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのジェネリック パラメータを持つテンプレート コンストラクタがある場合、コピー コンストラクタを宣言する [MISRA2008-14_5_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「開発者が持つかもしれない期待に反して、テンプレート コンストラクタは
+コンパイラ生成のコピー コンストラクタを抑制しません。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+テンプレート型パラメータ T は、関数宣言で T &amp;[opt] という形式 (CV
+修飾が付く場合がある) の場合、ジェネリック パラメータです。 
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ディープ コピーを必要とするメンバのコピーの意味が適切でなくなるのを
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A                        // 違反
+{
+    public:
+        A ( );
+        template &lt;typename T&gt;
+        A ( T const &amp; rhs )
+        : i ( new int32_t )
+        {
+            *i = *rhs.i;
+        }
+    private:
+            int32_t * i;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A                         // OK
+{
+    public:
+        A ( );
+        A ( A const &amp; rhs );
+        template &lt;typename T&gt;
+        A ( T const &amp; rhs )
+        : i ( new int32_t )
+        {
+            *i = *rhs.i;
+        }
+    private:
+            int32_t * i;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A14-5-1. A template constructor shall not participate in overload
+   resolution for a single argument of the enclosing class type
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-5-2
+
+</PRE>
+</BODY>
+</HTML>

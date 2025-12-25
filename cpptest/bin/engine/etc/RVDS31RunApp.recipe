@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run RVDS 3.x 4.x Application with Memory Monitoring (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="target_con" value="@ARM7TDMI@RVISS" uiEditable="true" displayName="Target connection configuration"/>
+
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+        
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.axf"/>
+
+    
+    
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Preparing Debugger's Script..."
+            commandLine="&quot;${cpptest:cfg_dir}/../bin/tja&quot; &quot;TEST_EXECUTABLE=${cpptest:testware_loc}/${project_name}Test.axf&quot; TEST_ARGUMENT=--start-after=${cpptestproperty:test_case_start_number} TARGET_DEVICE=${cpptestproperty:target_con} &quot;${cpptest:cfg_dir}/templates/for_recipes/arm_test.tja&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/run_tests.scr"
+            result="${cpptest:testware_loc}/run_tests.scr"
+            bypassConsole="true"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Running Test Executable..."
+            commandLine="rvdebug --aws=- --batch --script=&quot;${cpptest:testware_loc}/run_tests.scr&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

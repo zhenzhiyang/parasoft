@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数識別子を使用する場合、関数を呼び出すために使用するか、前に &amp; を付けなければならない [MISRA2008-8_4_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数識別子を使用する場合、関数を呼び出すために使用するか、前に &amp; を付けなければならない [MISRA2008-8_4_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「開発者が 'if( f )' と記述した場合、関数のアドレスが NULL であるかを確認
+したいのか、関数 f() を呼び出すつもりで意図せず () を省略したのかが不明確です。
+&amp; (address-of) 演算子を使用すると、このような曖昧さが解消されます。」
+\[MISRA C++:2008]
+
+ルールは、関数の識別子の前に &amp; (address-of) 演算子がなく、
+後ろに括弧もない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「関数を参照渡ししたり、関数をオブジェクト参照に代入することは、このルールに
+違反しません。」[MISRA C++:2008]
+
+ルールは、std 名前空間に定義された標準 C++ ライブラリ関数を表す
+以下の識別子に対して違反をレポートしません。
+boolalpha, noboolalpha, dec, hex, oct, endl, ends, fixed, scientific, flush,
+internal, left, right, noshowbase, showbase, noshowpoint, showpoint, noshowpos,
+showpos, noskipws, skipws, nounitbuf, nouppercase, uppercase, unitbuf, ws
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「関数の識別子は、暗黙的に関数へのポインターに変換される場合があります。
+特定のコンテキストにおいては、適格だが開発者の期待に反するプログラムに
+なる可能性もあります」[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+extern void f ( void );
+
+void foo()
+{
+    if ( 0 == f )      // 違反
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+extern int f ( void );
+
+void foo()
+{
+    if ( 0 == &amp;f )    // OK
+    {
+        // ...
+    }
+
+    if ( 0 == f() )   // OK
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M8-4-4. A function identifier shall either be used to call the function or
+   it shall be preceded by &amp;
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 8, Rule 8-4-4
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+4. Origin: Misra Guidelines - Rule 85
+
+5. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.14 Rule 17.12
+
+</PRE>
+</BODY>
+</HTML>

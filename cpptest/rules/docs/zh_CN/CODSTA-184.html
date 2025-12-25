@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+传入标准库函数 'memcmp' 的指针参数不能指向指针类型、无符号类型、有符号类型、布尔类型或枚举类型 [CODSTA-184]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+传入标准库函数 'memcmp' 的指针参数不能指向指针类型、无符号类型、有符号类型、布尔类型或枚举类型 [CODSTA-184]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则检查传入 'memcmp()' 函数的参数是否
+为指向如下类型的指针:
+- 字符,
+- 浮点型,
+- 结构体/共同体,
+- 函数,
+- 空.
+
+术语 "essential type" 由 MISRA C:2012 标准定义.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+标准库函数 'memcmp' 对指向两个对象的两个传入参数
+前 n 个字节的进行逐位比较
+这可能引起如下问题:
+- 结构不相等, 即使他们的成员具有相同的值.
+  它们可能在成员之间包含模糊的值
+  并且 'memcmp' 将会包含在比较之中. 无法假定
+  这种填充是相等的, 即使结构体成员是相等的
+  也没用.
+- 共同体也有类似的这种可能性，在表征不同时
+ 它们可能错误地报告具有相同的值表示，
+  成员重叠等.
+- 值为浮点类型的对象很可能被存储并作为
+  不同的表征使用.
+- 字符数组经常被用于存储字符串,
+  使用 'memcmp' 对这些字符串进行比较可能会产生错误
+  因为将要比较的字符数量是由'size_t' 
+  参数的值来决定的而不是用来终止字符串的空字符
+ 空字符的位置. 因此比较的结果可能依赖于
+  不是相应字符串的部分.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+struct S
+{
+    int i;
+    float f;
+};
+
+union U
+{
+    int i;
+    float f;
+};
+
+void f1(struct S *s1,
+        struct S *s2,
+        union U  *u1,
+        union U  *u2)
+{
+    memcmp( s1, s2, sizeof(struct S) );    /* 违规 */
+    memcmp( u1, u2, sizeof(union U) );     /* 违规 */
+}
+
+void f2()
+{
+    char str1[] = "task";
+    char str2[] = {'t', 'a', 's', 'k'};
+    memcmp( str1, str2, 4);                /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* examples of correct code */
+#include &lt;string.h&gt;
+
+struct S
+{
+    int i;
+    unsigned short *us;
+};
+
+void f1(struct S *s1, struct S *s2)
+{
+    memcmp(&amp;s1-&gt;i, &amp;s2-&gt;i, sizeof(int));                    /* OK */
+    memcmp(s1-&gt;us, s2-&gt;us, sizeof(unsigned short));         /* OK */
+}
+
+void f2(unsigned int *uiArr1,
+        unsigned int *uiArr2)
+{
+    memcmp( uiArr1, uiArr2, sizeof(uiArr1) );               /* OK */
+    memcmp( &amp;uiArr1[0], &amp;uiArr2[0], sizeof(uiArr1[0]) );    /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.16
+
+</PRE>
+</BODY>
+</HTML>

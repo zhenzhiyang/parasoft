@@ -1,0 +1,74 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+プログラム コードで getpw 関数を使用しないようにする [SECURITY-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+プログラム コードで getpw 関数を使用しないようにする [SECURITY-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+getpw 関数は安全ではありません。 
+用意されたバッファをオーバーフローする場合があります。 
+ 
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+安全でない関数 getpw が使われるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;pwd.h&gt;
+#include &lt;sys/types.h&gt;
+
+int main()
+{
+  char* buf;
+  getpw(0,buf);                     // 違反
+  return 0;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;pwd.h&gt;
+#include &lt;sys/types.h&gt;
+
+int main()
+{
+  char* buf;
+  struct passwd * ps = getpwuid(0); // OK
+  return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

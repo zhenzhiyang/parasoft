@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+包装使用的 C 标准库 [HICPP-17_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+包装使用的 C 标准库 [HICPP-17_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+C11标准库包含在c++标准库中，但是与在代码中使用这两个库相关的安全性
+和并发性问题没有明确规定。如果您正在使用C标准库，您应该使用包装器
+来确保不发生未定义的行为和数据错误。当C标准库的使用没有封装在包装器
+中时，这个违规将会被报告。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+所有C API调用都应该封装在不同的源文件中的包装器中。这条规则不应该
+针对这些源代码运行，而是针对所有其他代码，以确定开发人员没有使用
+包装器并直接调用C API函数的地方。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+封装危险的API使用并防止滥用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cerrno&gt;
+#include &lt;cstdio&gt;
+
+bool foo() {
+    std ::puts(" hello world "); // 违规
+    return (0 == errno);         // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include "CWrappers.h"
+
+bool foo() {
+    Wrapper::puts("Hello world");       // 修复 - not calling C API.
+    return (0 == Wrapper::lastError()); // 修复 - not using errno.
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.2.1. Wrap use of the C Standard Library
+
+</PRE>
+</BODY>
+</HTML>

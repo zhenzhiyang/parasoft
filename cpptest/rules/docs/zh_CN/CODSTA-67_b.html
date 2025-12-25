@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同一实体的所有声明应使用相同的类型别名 [CODSTA-67_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同一实体的所有声明应使用相同的类型别名 [CODSTA-67_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果重新声明中的类型别名与先前声明中的类型别名不同，则可能无法确定声
+明是否指向同一实体。
+
+当翻译单元中同一实体的声明中使用了不同的别名时，此规则将检测到该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则只检查类型别名，忽略声明中其他差异，例如用于函数参数的 'const'
+和 'volatile' 限定符。
+
+extern void foo(const int i);
+       void foo(      int i){}  // OK
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 当带有 constexpr 说明符的成员变量在声明中的类型与定义中的类型不同时，
+此规则不会检测到该情况。
+
+typedef int INT;
+
+struct S
+{
+    static constexpr INT i = 1;   // 没有违规
+};
+
+constexpr int S::i;
+
+2. 此规则不会检查模板函数中的类型。
+
+template&lt;typename T&gt; int ft1();
+template&lt;typename T&gt; INT ft1()   // 没有违规
+{
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+using INT = int;
+
+INT i;
+extern int i;                   // 违规
+
+void f1(INT p1);
+void f1(int p1){}               // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+using INT = int;
+
+INT i;
+extern INT i;                   // OK
+
+void f1(int p1);
+void f1(int p1){}               // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.9.1 The same type aliases shall be used in all declarations of the same entity
+
+</PRE>
+</BODY>
+</HTML>

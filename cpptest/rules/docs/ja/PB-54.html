@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+キャストの時点で不完全なクラスから、またはそのようなクラスへ、キャストしてはならない [PB-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+キャストの時点で不完全なクラスから、またはそのようなクラスへ、キャストしてはならない [PB-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+キャスト記法を使用したキャストのオペランドとして「不完全なクラス型へのポインター」を指定
+できます。また、キャスト記法を使用したキャストの変換後の型として「不完全なクラス型への
+ポインター」を指定できます。このような場合、変換前および変換後の型に継承関係が
+あったとしても、static_cast が使用されるか、reinterpert_cast が使用されるかは未指定です。
+
+このようなキャストの結果は実装定義です。
+
+このルールは、C スタイルのキャストをチェックし、キャストのオペランドまたは
+変換後の型が、キャストの時点で完全ではないクラスまたは構造体型へのポインター
+または参照である場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4.1
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+テンプレートの場合、翻訳単位の最後の時点で型が完全であるかどうかだけが
+チェックされます。後方宣言が使用されている場合にだけ、違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+実装定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class X;
+class Y;
+class Z {};
+void foo(X* x, Y* y, Z* z)
+{
+    (X*)z; // 違反: 不完全な型へのキャスト
+    (Z*)y; // 違反: キャストの時点で不完全な型からのキャスト
+    (Y*)x; // 違反: 不完全な型から不完全な型へのキャスト
+};
+class Y {};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 完全な型宣言を記述するか、C++ 形式のキャストを使用する
+class X;
+class Y {};
+class Z {};
+void foo(X* x, Y* y, Z* z)
+{
+    reinterpret_cast&lt;X*&gt;(z);    // OK
+    (Z*)y;                      // OK
+    reinterpret_cast&lt;Y*&gt;(x);    // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. C++ standard (ISO/IEC 14882:2003)
+   Section 5.4 Explicit type conversion (cast notation), point 6
+
+</PRE>
+</BODY>
+</HTML>

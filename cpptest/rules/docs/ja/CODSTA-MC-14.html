@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+総称選択で列挙型と整数型を混在させるべきではない [CODSTA-MC-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+総称選択で列挙型と整数型を混在させるべきではない [CODSTA-MC-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「列挙型はその処理系定義の基底型と互換性があるため、_Generic によって
+基底型と区別できません (この互換性は中間的なものではないので、異なる
+列挙型を区別することはできます)。列挙型と基底型の両方をリストすると
+制約違反になります。そのため、基底型をリストする総称選択の制御式と
+して列挙型を使用すること、またはその逆は、常にルール違反となります。」
+[MISRA C:2012 Amendment 3]
+
+「列挙型は char、signed 整数型、または unsigned 整数型と互換性がなければ
+なりません。どれと互換性があるかは処理系定義ですが、列挙型のすべての
+メンバーの値を表現できる型でなければなりません。」[ISO/IEC 9899:2011]
+
+ルールは以下の場合に違反をレポートします。
+- 総称選択の制御式が列挙型であり、関連リストに char、signed 整数型、
+  または unsigned 整数型が使用されている。
+- 総称選択の制御式が char、signed 整数型、または unsigned 整数型であり、
+  関連リストに列挙型が使用されている。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum E {A = 0, B = 1};
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1(int a)
+{
+    int i = _Generic ((a), enum E: 1, default: 2);          // 違反
+    enum E e;
+    i = GENERIC(e);                                         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+総称選択の制御式および関連リストで列挙型を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.6
+
+2. Programming languages -- C ISO/IEC 9899:2011
+   6.7.2.2 Enumeration specifiers
+
+</PRE>
+</BODY>
+</HTML>

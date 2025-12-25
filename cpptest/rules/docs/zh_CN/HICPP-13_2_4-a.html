@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+重载 [] 运算符函数时，必须同时实现const和非const版本 [HICPP-13_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+重载 [] 运算符函数时，必须同时实现const和非const版本 [HICPP-13_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+一个非const []重载函数允许对象被修改，
+如：返回一个成员数据应用，const类型的
+[]重载函数用于处理const对象
+[HIC++ v4.0, Rule 13.2.4]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则用于处理 []重载函数
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+允许访问const以及非const对象
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class Array {
+  public:
+    Array() {
+        for (int32_t i = 0; i &lt; Max_Size; ++i) {
+            m_x[i] = i;
+        }
+    }
+    int32_t &amp;operator[](int32_t a) // OK: non-const version
+    {
+        return m_x[a];
+    }
+    // Violation: No const version
+  private:
+    static const int32_t Max_Size = 10;
+    int32_t m_x[Max_Size];
+};
+
+void foo() {
+    Array a;
+    int32_t i = a[3]; // non-const
+    a[3] = 33;        // non-const
+    const Array ca;
+    i = ca[3]; // compilation error
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class Array {
+  public:
+    Array() {
+        for (int32_t i = 0; i &lt; Max_Size; ++i) {
+            m_x[i] = i;
+        }
+    }
+
+    int32_t &amp;operator[](int32_t a) // OK: non-const version
+    {
+        return m_x[a];
+    }
+
+    int32_t operator[](int32_t a) const // OK: const version
+    {
+        return m_x[a];
+    }
+
+  private:
+    static const int32_t Max_Size = 10;
+    int32_t m_x[Max_Size];
+};
+
+void foo() {
+    Array a;
+    int32_t i = a[3]; // non-const
+    a[3] = 33;        // non-const
+    const Array ca;
+    i = ca[3]; // const
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-1. If "operator[]" is to be overloaded with a non-const version,
+   const version shall also be implemented
+
+2. High Integrity C++ Coding Standard
+   13.2.4. When overloading the subscript operator (operator[]) implement both
+   const and non-const versions
+
+</PRE>
+</BODY>
+</HTML>

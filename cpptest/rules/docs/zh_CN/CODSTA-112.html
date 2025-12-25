@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用变长数组 [CODSTA-112]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用变长数组 [CODSTA-112]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当在块或函数原型中声明的数组的大小不是整数常量表达式时，将指定
+变长数组。它们通常作为存储在栈上的可变大小对象来实现。因此，使用
+它们就不可能静态地确定必须为栈保留的内存容量。"
+[MISRA C:2012 Rule 18.8 with Amendment 4]
+
+此规则可以检测局部变量是否被声明为变长数组。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"如果 size 是整数常量表达式，而元素类型是已知的常量大小，则数组
+类型不是可变长度数组类型;否则，数组类型是可变长度数组类型。"
+[ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则帮助你防止未定义行为。
+
+"如果变长数组的大小为负或零，该行为是未定义的。如果一个变长数组
+在需要与另一个数组类型(可能是变长数组本身)兼容的上下文中使用，那
+么数组类型的大小应该是相同的。此外，所有大小的值都应该是正整数。
+如果不满足这些要求，则行为是未定义的。如果在 sizeof 操作符的操作
+数中使用可变长度的数组类型，在某些情况下，是否对数组大小表达式求
+值是未指定的。"[MISRA C:2012 Rule 18.8 with Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int n;
+
+void foo(void)
+{
+    int v1[n];          /* 违规 */
+    int v2[10][n];      /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define SIZE 10
+
+void foo(void)
+{
+    int v1[SIZE];       /* OK */
+    int v2[10][10];     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.8
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.11 Rule 18.8
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.5.2 Array declarators
+
+</PRE>
+</BODY>
+</HTML>

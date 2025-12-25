@@ -1,0 +1,87 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+i64 または L サフィックスを直接使用してはいけない [PORT-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+i64 または L サフィックスを直接使用してはいけない [PORT-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コードで整数型定数サフィックスが使用されている場合、64 ビット アーキテクチャで
+コードを使用するためには、修正が必要になる可能性があります。なぜなら、long 型を
+表す L または l は、64 ビット版の Windows では 32 ビット型だからです。
+64 ビット版の Windows は i64 サフィックスを使用します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ファイルの一箇所にマクロの定義を追加すると、コードが汎用的になり、
+64 ビット版の UNIX でも 64 ビット版の Windows OS でもコンパイル可能に
+できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(){
+    long l;
+    unsigned long ul;
+    l = 123456789l;   // 違反
+    l = 123456789L;   // 違反
+    ul = 123456789ul; // 違反
+    ul = 123456789uL; // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#ifdef _WIN64
+   #define CONST3264(a) (a##i64)
+#else
+   #define CONST3264(a) (a##L)
+#endif
+
+void foo(){
+    long l;
+    unsigned long ul;
+    l = CONST3264( 123456789 );   // OK
+    ul = CONST3264( 123456789u ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

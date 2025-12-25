@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+表达式的值应该在任何标准允许的赋值顺序下是一样的 [MISRACPP2023-4_6_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+表达式的值应该在任何标准允许的赋值顺序下是一样的 [MISRACPP2023-4_6_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"除了一些运算符 (尤其是函数调用运算符(), &amp;&amp;, ||, ?: 
+和 , (逗号))，子表达式中的顺序是不具体和多变的。这意味着 
+子表达式是不确定的，特别是当表达式中的顺序出现副作用时， 
+尤其不安全。"
+
+既然自加和自减运算符改变了它的操作数，在同一个表达式中 
+重复使用操作数会导致不确定的结果。如果在表达式中修改了对象， 
+那么前值应该是只读的以确保值可被保存。否则该行为是不确定的。
+
+如果一个对象被修改了 (自增，自减或赋值) 并且在表达式中以其他方式使用，
+该表达式中的子表达式顺序是不确定的，本规则将报告违规。
+
+请参阅: CODSTA-105、MISRA2004-12_4_a、MISRA2004-12_13、PB-22
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"自加和自减操作符与其他算术运算符混合使用是不推荐的。 
+当使用了自加或自减操作符时，它应该是语句中唯一的副作用。"
+
+嵌套在表达式中的赋值会带来额外的副作用。避免这种情况发生的最好方法就是不要
+在表达式中嵌入赋值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+本规则禁止编写根据标准允许的计算顺序而产生不同值的表达式。
+ 
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(int i) 
+{
+    int x;
+    int b[10];
+
+    x = b[i] + i++; //违反-这将给出不同的结果
+                    // b[i] 是在 i++ 之前求值，还是在 i++ 之后求值。
+}
+
+int foo_m(int);
+void foo2(){
+    int x;
+    int y;
+    int* p;
+
+    y = ++x + x;        // 违规
+    y = x + foo_m(x++); // 违规
+    y = x + (x = 1);    // 违规
+    *p = *p++;          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1(int i) 
+{
+    int x;
+    int b[10];
+
+    x = b[i] + i;   // OK - 这个问题可以通过
+    i++;            // 单独语句中的递增操作。
+}
+
+int foo_m(int);
+void foo2(){
+    int x, y;
+    int* p;
+	
+    ++x;
+    y = x + x;        // OK
+    y = x + foo_m(x); // OK
+    *(p+1) = *p;      // OK
+    p++;
+
+    y = ++x &amp;&amp; x;   // OK - 评估的顺序是确定的
+    y = x || x++;   // OK - 评估的顺序是确定的
+    y = x++, x;     // OK - 评估的顺序是确定的
+    y = y++;        // OK - 这个规则不会报告违规
+                    // 如果一个变量在声明中被修改了不止一次。
+    y = y + 1;      // OK - 变量 'y' 用于确定其存储值
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A5-0-1. The value of an expression shall be the same under any order of
+    evaluation that the standard permits
+
+2.  High Integrity C++ Coding Standard
+    5.1.2. Do not rely on the sequence of evaluation within an expression
+
+3.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.25 Expressions, AV Rule 204.1
+
+4.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-0-1
+
+5.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 4.6.1 Operations on a memory location shall be sequenced appropriately
+
+6.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 1.3
+
+7.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 13.2
+
+8.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12
+
+9.  Origin: Misra Guidelines - Rule 46
+
+10. SEI CERT C Coding Standard
+    EXP10-C. Do not depend on the order of evaluation of subexpressions or the
+    order in which side effects take place
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP10-C.+Do+not+depend+on+the+order+of+evaluation+of+subexpressions+or+the+order+in+which+side+effects+take+place">https://wiki.sei.cmu.edu/confluence/display/c/EXP10-C.+Do+not+depend+on+the+order+of+evaluation+of+subexpressions+or+the+order+in+which+side+effects+take+place</A>
+
+11. SEI CERT C Coding Standard
+    EXP30-C. Do not depend on the order of evaluation for side effects
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP30-C.+Do+not+depend+on+the+order+of+evaluation+for+side+effects">https://wiki.sei.cmu.edu/confluence/display/c/EXP30-C.+Do+not+depend+on+the+order+of+evaluation+for+side+effects</A>
+
+12. SEI CERT C++ Coding Standard
+    EXP50-CPP. Do not depend on the order of evaluation for side effects
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP50-CPP.+Do+not+depend+on+the+order+of+evaluation+for+side+effects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP50-CPP.+Do+not+depend+on+the+order+of+evaluation+for+side+effects</A>
+
+</PRE>
+</BODY>
+</HTML>

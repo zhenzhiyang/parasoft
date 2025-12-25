@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该使用C99中stdint.h的typedefs而不是个人自己的声明 [CODSTA-155]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该使用C99中stdint.h的typedefs而不是个人自己的声明 [CODSTA-155]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"针对C99，应该使用&lt;stdint.h&gt;文件中提供的数据类型。"
+[MISRA C:2012 Dir 4.6]
+
+该规则会在直接指向如下类型的typedefs声明时报告违规： 
+
+    short, int, long, long long
+    signed char, unsigned char
+对于 "char" 类型，仅当typedefs显示指向signed 或者 unsigned char
+类型时才被检查。(typedefs指向普通char不会被检查)
+
+应该使用c99标准中stdint.h头文件的typedefs，而不是你自己声明的typedefs：
+
+    intN_t  - designates a signed integer type with width N
+    uintN_t - designates an unsigned integer type with width N
+
+参见: MISRA2004-6_3, MISRA2004-6_3_b
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+仅检查如说明部分描述的直接指向基本类型的typedefs。
+Typedef 指向 typedef 不会去检查，即使它们间接指向基本类型。
+例如：
+    typedef int my_int;             /* 违规 */
+    typedef my_int another_int;     /* OK (不检查 - typedef to typedef) */
+
+
+例外:
+
+规则不会报告以"bool开头命名的typedefs违规。头文件stdint.h 
+不提供boolean类型。例如：
+    typedef int boolean_type;       /* OK (name starts with "bool") */
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"定义指定大小的类型如果其大小与类型实现的大小不一致是会降低生产效率的，
+这与可移植性的要求和存储要求是相违背的。
+of portability. 需要避免定义错误大小的类型
+" [MISRA C:2012 Dir 4.6]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef signed short my_short;  /* 违规 */
+typedef volatile long count;    /* 违规 */
+typedef signed char schar;      /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 使用stdint.h的typedefs: */
+#include &lt;stdint.h&gt;
+
+typedef volatile int32_t count;     /* OK */
+int16_t x;   /* OK */
+
+/* 普通字符不检查: */
+typedef char my_char;               /* OK (not checked) */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+</PRE>
+</BODY>
+</HTML>

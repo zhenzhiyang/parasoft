@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免除零错误 [CERT_C-INT33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免除零错误 [CERT_C-INT33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这一规则检查除法操作中零被用作分母的情况。
+零除可能会导致错误，应该避免这种情况。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A 
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+启用选项 "Sensitive mode" 将会对除数接近于零的情况报告违规。
+启用该选项可能会报告更多的违规。
+
+该选项默认禁用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+零除行为是标准规范中指定的不良编码行为。因为这可能会导致
+零除错误并且引起程序非正常终止。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+此规则可以检测可能发生被零除的多种情况。 
+以下是一些将触发违规的示例。
+
+static int zeroMethod()
+{
+    return 0;
+}
+
+static void assignmentRemainderOfMethodResult()
+{
+    int a = 5;
+    a %= zeroMethod(); // 违规
+}
+
+static void assignRemainderOfVar()
+{
+    int a = 5;
+    int b = 0;
+    a %= b; // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+只要分母有可能出现零，就有必要使用其他方法来确保分母不为零。
+
+static int zeroMethod()
+{
+    return 0;
+}
+
+static void assignmentRemainderOfMethodResult()
+{
+    int a = 5;
+    int b = zeroMethod();
+    if (b != 0) {
+        a %= b; // 没有违规
+    }
+}
+
+static void assignRemainderOfVar()
+{
+    int a = 5;
+    int b = 0;
+    if (b != 0) {
+        a %= b; // 没有违规
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+CWE-369: Divide By Zero
+<A HREF="http://cwe.mitre.org/data/definitions/369.html">http://cwe.mitre.org/data/definitions/369.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+SEI CERT C Coding Standard
+FLP03-C. Detect and handle floating-point errors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+SEI CERT C Coding Standard
+INT33-C. Ensure that division and remainder operations do not result in divide-by-zero errors 
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT33-C.+Ensure+that+division+and+remainder+operations+do+not+result+in+divide-by-zero+errors">https://wiki.sei.cmu.edu/confluence/display/c/INT33-C.+Ensure+that+division+and+remainder+operations+do+not+result+in+divide-by-zero+errors</A>
+
+High Integrity C++ Coding Standard
+5.5.1 Ensure that the right hand operand of the division or remainder operators is demonstrably non-zero
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-6-1 The right hand operand of the integer division or remainder operators shall not be equal to zero
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

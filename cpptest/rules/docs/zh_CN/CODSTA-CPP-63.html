@@ -1,0 +1,187 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+字面量 （0） 不应用作空指针常数 [CODSTA-CPP-63]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+字面量 （0） 不应用作空指针常数 [CODSTA-CPP-63]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"字面量 0 既是一个整型类型也是一个空指针常量。 
+为了符合开发人员的期望，NULL 应该被用作空指针常量
+(null-pointer-constant)，和 0 为整数零。" [MISRA C++:2008 Rule 4-10-2]
+
+"如果包含 0 的整型常量表达式出现在下列任何情况中，
+应该从宏 NULL 的扩展导出来:
+  - 作为值赋值给一个指针;
+  - 作为其中一个操作数是指针的 == 或 != 运算符的另一个操作数;
+  - 作为第三个操作数是指针的  ?:  运算符的第二个操作数;
+  - 作为第二个操作数是指针的  ?:  运算符的第三个操作数."
+[MISRA C:2012 Rule 11.9]
+
+如果一个字面量 0 直接用作空指针常量，而不是
+使用 NULL 或 "(void*)0"，此规则将会报告一个违规。
+请参见附注部分了解详细信息。
+
+参见: CODSTA-131
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 该规则通过比较预处理后的代码和原始的源代码
+来检测不兼容的代码。它将所有字面量 0 在预处理后
+代码中出现的位置同字面量 0 和 "NULL" 符号
+在原始的源代码中找到的位置相比较。例如:
+    #define NULL 0
+    void foo( int *, int, int * ) {
+      foo( NULL, NULL, 0 ); /* 违规 - line 3 */
+      foo( NULL, 0, NULL ); /* OK        - line 4 */
+    }
+通过分析预处理代码，规则检测到在第三行中使用了字面量 0 
+并且第一个和第三个位置是传递给指针。通过检查原始的
+源代码发现在第三行有以下的模式:
+(NULL, NULL, 0)。在这个列表中的第一个元素是 NULL 是使用正确的，
+但是第三个是字面量 0 就是无效的，并会报告一个违规。
+
+宏的使用可以限制结果的精确度。参见本规则
+不足章节的描述。
+
+2. "(void *)0 形式的空指针常量是允许的，
+无论它是否从 NULL 扩展。
+由实现提供的宏 NULL 的使用始终是允许的，
+即使它扩展为一个包含 0 的整型常量表达式。"
+[MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用 NULL 而不是 0 清楚的表明打算使用
+空指针常量。" [MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 宏的使用可以限制结果的精确度:
+    #define CALL_ZERO(x) x(0)
+    void foo ( int * ) {
+        /* 这里没有报告违规是因为在预处理后的代码中这一行
+         * 包含一个 0 而在原始的源代码中它不存在 */
+        CALL_ZERO(foo);
+    }
+
+2. 不支持整型常量表达式 - 没有违规会被
+报告出来。例如:
+    void f1 ( int * p ) {
+        p = 1 - 1;  /* 无违规报告 */
+    }
+
+3. 不支持对象的初始化 - 没有违规会被报告出来。
+例如:
+    struct S {
+        int *p;
+    };
+    void f1 ( void ) {
+        struct S p = { 0 }; /* 未报告 */
+    }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define MY_NULL 0
+#define CALL_FUNC(x) ( getptr( ( x ) ) )
+void getptr ( int * );
+
+int* foo ( int* p1 )
+{
+  int* v1 = 0;                      /* 违规 */
+  if ( 0 == v1 );                   /* 违规 */
+  CALL_FUNC( 0 );                   /* 违规 */
+
+  /* 字面量 0 被用作 "?:" 的第二个和第三个操作数，其它的操作数
+   * 有指针类型 */
+  p1 ? 0 : p1;                      /* 违规 */
+
+  return 0;                         /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define NULL 0
+#define CALL_FUNC(x) ( getptr( ( x ) ))
+void getptr ( int* );
+
+int* foo1 ( int* p1 )
+{
+  int* v1 = NULL;                   /* Compliant */
+  if ( ( void* ) 0 == v1 );         /* Compliant */
+  CALL_FUNC( NULL );                /* Compliant */
+  p1 ? ( void* ) 0 : p1;            /* Compliant */
+  return NULL;                      /* Compliant */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M4-10-2. Literal zero (0) shall not be used as the null-pointer-constant
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 4, Rule 4-10-2
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.9
+
+</PRE>
+</BODY>
+</HTML>

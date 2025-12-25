@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+为动态分配内存的类声明一个复制赋值运算符 [MRM-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+为动态分配内存的类声明一个复制赋值运算符 [MRM-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+本规则检测使用 'new' 分配数据成员或者使用 'delete' 释放数据成员的类
+是否显式地声明了拷贝赋值运算符。用户声明的拷贝赋值运算符 X::operator=
+是类 X 的具有一个精确的 type X&amp;, const X&amp;, volatile X&amp; 或 const volatile X&amp;
+参数的一个非静态，非模板成员函数。
+
+"赋值不会像其它运算符那样被继承。如果赋值运算符未被显式地定义，那么将
+会自动地定义一个。
+如果你执行了一个赋值 'b=a'；（此处‘a’与‘b’都为指针），那么这里无法调
+用用户定义的运算符=，因此 C++ 将生成并调用默认的赋值运算符进行替代。
+默认的赋值运算符将从成员 'a' 到成员 'b' 逐个进行赋值，对于指针而
+言只是逐位复制。这种处理方法至少有两个问题。
+第一，指针 'b' 用于指向的内存区域未被删除；
+因此，该内存区域永久丢失。这是内存泄漏发生的典型示例。
+第二，现在 'a' 和 'b' 都包含指向同一字符串的指针。
+当两者之一超出范围时，其析构函数将会删除另一指针仍然指向的内存区域。"
+"
+参见：CODSTA-CPP-02, CODSTA-CPP-21, CODSTA-CPP-24, MRM-04, MRM-38,
+MRM-40, MRM-47, MRM-49, OOP-27, OOP-30, OOP-34
+
+
+例外：
+
+本规则不会报告基类型中含有赋值运算符的情况，因为这种情况阻止了类中隐式
+声明的赋值运算符的使用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"逐位复制仅对含有原始类型的成员数据进行。其结果之一就是逐位复制是对具有指
+针类型的成员数据进行的。如果某个对象管理该指针成员指向的对象实例的分配
+这将很有可能会导致问题：无论是对管理对象多次调用析构函数还是试图使用该
+释放的对象。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class MyClass { // Violation
+public:
+    MyClass( );
+    ~MyClass( ) { delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass( ) {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class MyClass { // OK
+public:
+    MyClass( );
+    MyClass&amp; operator=( const MyClass&amp; );
+    ~MyClass( ) { delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass( ) {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.5 AssignmentOperators - Rule 27
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 11
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 53
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

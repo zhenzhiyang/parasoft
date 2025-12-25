@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当一个对象数组传递给配置 'new' 的分配作用时会存在开销 [AUTOSAR-A18_5_10-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当一个对象数组传递给配置 'new' 的分配作用时会存在开销 [AUTOSAR-A18_5_10-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"对于正在构造的对象,不要传递存储容量不充足的指针,包括数组所需的开销。这样
+可能导致在正在构造的对象的边界之外的内存初始化,从而这导致未定义的行为。"
+[CERT-CPP-MEM54]
+
+此规则检测作为配置参数传递给定位函数(配置'new'）的数组何时可以保留足够且适
+当对齐的存储,但不包含开销。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义的行为,包括缓冲区溢出和异常终止。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+struct S {
+    S ();
+    ~S ();
+};
+
+void f(int n) {
+    const unsigned N = 32;
+    alignas(S) unsigned char buffer[sizeof(S) * N];
+    S *sp = ::new (buffer) S[N];                       // 违规
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+#include &lt;new&gt;
+
+const size_t overhead = sizeof(size_t);
+
+struct S {
+    S ();
+    ~S ();
+};
+
+void f(int n) {
+    const unsigned N = 32;
+    alignas(S) unsigned char buffer[sizeof(S) * N + overhead];
+    S *sp = ::new (buffer) S[N];                                // OK
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-10. Placement new shall be used only with properly aligned pointers
+   to sufficient storage capacity
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   5.3.4 New
+
+3. SEI CERT C++ Coding Standard
+   MEM54-CPP. Provide placement new with properly aligned pointers to sufficient storage capacity
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity</A>
+
+</PRE>
+</BODY>
+</HTML>

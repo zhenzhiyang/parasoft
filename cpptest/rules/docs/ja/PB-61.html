@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+割り当てられたばかりのメモリに対してポインター算術演算が行われている [PB-61]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+割り当てられたばかりのメモリに対してポインター算術演算が行われている [PB-61]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、malloc、calloc、realloc または new の結果に対して直接的に
+ポインター算術演算を行っている場合、違反をレポートします。
+例:
+    malloc(s) + x
+    T *p = new T - 10;
+    return calloc(n, s) - ptr;
+
+割り当てられたばかりのメモリに対してポインター算術演算を行うと、次の問題が発生する
+可能性があります。
+- 割り当てられたメモリ領域の先頭を指していない、または割り当てられたメモリ領域を全く指していないため、メモリ リークが発生する
+- 割り当てられたメモリ領域の前を指している場合、無効なメモリ アクセスが発生する。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ リークおよび無効なメモリ アクセスの可能性を検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;stddef.h&gt;
+
+ptrdiff_t foo(int x)
+{
+    /* Addition */
+    int *p = x + (int*) malloc(10); /* 違反 */
+
+    /* Subtraction */
+    (int*)malloc(20) - 2; /* 違反 */
+
+    /* ポインターの不一致 */
+    /* ポインターが同じ配列を指していないため、
+     次のコードも無効 */
+    return (int*) malloc(sizeof(int)) - p; /* 違反 */
+}
+void bar(size_t nmemb, size_t size)
+{
+    void *p = (int*)calloc(nmemb, size) + 1; /* 違反 */
+    (int*)realloc(p, nmemb * size + 1) - 1; /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+
+#include &lt;stdlib.h&gt;
+void bar(int x)
+{
+    int *p = (int*) malloc(10); /* OK */
+    int *q = x + p; /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

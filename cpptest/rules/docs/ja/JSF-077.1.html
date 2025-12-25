@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンストラクターは、暗黙に定義されたコピー コンストラクターと同じシグネチャになるデフォルト引数を定義してはならない [JSF-077.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンストラクターは、暗黙に定義されたコピー コンストラクターと同じシグネチャになるデフォルト引数を定義してはならない [JSF-077.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+メンバー関数は、クラス/構造体の暗黙に定義されたコピー コンストラクターと同じ
+シグネチャになるデフォルト引数を定義してはなりません。 [JOINT STRIKE FIGHTER]
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+クラス定義が明示的なコピー コンストラクターを宣言していない場合、
+暗黙的なコピー コンストラクターが宣言されます。つまり、次のクラス
+定義には暗黙的なコピー コンストラクターが宣言されます。
+class X 
+{
+   X(const X&amp;, int);
+};
+
+後で次のようにユーザ定義のコンストラクターを定義した場合、X のコピー
+コンストラクターを使用すると、あいまいなため適切でなくなります。[ISO/IEC 14882:1998]
+
+X::X(const X&amp; x, int i =0) 
+{ 
+   /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+    A(const A&amp;, int);
+};
+
+A::A(const A&amp; x, int i = 0)       // 違反
+{
+    /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A1
+{
+    A1(const A1&amp;, int i = 0);
+};
+
+A1::A1(const A1&amp; x, int i)        // OK 
+{
+    /* ... */ 
+}
+
+class A2
+{
+    A2(const A2&amp;); // 明示的なコピー コンストラクターが防ぐ
+    A2(const A2&amp;, int i);
+};
+
+A2::A2(const A2&amp; x, int i = 0)    // OK
+{
+    /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 77.1
+
+2. ISO/IEC 14882:1998 Programming languages — C++
+   12.8 Copying class objects
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

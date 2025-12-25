@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免向下转换继承层级结构 [OOP-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免向下转换继承层级结构 [OOP-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"下向转换可以通过很多种方式消除。最好的办法是通过调用
+虚函数替换这种类型转换，也可能使每一个虚函数无操作的
+任何类，它并不真正适用。第二种方法是加强类型的分类，
+这样在指针的声明类型和你知道是真的指针类型之间就
+不易混淆。为摆脱向下转换所做的任何努力都是值得的，
+因为向下转换是丑陋且易出错的，它们导致代码难以理解、
+提高和维护。"
+
+参见: OOP-29, OOP-35, OOP-49, OOP-50, OOP-52
+
+
+例外:
+
+该规则允许通过“dynamic_cast”运算符向下类型转换。
+"当你在指针上使用dynamic_cast，这种转换是有
+目的的，并且一旦成功了（例如，该指针的动态类型
+与它要转换的类型是一致的），将会返回一个有效的
+新类型的指针。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止非法类型转换，并确保抽象层不被忽略。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    int foo( ) const;
+};
+
+class D : public B
+{
+public:
+    int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    D const *d = (D*) &amp;b;  // 违规	
+    d-&gt;foo();
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const = 0;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use1(B const &amp; b){
+    b.foo();               // OK - 使用虚拟函数
+}
+
+void use2(B const &amp; b){
+    D const* d = dynamic_cast&lt;D const*&gt; (&amp;b); // OK - 运行使用dynamic_cast
+    d-&gt;foo();               
+}
+
+int main( )
+{
+    D d;
+    use1(d);
+    use2(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Inheritance and Object-Oriented Design", Item 39
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

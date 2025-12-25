@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将参数类型声明为 'std::shared_ptr' 或 'std::unique_ptr' 的 rvalue 引用 [AUTOSAR-A8_4_12-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将参数类型声明为 'std::shared_ptr' 或 'std::unique_ptr' 的 rvalue 引用 [AUTOSAR-A8_4_12-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"std::unique_ptr 应作为以下类型传递给函数:
+ (1) 表示函数假定拥有所有权的副本
+ (2) 表示函数替换被管理对象的 lvalue 引用。" [AUTOSAR A8-4-12]
+
+"std::shared_ptr 应作为以下类型传递给函数:
+ (1) 表示函数共享拥有所有权的副本
+ (2) 表示函数替换被管理对象的 lvalue 引用
+ (3) 表示函数保留引用计数的 const lvalue 引用。" [AUTOSAR A8-4-13]
+
+该规则检测函数参数类型是对 'std::unique_ptr'
+或 'std::shared_ptr' 类型的 rvalue 引用的情况。
+
+
+例外:
+
+"允许通过 rvalue 引用传递 'std::unique_ptr' 来
+转移所有权，以防该引用被移动到被调用函数中的
+'std::unique_ptr' 对象中。" [AUTOSAR A8-4-12]
+
+当类型为对 'std::unique_ptr' 的 rvalue 引用
+的参数在调用 'std::move' 函数用作参数时，该
+规则不会触发。
+
+#include &lt;memory&gt;
+
+void foo(std::unique_ptr&lt;int&gt;&amp;&amp; rval) {             // OK - 异常
+    std::unique_ptr&lt;int&gt; v(std::move(rval));
+};
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于代码的可读性，使得代码更清晰。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在以下示例中，函数参数类型是对 'std::unique_ptr'
+的 rvalue 引用和对 'std::shared_ptr' 的 rvalue 引用。
+
+#include &lt;memory&gt;
+
+void foo(std::shared_ptr&lt;int&gt;&amp;&amp; rval) {             // 违规
+};
+
+void bar(std::unique_ptr&lt;int&gt;&amp;&amp; rval) {             // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过用原始指针替换对智能指针的 rvalue 引用来修复代码。
+
+void foo(int* p) {                                 // OK
+};
+
+void bar(int* p) {                                 // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12 A std::unique_ptr shall be passed to a function as:
+   (1) a copy to express the function assumes ownership
+   (2) an lvalue reference to express that the function replaces the managed object.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-13 A std::shared_ptr shall be passed to a function as:
+   (1) a copy to express the function shares ownership
+   (2) an lvalue reference to express that the function replaces the managed object
+   (3) a const lvalue reference to express that the function retains a reference count.
+
+</PRE>
+</BODY>
+</HTML>

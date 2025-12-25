@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有内部链接的 non-const 对象，如果只能在单个函数中访问，则应在函数作用域中定义 [OPT-45]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有内部链接的 non-const 对象，如果只能在单个函数中访问，则应在函数作用域中定义 [OPT-45]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在可能最小的块作用域中定义变量可降低这些变量的可见性，从而减少
+这些标识符被意外使用的可能性。由此推论，全局对象 (包括单例函数
+对象) 应在多个函数中使用"。[MISRA C++:2008]
+
+此规则检测具有内部链接的 non-const 全局变量是否仅在翻译单元中的
+单个函数中使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不会检测根本未使用的变量。
+
+
+例外:
+
+一种常见的模式是在文件开头声明所有常量，这样这条规则便不会作用于
+const 和 constexpr 变量。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+static int var1 = 10;        // 违规
+
+void f1( )
+{
+    while(var1 &gt;= 0) {
+        var1--;
+    }
+}
+
+void f2 ()
+{
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+static int var2 = 10;        // OK
+static const int var3 = 10;  // OK - 例外
+
+void f1( )
+{
+    int var1 = 10;        // OK
+    while(var1 &gt;= 0) {
+        var1--;
+    }
+    var2 = var1 + var2;
+}
+
+void f2 (int p)
+{
+    var2 = p + var2 + var3;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M3-4-1. An identifier declared to be an object or type shall be defined in
+   a block that minimizes its visibility
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 3, Rule 3-4-1
+
+</PRE>
+</BODY>
+</HTML>

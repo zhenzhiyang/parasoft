@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;stdlib.h&gt; のライブラリ関数 bsearch および qsort を使用してはいけない [CODSTA-107]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;stdlib.h&gt; のライブラリ関数 bsearch および qsort を使用してはいけない [CODSTA-107]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+要素を比較するときに、比較関数の動作が一貫していない場合、あるいは比較関数が要素を
+変更する場合、その振る舞いは未定義です。
+
+bsearch 関数は、一致する配列要素へのポインターを返します。一致する要素がない場合は
+ null ポインターを返します。2 つの要素の等しさを比較する場合、どちらの要素が一致する
+ のかは規定されていません。
+
+qsort 関数は、第 1 引数が第 2 引数よりも「小さい」場合に「0 未満の整数」を返し、
+ 「0 と等しい」場合に「0」を返し、「0 より大きい」場合に「1 以上の整数」を返します。
+ 2 つの要素の等しさを比較する場合、ソート順序は規定されていません。
+ 
+qsort 関数の実装は再帰的であることが多く、したがって、スタック リソースに負荷がかかります。
+スタックのサイズが固定されていて小さいことが多い組込みシステムの場合、これは問題要因です。
+ 
+&lt;stdlib.h&gt; ライブラリの関数 bsearch または qsort が使用されている場合、このルールは
+ 違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+比較関数が絶対に 0 を返さないようにすることによって、要素の等しさの比較に関係する、
+指定されない振る舞いを防ぐことができます。
+2 つの要素が等しい場合、比較関数は、
+最初の配列における相対的な順序を示す値を返すかもしれません。
+ 
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+規定されていない、未定義の振る舞いを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+int comp (const void * a, const void * b)
+{
+    return ( *(int*)a - *(int*)b );
+}
+
+int values[] = { 50, 20, 60, 40, 10, 30 };
+
+int* foo()
+{
+    int* pos;
+    int key = 40;
+  
+    qsort (values, 6, sizeof (int), comp);                      // 違反
+   
+    pos = (int*) bsearch (&amp;key, values, 6, sizeof (int), comp); // 違反
+  
+    return pos;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+bsearch および qsort 関数を使用してはいけません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.9
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   7.10.5 Searching and sorting utilities
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.20.5 Searching and sorting utilities
+
+</PRE>
+</BODY>
+</HTML>

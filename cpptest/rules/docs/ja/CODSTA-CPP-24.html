@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入演算子を仮想にしない。また代入演算子から const T&amp; を返してはならない。 [CODSTA-CPP-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入演算子を仮想にしない。また代入演算子から const T&amp; を返してはならない。 [CODSTA-CPP-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「代入演算子を仮想にしないこと」
+仮想の代入が必要な場合は、virtual void Assign(const &amp;T) のように
+名前付き関数を使用します。
+
+「コピー代入演算子は const T&amp; を返してはならない。Const T&amp; を返す形式には、
+ (a=b)=c といった奇妙なコードが書けなくなる利点があるが、同時に T オブジェクト
+が標準ライブラリのコンテナに格納できなくなる欠点もある。標準コンテナは、
+代入から単なる T&amp; が返されることを要求するからだ」
+
+関連ルール
+CODSTA-CPP-02、CODSTA-CPP-21、MRM-04、MRM-37、MRM-40、MRM-47、OOP-27、
+OOP-30、OOP-34
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エラー安全装置の欠落を予防し、優れたプログラミングスタイルを推進します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    virtual int&amp; operator=(const int&amp;); // 違反
+    const A&amp; operator=(const A&amp;);       // 違反
+};
+
+template&lt;class T&gt; class B {
+public:
+    virtual T&amp; operator=(const T&amp;);     // 違反
+    const B&lt;T&gt;&amp; operator=(B&lt;T&gt;&amp;);       // 違反
+};
+
+template&lt;class T&gt; class C {
+public:
+    const C&lt;T&gt;&amp; operator=(const C&lt;T&gt;&amp;); // 違反
+    virtual T&amp; operator=(T&amp;);           // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const int&amp; operator=(const int&amp;);   // OK
+    A&amp; operator=(const A&amp;);             // OK
+};
+
+template&lt;class T&gt; class B {
+public:
+    T&amp; operator=(const T&amp;);             // OK
+    B&lt;T&gt;&amp; operator=(B&lt;T&gt;&amp;);             // OK
+};
+
+template&lt;class T&gt; class C {
+public:
+    C&lt;T&gt;&amp; operator=(const C&lt;T&gt;&amp;);       // OK
+    T&amp; operator=(T&amp;);                   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 55
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

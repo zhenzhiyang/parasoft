@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+グローバル関数で配列を使用してはならない [JSF-097_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+グローバル関数で配列を使用してはならない [JSF-097_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+配列は関数パラメーターとして渡されると、ポインターに変化します。
+
+この「配列の変質」の問題は、以前からエラーの原因として知られています。
+
+例えば、パラメーターの宣言で配列の要素数が指定されていても、sizeof()
+は配列のサイズを返しません。
+
+このルールは、グローバル関数だけをチェックします。
+
+関連ルール
+CODSTA-CPP-55
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+Joint Strike Fighter コーディング標準は、特別な Array クラスの使用を
+要求します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+配列として宣言されたグローバル関数パラメーターが配列として振る舞う
+かのような印象を与えるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// ルールに違反するコードの例
+
+void foo1(int t1[]);              // 違反
+void foo2(int x, float t2[10]);   // 違反
+typedef int TAB[];
+int foo3(TAB t3);                 // 違反
+int foo3(TAB t3) {                // 違反
+  return t3[0];
+}
+int foo4(int []);                 // 違反
+
+// 違反はパラメーターに対してレポートされるため、関数の宣言で
+// typedef が使用されている場合、typedef に違反がレポートされます。
+typedef void (FUNC1)(int t5[]);   // 違反
+FUNC1 foo5;
+
+static void foo6(int t6[10]);     // 違反
+
+#ifdef __cplusplus
+namespace {
+  void foo7(int t7[]);            // 違反 (C++ の場合)
+}
+#endif
+
+// 使用されていない場合は違反ではない
+typedef void (FUNC_UNUSED)(int t[]);
+
+// 関数ポインターはチェックされない
+void (*fp)(int t[]);  // OK
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#ifdef __cplusplus
+
+// 配列のラッパーを使用する
+class ArrayWrapper;
+void foo1(ArrayWrapper &amp;t1);                      // OK
+
+// 配列を参照渡しする
+void foo2(int (&amp;t2)[10]);                         // OK
+
+#endif // __cplusplus
+
+// パラメーターを明示的にポインター型として宣言し、
+// 必要に応じて配列サイズを渡す
+void foo3(int *t);                                // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+</PRE>
+</BODY>
+</HTML>

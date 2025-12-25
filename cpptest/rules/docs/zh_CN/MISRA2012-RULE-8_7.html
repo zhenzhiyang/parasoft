@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果仅在一个编译单元中引用函数和对象，则不应使用外部链接定义它们 [MISRA2012-RULE-8_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果仅在一个编译单元中引用函数和对象，则不应使用外部链接定义它们 [MISRA2012-RULE-8_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则用于检查带有外部链接(external linkage)的对象或函数仅用于所定义的编译单元。
+如果是这样的情况，外部链接不应该使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则将会在选定的测试范围查找引用和定义。
+由于选择的测试对象范围不同，可能结果会不一样。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"限定一个对象的可见范围可以通过使用内部链接的方式或者不用链接方式，这样来降低意外
+访问情况。同样地，降低一个函数的可见度也可以通过设定内部链接方式，来降低意外访问。
+遵从这条规则也可以避免编译单元间的标识符冲突问题。 [MISRA C:2012 Rule 8.7]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.c', 'test2.c' 和 'test.h'.
+
+/* test.h */
+void bar(void);
+extern void bar2(void);
+
+/* test1.c */
+#include "test.h"
+int i = 0;                  /* 违规 - 对象'i' 仅在编译单元 'test1.c' 中引用 */
+                            
+static void foo1(int x) {
+    for(; i &lt; x; i++) { /* ... */ }
+}
+
+/* test2.c */
+#include "test.h"
+void bar(void) {            /* 违规 - 函数 'bar()' 仅在编译单元 'test2.c'  中引用*/
+   /* ... */                   
+}
+
+void bar2(void) {           /* 违规 - 函数 'bar2()'仅在编译单元 'test2.c'  中引用*/
+   /* ... */                   
+}
+
+void bar3(void) {           /* 违规 - 函数 'bar3()'仅在编译单元 'test2.c'  中引用*/
+   /* ... */                  
+}
+
+static void foo2(void) {
+    bar();
+    bar2();
+    bar3();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.c', 'test2.c' 和 'test.h'.
+
+/* test.h */
+extern void bar2(void);
+
+/* test1.c */
+#include "test.h"
+static void foo1(int x) {
+    int i = 0;              /* OK - 对象没有链接 */
+    for(; i &lt; x; i++) { /* ... */ }
+    bar2();
+}
+
+/* test2.c */
+#include "test.h"
+static void bar(void) {     /* OK - 函数 'bar()' 有一个内部链接(internal linkage)
+    /* ... */                   */
+}
+
+void bar2(void) {           /* OK - 函数 'bar2()' 在两个编译单元中都被引用了
+    /* ... */                   */
+}
+
+static void bar3(void) {    /* OK - 函数 'bar3()' 有一个内部链接(internal linkage)
+    /* ... */                   */
+}
+
+static void foo2(void) {
+    bar();
+    bar2();
+    bar3();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.7
+
+</PRE>
+</BODY>
+</HTML>

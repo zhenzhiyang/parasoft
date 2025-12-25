@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要调用 putenv() 使用一个指向自动变量的指针作为参数 [CERT_C-POS34-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要调用 putenv() 使用一个指向自动变量的指针作为参数 [CERT_C-POS34-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"putenv() 函数不会创建一个字符串副本而仅仅只是将其
+作为指针插入环境数组中，这一直是有争议的。如果该内
+存段是由程序自动分配管理的，在函数返回之后栈内存可
+能被重新使用，该内存段将被重置。"
+[SEI CERT C Coding Standard, POS34-C. Do not call 
+"putenv()" with a pointer to an automatic variable 
+as the argument]
+
+该规则检测是否将自动管理的内存地址传递给 POSIX函数 
+"putenv()"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+"将自动管理的内存地址传递给 "putenv()"可能导致缓
+冲区中存储非预期值，基于该缓冲区何时被使用，这可
+能导致异常的程序行为或让攻击者可以执行任意代码"
+[SEI CERT C Coding Standard, POS34-C. Do not call 
+"putenv()" with a pointer to an automatic variable 
+as the argument]
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助避免未定义的行为以及保护代码远离攻击者
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int func(const char *var) {
+    char env[1024];
+    int retval = snprintf(env, sizeof(env),"TEST=%s", var);
+    if (retval &lt; 0 || (size_t)retval &gt;= sizeof(env)) {
+        /* Handle error */
+    }
+ 
+    return putenv(env);		// VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+使用 static 声明环境变量
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int func(const char *var) {
+    static char env[1024];
+ 
+    int retval = snprintf(env, sizeof(env),"TEST=%s", var);
+    if (retval &lt; 0 || (size_t)retval &gt;= sizeof(env)) {
+        /* Handle error */
+    }
+ 
+    return putenv(env);		// NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+SEI CERT C Coding Standard
+POS34-C. Do not call putenv() with a pointer to an automatic variable as the argument
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument">https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument</A>
+
+</PRE>
+</BODY>
+</HTML>

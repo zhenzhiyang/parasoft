@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在条件运算符的第二个和第三个操作数中不允许混合使用有符号和无符号值 [JSF-162_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在条件运算符的第二个和第三个操作数中不允许混合使用有符号和无符号值 [JSF-162_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"混合有符号和无符号值是易出错的，因为这样会产生大量的算术转换和整型提升操作。"
+算术运算符中混合了有符号和无符号类型，将报告违规。
+ 
+参见: CODSTA-99, CODSTA-100, MISRA2004-10_1_a, PB-25
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+推荐在整型常量后面加上后缀 'u' 以避免在表达式中有符号和无符号算法的混乱。
+
+本规则根据 C/C++ 标准判定表达式类型。由于整型提升，仅包含了无符号操作数
+表达式中的类型会是有符号类型，所以如下代码将报告违规：
+
+  x ? (unsigned_short + unsigned_short) : unsigned_int;  // 违规
+
+因为表达式 (unsigned_short + unsigned_short) 的类型是 signed int，
+这条规则将报告违规。
+
+
+例外:
+
+如果表达式的操作数至少有一个是常量表达式（仅包含常量，枚举或者
+表达式的 sizeof），将不报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+应用这条规则可以使得代码更安全和更具可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(signed int i, unsigned int ui) {
+    i ? i : ui;                  // Violation
+}
+
+void foo2(unsigned short us1, unsigned short us2, unsigned int ui1) {
+    unsigned int ui2;
+    ui2 ? (us1 + us2) : ui1;  // Violation - The type of expression us1 + us2
+                              // is 'signed int' due to integral promotion
+}
+
+// Example: no violation is reported if one operand is constant expression
+void foo3(signed int i, unsigned int ui) {
+    i ? ui : 1;            // OK - RHS of '-' is arithmetic constant expression
+    ui ? sizeof(i) : i;  // OK - LHS of '+' is arithmetic constant expression
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1(signed int i, unsigned int ui) {
+    // Review the code and see if it possible to change the types.
+    // Cast only if you are sure the cast won't change the value.
+    i ? i : (int)ui;               // OK
+}
+
+void foo2(unsigned short us1, unsigned short us2, unsigned int ui1) {
+    unsigned int ui2;
+    unsigned int ui_tmp = us1 + us2;
+    ui2 ? ui_tmp : ui1;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.3 Type Conversions - Port. Rec. 8
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 162
+
+</PRE>
+</BODY>
+</HTML>

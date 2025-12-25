@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+只能使用 std::exception 异常 [HICPP-15_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+只能使用 std::exception 异常 [HICPP-15_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+异常传递信息到异常处理的调用堆栈指针，如果
+一个类对象被抛出，该类类型本身用于记录异常
+信息，只有 std::exception 或子类能够被抛出 
+[HIC++ v4.0, Rule 15.1.1]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用 std::exception 及其子类异常，提供了十
+分易于遵循的规范
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int foo();
+void bar() {
+    try {
+        if (0 == foo()) {
+            throw - 1; // Violation: exception not based on std::exception
+        }
+    } catch (int32_t e) // Violation: exception not based on std::exception
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int foo();
+void bar() {
+    try {
+        if (0 == foo()) {
+            throw std::runtime_error("unexpected condition"); // OK
+        }
+    } catch (const std::exception &amp;e) // OK
+    {
+        std::cerr &lt;&lt; e.what();
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-1-1. Only instances of types derived from std::exception shall be
+   thrown
+
+2. High Integrity C++ Coding Standard
+   15.1.1. Only use instances of std::exception for exceptions
+
+</PRE>
+</BODY>
+</HTML>

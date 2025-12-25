@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+テンプレート クラスでは、仮想関数のデフォルト引数を変更してはならない [TEMPL-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+テンプレート クラスでは、仮想関数のデフォルト引数を変更してはならない [TEMPL-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「仮想関数をオーバーライドするときは、代入互換性を維持すること。
+特に、基本クラスの事前条件と事後条件に注意しよう。仮想関数の
+デフォルト引数を変更してはならない。オーバーライドは明示的に
+virtual を指定して再宣言しよう。基本クラスにあるオーバーロードが
+隠蔽されてしまう場合に注意しよう」
+
+関連ルール
+OOP-13、OOP-17
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールはどの値がデフォルトとして渡されるかを誤って解釈するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template&lt;class T&gt; class Base {
+public:
+    virtual void foo( T i = 1 ) { }
+};
+
+template&lt;class T&gt; class Derived: public Base&lt;T&gt; {
+public:
+    virtual void foo( T i = 0 ) { }    // 違反
+};
+
+void foo( ) {
+    Base&lt;int&gt;    b;
+    Derived&lt;int&gt; d;
+    d.foo( );
+    b.foo( );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+template&lt;class T&gt; class Base {
+public:
+    virtual void foo( T i = 1 ) { }
+};
+
+template&lt;class T&gt; class Derived: public Base&lt;T&gt; {
+public:
+    virtual void foo( T i = 1 ) { }    // OK
+};
+
+void foo( ) {
+    Base&lt;int&gt;    b;
+    Derived&lt;int&gt; d;
+    d.foo( );
+    b.foo( );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「クラス設計と継承」ルール 38
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,80 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止将 const 转换成非 const [CODSTA-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止将 const 转换成非 const [CODSTA-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在原型是常量的对象上转换掉常量可能会显示为未定义的行为。
+编译器会将常量放进 ROM 或写保护的 RAM 页中，
+从这样的常量对象转换掉常量通常会导致内存错误。
+该规则检测会通过指针或引用移除常量资格的类型转换。
+从字符串常量到 char* 的隐式转换除外。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( const int a, const int* b ) {
+    int x;
+    int* y;
+    (int&amp;) a = x;         // Violation
+    y = (int*) b;         // Violation
+    *y = 10;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+避免转换掉常量。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 13 Type Conversions - Rule 46
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 94
+
+</PRE>
+</BODY>
+</HTML>

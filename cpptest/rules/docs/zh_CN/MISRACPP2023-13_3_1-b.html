@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在成员函数声明中，只应指定 virtua、override 或 final 中的一个 [MISRACPP2023-13_3_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在成员函数声明中，只应指定 virtua、override 或 final 中的一个 [MISRACPP2023-13_3_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+虚函数声明应该只包含以下之一:
+virtua、override 或 final 说明​​符。
+
+当在函数声明中使用多个 'virtual、'override'、'final' 说明符时,此规则就会进行
+检测。它还会检测是否指定了这些内容。
+
+关键字 "virtual" 只能在基类中使用。关键字 "override" 应该在派生类中使用,但
+"final" 不适用。关键字 "final" 应仅用于不需要进一步派生的派生类中。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+???
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在虚函数声明的同时指定这三个指定符中的多个是多余的,并且是潜在的错误来源。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base
+{
+  Base();
+  virtual ~Base();
+  virtual void foo();
+  virtual void quux();
+  virtual void foobar();
+  virtual void zork();
+  virtual void bar();
+  virtual void zoo();
+  virtual void operator()();
+};
+
+class Derived : public Base
+{
+  Derived();
+  virtual ~Derived() override;          // 违规, virtual 和 override
+  void foo() final override;            // 违规, override 和 final
+  virtual void quux() final;            // 违规, virtual 和 final
+  virtual void foobar() override final; // 违规, virtual、override、final
+  void zork();
+  void bar();
+  void zoo();                           // 违规, 没有说明符。
+  virtual void operator()() final       // 违规, virtual 和 final。
+  virtual void quag();
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Derived : public Base
+{
+  Derived();
+  ~Derived() override;      // OK "override" 表示 "virtual"
+  void foo() final;         // OK "final" 表示 "override" 和 "virtual"
+  void quux() final;        // OK "final" 表示 "override" 和 "virtual"
+  void foobar() final;      // OK "final" 表示 "override" 和 "virtual"
+  void zork() override;     // OK
+  void bar() final;         // OK
+  void zoo() override;      // OK
+  virtual void zoo();       // OK, 但是 "override" 是 preferred 的。
+  void operator()() final;  // OK
+  virtual void quag();      // OK 不会从基数中重写
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-3-1. Virtual function declaration shall contain exactly one of the
+   three specifiers: (1) virtual, (2) override, (3) final.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 13.3.1 User-declared member functions shall use the virtual, override and final specifiers appropriately
+
+</PRE>
+</BODY>
+</HTML>

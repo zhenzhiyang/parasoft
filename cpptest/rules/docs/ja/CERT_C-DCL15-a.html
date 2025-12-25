@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つオブジェクトまたは関数は、ヘッダー ファイルで宣言しなければならない [CERT_C-DCL15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つオブジェクトまたは関数は、ヘッダー ファイルで宣言しなければならない [CERT_C-DCL15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ファイル スコープの宣言は、デフォルトで external です。そのため、2 つのファイルの
+両方が、同じ名前の識別子をファイル スコープで宣言していると、リンカーがエラーを
+レポートするか、2 つの変数が同じ変数になりますが、これはプログラマの意図とは
+異なる可能性があります。
+
+外部リンケージを持つオブジェクトおよび関数の宣言をヘッダー ファイルに置くと、
+他の翻訳単位からもアクセス可能であるという意図が明確になります。
+外部リンケージが必要ではない場合は、オブジェクトまたは関数を無名の名前空間
+で宣言するか、static として宣言します。」
+
+このルールは、外部リンケージを持つ変数または関数が実装ファイルに定義されて
+おり、ヘッダーに宣言がない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下に対しては違反はレポートされません。
+- 'main' 関数
+- 無名の名前空間のメンバー関数
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+翻訳単位間の依存関係を最小限にし、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file.cpp
+int i1;        // 違反
+int i2 = 0;    // 違反
+
+void foo1(){}  // 違反
+void foo2(){}  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// file.h
+extern int i2;
+extern void foo2();
+
+// file.cpp
+#include "file.h"
+
+static int i1; // OK - static として宣言
+int i2 = 0;    // OK - ヘッダー ファイルで宣言
+
+static void foo1();  
+static void foo1(){} // OK - static として宣言
+void foo2(){}        // OK - ヘッダー ファイルで宣言
+
+// 例外
+extern int ex;     // OK - 宣言
+extern void fun(); // OK - 宣言
+
+namespace {
+    int iN;        // OK - 無名の名前空間のメンバー
+    void fooN(){}  // OK - 無名の名前空間のメンバー
+}
+
+int main(){        // OK - main 関数
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-3-1. Objects or functions with external linkage (including members of
+   named namespaces) shall be declared in a header file
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 137
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+   Chapter 6, Section 3, Rule 3-3-1
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.1 A function or object with external linkage should be introduced in a header file
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8, rule 8.10
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 23
+
+7. OWASP API Security Top 10-2019
+   API9-Improper Assets Management
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md</A>
+
+8. SEI CERT C Coding Standard
+   DCL15-C. Declare file-scope objects or functions that do not need external
+   linkage as static
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL15-C.+Declare+file-scope+objects+or+functions+that+do+not+need+external+linkage+as+static">https://wiki.sei.cmu.edu/confluence/display/c/DCL15-C.+Declare+file-scope+objects+or+functions+that+do+not+need+external+linkage+as+static</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+拷贝操作不能改变源对象 [CODSTA-CPP-98]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+拷贝操作不能改变源对象 [CODSTA-CPP-98]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“拷贝操作(拷贝构造函数和拷贝赋值操作符)
+应该将源对象的显著属性复制到目标对象中，
+结果对象是原始对象的 '副本' 。” 
+[CERT-OOP58-CPP]
+
+“在实现拷贝操作符时，不要改变源对象操
+作数或全局可访问信息的任何外部可见成员。
+外部可观察的成员包括但不限于：参与比较
+或平等操作的成员，通过公共 APIs 公开其
+值的成员，以及全局变量。”
+[CERT-OOP58-CPP]
+
+此规则在拷贝建构函数或拷贝赋值运算符修
+改作为 const 引用类型的第一个参数传递
+的全局变量或源对象操作数时进行检测。
+
+
+注意;
+
+此规则假定当对该对象调用 non-const 
+成员函数时修改对象。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则有助于防止意外行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int globVar = 0;
+
+class C {
+    mutable int m;
+
+public:
+    C(const C &amp;other) : m(other.m) {
+        other.m = 0;                                // Violation
+        globVar++;                                  // Violation
+    }
+
+    C&amp; operator=(const C &amp;other) {
+        if (&amp;other != this) {
+            m = other.m;
+            other.m = 0;                            // Violation
+            globVar++;                              // Violation
+        }
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要修改拷贝建构函数和拷贝赋值运
+算符中的源对象操作数和全局变量。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP58-CPP. Copy operations must not mutate the source object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP58-CPP.+Copy+operations+must+not+mutate+the+source+object">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP58-CPP.+Copy+operations+must+not+mutate+the+source+object</A>
+
+</PRE>
+</BODY>
+</HTML>

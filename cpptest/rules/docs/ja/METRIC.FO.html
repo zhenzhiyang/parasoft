@@ -1,0 +1,82 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ファンアウト [METRIC.FO]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ファンアウト [METRIC.FO]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このメトリクスは、メソッド内で参照されている型の数を計測します。
+参照されている型には、以下が含まれます。 
+
+- メソッドのパラメーター
+- コンストラクター、メソッドの呼び出し
+- フィールドのアクセス
+- 型演算子 (例: typeid)
+- 型へのキャスト演算子
+- Catch exception 句
+- 型の sizeof
+- ポインターおよび参照
+ 
+基底型の使用はカウントされません。  
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.1.3
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+メトリクス コード
+
+     0  class Foo
+        {
+        public:
+            void foo() {}
+            int x;
+        };
+ 
+        // 親クラスはカウントされない
+     0  class DerivedFoo : public Foo
+        {
+        public:
+            int dFoo() {
+                foo();
+                return x;
+            }
+        };
+        
+     2  class Bar
+        {
+        public:
+    +1      int bar(Foo a) {    // uses Foo
+    +1          DerivedFoo* b;  // uses DerivedFoo
+                a.foo();
+                a.x = 0;
+                return b-&gt;dFoo();
+            }
+        };
+
+</PRE>
+</BODY>
+</HTML>

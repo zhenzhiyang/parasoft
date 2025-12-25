@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new したポインタのコンテナを使うときは、必ずポインタを delete した後にコンテナを破棄する [STL-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new したポインタのコンテナを使うときは、必ずポインタを delete した後にコンテナを破棄する [STL-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「STL のコンテナは高機能だが、格納しているポインタを削除するかどうか
+は判断できないことは覚えておく必要がある。削除するポインタのコンテナが
+あるときにリソース リークを避けるには、ポインタを参照カウント スマート
+ポインタ オブジェクト (Boost の Shared_ptr など) に置き換えるか、コンテナの
+破棄前にコンテナの各ポインタを手動で削除しなければならない。」
+このルールは、ポインタを Boost の Shared_ptr などの参照カウント
+スマート ポインタ オブジェクトに置き換えるよう促します。そのほうが
+例外に対し安全です。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+例外に対し安全なコードを書くのに役立ち、リソース リークを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;boost/shared_ptr.hpp&gt;
+
+#define NUMBER 10
+
+using namespace std;
+
+class Widget
+{
+public:
+	Widget(){}
+	~Widget(){}
+	
+};
+
+void foo()
+{
+	vector&lt;Widget*&gt; vwp;
+	for (int i = 0; i &lt; NUMBER; ++i)
+		vwp.push_back(new Widget);               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;boost/shared_ptr.hpp&gt;
+
+#define NUMBER 10
+
+using namespace std;
+
+class Widget
+{
+public:
+	Widget(){}
+	~Widget(){}
+	
+};
+
+void foo()
+{
+	typedef boost::shared_ptr&lt;Widget&gt; WidgetPtr;
+	vector&lt;WidgetPtr&gt; vwp;
+	
+	for (int i = 0; i &lt; NUMBER; ++i)
+		vwp.push_back(WidgetPtr(new Widget));        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 7 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

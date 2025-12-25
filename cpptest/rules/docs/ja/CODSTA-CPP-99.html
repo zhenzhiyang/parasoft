@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+offsetof() は有効な型およびメンバーに対して使用する [CODSTA-CPP-99]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+offsetof() は有効な型およびメンバーに対して使用する [CODSTA-CPP-99]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「この国際規格においては、offsetof(type, member-designator) マクロは限られた
+型引数だけを受け取ります。
+型が標準レイアウト クラスではない場合、結果は未定義です。
+offsetof(type, member-designator) 式は型依存ではなく、型が依存している場合にだけ
+値依存です。
+offsetof マクロを静的データ メンバーまたは関数メンバーに適用した場合の結果は
+未定義です。」
+ [ISO/IEC 14882-2014]
+
+このルールは、以下の場合に違反をレポートします。
+- 非標準レイアウト クラス型が offsetof() マクロに渡されている
+- ビットフィールド データ メンバー、静的データ メンバー、または関数メンバーが
+  メンバー指定子として offsetof() マクロに渡されている
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは次のクラスを標準レイアウト クラスとみなします。
+- 非標準レイアウト クラス型の非静的データ メンバーを持たない
+- 仮想関数がない
+- 仮想基底クラスがない
+- すべての非静的データ メンバーのアクセス制御が同じ
+- 非標準レイアウト基底クラスがない
+- クラス階層内の 1 つのクラスでだけ宣言される非 static データ メンバーを持つ
+- 最初の非静的データ メンバーと同じ型の基底クラスがない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+翻訳単位内で、別の名前空間に所属する同じ名前のクラスが複数ある場合、
+offsetof() マクロに渡される型に対して違反が誤検出される場合があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+
+// non-standard-layout class
+struct C {
+    virtual void foo() {}
+    int i;
+};
+
+struct D {
+    static int j;
+};
+
+void foo() {
+    size_t off1 = offsetof(C, i);                         // 違反
+    size_t off2 = offsetof(D, j);                         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+
+struct C {
+    virtual void foo() {}
+    struct Inner {
+        int i;
+    } inner;
+};
+
+struct D {
+    int j;
+};
+
+void foo() {
+    size_t off1 = offsetof(C::Inner, i);                  // OK
+    size_t off2 = offsetof(D, j);                         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   EXP59-CPP. Use offsetof() on valid types and members
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP59-CPP.+Use+offsetof%28%29+on+valid+types+and+members">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP59-CPP.+Use+offsetof%28%29+on+valid+types+and+members</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   18.2 Types
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+mutex に対して直接 lock() を呼び出さない [CERT_CPP-CON51-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+mutex に対して直接 lock() を呼び出さない [CERT_CPP-CON51-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、'std::mutex' 型のオブジェクトに対して直接 'lock()' メンバー
+関数が呼び出されている場合に違反をレポートします。
+
+mutex に対して直接 'lock()' および  'unlock()' 関数を呼び出すことは
+好ましくありません。保持されているロックを解放するのに失敗したり、
+'unlock()' 関数を呼び出す前に例外がスローされたりすると、リソースを待機
+している他のすべてのスレッドがいつまでもブロックされ、プログラムがハングする
+可能性があります。
+
+そのため、'std::lock_guard' または 'std::unique_lock' の使用が推奨されます。
+これらは、RAII を使用して mutex ロックの期間を管理します。
+
+std::lock_guard クラスは、作成時にロックを獲得し、破棄時にロックを解放することで、
+存続期間内にロックされた関連 mutex を管理します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、クリティカル セクションのロックが解放されることを保証し、
+例外に対するより強力な安全性を提供するのに役立ちます。なぜなら、このルールに
+従うと、例外がスローされた後、スタックが解消されるときに自動的に
+クリティカル セクションのロックが解除されるようになるからです。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+void foo()
+{
+    std::mutex mut;
+    mut.lock ();                              // 違反
+    // ...
+    mut.unlock ();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+void foo()
+{
+    std::mutex mut;
+    std::lock_guard&lt;std::mutex&gt; lock(mut);    // OK
+    // ...
+} // lock_guard オブジェクトが破棄され、mutex 'mut' が解放される
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   3.4.3. Use RAII for resources
+
+2. SEI CERT C++ Coding Standard
+   CON51-CPP. Ensure actively held locks are released on exceptional
+   conditions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON51-CPP.+Ensure+actively+held+locks+are+released+on+exceptional+conditions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON51-CPP.+Ensure+actively+held+locks+are+released+on+exceptional+conditions</A>
+
+</PRE>
+</BODY>
+</HTML>

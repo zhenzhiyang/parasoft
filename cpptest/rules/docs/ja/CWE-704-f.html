@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+void へのポインターをオブジェクトへのポインターに変換してはならない [CWE-704-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+void へのポインターをオブジェクトへのポインターに変換してはならない [CWE-704-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「viod を指すポインターをオブジェクトを指すポインターに変換すると、
+結果のポインターは、境界の位置合わせが不正になり、未定義の振る舞いを
+引き起こす可能性があります」[MISRA C:2012 Rule 11.5]
+
+このルールは、void 型へのポインターがオブジェクト型へのポインターに
+ (明示的または暗黙的に) 変換されている場合に違反をレポートします。
+
+以下の場合に暗黙的な変換が検出されます。
+- 代入式
+- 初期化 (単純な変数または配列のみ)
+- 関数への引数渡し
+- 関数からの戻り値
+
+このルールは、オブジェクト型を指すポインターへの変換だけをチェックします。
+関数型を指すポインターへの変換や、不完全型を指すポインターへの変換に
+対しては、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「void へのポインターとオブジェクトへのポインターの間の変換はできるだけ避ける
+べきですが、メモリ割り当て関数などを処理する際など、必要な場合もあります。
+オブジェクトへのポインターと void へのポインターの間で変換を行う場合、結果の
+ポインターが未定義の振る舞いを引き起こさないよう注意するべきです」[MISRA C:2012 Rule 11.5]
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「値 0 を持つ整数定数式または void * へのキャスト式は
+null ポインター定数と呼ばれます」[ISO/IEC 9899:1999]
+
+「void を指すポインター型の null ポインター定数は、 オブジェクト
+を指すポインターに変換できます」[MISRA C:2012 Rule 11.5]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 誤ったコードの例 */ 
+void f1 (int*);
+
+char* foo (void* vptr)
+{
+    const void* cvptr;
+    signed int* ptr = vptr;  /* 違反 - 初期化で、void を指すポインター
+                                から signed int 型を指すポインターへの暗黙的な変換が
+                                行われている */
+  
+    ptr = (int*)cvptr;       /* 違反 - 明示的なキャストは許されない */
+
+    f1(vptr);                /*  違反 - 関数の呼び出しで、void を指すポインター
+                                から int 型を指すポインターへの暗黙的な変換が
+                                行われている */
+
+    return cvptr;            /* 違反 - 関数の return 文で、void を指すポインター
+                                から char 型を指すポインターへの暗黙的な変換が
+                                行われている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 違反がレポートされないコードの例 */ 
+#define NULL (void*)0
+
+typedef void (*FP)(int);
+typedef void* VOID_PTR;
+void f1 (VOID_PTR);
+
+FP foo (int* ptr1, void* vptr)
+{
+    int* ptr2 = NULL;   /* OK - null ポインター定数の例外 */
+
+    vptr = (void*)ptr2; /* OK - void 型を指すポインターへの変換は許される */
+    
+    f1(vptr);           /* OK - 変換が行われない - 使用されている型が同じ */
+    
+    if (ptr1 == vptr);  /* OK - void を指すポインターへの変換 */
+
+    return vptr;        /* OK - void を指すポインターから関数型を指すポインター
+                           への変換 - ルールはオブジェクトを指すポインターへの変換だけを
+                           チェックする */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.5
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5 Expressions
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

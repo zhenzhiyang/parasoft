@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用关键字 "emit" 标记信号发射( signal emission )，以区分信号发射和普通方法调用 [QT-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用关键字 "emit" 标记信号发射( signal emission )，以区分信号发射和普通方法调用 [QT-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+信号发射用关键字 "emit" 标记，
+区分信号发射( signal emission )和普通方法调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"emit" 没有任何扩展，所以没有必要，但被认为是一种好风格。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class QFigure : public QObject
+{
+    Q_OBJECT
+
+public:
+    void someSignal(double);
+    void test();
+
+signals:
+    void someSignal(int);
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+void QFigure::test()
+{
+    emit someSignal(1);
+    emit someSignal(1.5); // 违规 - someSignal(double) 不是信号
+    someSignal(1);        // 违规 - emit 关键字被省略了
+    someSignal(1.5);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class QFigure : public QObject
+{
+    Q_OBJECT
+
+public:
+    void someSignal(double);
+    void test();
+
+signals:
+    void someSignal(int);
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+void QFigure::test()
+{
+    emit someSignal(1);
+    someSignal(1.5);       // OK
+    emit someSignal(1);    // OK
+    someSignal(1.5);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

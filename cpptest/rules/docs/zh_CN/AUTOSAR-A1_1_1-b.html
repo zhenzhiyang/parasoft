@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+声明复制构造函数时应声明复制赋值运算符（反之亦然） [AUTOSAR-A1_1_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+声明复制构造函数时应声明复制赋值运算符（反之亦然） [AUTOSAR-A1_1_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果声明复制构造函数或复制赋值操作符，也要声明另一个。
+
+这两种方法应该有相似的效果。例如，如果一个设计用于执行特定的任务，那么另一个也应该执行该任务。
+类似地，如果您想通过声明其中一个为私有来禁止复制，那么另一个也应该声明为私有。
+
+
+参见: MRM-40_b, MRM-37, MRM-38, MRM-47, MRM-48, MRM-49, OOP-27
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不检查两个方法是否以类似方式声明。例如，如果一个声明为私有，而另一个定义为公共，那么它将不会报告。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循此规则可防止内存管理问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {       // 违规 - 缺少复制构造函数
+public:
+    A&amp; operator=( const A&amp; f ) {
+        return *this;
+    }
+};
+
+struct B {       // 违规 - 分配操作符丢失
+private:
+    B( B&amp; );
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {       // 正确 - 两者都被声明
+public:
+    A&amp; operator=( const A&amp; ) {
+        return *this;
+    }
+    A( const A&amp; );
+};
+
+struct B {       // 正确 - 两者都被声明
+public:
+    B&amp; operator=( const B&amp; );
+private:
+    B( B&amp; );
+};
+
+struct C {       // 正确 - 两者都未被声明
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.3 Implicit declaration of copy functions
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.3 Implicit declaration of copy functions
+
+</PRE>
+</BODY>
+</HTML>

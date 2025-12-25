@@ -1,0 +1,274 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用在编译单元中未定义的预编译器指令 #if 和 #elif  宏 [MISRAC2012-RULE_20_9-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用在编译单元中未定义的预编译器指令 #if 和 #elif  宏 [MISRAC2012-RULE_20_9-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"若视图在预处理指令中使用标示符，
+并且该标示符已经定义，
+预处理器有时将不给出任何警告但假定其值为 0。 
+'#ifdef'、'#ifndef' 和 'defined()' 用来测试宏是否存在，
+以此来排除该情况。
+
+注意预编译标示符可能在 #define 指令
+或者指定调用的编译器选项中被定义。
+但是更倾向于使用 #define 指令。" [MISRA C:2004 规则19.11]
+
+该规则会对宏标示符进行违规报告
+如果宏标示符使用了 #if/#elif 指令 (除非使用‘defined’作为操作对象)
+这样该宏可能出现未定义的情况。
+
+此规则不会报告违规，如果宏使用了 #define
+在其他文件中的当前编译单元中来检查宏是否被定义。
+
+关于以上的规则详情请参见注意部分
+
+参考: MISRA2004-19_11
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定宏标示符在当前文件被定义的情况，只有如下:
+
+1. 它在之前通过 #define 指令被定义。
+   该定义必须是无条件限制的，例如:
+   #ifdef UNIX
+   #  define MACRO1 1
+   #  define MACRO2 2
+   #else
+   #  define MACRO1 -1
+   #endif
+   /* MACRO1 被定义，MACRO2 假定未定义 */
+
+2. 若它在预处理器中使用指令 #ifdef, #ifndef, #if, 
+   或者 #elif 来检查该宏是否被定义。
+   例如:
+   #ifdef MACRO
+      /* MACRO 被定义 */
+   #endif
+
+这2中情况使用 #define 或者 #ifdef (或者其他类似的)
+来检查，必须在宏的同一个文件中使用。
+
+如果以上的算法检查出宏 M 在当前文件中未定义，
+则扫描当前翻译单元中的其他文件，查找 #define M、#ifndef M、
+#ifdef M 和 #if ... defined(M) 指令。只有在未找到此类指令时，才会报告违规。
+例如:
+   /* header.h */
+   #ifdef UNIX
+   #  define M 1
+   #endif
+   /* source.c */
+   #include "header.h"
+   #if M &gt; 0 /* 宏M被检测到在源文件中没有被定义，
+                 但是并没有报告违规，因为 "#define M"
+                 在当前编译单元的另一个文件中被发现。 */
+   #endif
+
+
+缺点:
+
+1. 在#if/#elif 中不支持逻辑表达式。例如:
+   #if defined(MACRO) &amp;&amp; MACRO &gt; 0 /* MACRO 假定未定义 */
+   #endif                          /* 报告违规 */
+   #if defined(MACRO1) &amp;&amp; !defined(MACRO2)
+   /* MACRO1 和 MACRO2都假定未定义  */
+   /* 当使用这些宏时会导致报告违规。 */
+   #endif
+
+2. 只有控制流的简单分析会被执行，例如:
+   #define MACRO1
+   #ifdef MACRO1
+   #define MACRO2
+   #endif
+   /* MACRO2 假定未定义 */
+
+3. 不支持预定义和命令行宏
+   任何使用这种宏的情况必须在检查其是否定义之前。
+
+4. 该规则仅对存在 #define, #ifdef, #ifndef, #if defined() 的其他文件进行扫描
+   但是实际上并不检查宏是否真正定义。
+   例如:
+   /* header1.h */
+   #ifndef M1
+   #  define M2 1
+   #endif
+
+   /* header2.h */
+   #define M3 1
+
+   /* source.c */
+   #include "header1.h"
+   #if M1 &gt; 0 /* 不报告违规 - #ifndef M1 在其他文件中被发现 */
+   #endif
+   #if M2 &gt; 0 /* 不报告违规 - #define M2 在其他文件中被发现 */
+   #endif
+   #if M3 &gt; 0 /* 不报告违规 - #define M3 在其他文件中被发现 */
+   #endif
+   #include "header2.h"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免在#if和#elif指令中使用未定义的宏，
+这种未定义在预处理器没有给出警告的情况下不被检测到。
+
+
+起始于:
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#if M &gt; 0        /* 违规 - 宏未定义 */
+#endif
+
+#define M 1
+#undef M
+#if M &gt; 0        /* 违规 - 宏在使用前未定义 */
+#endif
+
+#ifdef X
+  #define M 1
+#endif
+#if M &gt; 0        /* 违规 - 宏定义时附加限制条件 */
+#endif
+
+#if defined(M) &amp;&amp; M &gt; 0  /* 违规 - 不支持逻辑表达式 */
+#endif
+
+#if defined(M) &amp;&amp; defined(N)  /* 不支持逻辑表达式 */
+  #if M &gt; 0                   /* 违规 */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M 1
+#elif defined(R)
+  #define M 2
+#endif
+#if M &gt; 1   /* 违规 - 宏定义附加限制条件 */
+#endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define M1 1
+
+#if M1 &gt; 0        /* OK - 宏已定义 */
+#endif
+
+#undef M1
+
+#ifdef M1
+  #if M1 &gt; 0      /* OK - 宏仅在定义后使用 */
+  #endif
+#endif
+
+#ifndef M1
+//...
+#else
+  #if M1 &gt; 0      /* OK - 宏仅在定义后使用 */
+  #endif
+#endif
+
+#if defined(Q)
+  #define M1 1
+#elif defined(R)
+  #define M1 2
+#else
+  #define M1 3
+#endif
+#if M1 &gt; 1   /* OK - 无条件定义宏 */
+#endif
+
+#ifndef M2
+#error M2 is not defined
+#endif
+#if M2 &gt; 0 /* OK - 如果 M2 未定义，#error 指令会中断预处理 */
+#endif
+
+#if !defined(M3)
+#define M3 1
+#endif
+#if M3 &gt; 1   /* OK - 必须定义 M3 */
+#endif
+
+/* header.h: */
+#define M4 1
+#ifndef M5
+#if defined(M6)
+#endif
+#endif
+/* source.c: */
+#include "header.h"
+#if M4 &gt; 1  /* OK - header.h 中有 #define M4 */
+#endif
+#if M5 &gt; 1  /* OK - header.h 中有 #ifndef M5 */
+#endif
+#if M6 &gt; 1  /* OK - header.h 中有 #if defined(M6) */
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-7. Undefined macro identifiers shall not be used in #if or #elif pre-
+   processor directives, except as operands to the defined operator
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-7
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.1.3 All identifiers used in the controlling expression of #if or #elif preprocessing directives shall be defined prior to evaluation
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.9
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19
+
+6. Origin: Misra Guidelines - Rule 97
+
+</PRE>
+</BODY>
+</HTML>

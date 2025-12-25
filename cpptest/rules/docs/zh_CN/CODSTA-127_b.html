@@ -1,0 +1,183 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应在指向对象类型的指针与除 'uintptr_t' 或 'intptr_t' 以外的整数类型之间执行转换 [CODSTA-127_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应在指向对象类型的指针与除 'uintptr_t' 或 'intptr_t' 以外的整数类型之间执行转换 [CODSTA-127_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个整数可以被转换为任何指针类型。其结果是由实现定义的，可能没有
+正确对齐，可能没有指向被引用类型的实体，也可能是一个陷阱表示。
+任何指针或数组类型都可以被转换为整数类型。其结果是由实现定义的。
+如果结果不能以整数类型表示，则行为未定义。结果不需要在任何整数类
+型的数值范围内。" [ISO/IEC 9899:1999]
+
+该规则可以检测到在整数类型和指向对象类型的指针之间进行的转换（显式或隐式）。
+
+检测以下几种情况下指针的隐式转换:
+- 使用赋值运算符,
+- 使用表达式来初始化对象的全部或部分内容,
+- 将参数传递给函数调用,
+- 从函数中返回一个表达式,
+- 相等运算, 关系运算和逻辑运算.
+
+此规则仅检测到指向对象类型的指针的转换，所以从指向函数类型
+的指针转换，到指向空类型指针的转换和指向不完整类型指针的转换都不会被报告.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则检测 '数组类型' 的方式与检测 '指向类型的指针'的方式相同。
+
+"除外当它是 sizeof 运算符或一元&amp;运算符的操作数，或者是用于初始
+化数组的字符串字面量时，类型为 "数组类型 "的表达式被转换为类型
+为 "指向类型的指针 "的表达式，其指向数组对象的初始元素，并
+且不是lvalue。"[ISO/IEC 9899:1999]
+
+
+例外:
+
+1. 整型类型的空指针常量可能转换为指向对象了类型.
+2. 在&lt;stdint.h&gt;中声明的 C99 类型 intptr_t 和 uintptr_t, 分别为有符号和无符号
+   整型,可以代表指针类型值。规则允许指针类型与'intptr_t' and 'uintptr_t'类型
+   之间的显示转换。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助你防止未定义和实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 不正确代码示例 */
+void f1 (int*);
+void f2 (int );
+
+int foo (int* ptr1)
+{
+    int i;
+    unsigned char c = ptr1;  /* Violation - an implicit conversion
+                                from a pointer to int type to an unsigned
+                                char type in initialization */
+
+    int arr1[10];
+    unsigned char c1 = arr1; /* Violation - an implicit conversion
+                                from array of int type to unsigned
+                                char type in initialization */
+
+    signed int* ptr2 = c;    /* Violation - an implicit conversion
+                                from an unsigned char type to a pointer
+                                to int type in initialization */
+
+    i = (int) ptr1;          /* Violation - the explicit cast is not allowed */
+
+    f1(0x0FF);               /* Violation - an implicit conversion of an integer
+                                constant to a pointer to int type in a function
+                                call */
+
+    f2(ptr1 - 1);            /* Violation - an implicit conversion of an
+                                expression of a pointer to int type to an int
+                                type in a function call */
+
+    return ptr2;             /* Violation - an implicit conversion from
+                                a pointer to int type to an int type
+                                in a function return */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 该规则不报告违规的代码示例 */
+#include &lt;stdint.h&gt;
+
+#ifndef NULL
+#define NULL 0
+#endif
+
+void f1 (int );
+
+int foo (int* ptr1, void* vptr, intptr_t pint, uintptr_t u)
+{
+    signed int* ptr2 = NULL; /* OK - exception for null pointer constant */
+    u = (uintptr_t)ptr1;     /* OK - exception - explicit cast from a pointer
+                                     type to 'uintptr_t' is allowed */
+
+    f2(ptr1 - ptr2);         /* OK - the expression passed as argument to
+                                     function f2 has integral type */
+
+    ptr1 += 1;               /* OK - no conversion is used */
+    ptr1 = (int*)pint;       /* OK - exception - explicit cast from 'intptr_t'
+                                     to a pointer type is allowed */
+
+    return vptr;             /* OK - the rule does not check conversion
+                                between pointer to void type and integer type */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT36-C. Converting a pointer to integer or integer to pointer
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT36-C.+Converting+a+pointer+to+integer+or+integer+to+pointer">https://wiki.sei.cmu.edu/confluence/display/c/INT36-C.+Converting+a+pointer+to+integer+or+integer+to+pointer</A>
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2 Other operands, 6.5 Expressions
+   7.18.1.4 Integer types capable of holding object pointers
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

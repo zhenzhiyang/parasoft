@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Prefer vector and string to dynamically allocated arrays [STL-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Prefer vector and string to dynamically allocated arrays [STL-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"The minute you decide to use 'new' for a dynamic allocation, you adopt
+the following responsibilities:
+1. You must make sure that somebody will later delete the allocation.
+2. You must ensure that the correct form of delete is used. For
+  an allocation of a single object, "delete" must be used.
+  For an array allocation, "delete []" is required.
+3. You must make sure that delete is used exactly once.
+Any time you find yourself getting ready to dynamically allocate an array, you
+should consider using a vector or a string instead. . . [Vectors and strings]
+eliminate the burdens above, because they manage their own memory."
+[Effective STL]
+
+This rule detects when a 'new' operator that dynamically allocates an array
+is used in code.
+
+See also: STL-11, STL-37
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps you improve code maintainability and avoid potential problems
+that may occur when the dynamic allocation of arrays is incorrectly performed.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+using namespace std;
+
+class A{};
+void foo()
+{
+    A *p;
+    p = new A[10];           // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+You can fix the code by replacing the dynamically allocated array by a string
+or a vector.
+
+#include &lt;vector&gt;
+using namespace std;
+
+class A{};
+
+void foo()
+{
+    A obj;
+    vector &lt;A&gt; vectorA;      // OK
+    vectorA.push_back(obj);
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 2, item 13
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 77
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

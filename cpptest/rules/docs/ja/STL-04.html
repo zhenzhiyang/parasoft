@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的なループで insert を繰り返し呼び出してはならない [STL-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的なループで insert を繰り返し呼び出してはならない [STL-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「明示的なループで insert を繰り返し呼び出す場合、次のようになる。
+
+   vector&lt;int&gt;::iterator insertLoc(v.begin());
+   for (int i = 0; i &lt; numValues; ++i) {
+   insertLoc = v.insert(insertLoc, data[i]);
+   }
+
+次のループ処理のため、insert の戻り値を注意して保存しなければならない
+ことに注意してほしい。繰り返しごとに insertLoc を更新しないと、2 つの
+問題が発生する。まず、最初の繰り返し後、ループのすべての繰り返しは
+未定義の動作になる。これは、insert の呼び出しごとに insertLoc が無効に
+なるためである。第 2 に、insertLoc が有効であっても、常に vector の
+先頭 (つまり v.begin()) に挿入するため、v にコピーされる int 型のオブジェクト
+の順序は逆になる。第 43 項の指示に従い、ループの代わりに copy の
+呼び出しを使うと、次のようになる。
+
+   copy(data. data + numValues, inserter(v, v.begin()));
+
+copy テンプレートがインスタンス化するまでに、copy に基づくコードと
+明示的ループを使ったコードはほとんど同じになる。したがって、効率の
+分析のために、明示的ループに焦点を絞るが、この分析は copy を使う
+コードにも同様に有効であることに注意しよう。明示的ループを調べると、
+効率の障害となっている点を理解しやすい。単一要素形式の insert を
+使うコードでは、パフォーマンス上、最大 3 つの異なる負担が課される。
+いずれも、範囲形式の insert を使えば、免れることができる…」
+
+関連ルール
+STL-05
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+パフォーマンスが向上し、挿入場所が不適切だった場合に、未定義の振る舞い
+が発生するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void foo()
+{
+    vector&lt;int&gt; v;
+    const int numValues = 10;
+    int data[numValues]={0,1,2,3,4,5,6,7,8,9};
+
+    vector&lt;int&gt;::iterator insertLoc(v.begin());
+       
+    for (int i = 0; i &lt; numValues; i++)
+    {
+        insertLoc = v.insert(insertLoc, data[i]);     // 違反
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void foo()
+{
+    vector&lt;int&gt; v;
+    const int numValues = 10;
+    int data[numValues]={0,1,2,3,4,5,6,7,8,9};
+
+    v.insert(v.begin(),data,data+numValues);                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 5 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

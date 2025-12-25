@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Default in-container unit testing</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>    
+    <RunnableExecution>
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="remote_exec" value="${cpptest:install_dir}/integration/docker/remote-exec" uiEditable="true" displayName="Remote execution command"/>
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="false"
+        />
+
+        <PrecompileStep />
+        
+        <AppendIncludedTestCases />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep copyLibraryCmd="${cpptestproperty:remote_exec} cp {in} {out}" copyLibraryExcludePaths="${cpptest:testware_root}" />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" autoBuildDefault="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.exe"/>
+
+    </RunnableExecution>
+    
+    <ExecuteTestsExecution>
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="${cpptestproperty:remote_exec} &quot;${cpptest:testware_loc}/${project_name}Test.exe&quot; --start-after=${cpptestproperty:test_case_start_number}"
+            workingDir="${cpptest:test_exec_work_dir}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+            usePathPrefix="true"
+            runInDebugger="${cpptest:run_in_debugger}"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </ExecuteTestsExecution>
+
+    <RunnableExecution>
+        <RunNativeTests />
+        <ReadNativeTestsLog />
+        <ReadNativeCoverage />
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

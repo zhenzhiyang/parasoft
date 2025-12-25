@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数不应返回对常量引用传递的指针或参数的引用 [PB-39_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数不应返回对常量引用传递的指针或参数的引用 [PB-39_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+根据实现的不同，可以在通过常量引用将对象
+传递给函数时引入临时对象。当函数返回，临时
+文件将不再存在，从而导致未定义的行为。
+
+
+此规则检测通过常量引用传递参数的函数，并
+在函数返回像参数一样的引用或指针时报告违规
+行为。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止未定义的行为，并帮助你用一些代码
+指南实现遵从性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A { };
+
+const A&amp; Fn1(const A&amp; ref)
+{
+    return ref;                 // 违规
+}
+
+const A* Fn2(const A&amp; ref)
+{
+    return &amp;ref;                // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A { };
+
+const A Fn1(const A&amp; ref)
+{
+    return ref;                 // OK - 返回副本
+}
+
+const A&amp; Fn2(A&amp; ref)            // OK - 参数为非 const 引用
+{
+    return ref;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-5-1. A function shall not return a reference or a pointer to a parameter
+   that is passed by reference to const
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13.1 Function Declaration, Definition and Arguments, AV Rule 111
+
+</PRE>
+</BODY>
+</HTML>

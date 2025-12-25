@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+传递给 'mtx_init()' 函数的第二参数应为 'mtx_plain', 'mtx_timed', 'mtx_plain | mtx_recursive', 或 'mtx_timed | mtx_recursive' [MISRA2012-RULE-22_14_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+传递给 'mtx_init()' 函数的第二参数应为 'mtx_plain', 'mtx_timed', 'mtx_plain | mtx_recursive', 或 'mtx_timed | mtx_recursive' [MISRA2012-RULE-22_14_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'mtx_init' 函数创建一个 mutex 对象，其属性由 type 表示， type 必须具有以下值之一：
+- 'mtx_plain' 创建一个简单的非递归 mutex，
+- 'mtx_timed' 创建支持超时的非递归 mutex,
+- 'mtx_plain | mtx_recursive' 创建一个简单的递归 mutex， 或
+- 'mtx_timed | mtx_recursive' 创建一个支持超时的递归 mutex。"
+[ISO/IEC 9899:2011]
+
+只要使用不同于上列的第二参数调用"mtx_init"函数,则行为未定义。
+
+此规则检测是否使用 'mtx_plain', 'mtx_timed', 'mtx_plain | mtx_recursive'
+或 'mtx_timed | mtx_recursive' 以外的第二参数调用函数 'mtx_init'。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+void foo(mtx_t* m){
+    mtx_init(m, 0x01);                        // 违规
+    mtx_init(m, mtx_recursive);               // 违规
+    mtx_init(m, mtx_plain | mtx_timed);       // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+void foo(mtx_t* m){
+    mtx_init(m, mtx_plain);                   // OK
+    mtx_init(m, mtx_timed);                   // OK
+    mtx_init(m, mtx_plain | mtx_recursive);   // OK
+    mtx_init(m, mtx_recursive | mtx_timed);   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.14 Rule 22.14
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.26.4.2 The mtx_init function
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有副作用的函数调用只能在适当的上下文中使用 [CODSTA-103]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有副作用的函数调用只能在适当的上下文中使用 [CODSTA-103]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"有副作用的单一操作只能用于以下情况:
+- 单独地使用
+- 在赋值的右边
+- 一个条件中
+- 函数调用中是唯一有副作用的参数表达式
+- 是循环中的条件
+- 是 switch 语句的条件
+- 链操作中的单一部分。"
+
+如果在没有上述列表的上下文中调用具有副作用的函数，
+则该规则将报告违规。
+
+该规则承认以下副作用:
+- 修改外部对象(例如全局变量)
+- 修改指针或引用传递的对象
+- 使用可变的对象
+- new, delete 或 throw 语句
+- 调用具有已知副作用的函数, 例如 abort() 或 fprintf()
+- 使用以上任意表达式调用函数(检查三个级别的函数调用)
+
+允许带有副作用的函数调用与常量表达式一起使用。
+
+另请参阅: CODSTA-102
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这条规则试图禁止在表达中出现不清晰的，有误导性的，含糊不清的，或将
+导致未指定或未定义的行为的副作用。"
+
+防止在表达式中隐藏副作用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int global;
+volatile int* pv;
+int fun_nobody(int, int);
+
+int fun_side_eff1(int* r){
+    *r = 10;
+    return *r;
+}
+
+int fun_side_eff2(){
+    global++;
+    return global;
+}
+
+int fun_side_eff3(){
+    return (*pv &gt; 0);
+}
+
+void example(int p, int* ptr){
+    int i, j;
+
+    i = fun_side_eff1(ptr) + p;           // 违规
+
+    if(fun_side_eff2() &gt; i){}             // 违规
+
+    fun_nobody(i, fun_side_eff3());       // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int global;
+volatile int* pv;
+int fun_nobody(int, int);
+
+int fun_side_eff1(int* r){
+    *r = 10;
+    return *r;
+}
+
+int fun_side_eff2(){
+    global++;
+    return global;
+}
+
+int fun_side_eff3(){
+    if(*pv &gt; 0)
+        return 1;
+}
+
+void example(int p, int* ptr){
+    int i, j, k;
+
+    // move function call to separate expression
+    i = fun_side_eff1(ptr);   // OK
+    i += p;                   // OK
+
+    // use additional variable
+    j = fun_side_eff2();      // OK
+    if(j &gt; i){}               // OK
+
+    k = fun_side_eff3();      // OK
+    fun_nobody(i, k);         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

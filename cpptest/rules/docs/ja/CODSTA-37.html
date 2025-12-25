@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+単純な定数の場合は #define ではなく const オブジェクトまたは列挙型を使用する [CODSTA-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+単純な定数の場合は #define ではなく const オブジェクトまたは列挙型を使用する [CODSTA-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+マクロ名は、ソース コードがコンパイルされる前にプリプロセッサによって削除
+される場合があります。結果として、コンパイル時に定数の使用に関するエラーが
+発生した場合、エラー メッセージにはマクロ名ではなく定数値が表示されるため、
+開発者にわかりにくい可能性があります。
+マクロを定数変数に置き換えると、このような問題を防ぐことができます。
+
+このルールは、単純な数値定数を define するマクロを検出します。
+
+関連ルール
+MISRA2004-19_7, CODSTA-03, CODSTA-38
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、同一ファイル内で #if/#elif プリプロセッサ ディレクティブの
+条件に使用されているマクロ名に対しては違反をレポートしません。
+
+#define SIZE_INT 32            // OK
+//...
+#if (EXT_SIZE &gt; SIZE_INT)
+//...
+#endif
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、エラー メッセージをわかりやすくするのに役立ちます。
+また、浮動小数点定数が使用されている場合にコードを最適化できます。
+定数を使用すると、オブジェクト コードに定数値のコピーは 1 つだけになるので、
+#define を使用する場合よりコードのサイズが小さくなります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define CONST_VAL_1 20      // 違反
+#define CONST_VAL_2 0.0001  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const int CONST_VAL_1 = 20;         // OK
+const double CONST_VAL_2 = 0.0001;  // OK
+
+// このルールでは違反がレポートされない例:
+#define FUNC_LIKE_MAC() 10          // OK - 関数マクロ
+#define COMPLEX_EXPR 100 + 200      // OK - 単純な数値定数ではない
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 2
+
+</PRE>
+</BODY>
+</HTML>

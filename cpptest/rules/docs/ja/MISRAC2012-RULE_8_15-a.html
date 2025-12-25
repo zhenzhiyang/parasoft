@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つオブジェクトのすべての宣言で、明示的なアライメント指定子は同一でなければならない [MISRAC2012-RULE_8_15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つオブジェクトのすべての宣言で、明示的なアライメント指定子は同一でなければならない [MISRAC2012-RULE_8_15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトの定義にアライメント指定子がある場合、オブジェクトの他の
+宣言も同じアライメントを指定するか、アライメント指定子なしで
+なければなりません。オブジェクトの定義にアライメント指定子がない
+場合、オブジェクトの他の宣言もアライメント指定子なしでなければ
+なりません。」[ISO/IEC 9899:2011]
+
+「オブジェクトの宣言 (定義も含む) に明示的なアライメント指定がある場合、
+そのオブジェクトの他のすべての宣言にも同じ明示的なアライメント指定を
+含める必要があります。
+マクロ展開後の 2 つのアライメント指定が語彙的に同一である場合、それらの
+指定は同一です。
+このルールは、式によって直接指定されたアライメントおよび型への名前
+付けによって指定されたアライメントの両方に適用されます。」
+[MISRA C:2012 Amendment 3]
+
+このルールは、外部リンケージを持つ同一の変数の宣言に異なるアライメント指定子が
+ある場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはテスト スコープ内の宣言および定義を解析します。
+そのため、同じファイルでも、解析スコープによってレポートされる指摘事項が
+異なる場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの一貫性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// header.h
+
+#include &lt;stdalign.h&gt;
+
+typedef float float32_t;
+typedef int int32_t;
+
+extern alignas (16) int32_t var1;           // 違反
+extern alignas (float) int32_t var2;        // 違反
+
+// file.c
+
+#include "header.h"
+
+int32_t var1;                               // 違反
+alignas (float32_t) int32_t var2;           // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+すべての宣言で同じアライメント指定子を使用します。
+
+// header.h
+
+#include &lt;stdalign.h&gt;
+
+typedef float float32_t;
+typedef int int32_t;
+
+extern alignas (16) int32_t var1;           // OK
+extern alignas (float32_t) int32_t var2;    // OK
+
+
+// file.c
+
+#include "header.h"
+
+alignas (16) int32_t var1;                  // OK
+alignas (float32_t) int32_t var2;           // OK
+   
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.5 Rule 8.15
+
+2. Programming languages -- C ISO/IEC 9899:2011
+   6.7.5 Alignment specifier
+
+</PRE>
+</BODY>
+</HTML>

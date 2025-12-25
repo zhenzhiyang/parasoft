@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标签名称应该是唯一标识符 [MISRA2012-RULE-5_7_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标签名称应该是唯一标识符 [MISRA2012-RULE-5_7_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标记名在所有命名空间和翻译单元中应是唯一的。
+该标记的所有声明应指定相同的类型。
+只有当标签在一个头文件中被声明，
+并且该头文件被包含在多个源文件中时，
+此规则才允许对同一个标签进行多次完整声明。"
+[MISRA C:2012]
+
+该规则可以检测出类、结构、联合以及枚举的名称
+重复或作为其他标识符重复使用。
+
+由于该规则检查标签名称是否在所有命名空间中都
+是唯一的，因此建议将其用于C代码。对于C++代码，
+我们建议使用GLOBAL-UNIQUETYPE规则，它考虑到
+标识符的限定符的问题。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+例外
+
+"标签名可以和与之相关的 typedef 名称相同。"
+[MISRA C:2012]
+
+typedef struct S                            /* OK */
+{
+  int mbr1;
+  int mbr2;
+} S;                                        /* OK */
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会分析测试范围下的所有文件中的声明和定义。
+由于这个原因，可能会因为所选择的测试范围不同而
+呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。
+所以，推荐在测试时，选择一个单独，完整，可链接
+的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以帮助你防止开发人员混淆和未定义行为。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+该规则不检查下列标识符:
+- 宏
+- 嵌套块中声明的函数
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.c' 和 'test2.c'。
+
+/* test1.c */
+struct S {};                                /* 违规 */
+union U {};                                 /* 违规 */
+
+void foo1() {
+    struct S s_;
+    enum E { E1 };                          /* 违规 */
+}
+
+/* test2.c */
+struct S {};                                /* 违规 */
+
+void foo2() {
+    struct S s_;
+    typedef int U;                          /* 违规 */
+    float E;                                /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.c'， 'test2.c' 和 'test.h'。
+
+/* test.h */
+struct S {};                                /* OK */
+union U {};                                 /* OK */
+
+/* test1.c */
+#include "test.h"
+
+void foo1() {
+    struct S s_;
+    enum E { E1 };                          /* OK */
+}
+
+/* test2.c */
+#include "test.h"
+
+void foo2() {
+    struct S s_;
+    typedef int I;                          /* OK */
+    float F;                                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.7
+
+</PRE>
+</BODY>
+</HTML>

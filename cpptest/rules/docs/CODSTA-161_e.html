@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Shift and bitwise operations should not be performed on operands of essentially signed or enum type [CODSTA-161_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Shift and bitwise operations should not be performed on operands of essentially signed or enum type [CODSTA-161_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"Shift and bitwise operations should only be performed on operands
+of essentially unsigned type. The numeric value resulting from their
+use on essentially signed types may be undefined or implementation-defined."
+[MISRA C:2012 with Technical Corrigendum 2 Rule 10.1]
+
+This rule detects when the following operands have essentially signed
+or essentially enum type:
+- the left hand operand of the following operators: &gt;&gt;, &lt;&lt;, &lt;&lt;=, &gt;&gt;=
+- the left hand or the right hand operand of the following operators:
+  ~, &amp;, |, ^, &amp;=, |=, ^=
+
+This rule assumes that:
+- the enumeration type defined as "essentially Boolean" type is not
+  essentially enum type.
+- the signed type defined as "essentially Boolean" type is not
+  essentially signed type.
+
+The term "essential type" is defined by the MISRA C:2012 standard, but tools
+may also provide additional ways of identifying "essentially  Boolean" types.
+See "Notes".
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+ 
+v9.6
+ 
+ 
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+
+The rule assumes that "essentially Boolean" type is defined as one of
+the following:
+  - _Bool type defined in C99 standard library 'stdbool'
+  - the result of a relational, equality and logical operator
+  - an enumeration type whose name begins with 'bool' (case insensitive)
+    or contains 'boolean' (case insensitive) and contains exactly 2 enumeration
+    constants
+  - typedef whose name begins with 'bool' (case insensitive)
+    or contains 'boolean' (case insensitive) to:
+    -- a char type defined explicitly as signed or unsigned
+    -- a short or int type
+    -- an enumeration type which contains exactly 2 enumeration constants
+
+Enumeration constants have "essentially Boolean" type if they are defined
+inside "essentially Boolean" types.
+
+ 
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps you prevent developer confusion and undefined
+or implementation-defined behaviors.
+ 
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+ 
+typedef enum { EN1, EN2 } TE1;   // Essentially enum type
+void foo( void )
+{
+    signed char sc;
+    signed int si;
+    TE1 te1;
+
+    te1 &gt;&gt; 10u;        // Violation
+    ~(sc + 1);         // Violation
+    si | 10;           // Violation x 2
+}
+ 
+ 
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+void foo( void )
+{
+    unsigned char uc;
+    unsigned int ui;
+    unsigned int *pui;
+
+    //Examples of correct code
+    ui &gt;&gt; 10u;        // OK
+    ~(uc + 1u);       // OK
+    *pui | 10u;       // OK
+}
+ 
+ 
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.8 Rule 10.1
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

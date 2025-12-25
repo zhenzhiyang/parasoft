@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非从宏展开的泛型选择不应在控制表达式中包含潜在的副作用 [CODSTA-MC-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非从宏展开的泛型选择不应在控制表达式中包含潜在的副作用 [CODSTA-MC-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"泛型选择的控制表达式从不求值。它仅用于其类型，
+并且通常必须重复才能以某种方式与结果值组合。
+
+如果指定的表达式在语法上包含副作用，则不会应用
+该效果，即使该表达式具有会导致其通过 'sizeof'
+计算的类型，例如 VLA。"[MISRA C:2012 Amendment 3]
+
+此规则检测泛型选择的控制表达式中的潜在副作用不是
+从宏扩展的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"访问 volatile 对象、修改对象、修改文件或调用执行
+这些操作的函数都是副作用，即执行环境状态的变化。"
+[ISO/IEC 9899:2011]
+
+"就此规则而言，函数调用被视为副作用。" [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int g;
+int bar();
+
+void foo()
+{
+    int l = _Generic (++g, int: 0, default: 1);            // Violation
+    l = _Generic (bar(), int: 0, default: 1);              // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过从控制表达式中删除副作用来修复代码。
+
+int g;
+
+void foo()
+{
+    int gl = ++g;
+    int l = _Generic (gl, int: 0, default: 1);             // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.2
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラスに静的でないポインタがあり、コピー コンストラクタが宣言されていない場合、クラスのオブジェクトを参照で渡さなければならない [PB-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラスに静的でないポインタがあり、コピー コンストラクタが宣言されていない場合、クラスのオブジェクトを参照で渡さなければならない [PB-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ポインター メンバー フィールドを持つオブジェクトを渡す場合、コンパイラが
+生成したコピー コンストラクターを使って値でオブジェクトを渡すと、問題が
+起こる可能性があります。メンバー ポインターのビット単位でのコピー
+による問題を防ぐには、そのようなオブジェクトは参照で渡すか、適切な
+ユーザー定義のコピー コンストラクターを使ってコピーします。
+
+このルールは、非静的ポインター メンバー フィールドを持ち、コピー
+コンストラクターを宣言していないクラスまたは構造体型のオブジェクトを
+値で関数呼び出しに渡している場合に違反をレポートします。
+
+関連ルール
+OPT-14、PB-20
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは次の名前を持つクラス/構造体型のオブジェクトをチェックしません。
+- 'initializer_list'
+- 'iterator' で終わる (例:  'iterator'、'const_iterator'、
+   'normal_iterator')
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メンバー ポインターの不適切なコピーの原因になる可能性がある潜在的な問題を
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、オブジェクトが値で渡されています。
+
+class A
+{
+    int *p;
+};
+
+void bar(A val_a);
+
+void foo(void)
+{
+    A a;
+    bar(a);                         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+オブジェクトを参照で渡します。
+
+class A
+{
+    int *p;
+};
+
+void bar(A &amp;ref_a);
+
+void foo(void)
+{
+    A a;
+    bar(a);                         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 117
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

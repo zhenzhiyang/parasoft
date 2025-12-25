@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本数値型の代わりにサイズと符合を指定した &lt;cstdint&gt; の固定幅整数型を使用する [AUTOSAR-A3_9_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本数値型の代わりにサイズと符合を指定した &lt;cstdint&gt; の固定幅整数型を使用する [AUTOSAR-A3_9_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「基本数値型 char、int、short、long の使用は想定されていません。
+代わりに &lt;cstdint&gt; ヘッダーの固定長型を使用します。」
+[AUTOSAR A3-9-1]
+
+基本数値型を直接使用するべきではありません。
+なぜなら、それらの型の格納サイズはマシン依存だからです。
+
+このルールは、基本数値型 'char' (明示的に' unsigned' または 'signed' として
+宣言されたもの)、'short'、'int'、'long'、および 'long long' が
+使用されている場合に違反をレポートします。
+
+関連ルール
+MISRA2004-6_3、MISRA2004-6_3_b、MISRA-013、CODSTA-155
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、プレーンな 'char' 型に対して違反をレポートしません。
+プレーンな 'char' 型は、対応する型が &lt;cstdint&gt; ヘッダー型にありません。
+この型は、別個のルール CODSTA-223_b で検出されます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+'main' 関数の戻り値および関数パラメーターとして基本数値型を
+使用することができます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+格納サイズが不明確な整数型の使用を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static unsigned char uc;            // 違反
+typedef int myint;                  // 違反
+
+short int foo(                      // 違反
+        short* v_short,             // 違反
+        long&amp; r_long)               // 違反
+{
+    unsigned u;                     // 違反
+    const int z = 1;                // 違反
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 基本数値型を &lt;cstdint&gt; の固定長の型に置き換えます。
+
+#include &lt;cstdint&gt;
+
+static std::uint8_t b;              // OK
+typedef std::int32_t myint;         // OK
+
+std::int16_t foo(                   // OK
+        std::int16_t* v_short,      // OK
+        std::int64_t&amp; r_long)       // OK
+{
+    std::uint32_t u;                // OK
+    const std::int32_t z = 1;       // OK
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-9-1. Fixed width integer types from &lt;cstdint&gt;, indicating the size and
+   signedness, shall be used in place of the basic numerical types
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在模板类中使用 'typename' 去标识嵌套依赖类型名 [TEMPL-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在模板类中使用 'typename' 去标识嵌套依赖类型名 [TEMPL-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用 typename 来识别嵌套依赖类型名，除了在基类列表中 
+或作为一个基类标识符在一个成员初始化列表中。"
+参见: TEMPL-04
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"嵌套依赖名可能会导致解析困难。 (...) 如果解析器
+在一个模板中遇到了一个嵌套依赖名， 它会假设此名称
+不是一个类型，除非你告诉它。 默认情况下，嵌套依赖名
+不是类型。 一般规则很简单: 任何时候你在一个模板中涉及到
+一个嵌套依赖类型名，你立刻必须在其前面使用关键字 typename。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template&lt;class T&gt;
+class Base {
+public:
+    class Nested {
+    public:
+        Nested( int a );
+        Nested( );
+        void foo( );
+    };
+};
+
+template&lt;typename T&gt;
+class Derived2: public Base&lt;T&gt;::Nested {
+public:
+    explicit Derived2( int x ): Base&lt;T&gt;::Nested( x ) {
+        Base&lt;T&gt;::Nested temp;                            // 违规
+        temp.foo( );
+    }
+};
+
+void test( ) {
+    Derived2&lt;int&gt; obj(1);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+template&lt;class T&gt;
+class Base {
+public:
+    class Nested {
+    public:
+        Nested( int a );
+        Nested( );
+        void foo( );
+    };
+};
+
+template&lt;typename T&gt;
+class Derived2: public Base&lt;T&gt;::Nested {
+public:
+    explicit Derived2( int x ): Base&lt;T&gt;::Nested( x ) {
+        typename Base&lt;T&gt;::Nested temp;                    // OK
+        temp.foo( );
+    }
+};
+
+void test( ) {
+    Derived2&lt;int&gt; obj(1);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 7, Item 42
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

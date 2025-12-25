@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アセンブラの使用をすべて文書化する [AUTOSAR-M7_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アセンブラの使用をすべて文書化する [AUTOSAR-M7_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「アセンブラの使用をすべて文書化する必要があります。アセンブリ言語
+コードは実装定義であるため、移植可能ではありません。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、asm 指令と同じ行または asm 指令の直前の行にコメントが
+ある場合、アセンブラの使用が文書化されているとみなします。
+アセンブラを含むマクロの場合、定義ではなく使用に対して違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define ASM_MAC asm ( "NOP" )
+/* OK - マクロの使用でレポート */
+
+void fn1 (int i)
+{
+    asm ( "NOP" ); 
+    /* 違反 - 上の行 */
+    
+    /*
+     * 
+     *  comment
+     *  
+     */
+  
+    asm ( "NOP" ); 
+    /* 違反 - 上の行 */
+  
+    ASM_MAC;
+    /* 違反 - 上の行 */
+}
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define ASM_MAC asm ( "NOP" )
+
+void fn1 (int i)
+{
+    asm ( "NOP" );   /* コメント */
+    /* OK - line above */
+    
+    /*
+     * 
+     *  comment
+     *  
+     */
+    asm ( "NOP" ); 
+    /* OK - 上の行 */
+  
+    // comment
+    ASM_MAC;
+    /* OK - 上の行 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-4-1. All usage of assembler shall be documented
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 7, Rule 7-4-1
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.2
+
+4. OWASP API Security Top 10-2019
+   API9-Improper Assets Management
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md</A>
+
+</PRE>
+</BODY>
+</HTML>

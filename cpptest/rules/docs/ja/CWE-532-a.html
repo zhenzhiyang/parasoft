@@ -1,0 +1,241 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ログ ファイルに書き込む関数に機密データを渡さない [CWE-532-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ログ ファイルに書き込む関数に機密データを渡さない [CWE-532-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ログ ファイルに書き込まれた情報は機密上重要な性質を持ち、攻撃者に重要な
+手引きを与えたり、ユーザーに関する機密情報を公開する可能性があります。」
+[CWE-532] 
+
+このルールは、機密データがログ ファイルに書き込まれている場合に違反を
+レポートします。
+ルールをパラメータライズして機密データを定義し、ログ記録関数を指定する
+必要があります。「パラメーター」セクションを参照してください。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+
+「すべての情報をログに記録することは、開発段階では役に立つかもしれませんが、
+製品リリースの前にログ記録レベルを適切に設定し、機密上重要なユーザーデータや
+システム情報が潜在的な攻撃者に誤って公開されることがないようにすることが
+重要です。」[CWE-532] 
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[安全なデータ処理関数] パラメーターを使用すると、機密データを安全な値に変換する関数を指定できます。
+関数を設定するには、以下の列に値を入力します。
+
+- [有効]  安全化関数を有効または無効にします。無効化すると、ルールは関数によって処理された値を安全として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型の
+  完全修飾名を指定する必要があります。
+  任意の型で宣言された関数を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+
+- [安全化されたデータを返す] 列を有効に設定した場合、関数は戻り値を安全化します。
+
+- [安全化されるパラメーター] 列に値を設定した場合、メソッドはパラメーターを安全化します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+安全化される場合は '*' を指定します。
+デフォルトでは、次の関数が処理したデータが安全化されるとみなされます。
+ - '[Ss]ecure*'
+
+[ログ記録関数] パラメーターは、ファイルにログを記録する関数を定義します。
+リストされた関数のいずれかへのパラメーターとして機密データが渡されている
+場合に違反がレポートされます。
+
+その他の関数を設定するには、以下の列に値を入力します。
+- [有効]  ログ記録関数を有効または無効にします。無効化すると、ルールは関数をログ記録関数として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+
+- [記録されるパラメーター] 機密データが渡されているかをチェックするパラメーターの番号を指定します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+該当する場合は '*' を指定します。
+
+デフォルトでは、以下の関数のパラメーターがチェックされます。
+- "*[Ll]og*" 型の "*Log*" 関数
+- "*[Ll]og*" 型の "*log*" 関数
+- "*[Ll]og*" 型の "*[Ii]nfo*" 関数
+- "*[Ll]og*" 型の "*[Ww]arn*" 関数
+- "*[Ll]og*" 型の "*[Ee]rror*" 関数
+
+
+[機密上重要な変数] パラメーターを使用すると、機密上重要とみなす変数を指定できます。
+変数を設定するには、以下の列に値を入力します。
+
+- [有効]  機密上重要な変数を有効または無効にします。無効化すると、ルールは変数を機密上重要として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には変数を宣言する型の
+  完全修飾名を指定する必要があります。
+  任意の型で宣言された変数を指定するには '*' を使用します。
+デフォルトでは、次の変数が機密上重要とみなされます。
+- '*[Pp]assword*'
+- '*[Pp]asswd*'
+ 
+[機密上重要な関数] パラメーターを使用すると、機密上重要とみなす関数を指定できます。
+
+- [有効]  機密上重要な関数を有効または無効にします。無効化すると、ルールは関数を機密上重要として扱いません。
+
+- [完全修飾型名 (ワイルドカード)] 列には関数を宣言する型の
+  完全修飾名を指定する必要があります。
+  任意の型で宣言された関数を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+
+- ['this' オブジェクトが機密データを持つ] 列を有効に設定した場合、関数は関数が呼び出されたオブジェクトを機密上重要にすることを表します。
+
+- [機密データを返す] 列を有効に設定した場合、関数は戻り値を機密データにします。
+
+- [機密上重要なパラメーター] 列に値を設定した場合、関数はパラメーターを機密データにします。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+影響を受ける場合は '*' を指定します。
+デフォルトでは、次の関数が機密上重要とみなされます。
+ - '*[Pp]assword*'
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+潜在的な攻撃者に機密データを公開するのを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、機密データが 'error'関数に渡され、関数がデータをファイルに
+書き込んでいます。
+
+class Logger {
+public:
+    void error(const char * msg) {}
+};
+
+const char* getPassword();
+
+void test01(Logger log){
+    const char* password = getPassword();
+    log.error(password);            // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+データをファイルに書き込む前に、安全なデータ処理関数 'secure'で
+パスワードを安全化します。
+
+class Logger {
+public:
+    void error(const char * msg) {}
+};
+
+const char* getPassword();
+const char* secure(const char*);
+
+void test01(Logger log){
+    const char* password = getPassword();
+    log.error(secure(password));    // 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A04:2021 - Insecure Design
+<A HREF="https://owasp.org/Top10/A04_2021-Insecure_Design/">https://owasp.org/Top10/A04_2021-Insecure_Design/</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+2022 CWE Weaknesses On the Cusp
+CWE-312: Cleartext Storage of Sensitive Information
+<A HREF="https://cwe.mitre.org/data/definitions/312.html">https://cwe.mitre.org/data/definitions/312.html</A>
+
+2019 CWE Weaknesses On the Cusp
+CWE-532: Inclusion of Sensitive Information in Log Files
+<A HREF="https://cwe.mitre.org/data/definitions/532.html">https://cwe.mitre.org/data/definitions/532.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001740: The application must only store cryptographic representations of passwords.
+APSC-DV-001750: The application must transmit only cryptographically-protected passwords.
+APSC-DV-001850: The application must not display passwords/PINs as clear text.
+APSC-DV-002440: The application must protect the confidentiality and integrity of transmitted information.
+APSC-DV-002460: The application must maintain the confidentiality and integrity of information during preparation for transmission.
+APSC-DV-002470: The application must maintain the confidentiality and integrity of information during reception.
+APSC-DV-002570: The application must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.
+APSC-DV-003235: The application must not be subject to error handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

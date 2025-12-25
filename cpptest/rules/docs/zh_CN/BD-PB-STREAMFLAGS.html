@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可疑的流标志设置 [BD-PB-STREAMFLAGS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可疑的流标志设置 [BD-PB-STREAMFLAGS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测流标记使用一个可疑的变量，流标记应该
+一直使用內建的枚举类型（如：std:ios:hex）
+
+下列方法可以设置流标记：
+- fmtflags setf(fmtflags flags);
+- fmtflags setf(fmtflags flags, fmtflags mask);
+- void unsetf(fmtflags mask);
+- fmtflags flags(fmtflags flags);
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用可疑的变量设置流标记表明这可能是一个程序bug
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void bad(iostream&amp; stream) {
+    cout.setf((ios_base::fmtflags) 1); // VIOLATION
+    cout.setf(ios_base::hex | (ios_base::fmtflags) 0x08); // VIOLATION
+    ios_base::fmtflags flags = (ios_base::fmtflags) 123;
+    stream.unsetf(flags); // VIOLATION
+    ios_base::fmtflags flags2 = flags | ios_base::uppercase;
+    stream.flags(flags2); // VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void ok(iostream&amp; stream) {
+    cout.setf(ios_base::hex);
+    cout.setf(ios_base::hex | ios_base::uppercase);
+    ios_base::fmtflags flags = ios_base::hex;
+    stream.unsetf(flags);
+    ios_base::fmtflags flags2 = flags | ios_base::uppercase;
+    stream.flags(flags2);
+}
+
+</PRE>
+</BODY>
+</HTML>

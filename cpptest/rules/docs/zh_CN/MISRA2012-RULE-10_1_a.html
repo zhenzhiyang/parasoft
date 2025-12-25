@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在将操作数解释为布尔值的地方，应该始终使用基本布尔类型的表达式 [MISRA2012-RULE-10_1_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在将操作数解释为布尔值的地方，应该始终使用基本布尔类型的表达式 [MISRA2012-RULE-10_1_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检测以下操作数表示为不同于 "基本布尔"
+类型的整数、指针或浮点类型的情况:
+  - 逻辑运算符 '!' 的操作数
+  - 逻辑运算符 '&amp;&amp;' 和 '||'的左边或右边操作数
+  - 条件运算符 '?:' 的第一个操作数
+
+术语 "essential type" 由MISRA C:2012 标准来定义, 
+但是工具也可能提供额外的方法来定义 "essentially 
+Boolean" 类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定 "基本布尔" 类型定义为如下
+之一:
+  - 在C99标准库 'stdbool'中定义的_Bool 类型
+  - 关系运算符、逻辑运算符和等式的结果
+  - 以 'bool'开头的枚举类型 (不区分大小写)
+    或包含 'bool'（不区分大小写）并且正好包含两个枚举常量
+  - 命名以 'bool'开头的类型定义为 (不区分大小写)
+     或包含 'bool'（不区分大小写）
+    -- 一个char类型显式地定义为有符号或无符号
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+如果枚举常量在”基本布尔”类型中定义
+则含有“基本布尔”类型。
+
+整型常量值为 '0' and '1' 被认为是
+"基本布尔" 类型的常量。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止混乱和帮助区分整数和逻辑值。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果是嵌套条件操作符
+(不止一层嵌套)规则可能会有误报，例如:
+
+void foo(int a, int b) {
+    !((a &gt; b) ? a &gt; b : (a &gt; b ? 0 : (a &gt; b ? 0 : 1))); /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum {false, true} bool; /* 基本布尔类型 */
+
+void foo( void )
+{
+    bool b;
+    int  i;
+    char ch;
+
+    if(!i);                  /* 违规 */
+    !( b ? 1 : 2);           /* 违规 */
+
+    if(i &amp;&amp; ch);             /* 违规 */
+    b = (i != b) || (i);     /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define FALSE 0
+#define TRUE  1
+typedef enum {false, true} bool; /* 基本布尔类型 */
+
+void foo( void )
+{
+    bool b;
+    int  i;
+    char ch;
+
+    if(i == 0);                   /* OK */
+    !( b ? TRUE : FALSE);         /* OK */
+
+    if((i &gt; 0) &amp;&amp; (ch == 'a'));   /* OK */
+    b = (i != b) || (i &gt; 0);      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

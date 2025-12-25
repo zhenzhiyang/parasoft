@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+线程对象、线程同步对象和线程特有存储指针只能由相应的标准库函数访问 [MISRAC2012-RULE_22_12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+线程对象、线程同步对象和线程特有存储指针只能由相应的标准库函数访问 [MISRAC2012-RULE_22_12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"线程对象和线程同步对象对于相应的线程和同步资源来说应该是唯一的。
+线程特有存储指针由唯一的键来识别。任何直接操作（复制、赋值等）
+都可能导致未定义行为。" [MISRA C:2012 Amendment 4]
+
+此规则检测以下情况:
+- 'thrd_t' 类型的表达式的使用方式与 'thrd_detach()'、'thrd_join()' 
+  或 'thrd_equal()' 函数调用的参数不同，
+- 'tss_t' 类型的表达式的使用方式与 'tss_delete()'、'tss_get()' 或 
+  'tss_set()' 函数调用的参数不同，
+- 使用 'mtx_t' 或 'cnd_t' 类型的表达式，
+- 使用包含 'thrd_t'、'mtx_t'、'cnd_t' 或 'tss_t' 类型成员的 struct 
+  或 union 类型的表达式，
+- 指向 'thrd_t'、'mtx_t'、'cnd_t' 或 'tss_t' 类型的指针的表达式分配
+  给指向不同类型的指针。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+thrd_t t1;
+thrd_t t2;
+mtx_t m;
+
+void recv_func(void *);
+
+void f1() {
+    recv_func(&amp;m);            // 违规
+    if (t1 == t2) {}          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+thrd_t t1;
+thrd_t t2;
+mtx_t m;
+
+void recv_func(void *);
+
+void f1() {
+    mtx_lock( &amp;m );             // OK
+    if (thrd_equal(t1, t2)) {}  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.14 Rule 22.12
+
+</PRE>
+</BODY>
+</HTML>

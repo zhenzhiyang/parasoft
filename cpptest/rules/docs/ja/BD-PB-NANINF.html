@@ -1,0 +1,195 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果が NaN 値および無限大値の可能性がある浮動小数点式を使用してはならない [BD-PB-NANINF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果が NaN 値および無限大値の可能性がある浮動小数点式を使用してはならない [BD-PB-NANINF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、以下の 2 つの場合に、検出されない無限大値または NaN を生成する可能性が
+ある浮動小数点式を違反としてレポートします。
+- 0.0 による除算
+- 不適切な引数による math.h ライブラリの関数の呼び出し
+
+以下の関数は無限大値を返す可能性があります:
+
+    無限大値を返す条件: x==0
+        log  ( x );
+        logf  ( x );
+        logl  ( x );
+        log10  ( x );
+        log10f  ( x );
+        log10l  ( x );
+        log2  ( x );
+        log2f  ( x );
+        log2l  ( x );
+        logb  ( x );
+        logbf  ( x );
+        logbl  ( x );
+
+    無限大値を返す条件: x==-1
+        log1p  ( x );
+        log1pf  ( x );
+        log1pl  ( x );
+
+    無限大値を返す条件: x==-1 || x==1
+        atanh  ( x );
+        atanhf  ( x );
+        atanhl  ( x );
+
+
+以下の関数は NaN 値を返す可能性があります:
+
+    NaN 値を返す条件: x&lt;1
+        acosh  ( x );
+        acoshf  ( x );
+        acoshl  ( x );
+
+    NaN 値を返す条件: x&lt;0
+        sqrt  ( x );
+        sqrtf  ( x );
+        sqrtl  ( x );
+        log  ( x );
+        logf  ( x );
+        logl  ( x );
+        log10  ( x );
+        log10f  ( x );
+        log10l  ( x );
+        log2  ( x );
+        log2f  ( x );
+        log2l  ( x );
+
+    NaN 値を返す条件: x&lt;-1
+        log1p  ( x );
+        log1pf  ( x );
+        log1pl  ( x );
+
+    NaN 値を返す条件: x&lt;-1 || x&gt;1
+        acos  ( x );
+        acosf  ( x );
+        acosl  ( x );
+        asin  ( x );
+        asinf  ( x );
+        asinl  ( x );
+        atanh  ( x );
+        atanhf  ( x );
+        atanhl  ( x );
+
+    NaN 値を返す条件:  denom == 0
+        fmod  ( numer, denom );
+        fmodf  ( numer, denom );
+        fmodl  ( numer, denom );
+        remainder  ( numer, denom );
+        remainderf  ( numer, denom );
+        remainderl  ( numer, denom );
+        remquo  ( numer, denom, quot );
+        remquof  ( numer, denom, quot );
+        remquol  ( numer, denom, quot );
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2022.2
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+意図しない無限大値または NaN 値が使用されると、未定義の動作につながる可能性が
+あります (これらの値をサポートするよう設計されていないコードに値が渡されるなど)。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+無限大値を返す可能性がある関数の呼び出しです。
+
+#include &lt;math.h&gt;
+
+double returnZero(){
+    return 0.0;
+}
+
+void example() {
+    double someValue = returnZero();
+    double result = log(someValue); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+不適切な引数を使用して関数を呼び出さないようにします。
+
+#include &lt;math.h&gt;
+
+double returnZero(){
+    return 0.0;
+}
+
+void repair() {
+    double someValue = returnZero();
+    if (someValue &gt; 0.0){
+        double result = log(someValue); // 違反ではない
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.2 Section 7 - Directives, 2.2.4 Directive 4.15
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Dir 0.3.1 Floating-point arithmetic should be used appropriately
+
+</PRE>
+</BODY>
+</HTML>

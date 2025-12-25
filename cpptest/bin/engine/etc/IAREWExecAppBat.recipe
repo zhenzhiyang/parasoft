@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run application on IAR C-SPY Simulator using EW-generated batch script template (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the original project name (&quot;prj_name&quot; property)${EOL} - the original project folder name (&quot;prj_dir_name&quot; property)${EOL} - the active/tested project Build Configuration name (&quot;bld_cfg&quot; property)${EOL} - if to perform CSpyBat command script adjustment (&quot;adj_cspy_cmd&quot; property)${EOL} - the flash-loader specification file (&quot;flash_loader&quot; property)${EOL} - the user's project /settings dir location (&quot;prj_set_dir&quot; property)${EOL} - the CSpyBat command script location (&quot;orig_cspy_bat&quot; property).${EOL}${EOL}Pay special attention to the value of &quot;prj_set_dir&quot; property.${EOL}If you imported your IAR EW project to its orginal location, you may need to set the value${EOL}of &quot;Original IAR EW project folder name&quot; (&quot;prj_dir_name&quot; property) to empty string.${EOL}This is required to describe the EW project location using eclipse resources.${EOL}"
+        />
+        
+        <SetProperty key="prj_name" value="${project_name}" uiEditable="true" displayName="Original IAR EW project name" />
+        <SetProperty key="prj_dir_name" value="${cpptestproperty:prj_name}" uiEditable="true" displayName="Original IAR EW project folder name" />
+        <SetProperty key="bld_cfg" value="||Debug||Release" uiEditable="true" displayName="IAR EW project Build Configuration (leave empty for EW &lt; 7.0)" />
+        <SetProperty key="adj_cspy_cmd" value="false||true" uiEditable="true" displayName="Adjust CSpyBat command (enable only for IAR EW &lt; 6.1)" />
+        <SetProperty key="flash_loader" value="" uiEditable="true" displayName="Flash loader specification file" />
+
+        <SetProperty key="prj_set_dir" value="${resource_loc:/${project_name}/${cpptestproperty:prj_dir_name}}/settings" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:bld_cfg}" notEquals="">
+
+        <SetProperty key="bld_cfg_sfx" value=".${cpptestproperty:bld_cfg}" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <SetProperty key="orig_cspy_bat_name" value="${cpptestproperty:prj_name}${cpptestproperty:bld_cfg_sfx}.cspy.bat" />
+        <SetProperty key="orig_cspy_bat" value="${cpptestproperty:prj_set_dir}/${cpptestproperty:orig_cspy_bat_name}" />
+        <SetProperty key="cspy_bat" value="${cpptestproperty:orig_cspy_bat}" />
+        <SetProperty key="jre" value="java" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+        
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.out"/>
+
+        <CustomStep
+            id="cspy_bat_hlp"
+            label="Checking CSpyBat command script availability..."
+            commandLine="&quot;${cpptest:utils_dir}/cspyhlp.bat&quot; &quot;${cpptestproperty:prj_set_dir}&quot; &quot;${cpptestproperty:orig_cspy_bat_name}&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result=""
+            okExitCode="0"
+        />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:adj_cspy_cmd}" equals="true">
+
+        <SetProperty key="cspy_bat" value="${cpptest:testware_loc}/cspy.bat" />
+
+        <CustomStep
+            id="process_bat"
+            label="Processing batch..."
+            commandLine="&quot;${cpptestproperty:jre}&quot; -cp &quot;${cpptest:utils_dir}&quot; GetCSpyCmd &quot;${cpptestproperty:orig_cspy_bat}&quot; &quot;${cpptestproperty:flash_loader}&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptestproperty:cspy_bat}"
+            result="${cpptestproperty:cspy_bat}"
+            bypassConsole="true"
+            dependencyFiles="${cpptestproperty:orig_cspy_bat}"
+        />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+       
+        <CustomStep
+            id="exec"
+            label="Executing..."
+            commandLine="&quot;${cpptestproperty:cspy_bat}&quot; &quot;${cpptest:testware_loc}/${project_name}Test.out&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+    
+</FlowRecipeTemplate>

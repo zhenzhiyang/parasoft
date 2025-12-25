@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用不必要的局部变量 [CERT_C-MSC13-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用不必要的局部变量 [CERT_C-MSC13-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个声明的局部变量没有在函数体中使用，
+或者只在表达式中使用，并且删除它不会影响
+表达式的功能，则这条规则会报告一个违规。
+参见: OPT-02, OPT-03
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在有显式声明的构造函数或析构函数的类/结构体
+类型的变量上，此规则不会报告违规行为。
+
+这条规则不会触发 lambda 表达式捕获的变量。
+它假设 lambda 使用他们捕获的每个变量。
+参见: CODSTA-MCPP-18_a, CODSTA-MCPP-18_b
+
+void func() 
+{
+    int i = 2;     // 未有违规 (虽然没有在 lambda 中使用 'i')
+    auto lambda = [&amp;]() 
+    { 
+    };
+    lambda();
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+消除不使用的局部变量可以提高代码的
+效率和可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+};
+
+int func(int p) {
+    A a;       // 违规
+    int i = 0; // 违规
+    i = p;
+    i++;
+    return p;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();
+};
+
+int func(int p) {
+    A a;       // OK - 隐式调用构造函数会导致额外的操作
+    int i = 0; // OK
+    i = p;
+    i++;
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC13-C. Detect and remove unused values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC13-C.+Detect+and+remove+unused+values">https://wiki.sei.cmu.edu/confluence/display/c/MSC13-C.+Detect+and+remove+unused+values</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,188 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての自動変数は使用前に値を代入しなければならない [MISRA2008-8_5_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての自動変数は使用前に値を代入しなければならない [MISRA2008-8_5_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「このルールは、すべての変数が、読み込みの前に書き込みされていることを目的としています。
+必ずしも宣言時宣言時に初期化される必要はありません。理想としては、静的チェックを
+実行して、事前に値を代入せずに自動変数が使用されていないかを確認します。」[MISRA-C:1998]
+
+このルールは、自動記憶域を持つ変数が最初に使用される前に代入されていない場合、
+変数の宣言に対して違反をレポートします。
+
+このルールは、変数の const ではないポインターを外部関数に
+渡すことによって、ローカル変数が初期化される場合があると
+みなします。
+
+ルールは、コンストラクターによって初期化される class/struct 型の変数の
+宣言に対しては違反をレポートしません (C++ 言語の場合)。
+
+関連ルール
+INIT-06, INIT-10, INIT-14, BD-PB-NOTINIT
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+すべての変数を使用前に初期化することが推奨されます。
+バグ探偵ルール  BD-PB-NOTINIT を使用すると、このようなケースを検出できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未初期化変数の読み込みを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+1 複合型 (配列、クラス、構造体) の変数の場合、ルールは、最低 1 つの要素に代入
+  された場合、すべての要素が初期化されたとみなします。そのため、複合型のすべての
+  要素が初期化されていない場合に違反がレポートされない可能性があります。
+
+   int foo() {
+      int a1[5];    // 違反はレポートされない - 'a1' は完全に初期化されていない
+      a1[3] = 0; 
+      return a1[2];
+   }
+
+2. ルールはフローをチェックしません。変数がポインターに代入された後、
+   そのポインターを使用して初期化が行われた場合、ルールは初期化が
+   行われたことを検出できません。
+
+   char foo(char* buf, int i) {
+      char c1;                   // 違反がレポートされる
+      char* cp = &amp;c1;
+      *cp = '1';
+      return c1;
+   }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    int si;
+    int sj;
+};
+
+void foo1(int* ptr);
+void foo2(int par);
+
+void foo( ) {
+    int var1;       // 違反      
+    int var2;       // 違反
+    int var3[5];    // 違反
+    struct S var4;  // file.cpp ファイルでは違反、file.c では OK
+    
+    var1++;         // 未初期化変数 'var1' が使用されている
+    foo2(var2);     // 未初期化変数 'var2' が使用されている
+    var1 = var3[3]; // 未初期化変数 'var3[3]' が使用されている
+    var1 = var4.si; // 未初期化変数 'var4.si' が使用されている   
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+struct S {
+    int si;
+    int sj;
+};
+
+void foo1(int* ptr);
+void foo2(int par);
+
+void foo( ) {
+    int var1 = 0;   // OK      
+    int var2;       // OK
+    int var3[5];    // OK
+    struct S var4;  // OK
+    
+    var1;
+    var1++;         // OK - 変数は初期化されている
+    
+    foo1(&amp;var2);
+    foo2(var2);     // OK - 変数のアドレスが非 const ポインターとして関数に渡されている
+    
+    memset(var3, 0, sizeof(var3));  
+    var1 = var3[3]; // OK - memset 関数によって初期化されている 
+    
+    var4.si = 0;
+    var1 = var4.si; // OK - 変数は代入されている
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 11 Variables - Rule 40
+
+2. High Integrity C++ Coding Standard
+   8.4.1. Do not access an invalid object or an object with indeterminate
+   value
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.16 Initialization, AV Rule 142
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 8, Rule 8-5-1
+
+5. MISRA-C:1998 Guidelines for the use of the C language in critical systems
+   7.8 Initialisation, Rule 30
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 9, rule 9.1
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+7. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 1 章 4 項
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+総称関連は適切な型をリストする必要がある [MISRAC2012-RULE_23_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+総称関連は適切な型をリストする必要がある [MISRAC2012-RULE_23_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「規格は関連リスト中の型を変換後に可能な値の型だけに制限する制約を
+課していないため、選択の候補にならない型の関連をリストすることが
+可能です。
+値変換は最上位の修飾子を削除し、配列を「decay」し、関数値をポインターに
+変換します。そのため、これらの型は制御式の変換された値と一致することは
+ありません。これらをリストすることは制約違反ではありませんが、有用な目的が
+なく、ほぼ確実に誤りです。
+この変換はオブジェクト型にだけ影響し、ポインターで示される型の修飾
+には影響を与えません。関連リストに無名の構造体または共用体をリスト
+すると、構造体宣言リストごとに固有の型が作成され、デフォルトの関連に
+しか一致しないため、このルールに違反します。」
+[MISRA C:2012 Amendment 3]
+
+ルールは、以下の型の総称関連を違反としてレポートします。
+- const 修飾されたオブジェクト型
+- volatile 修飾されたオブジェクト型
+- アトミック オブジェクト型
+- 配列型
+- 関数型
+- 無名の構造体または共用体定義
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エラーと開発者の混乱を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define M1(X) _Generic((X) \
+  , const int : 1 \
+  , default: 0 )
+
+void foo()
+{
+  const int ci = 0;
+  M1(ci);                                         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+総称選択から適切ではない型を削除します。
+
+#define M1(X) _Generic((X) \
+  , int : 1 \
+  , default: 0 )
+
+void foo()
+{
+  const int ci = 0;
+  M1(ci);                                         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.4
+
+</PRE>
+</BODY>
+</HTML>

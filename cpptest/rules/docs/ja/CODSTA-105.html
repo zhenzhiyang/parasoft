@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+3 項演算子 '?:' の 2 番目または 3 番目のオペランドに副作用があってはならない [CODSTA-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+3 項演算子 '?:' の 2 番目または 3 番目のオペランドに副作用があってはならない [CODSTA-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C または C++ のコードで式の特定の部分が評価されない状況があり得ます。
+副式に副作用がある場合、他の副式の値によって、それらの副作用は起こる
+場合もあれば起こらない場合もあります。
+
+この問題が起こる可能性がある演算子は、&amp;&amp;、|| および ?: です。?: 演算子の場合、
+2 番目または 3 番目のオペランドは、どちらかだけが評価されます。
+?: 演算子 は 2 つの副式のどちらかを選択するために特別に用意されており、誤りに
+つながる可能性はそれほど高くありません。」
+
+関連ルール
+MISRA2004-12_2_a、MISRA2004-12_2_e、MISRA2004-12_4_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、ネストされた関数の呼び出しを 2 レベルのみチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、副作用が起こることに依存している場合に問題につながりやすい、
+3 項演算子の 2 番目または 3 番目のオペランドが場合によって評価されない状況を
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int i;
+int j;
+int foo( ) {
+    return (i &gt; j) ? j++ : i++; // 違反 - 2 番目および 3 番目の
+                                // オペランドが評価されることを期待している
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int i;
+int j;
+int foo( ) {
+    if (i &gt; j) {      // OK
+        ++i;
+        return j++;
+    } else {
+        ++j;
+        return i++;
+    }
+}
+
+
+関連情報
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+2. ISO/DIS 26262
+   point 8.4.4
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

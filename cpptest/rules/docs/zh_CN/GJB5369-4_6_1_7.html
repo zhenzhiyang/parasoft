@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+位的定义必须是有符号整数或无符号整数 [GJB5369-4_6_1_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+位的定义必须是有符号整数或无符号整数 [GJB5369-4_6_1_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"位域只能定义成 unsigned 整型或 signed 整型。
+整形的使用是由实现环境决定的，因为整型的位域
+可以为 signed 也可以为 unsigned。不允许使用枚举，
+短整型或者字符类型的位域，因为其行为是不可确定的。"
+[MISRA C:2004]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在 C99 的实现中可能定义有允许位域声明的
+其他整型类型。这条规则遵循 c90，所以只要
+一个位域类型不是 unsigned 整型或 signed 整型都
+将报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止这种随实现环境不同而不同的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Enum { E1, E2};
+struct Struct 
+{
+    unsigned char  f1:2;  /* 违规 */
+    unsigned short f2:2;  /* 违规 */
+    unsigned long  f3:2;  /* 违规 */
+    enum Enum      f4:2;  /* 违规 */
+    int            f5:2;  /* 违规 */
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct Struct
+{
+    unsigned int f1:2;  /* OK */
+    unsigned int f2:2;  /* OK */
+    unsigned int f3:2;  /* OK */
+    signed int   f4:2;  /* OK */
+    signed int   f5:2;  /* OK */
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 6.1
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6, Rule 6.4
+
+3. Origin: Misra Guidelines - Rule 111
+
+4. SEI CERT C Coding Standard
+   INT12-C. Do not make assumptions about the type of a plain int bit-field
+   when used in an expression
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT12-C.+Do+not+make+assumptions+about+the+type+of+a+plain+int+bit-field+when+used+in+an+expression">https://wiki.sei.cmu.edu/confluence/display/c/INT12-C.+Do+not+make+assumptions+about+the+type+of+a+plain+int+bit-field+when+used+in+an+expression</A>
+
+</PRE>
+</BODY>
+</HTML>

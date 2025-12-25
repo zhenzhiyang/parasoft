@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数は、翻訳単位で事前に宣言されている関数に解決されなければならない [MISRA2008-14_6_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数は、翻訳単位で事前に宣言されている関数に解決されなければならない [MISRA2008-14_6_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「Argument-dependent lookup (ADL: 引数依存の名前検索) は、呼び出された関数の
+名前検索を実行する検索対象スコープに関連する名前空間も追加します。
+関数テンプレートの場合、ADL は関数テンプレートがインスタンス化された時点で行われます。
+そのため、テンプレートの後に宣言された関数が呼び出される可能性があります。」
+[MISRA C++:2008 Rule 14-6-2]
+
+このルールは、テンプレートの後に宣言された関数がテンプレート関数内で
+呼び出される場合に違反を検出します。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「依存引数を持つ関数の呼び出しで ADL が発生しないようにするには、呼び出される
+関数を指す後置式を修飾名または括弧付きの式にします。」
+[MISRA C++:2008 Rule 14-6-2]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、関数呼び出しの後に宣言されている予期しない関数が呼び出されるのを
+防ぐほか、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void b ( int );
+template &lt;typename T&gt; void f(T const &amp; t)
+{
+    b(t);           // 違反- f の後に宣言された NS::b の呼び出し
+}
+
+namespace NS
+{
+    struct A
+    {
+        operator int ( ) const;
+    };
+    void b(A const &amp;) {
+    }
+}
+
+int main()
+{
+    NS::A a;
+    f(a);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void b ( int );
+template &lt;typename T&gt; void f(T const &amp; t)
+{
+    ::b(t);        // OK - ::b の呼び出し
+}
+
+namespace NS
+{
+    struct A
+    {
+        operator int ( ) const;
+    };
+    void b(A const &amp;) {
+    }
+}
+
+int main()
+{
+    NS::A a;
+    f(a);
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 14, Rule 14-6-2
+
+</PRE>
+</BODY>
+</HTML>

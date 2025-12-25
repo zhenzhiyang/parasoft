@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的に割り当てられるポインタのコンテナに対して remove や同様のアルゴリズム (remove_if と unique) の使用を避ける [STL-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的に割り当てられるポインタのコンテナに対して remove や同様のアルゴリズム (remove_if と unique) の使用を避ける [STL-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「ポインタのコンテナには注意して remove 風のアルゴリズムを使おう
+
+この図では、特にリソース リークがはっきりしている。これで、動的に
+割り当てられるポインタのコンテナに対して remove や同様のアルゴリズム
+(つまり、remove_if と unique) の使用を避けるべき理由は明らかだろう。
+多くの場合、代わりに partition アルゴリズム (第 31 項を参照) を使用できる。
+このようなコンテナに対して remove を使わざるを得ない場合、この問題に
+対処する 1 つの方法は、ポインタを削除し、null に設定した後に erase と
+remove の慣用的用法を適用し、次にコンテナのすべての null ポインタを削除
+することである。
+参照カウントを行う「スマート」ポインタのコンテナをポインタのコンテナの
+代わりに使えば、remove に関係する問題はなくなり、erase と remove の
+慣用的用法を直接使用できる。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「ポインタのコンテナには注意して remove 風のアルゴリズムを使用する」
+「このアドバイスを無視すれば、リソース リークを「招く」だけである。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+
+using namespace std;
+
+class Widget{
+public:
+     bool isCertified();
+};
+
+void myFunction()
+{
+    vector&lt;Widget*&gt; v;
+    v.push_back(new Widget);
+    v.erase( remove_if(v.begin(), v.end(),                          // 違反
+                       not1(mem_fun(&amp;Widget::isCertified))),v.end());
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget{
+public:
+    bool isCertified();
+};
+
+void delAndNullifyUncertified(Widget*&amp; pWidget)
+{
+    if (!pWidget-&gt;isCertified()) { // ポインタを削除し、
+        delete pWidget;            // null pWidget に設定する
+        pWidget = 0;
+    }
+}
+
+void myFunction()
+{
+    vector&lt;Widget*&gt; v;
+    v.push_back(new Widget);
+   
+    for_each(v.begin(), v.end(), delAndNullifyUncertified);
+    v.erase( remove(v.begin(), v.end(), static_cast&lt;Widget*&gt;(0)), v.end());              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 33 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

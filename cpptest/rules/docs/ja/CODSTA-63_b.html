@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット演算子は符号なしのオペランドにだけ使用する [CODSTA-63_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット演算子は符号なしのオペランドにだけ使用する [CODSTA-63_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ビット演算子は、符号なし整数型のオペランドにだけ使用するべきです。
+なぜなら、符号付き整数型に対するビット演算の結果は処理系定義だからです。
+ビット演算子には、補数演算子 ~、ビット シフト演算子 &gt;&gt; および &lt;&lt;、ビット
+AND 演算子 &amp;、ビット排他的 OR 演算子 ^、ビット包含的 OR 演算子 | および
+複合代入演算子 &gt;&gt;=、&lt;&lt;=、&amp;=、^=、|= が含まれます。」[CERT C-INT13]
+
+このルールは、ビット演算子のオペランドが符号なし整数型ではない
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、C コードでだけ有効です。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1. 「ビット フラグとして使用される場合、値が明示的に符号なしとして
+宣言されていなくとも、プリプロセッサ マクロおよび列挙定数を &amp; および
+| 演算子の引数として使用できます。」 [CERT C-INT13]
+    このルールは、以下をビット フラグとみなします。
+    - 次の形式で左シフト演算子を含む式
+      '1 &lt;&lt; 負数ではない整数定数'
+    - オペランドがビット フラグであるビット演算子
+    - ビット フラグで初期化された列挙定数
+    例:
+    enum BitFlags {
+        EB1 = 1 &lt;&lt; 1 | 1 &lt;&lt; 2,  // EB1 はビット フラグ
+        EB2 = 1 &lt;&lt; 1 &amp; 1 &lt;&lt; 2,  // EB2 はビット フラグ
+    };
+
+2. 「シフト演算子の右辺のオペランドがコンパイル時にわかっている
+       場合、値が正数であることを条件として、符号付き型で表現することが
+       できます。」[CERT C-INT13]
+
+   ルールは、右シフト演算子の右辺のオペランドが符号付き型の整数定数
+   式である場合、違反をレポートしません。
+   このケースは、BD-PB-BADSHIFT ルールでチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1( void )
+{
+    int32_t ss1;
+
+    ss1 = ss1 &amp; 10;    // 違反
+    ss1 = ss1 &lt;&lt; 10;   // 違反
+    ss1 = ~ss1;        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1( void )
+{
+    uint32_t us1;
+
+    us1 = us1 &amp; 10u;    // OK
+    us1 = us1 &lt;&lt; 10u;   // OK
+    us1 = ~us1;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT13-C. Use bitwise operators only on unsigned operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT13-C.+Use+bitwise+operators+only+on+unsigned+operands">https://wiki.sei.cmu.edu/confluence/display/c/INT13-C.+Use+bitwise+operators+only+on+unsigned+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

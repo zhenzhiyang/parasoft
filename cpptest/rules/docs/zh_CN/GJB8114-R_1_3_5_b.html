@@ -1,0 +1,219 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止使用或释放已被释放的指针 [GJB8114-R_1_3_5_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止使用或释放已被释放的指针 [GJB8114-R_1_3_5_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+说明
+这条规则检查各种已经被释放的资源，特别是有指向如下
+已释放资源的指针或引用时，报告一个违规：
+
+   * 从函数返回,
+   * 作为参数传递到函数中,
+   * 用在算术运算中,
+   * 解除引用, 或者
+   * 分配给一个变量/域/数组元素。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"当指向已释放资源的指针和 null 比较时报告违规" 
+复选框用于 不抑制/抑制 一个指向已释放资源的指针
+和 null 比较时的违规。由于代码写法和程序设计，
+此模式可能被允许。默认情况下不报告这中违规。
+
+"当指向已释放资源的指针和其他指针比较时报告违规" 
+复选框用于 不抑制/抑制 一个指向已释放资源的指针
+和其他指针比较时的违规。由于代码写法和程序设计，
+此模式可能被允许。默认情况下不报告这中违规。
+
+“报告未经验证的违规” 参数可以报告更多的违规，但是
+可能大多数都是误报。该模式下数据流解析不会检测路径
+是否可以从函数开始抵达。在一些复杂情况下，限制性能
+的检测可能导致某些问题无法展示，这时候就需要将该参
+数启用
+
+该规则处理的资源类型可以在测试配置部分中查看和编辑：
+"测试配置 -&gt; 静态 -&gt; 选项 -&gt; BugDetective -&gt; 资源"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防因使用已被释放的资源而造成异常或不可预知的错误。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下列代码将报告一个违规:
+
+int compute(int* buffer, const int size)
+{
+    int result = 0;
+    // perform computations
+    delete[] buffer;
+    return result;
+}
+
+void process(const int size)
+{
+    int* buffer = new int[size];
+    int result = compute(buffer, size);
+    delete[] buffer;
+    // do something
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+compute() 函数中删除 delete 语句修复问题
+
+int compute(int* buffer, const int size)
+{
+    int result = 0;
+    // perform computations
+    return result;
+}
+
+void process(const int size)
+{
+    int* buffer = new int[size];
+    int result = compute(buffer, size);
+    delete[] buffer;
+    // do something
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-416: Use After Free
+<A HREF="http://cwe.mitre.org/data/definitions/416.html">http://cwe.mitre.org/data/definitions/416.html</A>
+
+2019 CWE Weaknesses On the Cusp
+CWE-415: Double Free
+<A HREF="http://cwe.mitre.org/data/definitions/415.html">http://cwe.mitre.org/data/definitions/415.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.2, Rule 22.6
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+High Integrity C++ Coding Standard
+8.4.1 Do not access an invalid object or an object with indeterminate value
+
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+FIO46-C. Do not access a closed file
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO46-C.+Do+not+access+a+closed+file">https://wiki.sei.cmu.edu/confluence/display/c/FIO46-C.+Do+not+access+a+closed+file</A>
+
+SEI CERT C Coding Standard
+MEM00-C. Allocate and free memory in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+SEI CERT C Coding Standard
+MEM01-C. Store a new value in pointers immediately after free()
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+SEI CERT C Coding Standard
+MEM30-C. Do not access freed memory
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory">https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory</A>
+
+SEI CERT C++ Coding Standard
+EXP54-CPP. Do not access an object outside of its lifetime
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP54-CPP.+Do+not+access+an+object+outside+of+its+lifetime">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP54-CPP.+Do+not+access+an+object+outside+of+its+lifetime</A>
+
+SEI CERT C++ Coding Standard
+MEM50-CPP. Do not access freed memory
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM50-CPP.+Do+not+access+freed+memory">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM50-CPP.+Do+not+access+freed+memory</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A3-8-1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

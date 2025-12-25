@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可能な場合は常にパラメーターを const 宣言する [HICPP-7_1_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可能な場合は常にパラメーターを const 宣言する [HICPP-7_1_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「データが const または constexpr 宣言されている場合、値が誤って
+変更されることはありません。また、そのように宣言すると、コンパイラによる
+最適化が可能になる場合があります。」[AUTOSAR A7-1-1]
+
+このルールは、不変の関数パラメーターの宣言に 'const' 修飾子がない場合に
+違反をレポートします。
+
+関連ルール
+CODSTA-CPP-43、MISRA2004-16_7
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ポインター型のパラメーターについては、const 修飾子は
+ポインターが指すオブジェクトではなく、ポインターに適用されなければ
+なりません。
+
+このルールは、配列型のパラメーターに対しては違反をレポートしません。
+配列の宣言に const 修飾子を付けても、配列要素が変更できなくなるだけです。
+
+ルールはラムダ式によって参照キャプチャされたパラメーターに対しては
+違反をレポートしません。
+
+ルールはテンプレート依存パラメーターに対しては違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+定数は安全であり、コンパイル時にチェックされ、C++ 型システムと統合されています。
+また将来の改訂の際に呼び出し側のデータが誤って変更されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(int param1,         // 違反
+         int* param2,         // 違反
+         const int* param3)   // 違反 - const はポインターではなく
+                              // ポインターが指すオブジェクトに適用される
+{}
+
+void foo2(int param1,         // OK - param1 が変更されている
+         int* param2,         // OK - param2 が変更されている
+         const int* param3)   // OK - param3 が変更されている
+{
+    param1++;
+    param2++;
+    param3++;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// Fixed violations - const added
+int foo1(const int param1,          // OK
+         int* const param2,         // OK - const はポインターに適用される
+         const int* const param3)   // OK - const はポインターが指すオブジェクトおよび
+                                    // ポインターに適用される
+{}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-1. Constexpr or const specifiers shall be used for immutable data
+   declaration
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter: "Coding Style", Rule 15
+
+4. High Integrity C++ Coding Standard
+   7.1.2. Use const whenever possible
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-1-1
+
+6. SEI CERT C Coding Standard
+   DCL00-C. Const-qualify immutable objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects">https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

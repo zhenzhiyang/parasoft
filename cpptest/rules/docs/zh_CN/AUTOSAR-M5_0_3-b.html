@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免隐式的复合表达式的数据类型转换 [AUTOSAR-M5_0_3-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免隐式的复合表达式的数据类型转换 [AUTOSAR-M5_0_3-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"整型表达式的值不能被隐性地
+转换成一个不同的底层类型。
+术语“底层类型”定义为：它描述一种类型，该类型
+在求一个表达式的值时得到，条件是该表达式
+未进行整形提升。"
+“限制复杂表达式的隐性转换的目的
+是要求在一个表达式里的一系列算术运算里，
+所有的运算需要按照相同的算术类型来执行。
+注意这并不意味着该表达式里所有的操作数都是
+相同的数据类型。
+表达式u32a + u16b + u16c是合乎要求的-两个加法运算将理论上
+按照U32类型来执行。
+表达式u16a + u16b + u32c是不合乎要求的-第一次加法运算
+理论上是按照U16类型执行的而第二次运算则是U32类型。
+这里使用措辞“理论上的”是因为，算术运算执行时所使用的类型
+依赖于该系统中整型类型的实际长度。
+该规则检查是否使用了复杂表达式的隐性转换。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“通过遵循这种所有的运算都基于一致的（底层）类型
+而实现的准则，有可能避免程序员的困惑以及一些与整
+型提升相关的危险。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void Conv1_int( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + u16a + u32b;          /* 违规 */
+    u32a = u32b + (u16a + u16b);        /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void Conv1_int( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u32b + u16b + u16a;          /* OK */
+    u32a = u16b + (u16a + u32b);        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-3. A cvalue expression shall not be implicitly converted to a
+   different underlying type
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-3
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+</PRE>
+</BODY>
+</HTML>

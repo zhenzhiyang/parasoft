@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在转换单元结束之前，所有的结构体和联合体必须有完整的声明 [MISRA2004-18_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在转换单元结束之前，所有的结构体和联合体必须有完整的声明 [MISRA2004-18_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+一个结构体或者联合体的完整的声明都应该包含它们的
+翻译单元，以便从结构体中读数据或者写到结构体里面去。
+一个指向不完整类型的指针本身是完整的，并且也是允许的。
+因此，使用不透明的指针是允许的。可以参考指向完整类型
+的指针。对于不透明指针这种方式也是允许的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则阻止了为定义的行为并且提高了代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+extern struct st *pst1;
+extern struct st *pst2;
+
+void mc2_1801 ( void )
+{
+//   struct st1 s;       /* 违规 - 不能被编译器编译 */
+
+   struct {
+      int a;
+      int b [ ];        /* 违规 */
+   } mc2_1801_st = { 1, { 2, 3, 4 } };
+
+   pst2 = pst1;         /* OK - 使用不透明的指针 */
+
+//   *pst2 = *pst1;       /* 违规 - 不能被编译器编译  */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct st{
+    int stm;
+};
+
+struct st1{
+    int st1m;
+};
+
+extern struct st *pst1;
+extern struct st *pst2;
+
+void mc2_1801 ( void )
+{
+   struct st1 s;       /* OK */
+
+   struct {
+      int a;
+      int b [3];        /* OK */
+   } mc2_1801_st = { 1, { 2, 3, 4 } };
+
+   pst2 = pst1;         /* OK  - 使用不透明的指针 */
+
+   *pst2 = *pst1;       /* OK  */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 18
+
+</PRE>
+</BODY>
+</HTML>

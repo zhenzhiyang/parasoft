@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应修改函数参数 [MISRA2012-RULE-17_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应修改函数参数 [MISRA2012-RULE-17_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"函数参数与自动化存储期的对象同样方式作用。然而C语言允许参数修改
+这样使用的话会造成混乱并与程序员的预期冲突。拷贝参数到自动化对象和
+修改拷贝会减少混乱。使用现代编译器，通常不会造成任何的存储和执行时
+间问题。" [MISRA C:2012 Rule 17.8]
+
+如果函数内修改参数将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则仅对C语言有效。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"不熟悉C但熟悉其他语言的程序员，可能修改参数并认为修改不会在
+调用函数内产生作用。" [MISRA C:2012 Rule 17.8]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1 ( int i ) {
+  i++;                    /* 违规  - 参数 'i' 被修改 */
+}
+
+void foo2 ( int i ) {
+  i += 10;                /* 违规  - 参数 'i' 被修改 */
+}
+
+void foo3 ( int* i ) {
+  for ( ; i &lt; 10; i++ ) { /*  违规  - 参数 'i' 被修改  */
+    /* ... */
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1 ( int i ) {             /* OK */
+  int a = i;
+  a++;
+}
+
+void foo2 ( int i ) {             /* OK */
+  int a = i;
+  a += 10;
+}
+
+void foo3 ( int* i ) {
+  for ( ; *i &lt; 10; ( *i )++ ) {   /* OK */
+    /* ... */
+  }
+}
+
+/* 可能使用参数地址修改参数。
+ * 下面情况不支持 - 不报告违规 */
+void takesPtr ( int* ptr );
+void foo4 ( int i )               /* OK */
+{
+  int * ptr = &amp;i;
+  *ptr = 0;
+  takesPtr ( &amp;i );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.8
+
+</PRE>
+</BODY>
+</HTML>

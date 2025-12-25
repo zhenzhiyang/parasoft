@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+谨慎使用 "++" 或 "--" 操作符 [GJB5369-4_8_2_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+谨慎使用 "++" 或 "--" 操作符 [GJB5369-4_8_2_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"此规则的目的是说明，当使用递增或递减运算 
+符时，递增或递减操作应该是语句完成的唯一附加功能。" [MISRA-C:2004]
+
+"此规则不建议将递增和递减运算符与其他算术运算符混合使用，因为：
+ - 影响代码的可读性
+ - 它在语句中引入了其他副作用，可能会导致不确定的行为。" [MISRA C++:2008]
+
+该规则检测将递增或递减操作的结果分配给另一个对象还
+是用作以下对象之一：
+- 算术运算符的操作符
+- 初始化器
+- 数组索引
+- 函数调用的参数
+- 返回语句的值
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可读性并防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int g1 = 0;
+
+void bar(int arg);
+int foo1() {
+    int x, y;
+    int tab[10];
+    int index = 0;
+    int var = g1++;            // 违规
+
+    tab[index++];              // 违规
+    x = --y + x++;             // 违规
+    bar(x++);                  // 违规
+    return ++y;                // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过将递增和递减操作移动到单独的语句来修复代码。
+
+int g1 = 0;
+
+void bar(int arg);
+int foo() {
+    int x, y;
+    int tab[10];
+    int index = 0;
+    int var = g1;
+
+    g1++;
+    tab[index];
+    index++;                   // OK
+    --y;                       // OK
+    x = y + x;
+    x++;                       // OK
+    bar(x);
+    x++;                       // OK
+    ++y;                       // OK
+    return y;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.2. Do not rely on the sequence of evaluation within an expression
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Edition 2 reprinted July 2008 incorporating Technical Corrigendum 1
+   Chapter 6, Section 12, Rule 12.13
+
+</PRE>
+</BODY>
+</HTML>

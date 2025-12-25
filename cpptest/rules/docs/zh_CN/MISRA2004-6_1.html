@@ -1,0 +1,178 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+普通字符 (plain char) 类型只能用于存储和使用字符值 [MISRA2004-6_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+普通字符 (plain char) 类型只能用于存储和使用字符值 [MISRA2004-6_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"有 3 种不同的 char 类型，plain char、signed char 和 unsigned char。
+Signed char 和 unsigned char 应该被用于数值型数据，
+而 plain char 应该被用于字符型数据。
+关于 plain char 类型是否有符号的定义不应该被依赖。
+
+"有 3 种不同的 char 类型，plain char、signed char 和 unsigned char。
+Signed char 和 unsigned char 应该被用于数值型数据，
+而 plain char 应该被用于字符型数据。
+关于 plain char 类型是否有符号的定义不应该被依赖。
+
+该规则报告违规，如果 plain char 类型的参数，变量或者表达式
+是数值类型的数据。如果 plain char 类型被作为赋值操作符（=），
+相等判断操作符 ( ==, != )，明确的三元条件判断操作符
+那么该规则会进行违规报告。
+
+请参阅: MISRA2004-6_2
+
+
+例外:
+
+不会对明确的非 integral 类型进行报告。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则使代码更具可读性减少混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(char ch)
+{
+    if (65 &lt;= ch &amp;&amp; ch &lt;= 67)   /* 违规- plain char 和
+                                               非依从操作符(&lt;=) 一起使用**/ 
+    {
+        ch = 66;                /* 违规- 数字形数据分配给了
+                                               plain char类型*/
+    }
+}
+
+/*错误代码示例*/
+
+void fooc(char pc);
+int fooi(int pi);
+
+char foo1(char p)
+{
+    char ch = 65; /* 违规 - plain char 对数字化数据进行初始化*/
+    int i;
+    i = i + p; /* 违规 - plain char 和非依从操作符 (+) 一起使用 */
+
+    fooc(i);   /* 违规 - 在函数中用作参数的数值
+                              在 plain char 参数类型中使用 */
+
+    switch(p){
+    case 1:            /* 违规- 数字化数据在 switch 语句的 case 中
+                                      和 plain char 一起使用*/
+         p = fooi(1);  /*违规 - 数字化数据分配给 plain char*/
+         break;
+    case 'x':
+         p = 'x' + 1;  /* 违规 - 数字化数据分配给 plain char  */
+         break;
+    }
+
+    return 0;  /*违规 - 函数返回的数值化值
+                              和 plain char 返回类型一起使用*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(char ch)
+{
+    if ('A' == ch || 'B' == ch || 'C' == ch)  /* OK */ 
+    {
+        ch = 'B';                             /* OK */
+    }
+}
+
+/* 正确代码示例 */
+
+void fooc(char pc);
+int fooi(int pi);
+
+char foo1(char p, signed char sc)
+{
+    char ch = 'A';  /* OK */
+    int i;
+    i = i + (int)p; /* OK - plain char 用作操作数
+                            显式转换成整数类型 */
+    fooc((char)i);  /* OK */
+
+    switch(p){
+    case '\001':       /* OK */
+         sc = fooi(1); /* OK */
+         break;
+    case 'x':
+         sc = 'x' + 1; /* OK - "x" 没有 "普通字符" 类型 */
+         break;
+    }
+
+    return '\0';       /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-11. The plain char type shall only be used for the storage and use of
+   character values
+
+2. High Integrity C++ Coding Standard
+   7.1.6. Use class types or typedefs to abstract scalar quantities and
+   standard integer types
+
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-12
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.3 The numerical value of a character shall not be used
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+6. SEI CERT C Coding Standard
+   INT07-C. Use only explicitly signed or unsigned char type for numeric
+   values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values">https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values</A>
+
+7. SEI CERT C Coding Standard
+   STR00-C. Represent characters using an appropriate type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR00-C.+Represent+characters+using+an+appropriate+type">https://wiki.sei.cmu.edu/confluence/display/c/STR00-C.+Represent+characters+using+an+appropriate+type</A>
+
+8. SEI CERT C Coding Standard
+   STR04-C. Use plain char for characters in the basic character set
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR04-C.+Use+plain+char+for+characters+in+the+basic+character+set">https://wiki.sei.cmu.edu/confluence/display/c/STR04-C.+Use+plain+char+for+characters+in+the+basic+character+set</A>
+
+</PRE>
+</BODY>
+</HTML>

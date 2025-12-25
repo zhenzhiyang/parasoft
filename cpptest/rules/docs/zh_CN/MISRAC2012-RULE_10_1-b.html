@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当操作数被解释为数值时，不应使用本质上为布尔类型的操作数当操作数被解释为数值时，不应使用本质上为布尔类型的操作数 [MISRAC2012-RULE_10_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当操作数被解释为数值时，不应使用本质上为布尔类型的操作数当操作数被解释为数值时，不应使用本质上为布尔类型的操作数 [MISRAC2012-RULE_10_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则检查下列运算符的操作数是否
+有 "essentially Boolean" 类型:
+[], +, +=, ++, --, -, -=, *, *=, /, /=, %, %=, &lt;, &gt;, &lt;=, &gt;=, &gt;&gt;, &gt;&gt;=,
+&lt;&lt;, &lt;&lt;=, ~, &amp;, &amp;=, |, |=, ^, ^=
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+术语 "essential type" 由 MISRA C:2012 标准定义, 
+同时工具也会提供额外的识别 "essentially 
+Boolean" 类型的方法.
+
+规则假定 "essentially Boolean" 类型定义为
+下列之一:
+  - 在C99 标准库 'stdbool‘中定义的_Bool 类型 
+  - 逻辑运算符、关系运算符和等式运算符的结果
+  - 命名以 'bool'开始的枚举类型 (不区分大小写)
+    或包含'bool'（不区分大小写）并且包含两个枚举常量
+  - 以'bool'开头的命名定义为 (不区分大小写)
+    或包含'bool'（不区分大小写）:
+    -- 定义为有符号或无符号的 char类型
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+有 "essentially Boolean" 类型的枚举常量定义
+在 "essentially Boolean" 类型中.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则避免混淆.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum {false, true} bool; /* essentially Boolean type */
+void foo( int res )
+{
+    bool bb;
+    int arr[2];
+    int i1, i2;
+
+    arr[bb];          /* 违规 */
+    res &amp; (i1 &gt; i2);  /* 违规*/
+    --bb;             /* 违规 */
+    false + 1;        /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+typedef enum {false, true} bool; /* essentially Boolean type */
+void foo( void )
+{
+    bool bb;
+    int arr[2];
+    int i1, i2;
+
+    !bb;              /* OK */
+    arr[1];           /* OK */
+    --i1;             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

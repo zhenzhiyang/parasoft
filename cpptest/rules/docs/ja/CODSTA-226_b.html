@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+戻り値をチェックする必要がない標準ライブラリ関数を 'void' にキャストするべきである [CODSTA-226_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+戻り値をチェックする必要がない標準ライブラリ関数を 'void' にキャストするべきである [CODSTA-226_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「I/O 関数やメモリ割り当て関数も含めた大部分の標準ライブラリ関数は、
+有効な値またはエラーを示す適切な戻り値型の値 (例: -1 または null ポインター)
+を返します。このような関数の呼び出しがすべて成功するとみなし、戻り値が
+エラーを示していないかをチェックしないことは危険な習慣であり、エラーが
+発生した場合には、予期しない動作や未定義の動作につながります。
+プログラムですべてのエラーを検出し、エラー処理ポリシーに従って
+適切に処理する必要があります。」
+[SEI CERT C Coding Standard]
+
+このルールは、以下の標準ライブラリ関数から返された値が使用されておらず、
+明示的に void 型にキャストされてもいない場合に違反をレポートします。
+putchar, putwchar, puts, printf, vprintf, wprintf, vwprintf, kill_dependency,
+memcpy, wmemcpy, memmove, wmemmove, strcpy, wcscpy, strncpy, wcsncpy, strcat,
+wcscat, strncat, wcsncat, memset, wmemset
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、関数の戻り値が変数に代入されたり、関数から返されたり、選択
+または繰り返し文でチェックされていたり、関数の呼び出しに使用されたり
+している場合に戻り値が使用されているとみなします。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「次の場合には戻り値を無視することができます。
+(...) それは慣習的に戻り値がチェックされないいくつかの関数の 1 つです。
+関数の戻り値を明示的に void にキャストして、プログラマーの意図を明示
+するべきです。」
+[SEI CERT C Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void bar ()
+{
+    printf("Hello, world\n");              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'prinft()' 関数の結果を void 型にキャストします。
+
+#include &lt;stdio.h&gt;
+int bar ()
+{
+    (void)printf("Hello, world\n");        // OK - void へのキャスト
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ERR33-C. Detect and handle standard library errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

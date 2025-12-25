@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ゼロ以外で構造体を初期化する場合、各要素に対して明示的な初期化子が必要である [MISRA2004-9_2_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ゼロ以外で構造体を初期化する場合、各要素に対して明示的な初期化子が必要である [MISRA2004-9_2_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+構造体オブジェクトまたはサブオブジェクトのメンバーを明示的に初期化する場合、
+オブジェクトまたはサブオブジェクト全体を明示的に初期化する必要があります。
+
+このルールは、構造体オブジェクトまたはサブオブジェクトがゼロ以外の
+値で部分的に初期化されている場合に違反をレポートします。
+
+関連ルール
+MISRA2004-9_2、MISRA2004-9_2_b
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+{ 0 } という形式の初期化子は、配列オブジェクトまたはサブオブジェクトの
+すべての要素を明示的に初期化するために使用できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+配列の各要素に明示的な初期化子を提供すると、すべての要素が考慮されている
+ことが明確になります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、指定初期化子によるサブオブジェクトの初期化を含む初期化子を
+チェックしません。
+
+struct S1
+{
+   int m1, m2;
+};
+struct S2
+{
+    struct S1 s1;
+};
+
+struct S2 s = { .s1.m1 = 1 };  /* 違反はレポートされない */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+    int m13;
+} TS1;
+
+typedef struct S2
+{
+    TS1 m21;
+    TS1 m22;
+} TS2;
+
+TS1 s11 = { 1 };                        /* 違反 */
+TS1 s12 = { 1, 2 };                     /* 違反 */
+
+TS2 s21 = { { 1, 2, 3 }, { 1, 2 } };    /* 違反 */
+TS2 s22 = { { 1, 2, 3 } };              /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+    int m13;
+} TS1;
+
+typedef struct S2
+{
+    TS1 m21;
+    TS1 m22;
+} TS2;
+
+TS1 s11 = { 0 };                        /* OK */
+TS1 s12 = { 1, 2, 0 };                  /* OK */
+
+TS2 s21 = { { 1, 2, 3 }, { 1, 2, 0 } }; /* OK */
+TS2 s22 = { { 1, 2, 3 }, { 0 } };       /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M8-5-2. Braces shall be used to indicate and match the structure in the
+   non-zero initialization of arrays and structures
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.8 Initialization
+
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 8, Rule 8-5-2
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 9, Rule 9.2
+
+</PRE>
+</BODY>
+</HTML>

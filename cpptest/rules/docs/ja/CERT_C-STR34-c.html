@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'signed char' 型の式を配列インデックスとして使用するべきではない [CERT_C-STR34-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'signed char' 型の式を配列インデックスとして使用するべきではない [CERT_C-STR34-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'signed char' 型の式が配列インデックスとして使用されると、汎整数拡張によって
+'int' 型に変換されます。変換後の文字データは、負の値として解釈される可能性があり、
+結果として配列のメモリ範囲外へのアクセスにつながる場合があります。
+
+このルールは、'signed char' 型の式が配列のインデックスとして使用されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールは、文字データに負数として解釈されうる値が含まれる可能性がある
+場合にだけ適用されます。たとえば、char 型が 8 ビットの 2 の補数で表現される場合、
++127 より大きい文字値は負数値として解釈されます。」 [CERT-STR34-C]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+配列範囲外のメモリへのアクセスにつながる可能性がある変換を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(char* ch_ptr)
+{
+    char array[100];
+    array[*ch_ptr] = *ch_ptr;                     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(char* ch_ptr)
+{
+    char array[100];
+    array[(unsigned char)*ch_ptr] = *ch_ptr;      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ヘッダー ファイル   (*.h) には、const ではない変数定義または関数定義があってはならない [JSF-039_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ヘッダー ファイル   (*.h) には、const ではない変数定義または関数定義があってはならない [JSF-039_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクト、関数、インライン関数、関数テンプレート、typedef、マクロ、
+クラス、クラス テンプレートを宣言するためにヘッダー ファイルを使用するべきです。
+ヘッダー ファイルは、記憶領域を取るオブジェクトや関数 (またはその一部) の
+定義を含んだり、生成したりしてはなりません。」
+
+関連ルール
+MISRA2004-8_5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+次の拡張子のファイルをヘッダー ファイルとして検出します。
+.h、.hh、.hxx、.i
+(例 file.h、file.hh、file.hxx、file.i)
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールの例外は次のとおりです。
+ - インライン関数
+ - 関数テンプレート
+ - クラス テンプレートの静的データ メンバー
+ - 外部変数
+ - 内部リンケージだけを持つ、またはリンケージを持たない const 変数 (C++ モード)
+ - static const 変数
+ - インライン変数
+
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性を向上させます。
+ヘッダー ファイルに定義を持たないことによって、複数の翻訳単位で
+ヘッダー ファイルをインクルードすることが可能になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* file.h */
+void f1(){}            // 違反
+int var;               // 違反
+class C {
+   void f2();
+};
+void C::f2() {}        // 違反
+
+/* file.cpp */
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* file.h */
+void f1();             // OK
+extern int var;        // OK
+class C {
+   void f2();
+};
+template &lt;typename T&gt;
+void f3 ( T ) { }      // OK
+
+/* file.cpp */
+#include "file.h"
+void f1(){}
+int var;
+void C::f2() {}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-1-1. It shall be possible to include any header file in multiple
+   translation units without violating the One Definition Rule
+
+2. AUTOSAR C++14 Coding Guidelines
+   A3-3-1. Objects or functions with external linkage (including members of
+   named namespaces) shall be declared in a header file
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「名前空間とモジュール」ルール 61
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.7 Header Files, AV Rule 39
+
+5. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 3, Rule 3-1-1
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.4 A header file shall not contain definitions of functions or objects that are non-inline and have external linkage
+
+</PRE>
+</BODY>
+</HTML>

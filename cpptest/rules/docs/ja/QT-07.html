@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+QThread::terminate() を呼び出してスレッドを強制終了しない [QT-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+QThread::terminate() を呼び出してスレッドを強制終了しない [QT-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+QThread::terminate() を呼び出してスレッドを強制終了してはなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+この関数は危険なため、使用しないよう推奨します。OS のスケジュール ポリシーに
+よっては、スレッドが直ちに終了するとは限りません。コード パスの任意の時点で
+スレッドが終了する可能性があります。データを修正している最中にスレッドが
+終了する可能性もあります。スレッドは、保持している mutex を解除するなどの
+後処理を行うことができません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+class MyQThread : public QThread
+{
+    Q_OBJECT
+
+public:
+    void terminate();
+    void run();
+    MyQThread();
+
+private:
+    Q_DISABLE_COPY(MyQThread)
+};
+
+void MyQThread::terminate()
+{
+    QThread::terminate(); // 違反
+}
+
+void foo(){
+    MyQThread qt;
+    qt.terminate();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+QThread::terminate() を使用しないようにします。代わりに run() 関数で
+スレッドから戻るか、例外をスローし、run() の最後でキャッチします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有的类必须包含拷贝构造函数或适当的注释 [MRM-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有的类必须包含拷贝构造函数或适当的注释 [MRM-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"确保你的类对象提供了赋值操作符，或者提供注释。 
+有如下的选择来确保规则：
+ -  如果赋值操作对您的类型没有意义，通过申明赋值操作来禁止复制，
+      表明是私有没有实现的函数 
+  - 如果赋值操作有警告，但是使用的编译器可以正确赋值，那么就自己实现 
+      这个函数，并标为非私有的 
+ - 如果赋值操作有意义，并且默认的行为时对的，使用直接的和编译器版本有 
+      关的注释，这样您的代码的阅读者可以知道你没有遗忘其中的一个选项 "
+
+规则报告违如果一个类/结构体即没有包含显式声明的拷贝构造函数
+也不包含适当的注释.注释可以包含字符串 "copy constructor" 
+用来检测不敏感的.
+参考: CODSTA-CPP-19, MRM-04, MRM-38, MRM-40, MRM-48, MRM-49, OOP-27,
+ OOP-30, OOP-34
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免使用有编译器自己生成的赋值操作。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A   // 违规
+{
+};
+
+class B   // 违规
+{
+};
+
+class C : public B   // 违规
+{
+};
+
+class D   // 违规
+{
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A              // OK
+{
+public:
+    A(const A&amp; a){}
+};
+
+class B              // OK
+{
+private:
+	// copying disabled
+	B(const B&amp; b);
+};
+
+class C : public B   // OK
+{
+	// 拷贝禁用
+	// 基类中的私有拷贝构造函数
+};
+
+class D              // OK
+{
+	// 类使用编译器生成的拷贝构造函数
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Construction, Destruction, and Copying", Rule 53
+
+</PRE>
+</BODY>
+</HTML>

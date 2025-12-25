@@ -1,0 +1,82 @@
+$
+if defined(USES_NONPUBLIC_DATA) == 0 :
+    USES_NONPUBLIC_DATA = 0;
+end
+if defined(USES_UNDEFINED_CTORS) == 0 :
+    USES_UNDEFINED_CTORS = 0;
+end
+if defined(USES_NULL_POINTER) == 0 :
+    USES_NULL_POINTER = 0;
+end
+if defined(IS_PREFFERED) == 0 :
+    IS_PREFFERED = 0;
+end
+if USES_NONPUBLIC_DATA || USES_UNDEFINED_CTORS || USES_NULL_POINTER || IS_PREFFERED:
+    HAS_PROPERTIES = 1;
+else:
+    HAS_PROPERTIES = 0;
+end
+\$
+$$
+$ if VALUE_XML != "" : \$
+#<Template name="$VALUE_XML$">
+$ else: \$
+#<Template name="Default initialization">
+$ end \$
+$ if HAS_PROPERTIES : \$
+#    <Properties>
+$   if USES_NONPUBLIC_DATA : \$
+#       <Property key="USE_ACCESS_TO_NONPUBLIC_MEMBERS" />
+$   end \$
+$   if USES_UNDEFINED_CTORS : \$
+#        <Property key="USE_UNDEFINED_CTORS" />
+$   end \$
+$   if USES_NULL_POINTER : \$
+#        <Property key="USE_NULL_POINTERS" />
+$   end \$
+$   if IS_PREFFERED : \$
+#        <Property key="PREFFERED" />
+$   end \$
+#    </Properties>
+$ end \$
+#    <Inputs>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_init_value_xml.tja";\$
+$$else:\$$
+$$
+print INDENT,;
+$ if INITIALIZER: \$
+if TYPENAME == "":
+    $$$quote(TYPE_FIRST_PART)$$$
+else:
+    print TYPENAME,;
+end;
+$ end \$
+print " ", VAR_NAME, " ",;
+$ if INITIALIZER: \$
+if TYPENAME == "":
+    $$$quote(TYPE_SECOND_PART)$$$
+end;
+$ end \$
+$
+if VALUE != "":
+    if CONST_INITIALIZER == "YES":
+$if IS_CONST == "YES":
+    $$ = $quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$() $$
+end;
+   $ else:
+        $ $$ = $
+        if DO_VALUE_CAST == "YES" :
+            print "(", quote(TYPE_FIRST_PART), quote(TYPE_SECOND_PART), ")", quote(VALUE),;
+        else:
+            print quote(VALUE),;
+        end;   
+        $ $$ $
+    end
+end
+print "$;$end\\$",;
+\$

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アクセス指定子によって分けられた非静的データ メンバの割り当ての順序について、アルゴリズムは仮定を設けてはならない [PORT-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アクセス指定子によって分けられた非静的データ メンバの割り当ての順序について、アルゴリズムは仮定を設けてはならない [PORT-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールの目的は、アクセス指定子によって分けられた非静的データ メンバの
+割り当ての順序について、アプリケーションが仮定を設けるのを防ぐことです。
+static_cast の型が、アクセス指定子によって分けられた非静的データ メンバを
+持つクラスへのポインタの場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+アクセス指定子によって分けられた非静的データ メンバの割り当ての順序は
+未指定です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+   protected: // a は b の前に格納されることも逆の場合もある
+      int a;
+   private:
+      int b;
+};
+
+
+class M: A
+{
+};
+
+void foo(M* message_buffer_ptr)
+{
+   A* a_ptr = static_cast&lt;A*&gt;(message_buffer_ptr);     // 違反
+                                                       // アプリケーションは型 A のオブジェクトは
+                                                       // 常に属性 b の前に 属性 a を
+                                                       // 格納すると仮定している
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A
+{
+    int a;
+    int b;
+};
+
+class M: A
+{
+};
+
+void foo(M* message_buffer_ptr)
+{
+   A* a_ptr = static_cast&lt;A*&gt;(message_buffer_ptr);     // 修正
+                                                       // B の属性はアクセス指定子によって
+                                                       // 分けられていない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.28 Portable Code, AV Rule 210.1
+
+</PRE>
+</BODY>
+</HTML>

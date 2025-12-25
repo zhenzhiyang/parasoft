@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+空指针不应取消引用 [JSF-174_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+空指针不应取消引用 [JSF-174_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个函数返回一个指针,而指针随后被取消引用,
+那么程序首先应该检查指针是不是空的."
+如果控制语句包含条件中非引用指针,
+然后,规则假定此指针已选中。
+在这种情况下,规则不报告违规行为,尽管它不检查控制语句是否
+真正用于防止空指针取消引用. 
+
+
+参见: MISRA-107_b, BD-PB-NP
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵守这条规则会使得代码更安全.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int* ret_ptr(int* p){
+    return p;
+}
+
+void func(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    /* here pointer 'ptr' should be checked */
+    i = *ptr;    /* Violation - pointer 'ptr' may be null */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int* ret_ptr(int* p){
+    return p;
+}
+
+int check(int* p){
+    if(p == 0)
+        return 0;
+    if(p &gt; 0)
+        return 1;
+}
+
+void func1(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(ptr){
+    	i = *ptr;    /* OK - pointer 'ptr' was checked in 'if' condition */
+    }
+
+}
+
+void func2(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(!ptr){
+        return;
+    }
+    i = *ptr;       /* OK - pointer 'ptr' was checked in 'if' condition */
+
+}
+
+void func3(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(check(ptr)){
+    	i = *ptr;   /* OK - pointer 'ptr' was checked in 'check' function */
+    }
+}
+
+void func4(int i, int* par){
+    int* ptr;
+
+    ptr = ret_ptr(par);
+    if(ptr == 0){
+        i = *ptr;    /* OK - pointer 'ptr' was checked in 'if' condition.
+                        The 'if' condition is not correct, but the rule
+                        does not check such cases. To detect this issue
+                        could be used Bug Detectiv rule - BD-PB-NP */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 107
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 174
+
+3. <A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

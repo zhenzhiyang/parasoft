@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+テンプレート グローバル関数では、ネストされた依存名指定に typename を使用する [TEMPL-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+テンプレート グローバル関数では、ネストされた依存名指定に typename を使用する [TEMPL-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+テンプレート グローバル関数では、ネストされた依存型名を指定するときには
+ typename を使用します。
+
+関連ルール
+TEMPL-05
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「ネストされた依存名は、一般に、コンパイル時に問題を引き起こします。」
+「「テンプレート内にあるネストされた依存名は、特に指示されていなければ、
+型名とは解釈されない」というルールがあるのです。つまり、何もしなければ、
+ネストされた依存名は、型名とは解釈されないのです。」
+「一般的なルールは簡単です。テンプレート内でネストされた依存名を使うときには、
+いつも、typename を頭に付ければよいのです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+template&lt;typename T&gt;
+void print2nd( const T&amp; container ) {
+    if (container.size( ) &gt;= 2) {
+        T::const_iterator iter( container.begin( ) );    // 違反
+        ++iter;
+        int value = *iter;
+        cout &lt;&lt; value;
+    }
+}
+
+void test( ) {
+    typedef vector&lt;int&gt; int_v;
+    int_v container( 10 );
+
+    print2nd&lt;int_v&gt;( container );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+template&lt;typename T&gt;
+void print2nd( const T&amp; container ) {
+    if (container.size( ) &gt;= 2) {
+        typename T::const_iterator iter( container.begin( ) );    // OK
+        ++iter;
+        int value = *iter;
+        cout &lt;&lt; value;
+    }
+}
+
+void test( ) {
+    typedef vector&lt;int&gt; int_v;
+    int_v container( 10 );
+
+    print2nd&lt;int_v&gt;( container );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 7 章 42 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

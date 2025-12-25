@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+规范使用 ++ 和 --。尽量使用前缀形式 [OPT-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+规范使用 ++ 和 --。尽量使用前缀形式 [OPT-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在调用代码时, 通常都使用前缀形式除非你确实需要返回后缀形式原始值.
+就想键入的字符多少一样前缀形式在语意上和后缀形式是一样的, 
+而且可以提高效率.这不是提早优化而是避免提早劣化"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用规则可以避免后缀形式在被使用时必须有变量 
+或对象的副本这种潜在低效执行.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class SampleMemberO {
+public:
+    SampleMemberO&amp; operator++();               
+    SampleMemberO&amp; operator++(int x);          
+};
+
+class SampleGlobalO {};
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t );        
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t, int x ); 
+
+void myFunction()
+{
+    SampleMemberO obj_MemberO;                          
+    SampleGlobalO obj_GlobalO;
+    
+    obj_MemberO++;                             // 违规
+    obj_GlobalO++;                             // 违规
+
+    int i=0;
+    i++;                                       // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class SampleMemberO {
+public:
+    int m;
+    SampleMemberO&amp; operator++();               
+    SampleMemberO&amp; operator++(int x);          
+};
+
+class SampleGlobalO {};
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t );        
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t, int x ); 
+
+void myFunction()
+{
+    SampleMemberO obj_MemberO;                          
+    SampleGlobalO obj_GlobalO;
+    
+    ++obj_MemberO;                             // OK
+    ++obj_GlobalO;                             // OK
+    
+    int i=0;
+    ++i;                                       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Functions and Operators", Rule 28
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Design Style", Rule 09
+
+3. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Operators", Item 6
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

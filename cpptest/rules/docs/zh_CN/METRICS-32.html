@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有超过 20 行的函数应该包含至少两个断言 [METRICS-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有超过 20 行的函数应该包含至少两个断言 [METRICS-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检查在多于M行的函数中，至少有N个断言。
+M 和 N 是可以在规则的 python 语言 'setValue' 方法的 
+内部设置的参数。
+其默认设置为
+  MinimalNumberOfAssertions = 2
+  MinimalNumberOfFunctionLines = 20
+规则会报告违规，如果函数超过20行，但不包含至少两个断言。
+参见: METRICS-31
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+作为断言，规则查看任何以'assert'名称
+结尾的宏。例如：'assert', 'c_assert', 'checkAssert' 等等。
+该函数的第一行是以包含 '{' 开始和
+最后一行包含 '}' 为结尾。计算所有行，包括
+空行和注释行。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"行业编码工作的统计显示，单元测试往往
+在每10到100行编写的代码中找到至少一个缺陷。
+碰到缺陷的概率随着断言的密度增加。使用
+断言常常是编码规范所强烈推荐的。
+使用断言可以检查函数的前置条件和后置条件，
+参数值，函数的返回值，以及循环不变数。
+由于断言是无副作用，他们可以在性能关键代码测试之后
+有选择地禁用。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define c_assert(x) ((x) ? 1 : 0);
+
+void foo(int x, int y) {  // 违规- 21 行, 1 assert
+    /* Some code */
+    c_assert(x);  /* Use of assertion */
+    /*
+     * code
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     * code
+     *
+     *
+     *
+     *
+     */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define c_assert(x) ((x) ? 1 : 0);
+
+void foo(int x, int y) {  // OK - 21 行, 2 assert
+    /* Some code */
+    c_assert(x); /* Use of assertion */
+    c_assert(x); /* Use of assertion */
+    /*
+     * code
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     * code
+     *
+     *
+     *
+     *
+     */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 5
+
+</PRE>
+</BODY>
+</HTML>

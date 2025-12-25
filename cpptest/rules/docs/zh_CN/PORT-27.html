@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免隐式转换为一种更窄的类型 [PORT-27]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免隐式转换为一种更窄的类型 [PORT-27]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当整数类型的参数/变量/表达式隐性转换为一个窄整数类型
+或者浮动类型的参数/变量/表达式被隐性转换成
+一个窄的浮动类型时，则规则报告违规。
+
+参见: MISRA-043, MISRA2004-10_1_b, MISRA2004-10_1_d, MISRA2004-10_2_a,
+MISRA2004-10_2_b, PORT-28
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不检测:
+- 常数表达式的转换.
+- 位字段的转换
+- 整数型和浮动型之间的转换
+
+列数类型和整数类型的处理方式相同
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规避免可能的数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum E1_int{
+    E1_int = 0xFFFF,
+    E2_int
+}e1;
+
+void foo(unsigned int i){
+    unsigned char c1 = e1;  // 违规
+    unsigned char c2 = i;   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum E1_int{
+    E1_int = 0xFFFF,
+    E2_int
+}e1;
+
+void foo(unsigned int i){
+    unsigned int c = e1;                 // OK
+    unsigned char c2 = (unsigned char)i; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

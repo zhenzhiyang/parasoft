@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式中のすべての演算子の種類が同じでない限り、括弧を使用する [MISRA2004-12_1_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式中のすべての演算子の種類が同じでない限り、括弧を使用する [MISRA2004-12_1_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「デフォルトの演算子の優先順位を変更するためだけでなく、演算子の優先順位を
+強調するためにも括弧を使用します。C の演算子の優先順位ルールは複雑で誤りを
+犯しやすいが、このような対策を採ることで誤りを避けることができ、コードを
+読みやすくできます。ただし、過剰に括弧を追加して、コードを混乱させ読みにく
+くしてはなりません。」
+「式中のすべての演算子が同じでない場合、括弧を使用します。」[MISRA-C:2004]
+
+このルールは、括弧で囲まれていない二項演算子が別の二項式または三項式の
+オペランドとして使用されている場合に違反をレポートします。演算子が関数 (C++ の
+演算子関数) である場合は、違反はレポートされません。
+論理演算子 &amp;&amp; および || のオペランドは MISRA2004-12_5 ルールでチェック
+されます。
+
+関連ルール
+MISRA2004-12_5、CODSTA-90
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「すべての演算子が同じであっても、括弧を使用して演算の順序を制御する
+ことができます。一部の代数において結合的な演算子 (加算および乗算など) は、
+C++ 言語でも結合的であるとはかぎりません。同様に、混合型を含む整数演算
+(いくつかのルールでは禁止されています) は、汎整数拡張によって異なる結果を
+生じる場合があります。」[MISRA C++:2008]
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int p1, int p2) {
+    int a = p1 * p2 + 1;     // 違反
+    if(p1 + p2 != p1 - p2);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int p1, int p2) {
+    int a = p1 * (p2 + 1);       // OK
+    if((p1 + p2) != (p1 - p2));  // OK
+}
+
+// 違反がレポートされない例
+void foo2(int p1, int p2) {
+    int a = p1 * -p2;       // OK - 単項演算子のオペランド
+    a = p1 + p2 + 1;        // OK - 式の演算子が同じ
+    
+    if(p1 == 1 &amp;&amp; p2 &gt; 1 ); // OK - MISRA2004-12_5 によって違反がレポートされる
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-2. Limited dependence should be placed on C++ operator precedence
+   rules in expressions
+
+2. High Integrity C++ Coding Standard
+   5.1.3. Use parentheses in expressions to specify the intent of the
+   expression
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-2
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12, Rule 12.1
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+5. Origin: Misra Guidelines - Rule 47
+
+</PRE>
+</BODY>
+</HTML>

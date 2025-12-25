@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果をより広い整数型にキャストしている式での整数オーバーフローの可能性を避ける [CWE-190-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果をより広い整数型にキャストしている式での整数オーバーフローの可能性を避ける [CWE-190-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「式では、オペランドの型に合わせた精度で副式の評価が行われます。
+その型は、最終的な結果の精度よりも低い可能性があります。そのため、
+誤った精度で評価される副式が作成され、結果としてプログラマの意図と
+異なる値が生成される場合があります」[MISRA C:1998]
+
+「演算を含む整数式をより広い整数型に代入する場合、整数式のオペランドの
+1 つを明示的にキャストすることによって、広い型で式を評価する必要があります」
+[CERT C: INT18-C]
+
+整数の乗算、加算、減算、または左シフト演算の結果をより広い整数型に
+変換すると、予期しない整数オーバーフローの可能性があります。
+
+このルールは、整数の乗算、加算、減算、または左シフト演算の結果を
+より広い整数型に明示的にキャストしている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(int i, int j) {
+    long l;
+    long long ll = (long long)(i * 1024); // 違反
+    ll = (long long)(i + j);              // 違反
+    ll = (long long)(j - 1024);           // 違反
+    ll = (long long)(i &lt;&lt; 8);             // 違反
+    l = (long)(i * 10);         // sizeof(long) &gt; sizeof(int) の場合だけ違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(int i, int j) {
+    long l;
+    long long ll = (long long)i * 1024; // OK
+    ll = (i + (long long)j);            // OK
+    ll = j - 1024LL;                    // OK
+    ll = (long long)i &lt;&lt; 8;             // OK
+    l = (long)i * 10;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 48
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+
+4. ISO/IEC 14882:2003 Programming languages -- C++
+   5 Expressions
+
+5. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+6. SEI CERT C Coding Standard
+   INT18-C. Evaluate integer expressions in a larger size before comparing or
+   assigning to that size
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size">https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size</A>
+
+</PRE>
+</BODY>
+</HTML>

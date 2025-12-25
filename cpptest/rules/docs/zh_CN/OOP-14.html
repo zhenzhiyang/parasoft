@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用组合 composition 而非使用私有继承 [OOP-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用组合 composition 而非使用私有继承 [OOP-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"任何时候都可以使用组合，但是只有在
+万不得已时才需使用私有继承。"
+
+"当你处理两个不相关类是其中一个需要访问另
+一个的受保护的成员或需要重新定义一个或多个
+虚函数时私有继承是一个合理的设计策略。即使
+在这种情况下，公有继承和组合的混合使用也能够
+达到你所要的行为，虽然设计更复杂。明智的使用
+私有继承意味着在使用它时考虑好了所有的选择，
+并且它是在你的软件里表述两个类之间关系的最好方式。"
+
+该规则在私有继承上报告违规。用户自己决定
+是否使用组合来代替私有继承。
+
+参见: OOP-37
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"与组合不同的是，私有继承可以使能空基类优化。
+这对于正努力减少对象大小的库开发人员很重要。"
+
+
+例外:
+
+该规则在私有继承来自于没有数据的类时不报告违规。
+这样的类没有非静态的数据成员、没有虚方法并且
+没有虚基类。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用公有继承和组合的方式而非私有集成方式有两个原因。
+第一，你可能希望设计的类允许有派生类，但是你可能还希望
+防止派生类重新定义虚函数。第二，你可能想要减少类的编译
+依赖关系。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base();
+    virtual void f1();
+};
+
+class Derived : private Base {  // 违规
+private:
+    virtual void f1();
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base();
+    virtual void f1();
+};
+
+class Derived{                   // OK
+private:
+    class DBase : public Base {  // OK
+        virtual void f1();
+    };
+
+    DBase db;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+Your Programs and Design", Third Edition, Addison-Wesley, 
+(C) 2005 Pearson Education, Inc., Chapter 6, Item 39
+
+</PRE>
+</BODY>
+</HTML>

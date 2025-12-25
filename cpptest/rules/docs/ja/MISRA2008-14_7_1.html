@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべてのクラス テンプレート、関数テンプレート、クラス テンプレートのメンバー関数、クラス テンプレートの静的メンバーは、少なくとも 1 回インスタンス化されなければならない [MISRA2008-14_7_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべてのクラス テンプレート、関数テンプレート、クラス テンプレートのメンバー関数、クラス テンプレートの静的メンバーは、少なくとも 1 回インスタンス化されなければならない [MISRA2008-14_7_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「すべてのクラス テンプレート、関数テンプレート、クラス テンプレートのメンバー
+関数、およびクラス テンプレートの静的メンバーは、少なくとも 1 回はインスタンス化
+されなければなりません。」
+[MISRA C++:2008 Rule 14-7-1]
+
+このルールは、インスタンス化されていないクラス テンプレート、関数テンプレート、クラス
+テンプレートのメンバー関数、およびクラス テンプレートの静的メンバーを違反として検出
+します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「呼び出されていない関数と同様に、インスタンス化されていないクラスおよび関数
+テンプレートは、潜在的なソースのノイズであり、パスが不足しているなどのより
+重大な問題の症状である可能性があります。」 [MISRA C++:2008 Rule 14-7-1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+template &lt;typename T&gt; class A1 {};        /* 違反 */
+template &lt;typename T&gt; void f1(){}         /* 違反 */
+
+template &lt;typename T&gt;
+struct ST {                               /* 違反 */
+  void f1();                              /* 違反 */
+};
+
+template &lt;typename T&gt;
+struct ST2 {                              /* 違反 */
+  static int s1;                          /* 違反 */
+};
+  
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+template &lt;typename T&gt; class A1 {};        /* OK */
+template &lt;typename T = int&gt; class A6 {};  /* OK */
+
+template &lt;typename T&gt; void f1(int){}      /* OK */
+template &lt;typename T&gt; void f2(int){}      /* OK */
+
+template &lt;typename T&gt;               
+struct ST {                               /* OK */
+  void f1(int);                           /* OK */
+};
+
+template &lt;typename T&gt;
+struct ST2 {                              /* OK */
+  static int s1;                          /* OK */
+};
+
+static void instances(ST&lt;int&gt; s, int i) {
+   A1&lt;int&gt; a1;
+   f2&lt;int&gt;(i);   
+   s.f1(i);
+   ST2&lt;int&gt; st2;
+   st2.s1;
+}
+
+template class A6&lt;int*&gt;;
+template void f1&lt;int&gt;(int);
+   
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-7-1
+
+</PRE>
+</BODY>
+</HTML>

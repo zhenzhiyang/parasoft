@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果一个类通过 '=default'、'=delete' 或用户提供的声明声明了一个复制或移动操作或析构函数，那么这五个特殊成员函数中的所有其他函数也都应被声明 [CODSTA-MCPP-56]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果一个类通过 '=default'、'=delete' 或用户提供的声明声明了一个复制或移动操作或析构函数，那么这五个特殊成员函数中的所有其他函数也都应被声明 [CODSTA-MCPP-56]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"其中五个特殊成员函数的语义,
+- 拷贝构造函数,
+- 移动构造函数,
+- 拷贝赋值运算符,
+- 移动赋值运算符,
+- 和析构函数,
+是密切相关的。
+语言规则的存在是为了在某些条件下生成特殊的成员函数
+。由于历史原因，这些语言规则并不完全一致。例如，
+析构函数的存在并不妨碍编译器进行拷贝操作。然而，
+它却阻止了移动操作的进行。因此，为了保持一致性和
+记录程序员的意图，需要不声明或全部声明这五个函数。" 
+[AUTOSAR A12-0-1]
+
+这条规则可以检测到当一个类显式声明了一个拷贝构造函数
+或移动构造函数，或拷贝赋值运算符或移动赋值运算符，
+或析构函数，但这五个特殊成员函数没有都在这个类中声明。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助你提高可维护性，并且更好地记录程序员的意图。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class D {                           // 违规
+ public:
+  D(int x) : x_(x) {}
+  ~D() {}                           // 只有一个析构函数
+ private:
+  int x_;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以通过添加缺失的特殊成员函数的显式声明来改进你的代码。
+
+class D {                           // OK
+public:
+  D(int x): x_(x) {}
+  D(const D&amp;d) = default;           // 添加一个拷贝构造函数
+  D(D&amp;&amp;d) = default;                // 添加一个移动构造函数
+  D&amp; operator=(D const&amp;) = default; // 添加一个拷贝赋值运算符
+  D&amp; operator=(D&amp;&amp;) = default;      // 添加一个移动赋值运算符
+  ~D() {}
+private:
+  int x_;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-0-1. If a class declares a copy or move operation, or a destructor,
+   either via '=default', '=delete', or via a user-provided declaration,
+   then all others of these five special member functions shall be declared
+   as well.
+
+</PRE>
+</BODY>
+</HTML>

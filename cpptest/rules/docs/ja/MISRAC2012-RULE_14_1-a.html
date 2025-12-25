@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for ループのカウンターは、実質的な浮動小数点型であってはならない [MISRAC2012-RULE_14_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for ループのカウンターは、実質的な浮動小数点型であってはならない [MISRAC2012-RULE_14_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ループのカウンターは、実質的な浮動小数点型であってはなりません。」
+[MISRA C:2012 Rule 14.1]
+
+「ループ カウンターは、以下の条件を満たすオブジェクト、配列要素、構造体または
+共用体のメンバーとして定義されます。
+
+1. スカラー型を持つ。
+
+2. ループの特定のインスタンスの各繰り返しで単調に値が変化する。
+
+3. ループの終了条件にかかわる。」[MISRA C:2012 Section 8.14]
+
+このルールは、for ループで浮動小数点型のループ カウンターが使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、for 文の条件で使用され、3 番目の句で変更されるオブジェクト、配列要素、
+構造体のメンバーをループ カウンターとみなします。
+
+ルールは、次の場合にオブジェクトが変更されるとみなします。
+- 代入演算子の左辺として使用されている。
+- インクリメント演算子またはデクリメント演算子のオペランドとして使用されている。
+- 関数に非定数オブジェクトへの参照として渡されている
+- アドレスが非定数オブジェクトへのポインターとして関数に渡されている。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「浮動小数点型のループ カウンターを使用すると、丸め誤差の累積により、
+期待される繰り返し回数と実際の繰り返し回数が一致しなくなる可能性があります。
+これは、浮動小数点の基数ではないループ ステップが表現可能な値に丸められるときに
+起こります。」 [MISRA C:2012 Rule 14.1]
+
+「浮動小数点型のループ カウンターを使用するループが 1 つの実装で正しく動作
+しているように見えても、別の実装では繰り返しの回数が異なる可能性があります。」
+[MISRA C:2012 Rule 14.1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void canModifyObject(double* pf);
+
+void foo()
+{
+    float vf;
+    for (vf = 0.0f; vf &lt; 1.0f; vf += 0.01f);       /* 違反 */
+
+    double vd = 10.0f;
+    /* 'vd' は関数 'canModifyObject' 内で変更される可能性がある */
+    for(; vd &gt; 1.0f; canModifyObject( &amp;vd )) { }   /* 違反 */
+
+    float farr[] = { 0.1f, 0.2f, 0.3f };
+    for(farr[0] = 0; farr[0] &lt; 1; farr[0]++);      /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 実質的な浮動小数点型のループ カウンターを使用しない */
+
+/* 正しいコードの例 */
+void foo()
+{
+    float f = 0.0f; 
+    int counter;
+    for (counter = 0;  counter &lt; 128; counter++)    /* OK */
+    {
+        f = (float)counter + f;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.1
+   Section 8: Rules, 8.14: Control statement expressions
+
+</PRE>
+</BODY>
+</HTML>

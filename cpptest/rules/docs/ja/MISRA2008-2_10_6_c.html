@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+識別子が型を参照する場合、同じスコープのオブジェクトまたは関数を参照してはいけない [MISRA2008-2_10_6_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+識別子が型を参照する場合、同じスコープのオブジェクトまたは関数を参照してはいけない [MISRA2008-2_10_6_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C の互換性のため、C++ では、型とオブジェクトまたは型と関数の両方を
+名前が参照することが可能です。これは混乱を招く場合があります。」
+[MISRA C++:2008 Rule 2-10-6]
+
+「クラス名または列挙名は、同じスコープで宣言されたオブジェクト、関数、
+列挙子の名前によって隠すことができます。クラスまたは列挙の名前とオブジェクト、
+関数、または列挙が、(任意の順序で) 同じスコープで同じ名前を使って宣言される
+場合、オブジェクト、関数、または列挙の名前が見えるときは常に、クラスまたは
+列挙の名前が隠されます。」 [ISO/IEC 14882]
+
+同じローカル スコープで、型 (クラス/構造体/共用体または列挙) が宣言されていて、
+この型と同じ名前のオブジェクト、関数、または列挙定数が宣言されている場合、
+このルールは違反をレポートします。
+
+関数本体の同じブロックで宣言された識別子は、同じローカル スコープで宣言されます。
+関数本体のブロック中で宣言された匿名共用体のメンバーは、このブロックで宣言された
+識別子として検出されます。
+
+このルールは、関数パラメーターをチェックしません (関数パラメーターのスコープは、
+関数の本体で宣言された識別子のスコープとは異なります)。また、for-init 文、および  
+if、while、for、switch 文の条件で宣言された変数もチェックしません (変数のスコープは、
+これらの文に続くブロックで宣言された識別子のスコープとは異なります)。
+
+関連ルール: CODSTA-CPP-83, CODSTA-CPP-84, CODSTA-CPP-85, MISRA2004-5_2_a,
+          MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1() {
+    class A1 {      // 違反 - 'A1' は関数も参照する
+        int m1;
+    };
+
+    int A1();       // 違反 - 'A1' はクラスも参照する
+
+    struct S1 {     // 違反 - 'S1' は匿名共用体の
+                    //           メンバーも参照する
+        int m1;
+    };
+
+    union {
+        int S1;     // 違反 - 'S1' は構造体も参照する
+    };
+
+    struct S2 {     // 違反 - 'S2' はオブジェクトも参照する
+        int m1;
+    } S2;           // 違反 - 'S2' は構造体も参照する
+
+    enum E1 {       // 違反 - 'E1' は列挙定数も参照する
+        E1          // 違反 - 'E1' は列挙型も参照する
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(int i) {
+    class A1 {        // OK - 'A1' は、ローカル スコープで宣言された
+                  //      オブジェクト、関数、列挙定数を参照していない
+        int m1;
+    };
+
+    int a1();         // OK - 'a1' は、ローカル スコープで宣言された
+                  //     型を参照していない
+
+    {
+        int A1;       // OK - オブジェクトは内部ローカル スコープで宣言される
+    };
+
+    if(i &gt; 0){
+        class a1{};   // OK - 型は内部ローカル スコープで宣言される
+    };
+    
+    for(int GN1 = 0; GN1 &gt; 10; GN1++) {  // OK -  for-init 文で宣言された変数は
+                                         // チェックされない
+        class GN1{};                     // OK - 型は オブジェクト GN1 と異なる
+                                         // スコープで宣言される
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-6. A class or enumeration name shall not be hidden by a variable,
+   function or enumerator declaration in the same scope.
+
+2. ISO/IEC 14882 Programming languages -- C++
+   3.3 Declarative regions and scopes
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-6
+
+</PRE>
+</BODY>
+</HTML>

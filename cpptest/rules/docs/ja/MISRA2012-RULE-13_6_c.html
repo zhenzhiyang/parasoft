@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 演算子のオペランドに副作用を持つ可能性がある式が含まれていてはならない [MISRA2012-RULE-13_6_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 演算子のオペランドに副作用を持つ可能性がある式が含まれていてはならない [MISRA2012-RULE-13_6_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「sizeof 演算子のオペランドとして式または型を指定できます。オペランドに式が含まれている
+場合に可能性のあるプログラミング エラーは、大部分の状況では実際には式が評価
+されないにもかかわらず、式が評価されると期待するというものです。」
+[MISRA C:2012 Rule 13.6]
+
+ルールは関数の呼び出しが sizeof 演算子のオペランドとして使用されている
+場合に違反をレポートします。
+
+関連ルール
+MISRA2004-12_3_c
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「sizeof 演算子のオペランドに現れる式は、通常は評価されません。このルールは、
+式が実際に評価されるかどうかに関わらず、sizeof 演算子のオペランドで評価される
+式に副作用がないことを要求します。」
+[MISRA C:2012 Rule 13.6]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int foo1() {           // 関数 'foo1' には副作用がある
+    glob = 100;
+    return glob;
+}
+
+int foo2();            // 関数 'foo2' は副作用がある場合とない場合がある
+
+int foo3(int x) {      // 関数 'foo3' には副作用がない
+    return x*x;
+}
+
+void foo_s() {
+    unsigned int ui;
+    ui = sizeof(foo1());             // 違反
+    ui = sizeof(foo2());             // 違反
+    ui = sizeof(foo3(2));            // 違反
+    ui = sizeof(printf("message"));  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+sizeof 演算子のオペランドとして関数の呼び出しを使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.6
+
+</PRE>
+</BODY>
+</HTML>

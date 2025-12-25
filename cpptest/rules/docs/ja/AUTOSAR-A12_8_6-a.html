@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基底クラスでは、public コピー コンストラクターおよび代入演算子を避ける [AUTOSAR-A12_8_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基底クラスでは、public コピー コンストラクターおよび代入演算子を避ける [AUTOSAR-A12_8_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「スライスを避けるという目的を、移植性のある方法で達成するもっとうまい方法が
+ある。」
+「一般的でイディオム性の高い解決策は、基本クラスのコピー コンストラクタを
+protected にし (これで Transmogrify からうっかりと呼び出せなくなる)、代わりに
+仮想関数 Clone を利用することだ。」
+[C++ Coding Standards - ルール 54]
+
+関連ルール
+OOP-02
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「中には、基本クラスに対して public コピー コンストラクタを要求する設計もある
+(たとえば、階層の一部がサード パーティのライブラリである場合)。このような場合
+には、リファレンス渡しよりも (スマート) ポインタ渡しを採用しよう。ポインタ渡し
+は、スライシングや、不要な一時オブジェクトの生成に対する脆弱性がずっと小さい。」
+[C++ Coding Standards - ルール 54]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトのスライシングを防ぎます。
+「オブジェクトのスライスは、それと気づかず自動的に行われ、意図した
+ポリモルフィックな振る舞いを台無しにしてしまう。」 
+[C++ Coding Standards - ルール 54]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(A&amp;);                     // 違反
+    A&amp; operator=(const A&amp;);    // 違反
+};
+
+class B
+{
+public:
+   B(B &amp;);                     // 違反
+};
+
+class C : public A
+{
+};
+
+class D : public B
+{
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+using namespace std;
+
+class A
+{
+protected:
+    A(A&amp;);                     // OK
+    A&amp; operator=(const A&amp;);    // OK
+};
+
+class B
+{
+public:
+   B(auto_ptr&lt;B&gt;);             // OK - public セクションにコピー コンストラクタがある
+                               // パラメータがスマート ポインタ
+};
+
+class C : public A
+{
+};
+
+class D : public B
+{
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-6. Copy and move constructors and copy assignment and move assignment
+   operators shall be declared protected or defined "=delete" in base class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 54
+
+</PRE>
+</BODY>
+</HTML>

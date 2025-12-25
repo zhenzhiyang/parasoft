@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应检查传递给库函数的值的有效性 [CERT_C-MEM04-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应检查传递给库函数的值的有效性 [CERT_C-MEM04-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"许多标准 C 库中的函数没有通过 ISO 标准检测要求
+参数是否有效就传递给它们。即使标准要求需要通过
+检测，或者通过编译器的编写者表示要检查参数。
+也不能保证进行了充分的检查，所以程序员需要为所有
+库函数提供适当的输入值检查。"
+实现这条规则将会在库函数调用之前查找函数体检查它的参数是否
+被用在条件语句的条件，或被传递给任何函数。
+这种使用将被视为遵守这条规则必要的参数验证。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止书写容易出错的代码
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void* memcpy( void *, void*, int n );
+
+void test( void *v ) {}
+
+int getSomeIntValue( ) {
+    return 0;
+}
+
+void foo( void *p, void *q ) {
+    int n;
+    memcpy( p, q, n );    /* 违规 - 抱怨 p， q 和 n */ 
+    test( q );            /* consider it a validation of q */
+    memcpy( p, q, n );    /* 违规- 抱怨 p， 和 n */ 
+    switch( n ) {         /* 认为它是一个 n 的验证 */
+    case 0:
+        break;
+    }
+    if (p == 0) {}        /* 认为它是一个 p 的验证 */
+    memcpy( p, q, getSomeIntValue( ) );  /* 违规 - 只抱怨getSomeIntValue调用 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void* memcpy( void *, void*, int n );
+
+void test( void *v ) {}
+
+int getSomeIntValue( ) {
+    return 0;
+}
+
+void foo( void *p, void *q ) {
+    int n;
+    test( p );            /* 认为它是一个 p 的验证 */
+    test( q );            /* 认为它是一个 q 的验证 */
+    if (n != 0) {
+        memcpy( p, q, n );    /* OK */ 
+        memcpy( p, q, n );    /* OK */ 
+    }
+    switch( n ) {         /* 认为它是一个 n 的验证 */
+    case 0:
+        break;
+    }
+    if (p == 0) {}        /* 认为它是一个 p 的验证 */
+    n = getSomeIntValue( );
+    if (n != 0) {
+        memcpy( p, q, n );    /* OK */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20
+
+2. Origin: Misra Guidelines - Rule 117
+
+3. SEI CERT C Coding Standard
+   MEM04-C. Beware of zero-length allocations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM04-C.+Beware+of+zero-length+allocations">https://wiki.sei.cmu.edu/confluence/display/c/MEM04-C.+Beware+of+zero-length+allocations</A>
+
+4. SEI CERT C Coding Standard
+   MEM07-C. Ensure that the arguments to calloc(), when multiplied, do not
+   wrap
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM07-C.+Ensure+that+the+arguments+to+calloc%28%29%2C+when+multiplied%2C+do+not+wrap">https://wiki.sei.cmu.edu/confluence/display/c/MEM07-C.+Ensure+that+the+arguments+to+calloc%28%29%2C+when+multiplied%2C+do+not+wrap</A>
+
+</PRE>
+</BODY>
+</HTML>

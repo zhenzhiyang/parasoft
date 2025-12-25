@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+恢复流格式 [BD-PB-STREAMFMT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+恢复流格式 [BD-PB-STREAMFMT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查更改的流格式无法在相同的函数中恢复的情况。
+
+应该首先记住流格式，然后用适当的标志恢复。这可以
+防止由于对流状态的错误假设而导致的代码缺陷(例如，
+您可能错误地假设流以十进制格式写入数字，将其更改
+为十六进制，然后返回到十进制)。
+
+规则只检查在函数外部可见的流。
+
+规则检查以下格式的修改:
+- 标识符(left, right, internal, dec, oct, hex, fixed, scientific, boolalpha,
+  showpos, showpoint, showbase, skipws, unitbuf, uppercase)
+- 浮点值的精度(precision)
+- 字符的填充(fill)
+
+规则假定以下保存格式的方法是正确的:
+- ios::fmtflags oldFlags = cout.flags();
+- ios::fmtflags oldFlags = cout.flags(ios::hex);
+- ios::fmtflags oldFlags = cout.setf(ios_base::left);
+- ios::fmtflags oldFlags = cout.setf(ios_base::left, ios_base::adjustfield);
+- streamsize oldPrecision = cout.precision();
+- streamsize oldPrecision = cout.precision(10);
+- streamsize oldPrecision = cout.precision();
+- char oldFill = cout.fill();
+- char oldFill = cout.fill('x');
+
+规则假定以下恢复保存格式的方法是正确的:
+- cout.flags(oldFlags);
+- cout.precision(oldPrecision);
+- cout &lt;&lt; setprecision(oldPrecision);
+- cout.fill(oldFill);
+- cout &lt;&lt; setfill(oldFill);
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+这条规则检测未能在函数中显式保存和恢复的流格式。
+如果通过调用其他函数来保存和恢复流格式，则使用
+处理流格式的函数列表对规则进行参数化，以防止报
+告误报(请参见参数)。
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"处理流格式的函数" 参数允许您指定可用于处理流格式的函数。
+当流对象被传递给列出的函数时，将不会触发本规则。
+
+以下列允许您在函数表中定义函数的不同方面:
+
+* '启用'列可用于临时禁用数据流分析的一些已定义函数。
+
+* '完全限定类型名称或名称空间(通配符)'列应该用于提供
+  声明函数的类型或名称空间的完全限定名称。如果您想描述在
+  任何类型或名称空间中声明的函数，或在任何类型或名称空间
+  之外声明的全局函数，请使用'*'。
+
+* '函数名(通配符)'应该包含所描述函数的名称。
+
+* '+ 在子类中定义' 用于表示当前条目是否将应用于指定类
+  的子类中定义的具有确切名称的函数。注意，这既适用于实例化
+  函数，也适用于非实例化函数。
+  
+* '可接受的参数'列用于指定可用于将流传递给函数的参数。
+  列出以逗号分隔的基于1为索引参数，或使用'*'指定所有
+  参数受到影响。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则可以帮助您确保正确恢复经过修改的流格式。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个触发违规的例子:
+
+#include &lt;sstream&gt;
+#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+
+void foo0(int n) {
+    std::cout &lt;&lt; std::setw(4) &lt;&lt; std::hex &lt;&lt; n &lt;&lt; std::dec &lt;&lt; std::endl;
+} // VIOLATION
+
+void foo1(std::ostringstream &amp;o, double f) {
+    o.precision(3);
+    o &lt;&lt; f;
+} // VIOLATION
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;sstream&gt;
+#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+
+void foo0(int n) {
+    std::ios::fmtflags old = std::cout.flags();
+    std::cout &lt;&lt; std::setw(4) &lt;&lt; std::hex &lt;&lt; n &lt;&lt; std::dec &lt;&lt; std::endl;
+    std::cout.flags(old);
+}
+
+void foo1(std::ostringstream &amp;o, double f) {
+    std::streamsize old = o.precision();
+    o.precision(3);
+    o &lt;&lt; f &lt;&lt; std::setprecision(old);
+}
+
+</PRE>
+</BODY>
+</HTML>

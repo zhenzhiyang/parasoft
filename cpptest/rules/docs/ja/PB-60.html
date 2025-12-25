@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+malloc への疑わしい引数 [PB-60]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+malloc への疑わしい引数 [PB-60]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、次のパターンを検出した場合に違反をレポートします。
+    malloc( strlen(e + 1) )
+
+'e' は何らかの式です。このコードは、文字列ポインターに 1 を加算しているため、
+文字列の長さより 1 バイト少ないメモリが割り当てられます。これは、次の通常使用される
+パターンとよく似ているため、誤りが疑われます。
+    malloc( strlen(e) + 1 )
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1 番目のパターンを使用するのが、本当に意図したとおりである場合、次の同等の
+式を使用すると、違反はレポートされません (e が長さゼロの文字列でないと仮定して)。
+   malloc( strlen(e) - 1 )
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+十分なメモリが割り当てられないために発生するメモリの問題を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void foo(const char a[], int i){
+    int* ptr1 = (int*)malloc(strlen(a + 1));     // 違反
+    int* ptr2 = (int*)malloc(strlen("str" + 1)); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void foo(const char a[], int i){
+    int* ptr1 = (int*)(malloc(strlen(a) - 1));     // OK
+    int* ptr2 = (int*)malloc(strlen("str") + 1);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

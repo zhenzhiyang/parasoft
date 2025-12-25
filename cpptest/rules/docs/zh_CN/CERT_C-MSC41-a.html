@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要硬编码字符串字面量 [CERT_C-MSC41-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要硬编码字符串字面量 [CERT_C-MSC41-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"硬编码敏感信息，如密码或加密密钥，
+可以将信息暴露给攻击者。
+任何能够访问可执行文件或动态库文件的人都可以检查它们的字符串
+或其他关键数据，从而揭示敏感信息。硬编码敏感信息也增加了
+对代码进行管理和调整的需求。" [CERT-MSC41-C]
+
+此规则检测直接嵌入到代码中的字符串文字。
+此规则不对包含敏感信息的字符串做检测。
+
+
+例外:
+
+此规则不会报告以下情况：
+- 字符串字面量直接作为参数传递给以'printf '结尾的函数，
+- 字符串字面量被传递到标准输出流 'std::cout'，
+- 宽字符串字面量被使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+攻击者可以很容易地从硬编码的字符串中提取信息。
+这个规则通过帮助您避免硬编码字符串字面量来提高代码安全性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f() {
+    const char login[] = "admin";    /* 违规 */
+    const char passwd[] = "admin1";  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void f() {
+    char login[10];                          /* OK */
+    char passwd[10];                         /* OK */
+    printf("Please enter your login:\n");    /* OK - 除外 */
+    fgets(login, sizeof(login), stdin);
+    printf("Please enter your password:\n"); /* OK - 除外 */
+    fgets(passwd, sizeof(passwd), stdin);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC41-C. Never hard code sensitive information
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC41-C.+Never+hard+code+sensitive+information">https://wiki.sei.cmu.edu/confluence/display/c/MSC41-C.+Never+hard+code+sensitive+information</A>
+
+2. 2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-798: Use of Hard-coded Credentials
+   <A HREF="https://cwe.mitre.org/data/definitions/798.html">https://cwe.mitre.org/data/definitions/798.html</A>
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-003110: The application must not contain embedded authentication data
+
+</PRE>
+</BODY>
+</HTML>

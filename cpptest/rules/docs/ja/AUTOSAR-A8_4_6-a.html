@@ -1,0 +1,173 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+右辺値参照には std::move() を使用し、ユニバーサル参照には std::forward() を使用する [AUTOSAR-A8_4_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+右辺値参照には std::move() を使用し、ユニバーサル参照には std::forward() を使用する [AUTOSAR-A8_4_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+関数のパラメーターが右辺値である場合、その内容をコピーするよりは、ムーブすべき
+です。これによって、一時オブジェクトを操作する際に不要なコピーを避けることが
+できます。右辺値参照に std::move() を使用し、ユニバーサル参照に std::forward() を
+使用すると、オブジェクトがムーブ可能であることをコンパイラに指示できます。
+
+このルールは、関数にクラス/構造体への右辺値参照またはユニバーサル参照型の
+パラメーターがあり、それが std::move() または std::forward() 関数の引数として
+使用されていない場合に違反をレポートします。  パラメーターが使用されている場合、
+または関数が派生クラスのムーブ コンストラクターであるか、クラス/構造体型の
+メンバーを少なくとも 1 つ含む場合にだけ違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+関数で最後に使用すうときに右辺値参照には std::move() を、ユニバーサル参照には 
+std::forward() を適用するべきです。
+
+このルールは、参照される型の少なくとも 1 つのメンバーに std::move() または
+std::forward() が適用されている場合、違反をレポートしません。例:
+
+#include &lt;utility&gt;
+
+struct B { int mb; };
+struct A {
+    A(A&amp;&amp; a)                    // 違反はレポートされない
+      : b1(a.b1)
+      , b2(std::move(a.b2)) {}
+    B b1;
+    B b2;
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不要なコピーを防ぎ、メモリの割り当てを削減して最適化の機会を提供します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class A {
+public:
+    A();
+    A(const A&amp; b);
+    A(A&amp;&amp; b);
+};
+
+class B : A {
+public:
+    B();
+    B(B&amp;&amp; other) : objA(other.objA) {}  // 違反
+    template &lt;typename T&gt;
+    void fooT(T&amp;&amp; obj) {                // 違反
+        str = obj;
+    }
+private:
+    A objA;
+    std::string str;
+};
+
+std::string retStr();
+void instance() {
+    B objB;
+    objB.fooT(retStr());
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class A {
+public:
+    A();
+    A(const A&amp; b);
+    A(A&amp;&amp; b);
+};
+
+class B : A {
+public:
+    B();
+    B(B&amp;&amp; other) : objA(std::move(other.objA)) {}  // OK
+    template &lt;typename T&gt;
+    void fooT(T&amp;&amp; obj) {                           // OK
+        str = std::forward&lt;T&gt;(obj);
+    }
+private:
+    A objA;
+    std::string str;
+};
+
+std::string retStr();
+void instance() {
+    B objB;
+    objB.fooT(retStr());
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-4. Move constructor shall not initialize its class members and base
+   classes using copy semantics
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-5. "consume" parameters declared as X &amp;&amp; shall always be moved from
+
+3. AUTOSAR C++14 Coding Guidelines
+   A8-4-6. "forward" parameters declared as T &amp;&amp; shall always be forwarded
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+   C++11 and C++14", Item 25
+
+</PRE>
+</BODY>
+</HTML>

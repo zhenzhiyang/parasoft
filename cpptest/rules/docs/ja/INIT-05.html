@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アドレスが変わる可能性のあるオブジェクトを参照するように参照を初期化してはいけない [INIT-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アドレスが変わる可能性のあるオブジェクトを参照するように参照を初期化してはいけない [INIT-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+アドレスが変わる可能性があるオブジェクトを参照するように参照を初期化する
+べきではありません。たとえば、ポインターの間接参照によって取得された
+オブジェクトを参照するよう参照を初期化し、ポインターが指すオブジェクトが
+削除された場合、参照は存在しないオブジェクトを参照することになります。
+
+このルールは、ポインターの間接参照によってアクセスされるオブジェクトを
+参照するよう初期化された参照を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+解放済みのメモリへの不正なアクセスを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int * bar();
+
+void foo(char * a)
+{
+   int * ptr = new int(1);
+   int &amp; rintptr1 = *ptr;                      // 違反
+   int &amp; rintptr2 = ptr[0];                    // 違反
+   int &amp; rintptr3 = *bar();                    // 違反
+   char &amp; rcharptr = *a;                       // 違反
+   if (ptr) delete ptr;
+   // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードのサンプル */ 
+int &amp; bar();
+
+void foo(char &amp; a)
+{
+   int val = 1;
+   int &amp;rval1 = val;                           // OK
+   int &amp;rval2 = bar();                         // OK
+   char &amp;rchar = a;                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

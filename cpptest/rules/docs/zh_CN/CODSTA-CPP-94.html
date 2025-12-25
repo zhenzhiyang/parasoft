@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将非标准布局类类型的对象与C标准库函数进行比较 [CODSTA-CPP-94]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将非标准布局类类型的对象与C标准库函数进行比较 [CODSTA-CPP-94]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“不要使用 std::memcmp() （或相关的字节比较函数）比较非标准布局
+类类型的对象，因为它可能不是正确比较对象的值表示。”[CERT-OOP57-CPP]
+
+此规则检测到当指向非标准布局类的指针参数作为传递给
+'memcmp'和'strcmp'标准库函数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则指的是C++14标准所定义的标准布局类。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你防止未定义或异常的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+class C {
+private:
+    int m;
+public:
+    int n;
+};
+
+int f1(C &amp;c1, C &amp;c2) {
+    return std::memcmp(&amp;c1, &amp;c2, sizeof(C));        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {
+private:
+    int m;
+public:
+    int n;
+    bool operator!=(const C &amp;rhs) const {
+        return rhs.m != m || rhs.n != n;
+    }
+};
+
+int f1(C &amp;c1, C &amp;c2) {
+    return c1 != c2;                                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP57-CPP. Prefer special member functions and overloaded operators to C
+   Standard Library functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   9 Classes
+
+</PRE>
+</BODY>
+</HTML>

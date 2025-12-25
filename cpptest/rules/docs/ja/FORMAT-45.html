@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+単項演算子 "&amp;"、"*"、"+"、"-" とそのオペランドの間にスペースがあってはならない [FORMAT-45]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+単項演算子 "&amp;"、"*"、"+"、"-" とそのオペランドの間にスペースがあってはならない [FORMAT-45]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、単項演算子 "&amp;"、"*"、"+"、"-"とそのオペランドの
+間にスペース、タブ、コメントまたは改行文字がある場合に違反をレポートします。
+
+関連ルール
+FORMAT-17、FORMAT-18、FORMAT-21、FORMAT-22、FORMAT-46
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、プリプロセッサ ディレクティブの内側で使用されている演算子
+に対して違反をレポートしません。
+
+
+"operator" 構造 (宣言および明示的な呼び出し) に対しては違反をレポート
+しません。
+int operator + (const A&amp;); // 違反はレポートされない
+int x = operator+ (a); // 違反はレポートされない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+演算子と、演算子に関連するオペランドとの関係を連続させます。 
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+単項演算子と、単項演算子と同じ表現だが違う意味を持つ文字が同じ行にある
+場合 ('-' が二項演算子および単項演算子として使用されている場合など)、
+違反が誤検出される可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int * foo(int i) {
+    int * p;
+    i = + 10;           // 違反
+    i = -  (10);        // 違反
+                        //  次の行に違反
+    i = *
+        p;
+    i = i - * p;        // 違反
+}
+
+#define XXX(a) - a      // OK - マクロには違反はレポートされない
+class A;
+int operator + (const A&amp;); //  OK - "operator" 構造には違反はレポートされない
+void bar(A&amp; a) {
+    int x = operator+ (a); // OK - "operator" 構造には違反はレポートされない
+    x = + a;               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int * foo(int i) {
+    int * p;
+    i = +10;        // OK
+    i = -(10);      // OK
+    i = *p;         // OK
+    i = i - *p;     // OK
+    p = &amp;i;         // OK
+}
+
+#define XXX(a) -a   // OK
+class A;
+int operator+(const A&amp;);   // OK
+void bar(A&amp; a) {
+    int x = operator+(a);  // OK
+    x = +a;                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 6 Style - 6.7 Miscellaneous - Rec. 27
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.9 Style, AV Rule 63
+
+</PRE>
+</BODY>
+</HTML>

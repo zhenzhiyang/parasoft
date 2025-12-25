@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::initializer_list でコンストラクターをオーバーロードしない [CODSTA-MCPP-47]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::initializer_list でコンストラクターをオーバーロードしない [CODSTA-MCPP-47]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C++ 言語規格によれば、引数を比較する際、特に括弧による初期化が使用
+されている場合、std::initializer_list が優先されます。この法則は、たとえ
+暗黙の変換が必要な場合でも適用されます。
+
+このルールは、std::initializer_list を取る少なくとも 1 つのコンストラクターと、
+別のパラメーター型を取る少なくとも 1 つのコンストラクターによって
+コンストラクターがオーバーロードされている場合に違反をレポートします。
+ただし、std::initializer_list ではないコンストラクターが特殊なコンストラクター
+(デフォルト、コピー、ムーブ コンストラクター) である場合、違反は
+レポートされません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+明快さを向上させ、プログラマーの混乱を防ぎ、C++ 言語規格への準拠を
+推進します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、プログラマーは A a{5}; の呼び出しで "A(int)" コンストラクターが
+使用されることを意図しているかもしれませんが、コンパイラは "A(std::initializer_list&lt;int&gt;)"
+を選択します。
+
+#include &lt;initializer_list&gt;
+
+class A                           // 違反
+{
+public:
+    A(int);
+    A(std::initializer_list&lt;int&gt;);
+};
+
+void use()
+{
+    A a{5};                       // A(int) ではなく
+                                  // A(std::initializer_list&lt;int&gt;) が呼び出される。 
+                                  // これは混乱を招く
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+
+class A                           // OK
+{
+public:
+    A(std::initializer_list&lt;int&gt;);
+};
+
+void use()
+{
+    A a{5};                       // 1 つのコンストラクターだけが利用可能
+                                  // 混乱が解消された
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   Rule A8-5-4 If a class has a user-declared constructor that takes a
+   parameter of type std::initializer_list, then it shall be the only
+   constructor apart from special member function constructors.
+
+</PRE>
+</BODY>
+</HTML>

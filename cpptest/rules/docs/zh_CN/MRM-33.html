@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在析构函数中对指针成员调用delete [MRM-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在析构函数中对指针成员调用delete [MRM-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“进行动态内存分配的类会在构造函数中使用'new'
+来分配内存并且在后面在析构函数中使用delete来释放
+内存。在析构函数中删除指针失败往往不会有明显的外
+部迹象。反而，其自身将表现为隐蔽的内存泄漏。”
+本规则将检测任意成员函数中的'new'运算符分配的
+指针成员在析构函数中没有相应的'delete'运算符与
+之对应。
+参见：MRM-42
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+指针成员可以在析构函数所调用的函数中进行删除。本规
+则仅能检测两级的嵌套函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能预防当前代码以及后续升级代码发生内存泄漏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( );
+    ~A( );
+    void init();
+private:
+    int* ptr1;  // Violation
+    int* ptr2;  // Violation
+    int* ptr3;  // Violation
+    int* ptr4;  // OK - null pointer
+};
+
+A::A() : ptr1(new int), ptr4(0){
+	ptr3 = new int;
+	init();
+}
+
+void A::init(){
+	ptr2 = new int;
+}
+
+A::~A(){
+	// any delete
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( );
+    ~A( );
+    void init();
+    void freeMem();
+private:
+    int* ptr1;  // OK
+    int* ptr2;  // OK
+    int* ptr3;  // OK
+    int* ptr4;  // OK - null pointer
+};
+
+A::A() : ptr1(new int), ptr4(0){
+	ptr3 = new int;
+	init();
+}
+
+void A::init(){
+	ptr2 = new int;
+}
+
+void A::freeMem(){
+	delete ptr1;
+	delete ptr2;
+}
+
+A::~A(){
+	freeMem();
+	delete ptr3;
+	delete ptr4; // not necessary
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 6
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 79
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

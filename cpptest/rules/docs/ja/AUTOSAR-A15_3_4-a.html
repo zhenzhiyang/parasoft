@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+catch-all 例外ハンドラーを使用しない [AUTOSAR-A15_3_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+catch-all 例外ハンドラーを使用しない [AUTOSAR-A15_3_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「catch-all (省略記号および std::exception) ハンドラーは、次の中でだけ使用します。
+  (a) main
+  (b) タスク main 関数
+  (c) 独立したコンポーネントを分離する関数
+  (d) AUTOSAR C++14 ガイドラインに従っていない例外を使用するサードパーティ製
+     コードの呼び出し」
+[AUTOSAR A15-3-4]
+
+このルールは、省略記号 (...) または std::exception を指定した  catch 
+ハンドラーが main() 以外で使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「catch-all ハンドラーで例外をキャッチすると、キャッチした例外に関する詳細な
+情報が提供されません。そのため、例外を再スローする以外に意味のあるアクション
+を実行できません。これは非効率的であり、コードの保守が困難になります。」
+[AUTOSAR A15-3-4]
+
+このルールは、キャッチされた例外に関する意味のある情報を提供する catch ハンドラーを
+適用し、適切なアクションを取れるようにするのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+#include &lt;new&gt;
+
+void f1() {
+    throw std::bad_alloc();
+}
+
+void f2()
+{
+    try {
+        f1();
+    } catch (std::exception&amp; e) {  // 違反-- 一般的すぎる
+        throw;
+    }
+}
+
+class Exception{};
+
+void f3()
+{
+    try {
+        throw Exception();
+    }
+    catch (...) {                  // 違反-- catch all
+        throw;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+catch-all ハンドラーの代わりに、キャッチされた例外に関する
+固有の情報を提供するハンドラーを使用します。
+
+#include &lt;exception&gt;
+#include &lt;new&gt;
+
+void f1() {
+    throw std::bad_alloc();
+}
+
+void f2()
+{
+    try {
+        f1();
+    } catch (std::bad_alloc&amp; e) {  // OK
+        throw;
+    }
+}
+
+class Exception{};
+
+void f3()
+{
+    try {
+        throw Exception();
+    }
+    catch (Exception e) {         // OK
+        throw;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-4. Catch-all (ellipsis and std::exception) handlers shall be used
+   only in (a) main, (b) task main functions, (c) in functions that are
+   supposed to isolate independent components and (d) when calling third-
+   party code that uses exceptions not according to AUTOSAR C++14 guidelines.
+
+</PRE>
+</BODY>
+</HTML>

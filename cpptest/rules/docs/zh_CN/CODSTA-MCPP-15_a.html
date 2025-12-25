@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免默认捕获模式 [CODSTA-MCPP-15_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免默认捕获模式 [CODSTA-MCPP-15_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+对于Lambdas有两个默认的捕获模式：引用捕获[&amp;]
+以及值捕获[=]，这两种方式都会导致安全问题：
+   - 默认的引用捕获模式可能会导致空引用
+   - 默认的值捕获模式可能会导致空指针
+     两种捕获都可能误导您该包是独立的。
+
+该规则检测在 lambdas表达式中使用默认捕获模式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提到代码的安全性，避免
+内存堆栈中产生的内存错误
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;functional&gt;
+
+using Filters = std::vector&lt;std::function&lt;bool (int)&gt;&gt;;
+
+Filters filters1;
+Filters filters2;
+
+void addFilter(int p_low, int p_high)
+{
+    int l_high = 10;
+    int l_low = 20;
+
+    filters1.emplace_back(
+        [&amp;](int value) { return (value &gt;= p_low) &amp;&amp;    // 违规
+                                (value &lt; p_high); }
+    );
+
+    filters2.emplace_back(
+        [=](int value) { return (value &gt;= l_low) &amp;&amp;    // 违规
+                                (value &lt; l_high); }
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;functional&gt;
+
+using Filters = std::vector&lt;std::function&lt;bool (int)&gt;&gt;;
+
+Filters filters1;
+Filters filters2;
+
+void addFilter(int p_low, int p_high)
+{
+    int l_high = 10;
+    int l_low = 20;
+
+    filters1.emplace_back(
+        [&amp;p_low, &amp;p_high](int value) { return (value &gt;= p_low) &amp;&amp;         // OK
+                                              (value &lt; p_high); }
+    );
+
+    filters2.emplace_back(
+        [low=l_low, high=l_high](int value) { return (value &gt;= low) &amp;&amp;    // OK
+                                                     (value &lt; high); }
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-2. Variables shall not be implicitly captured in a lambda expression
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+</PRE>
+</BODY>
+</HTML>

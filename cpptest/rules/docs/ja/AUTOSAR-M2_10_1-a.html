@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+異なる識別子は見た目にも明確に区別できなければならない [AUTOSAR-M2_10_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+異なる識別子は見た目にも明確に区別できなければならない [AUTOSAR-M2_10_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+文字セットの表示に使用するフォントによっては、異なる文字でも見た目が似ている
+場合があります。このために開発者がある識別子を別の識別子と間違える可能性が
+あります。このような可能性を減らすため、違いが次の組み合わせだけの識別子を
+定義してはなりません。
+- 大文字/小文字
+- アンダースコアの有無
+- 文字 O と数字の 0
+- 文字 I と数字の 1
+- 文字 i と数字の 1
+- 文字 I と文字 l (エル)
+- 文字 l (エル) と数字の 1
+- 文字 S と数字の 5
+- 文字 Z と数字の 2
+- 文字 n と文字 h
+- 文字 B と数字の 8
+- 文字列 rn (r の後に n) と文字 m [MISRA C++:2008]
+
+ルールは、以下のいずれかのケースをレポートします。
+- 似ている識別子が同じファイルに定義されており、同じ名前空間、クラス、
+  構造体、共用体、関数内に存在する
+- 似ている識別子が変数名およびその型名である
+- 似ている識別子が関数名およびその戻り値の型名である
+
+関連ルール
+NAMING-45
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+別々のクラス、構造体、共用体、名前、または関数で宣言されている識別子には、違反は
+レポートされません。
+
+class A {
+    int n;
+};
+
+class B {
+    int h;    // OK - 別のクラスで宣言されている
+};
+
+void foo1(){
+    int x1;
+}
+
+void foo2(){
+    int xl;   // OK - 別の関数で宣言されている
+}
+
+
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int id1_uint32; // 違反 - Z と 2 の違い
+short id1_uint3Z;       // 違反 - Z と 2 の違い
+
+void id2_foo(            // 違反 - アンダースコアがない
+        int id4_paramS,  // 違反 - S と 5 の違い
+        int id4_param5   // 違反 - S と 5 の違い
+        ){
+    int id3_abc;  // 違反 - 大文字/小文字の違い
+    int id3_ABC;  // 違反 - 大文字/小文字の違い
+}
+
+int id6_modern;   // 違反 - rn と m の違い
+
+void id2_foo_(){   // 違反 - アンダースコアがある
+    int id5_BO;    // 違反 - B と 8、O と 0 の違い
+    int id5_80;    // 違反 - B と 8、O と 0 の違い
+    int id6_modem; // 違反 - rn と m の違い
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int id1_uint32_t; // OK
+int id1_uint32_v;         // OK
+
+void id2_foo_1(          // OK
+        int id4_param1,  // OK
+        int id4_param2   // OK
+        ){
+    int id3_abc_1;  // OK
+    int id3_ABC_2;  // OK
+}
+
+int id6_modern;    // OK
+
+void id2_foo_2(){  // OK
+    int id5_BO_1;  // OK
+    int id5_80_2;  // OK
+    int foo_2_id6_modem; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M2-10-1. Different identifiers shall be typographically unambiguous
+
+2. High Integrity C++ Coding Standard
+   2.4.1. Ensure that each identifier is distinct from any other visible
+   identifier
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 2, Rule 2-10-1
+
+</PRE>
+</BODY>
+</HTML>

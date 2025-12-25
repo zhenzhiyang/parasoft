@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+// コメントで行の結合を使用してはならない [MISRACPP2023-5_7_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+// コメントで行の結合を使用してはならない [MISRACPP2023-5_7_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「\ 文字の直後に改行文字が続く場合、行の接合が発生します。
+
+// コメントがあるソース行がソース文字セットの \ 文字で終了している場合、
+次の行がコメントの一部になります。これは、意図しないコードの削除を
+招く可能性があります。」 [MISRA C:2012 Rule 3.2]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+サンプル コード
+
+// このサンプルは、バックスラッシュで終わるコメントを持ったりコードの意味を変更
+// したりするのは簡単であることを示します。
+
+// backslashCount 変数は宣言されず、次の行が違反になります
+// バックスラッシュの数をカウント: \
+extern int backslashCount;
+
+void foo(char *p)
+{
+  // コメント中のバックスラッシュのために、"return" が常に実行される!
+  // 次の行が違反になる:
+  // ポインターがバックスラッシュ文字ではないかどうかをチェックする: \
+  if (p &amp;&amp; *p == '\\')
+  {
+    return;
+  }
+
+  // 次のコードは決して実行されない
+  // ...
+}
+
+// このルールは、バックスラッシュがある // コメントの後にコードがない場合も
+// 違反をレポートする
+
+// 違反 \
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意図しないコードの削除を防止します。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+プリプロセスの最中、行の接合の前に、次のフェーズが発生します:
+
+「必要に応じて、物理的なソース ファイルのマルチバイト文字が、実装定義の形で、
+ソース文字セットにマップされる (行末のインジケーターのための改行文字が導入
+される)。3 文字表記は、対応する単一文字の内部表現によって置き換えられる。」
+
+このフェーズはサポートされません。バックスラッシュまたは改行が、マルチバイト文字
+のマッピングまたは 3 文字表記の置き換えの結果である場合、このルールはそれを認識せず、
+違反をレポートしません。
+
+MISRA2004-4_2 ルールを有効にすると、3 文字表記が使用されている場合に違反を
+レポートすることができます。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// コメントを変更する、たとえば末尾のバックスラッシュを削除する:
+// バックスラッシュの数をカウントする:
+extern int backslashCount;
+
+void foo(char *p)
+{
+  // 最後の文字にならないようにバックスラッシュを移動できる:
+  // ポインターがバックスラッシュ '\' 文字ではないかどうかをチェックする:
+  if (p &amp;&amp; *p == '\\')
+  {
+    return;
+  }
+  //...
+}
+
+/* C++ スタイル コメントだけがチェックされる。このバックスラッシュは違反ではない: \
+ */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-7-1. The character \ shall not occur as a last character of a C++
+   comment
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   2.1 Phases of translation
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   5.1.1.2 Translation phases
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   5.1.1.2 Translation phases
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.7.3 Line-splicing shall not be used in // comments
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 3.2
+
+7. SEI CERT C Coding Standard
+   MSC04-C. Use comments consistently and in a readable fashion
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion">https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion</A>
+
+</PRE>
+</BODY>
+</HTML>

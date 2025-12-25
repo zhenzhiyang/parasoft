@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestRunnerData version="1.0">
+$
+
+def ifTrue(param, map, key):
+    if (has_key(map, key) && map[key] != 0):
+        print " ", param, "=\"true\"",;
+    end
+end
+
+def ifHasKey(map, key, attr):
+    if (has_key(map, key)):
+        print " ", attr, "=\"", map[key], "\"",;
+    end
+end\$
+$if USE_INIT_ROUT:\$
+    <TranslationUnitInitRout>__CPTR_initialize_$TEST_UNIT_ID$</TranslationUnitInitRout>
+$end\$
+$if defined(ENUMS):\$
+$for enumType in ENUMS:\$
+    <Enum id="$enumType["ID"]$" name="$enumType["NAME"]$"$ifHasKey(enumType, "SCOPE", "scope")$$ifTrue("scoped", enumType, "SCOPED")$>
+$   for enumerator in enumType["ENUMERATORS"]:\$
+        <enumerator name="$enumerator["NAME"]$" value="$enumerator["VALUE"]$"/>
+$   end\$
+$   for str in enumType["STRS"]:\$
+        <enum_str str="$str$"/>
+$   end\$
+    </Enum>
+$end\$
+$end\$
+$if defined(HAS_FAST_COVERAGE):\$
+    <FastCoverageInfo>__CPTR_cui_$TEST_UNIT_ID$</FastCoverageInfo>
+$end\$
+$for stubInfo in STUB_INFOS:\$
+    <StubInfo id="$stubInfo["ID"]$" type="$stubInfo["TYPE"]$" func_id="$stubInfo["FUNC_ID"]$" user_id="$stubInfo["USER_ID"]$" stub_guard="$stubInfo["STUB_GUARD"]$"$ifTrue("callback", stubInfo, "HAS_CALLBACK")$$ifTrue("trigger", stubInfo, "HAS_TRIGGER")$$ifTrue("proxy", stubInfo, "IS_PROXY")$ />
+$end\$
+$if CPPTEST_INITIALIZE_DEFINED: \$
+    <CpptestInitializeDefined />
+$end\$
+$if CPPTEST_FINALIZE_DEFINED: \$
+    <CpptestFinalizeDefined />
+$end\$
+</TestRunnerData>
+

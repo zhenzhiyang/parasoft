@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+読み取り専用として開かれたストリームへの書き込みを避ける [MISRAC2012-RULE_22_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+読み取り専用として開かれたストリームへの書き込みを避ける [MISRAC2012-RULE_22_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+﻿説明
+このルールは、読み取り専用として開いたファイルに書き込みしようとしている場合に
+違反をレポートします。
+
+このルールは、次のファイル処理 API をサポートしています。
+
+1. FILE* ストリーム (stdio.h)
+* ファイル オープン関数:
+        
+    FILE *fopen (const char *filename, const char *mode);
+    FILE *freopen (const char *filename, const char *mode, FILE * stream);
+
+* ファイル クローズ関数:
+    int fclose (FILE *stream);
+    
+読み取り専用モードとは、'mode' パラメーターが "r" または "rb" であることを意味します。
+        
+* 上記の関数を使用したファイルへの書き込み関数:
+    
+    int fprintf(FILE *stream, const char *format, ...);
+    int fputs(const char *str, FILE *stream);
+    size_t fwrite(const void *ptr, size_t size, size_t count, FILE *stream);
+    int fputc(int character, FILE *stream);    
+    
+2. File 記述子 (fcntl.h)
+
+* ファイル オープン関数:
+    
+    int open(const char *pathname, int flags);
+    int open(const char *pathname, int flags, mode_t mode);
+    int openat(int dirfd, const char *pathname, int flags);
+    int openat(int dirfd, const char *pathname, int flags, mode_t mode);
+        
+'flags' 引数が、正数の 0 に相当する "O_RDONLY" である場合に読み取り専用モードとみなされます。
+        
+
+* ファイル クローズ関数:
+    int close(int handle);
+    
+* 上記の関数を使用したファイルへの書き込み関数:
+    
+    ssize_t write(int fd, const void *buf, size_t count);
+    ssize_t writev(int fd, const struct iovec *iov, int iovcnt);
+    ssize_t pwrite(int fd, const void *buf, size_t count, off_t offset);
+    ssize_t pwritev(int fd, const struct iovec *iov, int iovcnt, off_t offset);
+    
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.2.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+言語仕様では、読み取り専用ストリームへの書き込みの振る舞いは未定義です。
+そのため、安全ではなく、セグメンテーション違反エラーを引き起こす可能性があるとみなされます。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない実行時エラーを防ぐのに役立ちます。規格では、読み取り専用ファイルに書き込みを行ったときの振る舞いは
+未定義であり、予期しない振る舞いにつながる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void example() {
+    FILE *fp = fopen("test.txt", "r");
+    fprintf(fp, "fprintf1"); // 違反ｎ
+    fclose(fp);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+書き込みアクセス用にファイルを開きます。
+
+#include &lt;stdio.h&gt;
+
+void repair() {
+    FILE *fp = fopen("test.txt", "w");
+    fprintf(fp, "fprintf1"); // 違反ではない
+    fclose(fp);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.4 There shall be no attempt to write to a stream 
+which has been opened as read-only.
+
+</PRE>
+</BODY>
+</HTML>

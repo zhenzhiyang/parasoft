@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用 C 语言风格的强制类型转换（除 void 强制类型转换）和函数符号式强制类型转换（除了显式的构造函数调用） [MISRA2008-5_2_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用 C 语言风格的强制类型转换（除 void 强制类型转换）和函数符号式强制类型转换（除了显式的构造函数调用） [MISRA2008-5_2_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 语言风格 (强制转换符号), 不调用转换构造函数的
+函数符号式强制转换能够执行不相关类型之间的强制转换。" 
+
+
+例外:
+
+"C 语言风格的强制类型转换为 void 可能用于表示
+非 void 函数调用的返回值将会被忽略。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+C++ 语言的强制类型转换比 C 语言强制转换更具体
+并且更容易查找和阅读。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( );
+    virtual ~Base( );
+};
+
+class Derived : public Base {
+public:
+    Derived( );
+    ~Derived( );
+};
+
+void foo( ) {
+    Base *pB;
+    Derived *pD2 = (Derived *) pB;     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( );
+    virtual ~Base( );
+};
+
+class Derived : public Base {
+public:
+    Derived( );
+    ~Derived( );
+};
+
+void foo( ) {
+    Base *pB;
+    Derived *pD1 = dynamic_cast&lt;Derived*&gt;( pB );   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 185
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-4
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.2 C-style casts and functional notation casts shall not be used
+
+</PRE>
+</BODY>
+</HTML>

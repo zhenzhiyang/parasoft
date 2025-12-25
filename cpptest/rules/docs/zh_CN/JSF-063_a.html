@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 '.' 或 '-&gt;' 操作符之后不能有空白格 [JSF-063_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 '.' 或 '-&gt;' 操作符之后不能有空白格 [JSF-063_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这规范检测在 '.' 或 '-&gt;' 操作符后是否存在空格.
+参见: FORMAT-18
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这促进了操作符和成员/对象之
+间关系的连续性. 这些操作符是
+为了访问成员/对象使用而不能分开考虑.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct MyStruct {
+   int x;
+} myObj;
+void foo(struct MyStruct* myObjPtr) {
+    myObj.    x;     /* 违规 */
+    myObjPtr-&gt; x; /* 违规 */
+}
+#define MACRO a. b /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct MyStruct {
+    int x;
+} myObj;
+void fooR(struct MyStruct* myObjPtr) {
+    myObj.x;     /* OK */
+    myObjPtr-&gt;   /* OK: '-&gt;' is last in line*/
+          x;
+    myObj./*comment*/ x; /* OK: no space immediately after '.' */
+}
+#define MACRO a. /* OK: '.' is last in line */ \
+	  b
+#ifdef __cplusplus
+struct S {
+    int operator -&gt; (); /* OK: preceded by 'operator' keyword */
+};
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 6 Style - 6.7 Miscellaneous - Rec. 27
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.9 Style, AV Rule 63
+
+</PRE>
+</BODY>
+</HTML>

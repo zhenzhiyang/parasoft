@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複合式の暗黙的変換を避ける [MISRA2004-10_1_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複合式の暗黙的変換を避ける [MISRA2004-10_1_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「整数型の式の値を異なる潜在型に暗黙的に変換してはなりません。
+'潜在型' とは、汎整数拡張の影響がない場合に、式を評価した結果として
+取得される型を指します。」
+「複合式を暗黙的に変換してはなりません。
+複合式の暗黙的変換を制限するのは、式に含まれる一連の算術演算において、
+すべての演算が同じ算術型で行われるよう要求するためです。
+これは式のすべてのオペランドが同じ型であることを意味しないことに注意して
+ください。
+式　u32a + u16b + u16c　はルールに準拠しています。2 つの加算はともに
+概念的に U32 型で実行されます。
+式 u16a + u16b + u32c はルールに違反しています。最初の加算は概念的に
+ U16 型で実行されますが、2 番目の加算は U32 型で実行されます。
+「概念的」という語を使用しているのは、実際に算術が実行される型は、 int の
+実装された大きさに依存するためです。」
+
+このルールは、複合式の暗黙の変換が使用されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+原則を順守することにより、すべての演算が一貫した潜在型に実行される
+ようになり、プログラマの混乱や汎整数拡張に関連する危険を避けることが
+できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void Conv1_int( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + u16a + u32b;          /* 違反 */
+    u32a = u32b + (u16a + u16b);        /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void Conv1_int( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u32b + u16b + u16a;          /* OK */
+    u32a = u16b + (u16a + u32b);        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-3. A cvalue expression shall not be implicitly converted to a
+   different underlying type
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-3
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+</PRE>
+</BODY>
+</HTML>

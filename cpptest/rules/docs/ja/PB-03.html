@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+3 項演算子で型を混合させてはならない [PB-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+3 項演算子で型を混合させてはならない [PB-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、条件演算子の結果が、演算子の 2 番目または 3 番目のオペランドと
+互換性のない型の式に直接代入されている場合、違反をレポートします。
+
+次の場合に型は互換性があると見なされます。
+- 同じ型
+- 同じ型の typedef
+- 同じ型の参照
+- const または volatile 修飾子だけが異なる型
+- 同じ型のポインターまたは配列
+
+オペランドの 1 つとして定数 '0' が使用されている場合、その型はポインター型
+と互換性があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+情報の損失の可能性がある暗黙の型変換を防ぎ、コードの可読性と保守性を
+向上させます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+2 つの型が同じ型の typedef へのポインターである場合も違反が
+レポートされます。
+
+typedef int INT1;
+typedef int INT2;
+
+void foo(int x) {
+    INT1* ti1;
+    INT2* ti2;
+
+    ti1 = (x == 0) ? ti1 : ti2;  // 違反がレポートされる
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int x) {
+    char c;
+    short s;
+    short* ps;
+    int i;
+    unsigned int ui;
+    int* pi;
+    float f;
+
+  
+    i = (x == 0) ? i : c;        // 違反
+    i = (x == 0) ? s : i;        // 違反
+    i = (x == 0) ? ui : i;       // 違反
+    c = (x == 0) ? 'c' : 's';    // 違反 - 文字定数の型は 'int'
+    s = (x == 0) ? s : (s + s);  // 違反 - 式 (s + s) の型は 'int'
+    s = (x == 0) ? s : 10;       // 違反 - 定数 '10' の型は 'int'
+    pi = (x == 0) ? pi : ps;     // 違反
+    f = (x == 0) ? f : 0.1;      // 違反 - 定数 '0.1' の型は 'double'
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int INT;
+
+void foo(int x) {
+    INT ti;
+    int i;
+    signed int si;
+    const volatile int cvi = 0;
+    int* pi;
+    int ai[5];
+
+    i = (x == 0) ? i : ti;     // OK
+    i = (x == 0) ? si : i;     // OK
+    i = (x == 0) ? i : cvi;    // OK
+    i = (x == 0) ? i : 'i';    // OK  - 文字定数の型は 'int'
+    i = (x == 0) ? i : *pi;    // OK
+    i = (x == 0) ? 10 : 20;    // OK
+    pi = (x == 0) ? 0 : pi;    // OK
+    pi = (x == 0) ? 0 : ai;    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

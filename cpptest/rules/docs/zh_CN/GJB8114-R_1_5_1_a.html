@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止从复合语句外goto到复合语句内，或由下向上goto。 [GJB8114-R_1_5_1_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止从复合语句外goto到复合语句内，或由下向上goto。 [GJB8114-R_1_5_1_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+禁止从复合语句外goto到复合语句内,或由下向上goto。
+"不严格的使用 goto 语句极易导致出现程序超
+级难以理解，分析，并且对于 C++ 也可能导致
+程序未预期的行为。
+
+然而，很多情况下彻底禁止 goto 就要求引入一些 flags 以确保正确控制流
+程，但这些 flags 不如 goto 那样使程序更加清晰。
+
+因此在那些不会对开发人员产生完全相反的语义的地方严格使用 goto 语句是
+被允许的。“向后”跳转是禁止的。
+
+如果 goto 用于跳转到定义在 goto 语句之前的标签，该规则将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+限制 goto 的使用所以向后跳转也是被禁止的，这种做法是为了只在有迭
+代语句的程序中发生，帮助最小化代码复杂性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int j)
+{
+    L1:
+    ++j;
+    goto L1; // 违规 - 向回跳转
+    ++j;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int j)
+{
+    ++j;
+    goto L1; // OK -  向前跳转
+    ++j;
+    L1:
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-6-2
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 15.2
+
+3. GJB8114 5.5.1.1 准则 R-1-5-1
+
+</PRE>
+</BODY>
+</HTML>

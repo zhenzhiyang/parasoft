@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数参数对应的数组类型参数应该包含合适数量的元素 [MISRAC2012-RULE_17_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数参数对应的数组类型参数应该包含合适数量的元素 [MISRAC2012-RULE_17_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果参数声明为指定大小的数组，每个函数调用中对应的参数应该指向
+至少与数组包含同样数量元素的对象。
+
+使用数组声明符作为函数参数比使用指针作为参数更加清晰。元素的最小
+个数期望是显式声明，而不是像指针意义不可知。
+
+函数参数的数组声明符如果没有指定大小会被假定为函数可以处理任意大小的数组。
+这种情况下，数组的大小可能被其他方法使用，例如传递给其他参数，或者使用警
+示值终止数组。"
+[MISRA C:2012 Rule 17.5]
+
+如果调用的函数声明了数组参数并且传递了小范围的数组，规则报告为违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 一维数组的范围是数组的边界值(元素的个数)。多维数组的范围是多个边界值的乘积。例如:
+   int tab1[5];    // rank = 5
+   int tab2[2][3]; // rank = 6  
+
+2. 如果数组声明符美元指定元素的个数(既没有显式也没有使用初始化器)，那么将不报告违规。
+例如:
+  void f01(int tab[][5]); // tab 参数没有指定元素个数
+  void call() {
+    int tab[2][2];
+    f01(tab); // OK
+  }
+
+3. 当比较数组范围时忽略元素类型大小。例如:
+  void f01(int tab[10]);
+  void calls (short tab[10]) {
+    f01(tab); // OK
+  }
+
+
+例外:
+
+1. 不跟踪代码流 - 规则仅检查数组类型的表达式。
+如果一个指针指向数组，不报告违规即使是比较小的数组。例如:
+  void foo(int a[10]);
+  void f() {
+    int a1[5];
+    int* ptr = a1;
+    foo(ptr); /* 不报告违规，ptr类型是指针，不是数组 */
+  }
+ 
+2. 如果数组是不完整的类型，不报告违规。例如:
+  // C++ code
+  struct S;
+  void foo(S tab[10]); // 不完整类型的数组 
+  void call(S tab[5]) {
+    foo(tab);          // 不报告违规 
+  }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"推荐使用数组边界，这样可以允许在函数内部执行边界检查以及参数传递的外部检查。
+在 C 中，传递一个不正确大小的数组给到一个指定大小的参数是合法的，但这可能会导致
+异常行为。"
+[MISRA C:2012 Rule 17.5]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(int a[10]);
+void foo2(int a[3][5]);
+
+void f1(int p1[5])
+{
+    int a1[] = {1,2,3,4};
+    int a2[4][2];
+
+    foo1(p1);                 /* 违规 */
+    foo1(a1);                 /* 违规 */
+    foo2(a2);                 /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1(int a[5]);
+void foo2(int a[3][5]);
+
+void f1(int p1[10])
+{
+    int a1[] = {1,2,3,4,5};
+    int a2[4][4];
+    int a3[20];
+
+    foo1(p1);                 /* OK */
+    foo1(a1);                 /* OK */
+    foo2(a2);                 /* OK */
+    foo2(a3);                 /* OK */
+}
+
+/* These functions handles arrays of any size */
+void foo3(int a[ ]);
+void foo4(int* ptr);
+void foo5(int a[ ][5]);
+void foo6(int (*a)[5]);
+
+void f2()
+{
+    int a1[5];
+    int a2[3][5];
+    
+    foo3(a1);                 /* OK */
+    foo4(a1);                 /* OK */
+    foo5(a2);                 /* OK */
+    foo6(a2);                 /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.5
+
+</PRE>
+</BODY>
+</HTML>

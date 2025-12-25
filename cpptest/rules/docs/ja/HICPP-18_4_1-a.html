@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::mutex で std::condition_variable_any を使用しない [HICPP-18_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::mutex で std::condition_variable_any を使用しない [HICPP-18_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+std::condition_variable_any クラスは std::condition_variable の汎用的な
+実装であり、std::mutex  で使用すると、サイズ、パフォーマンス、OS の
+コストを増加させる可能性があります。std::condition_variable クラスと
+std::unique_lock&lt;std::mutex&gt; を使用し、メンバー関数をロックおよび
+ロック解除するオブジェクトに std::condition_variable_any を使用する
+べきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不要なオーバーヘッドを避け、予期しない動作を排除することでコードの品質を
+向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+#include &lt;vector&gt;
+
+std::mutex mut;
+std::condition_variable_any cv;
+std::vector&lt;int32_t&gt; container;
+
+void producerThread() {
+    int32_t i = 0;
+    std::lock_guard&lt;std::mutex&gt; guard(mut);
+
+    // クリティカル セクション
+    container.push_back(i);
+
+    cv.notify_one();
+}
+
+void consumerThread() {
+    std::unique_lock&lt;std::mutex&gt; guard(mut);
+
+    cv.wait(guard, [] { return !container.empty(); }); // 違反
+
+    // クリティカル セクション
+    container.pop_back();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+#include &lt;vector&gt;
+
+std::mutex mut;
+std::condition_variable cv;
+std::vector&lt;int32_t&gt; container;
+
+void producerThread() {
+    int32_t i = 0;
+    std::lock_guard&lt;std::mutex&gt; guard(mut);
+
+    // クリティカル セクション
+    container.push_back(i);
+
+    cv.notify_one();
+}
+
+void consumerThread() {
+    std::unique_lock&lt;std::mutex&gt; guard(mut);
+
+    cv.wait(guard, [] { return !container.empty(); }); // 違反
+
+    // クリティカル セクション
+    container.pop_back();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.4.1. Do not use std::condition variable any on a std::mutex
+
+</PRE>
+</BODY>
+</HTML>

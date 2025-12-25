@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+stdio 文字 I/O 関数の戻り値を int より小さい型に暗黙的に変換してはならない [CODSTA-146]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+stdio 文字 I/O 関数の戻り値を int より小さい型に暗黙的に変換してはならない [CODSTA-146]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プリミティブ型をより小さいプリミティブ型にキャストした場合、変換によって
+大きい値の上位ビットが失われ、元の値と一致しない予期しない値に
+なる可能性があります」[CWE-197]
+
+標準ライブラリの文字 I/O 関数は EOF などの int 値を返すため、
+結果をより小さい型に変換してはいけません。
+
+このルールは、I/O 関数から返された値をより小さい型に暗黙的に変換
+している場合に違反をレポートします。
+
+ルールは以下の関数の戻り値をチェックします。
+
+- グローバル関数:
+    fgetc、getc、getchar、fputc、putc、putchar、ungetc
+
+- basic_istream クラスまたは basic_istream を継承するクラスの
+  メンバー関数:
+    get、peek
+
+- basic_streambuf クラスまたは basic_streambuf を継承するクラスの
+  メンバー関数:
+    snextc、sbumpc、sgetc、sputbackc、sungetc、sputc、underflow、uflow、
+    pbackfail、overflow
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、データの損失を防ぐことができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void foo1()
+{
+    FILE* pFile;
+    char c;
+
+    do {
+        c = getc (pFile);    // 違反 - 'int' 型から 'char' 型への暗黙の
+                             // 変換により切り捨てが発生する
+    } while (c != EOF);
+}
+
+#ifdef __cplusplus
+#include &lt;fstream&gt;
+
+void foo2 ()
+{
+    char str[256];
+    std::ifstream is(str);
+    char c;
+
+    while (1)
+    {
+        c = is.get();        // 違反 - 'int' 型から 'char' 型への暗黙の
+                             // 変換により切り捨てが発生する
+        if(c == -1)
+            break;
+    }
+    is.close();
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void foo1()
+{
+    FILE* pFile;
+    int c;
+
+    do {
+        c = getc (pFile);     // OK
+    } while (c != EOF);
+}
+
+#ifdef __cplusplus
+#include &lt;fstream&gt;
+
+void foo2 ()
+{
+    char str[256];
+    std::ifstream is(str);
+    char c;
+
+    while (1)
+    {
+        is.get(c);            // OK
+        if(!is.good() )
+            break;
+    }
+    is.close();
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-197: Numeric Truncation Error
+   <A HREF="http://cwe.mitre.org/data/definitions/197.html">http://cwe.mitre.org/data/definitions/197.html</A>
+
+</PRE>
+</BODY>
+</HTML>

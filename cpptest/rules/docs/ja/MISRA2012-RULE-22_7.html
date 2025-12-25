@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+マクロの EOF と標準ライブラリ関数から返された未変更の戻り値を比較するべきである [MISRA2012-RULE-22_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+マクロの EOF と標準ライブラリ関数から返された未変更の戻り値を比較するべきである [MISRA2012-RULE-22_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、EOF を返す可能性がある標準ライブラリ関数から返された値と 
+EOF マクロを比較する際、比較の前に戻り値を別の型に変換している場合に
+違反をレポートします。
+
+
+EOF を返す可能性がある関数のリストは次のとおりです。
+    int fclose ( FILE * stream )
+    int fflush ( FILE * stream )
+    int fgetc ( FILE * stream )
+    int fputc ( int character, FILE * stream )
+    int fputs ( const char * str, FILE * stream )
+    int fputws (const wchar_t* ws, FILE* stream)
+    int fscanf ( FILE * stream, const char * format, ... )
+    int fwscanf (FILE* stream, const wchar_t* format, ...)
+    int getc ( FILE * stream )
+    int getchar ( void )
+    int putc ( int character, FILE * stream )
+    int putchar ( int character )
+    int puts ( const char * str )
+    int scanf ( const char * format, ... )
+    int sscanf ( const char * s, const char * format, ...)
+    int swscanf (const wchar_t* ws, const wchar_t* format, ...)
+    int ungetc ( int character, FILE * stream )
+    int vfscanf ( FILE * stream, const char * format, va_list arg )
+    int vfwscanf (FILE* stream, const wchar_t* format, va_list arg)
+    int vscanf ( const char * format, va_list arg )
+    int vsscanf ( const char * s, const char * format, va_list arg )
+    int vswscanf (const wchar_t* ws, const wchar_t* format, va_list arg)
+    int wscanf (const wchar_t* format, ...)
+    int wctob (wint_t wc)
+    int wscanf (const wchar_t* format, ...)
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+
+これらの関数から返された EOF 値は、ストリームがファイル終端に達したか、読み取り
+または書き込みエラーが発生したことを示すのに使用されます。返された値が別の型に
+変換されると、EOF 値と有効な文字コードを区別できなくなる場合があります。そのような
+場合、返還後の値と EOF を比較してチェックを行うと、ファイルが終端に達したり
+エラーが発生したことを正しく識別できない可能性があります。 [MISRA C:2012 Amendment 1 Rule 22.7]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、EOF マクロと上に挙げられた関数の戻り値の比較が適切に行われることを
+保証するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+void f1 (FILE* f)
+{
+	char ch;
+	ch = (char)fgetc(f);
+     /*
+     * 次のテストはルールに違反している。EOF のチェックの前に戻り値が
+     * より狭い型にキャストされているため、比較に信頼性がない。
+     */
+	if (EOF != (int32_t)ch)		// 違反
+	{
+	}
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+void f2 (FILE* f)
+{
+    char ch;
+    ch = (char)fgetc(f);
+
+    if (!feof(f))			// 違反ではない
+    {
+    }
+}
+
+void f3 (FILE* f)
+{
+    int32_t i_ch;
+    i_ch = fgetc(f);
+
+     /*
+     * 次のテストはルールに適合している。変換されていない戻り値を
+     * EOF のチェックに使用しているため、比較に信頼性がある。
+     */
+    if (EOF != i_ch)				// 違反ではない
+    {
+        char ch;
+        ch = (char)i_ch;
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 22.7
+
+SEI CERT C Coding Standard
+FIO34-C. Distinguish between characters read from a file and EOF or WEOF
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO34-C.+Distinguish+between+characters+read+from+a+file+and+EOF+or+WEOF">https://wiki.sei.cmu.edu/confluence/display/c/FIO34-C.+Distinguish+between+characters+read+from+a+file+and+EOF+or+WEOF</A>
+
+</PRE>
+</BODY>
+</HTML>

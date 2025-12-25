@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+意味のあるシンボル定数を使用してリテラル値を表現する [CODSTA-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+意味のあるシンボル定数を使用してリテラル値を表現する [CODSTA-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プログラム ロジック内でリテラルを使用すると、ソース コードの可読性が
+低下する可能性があります。結果として、一般的にリテラル、特に整数定数は、
+目的があいまいであるためにマジック ナンバーと呼ばれることがよくあります。
+マジック ナンバーは恣意的な値 (選択された適切なバッファーの大きさなど) を表す
+場合もあれば、一定ではない値 (たとえば成人とみなされる年齢など、地政学的境界に
+よって変わる可能性がある値) を表す場合もあります。プログラム ロジックにリテラルを
+埋め込むのではなく、適切な名前が付けられたシンボリック定数を使用し、コードの意図を
+明確にします。C プログラミング言語には、名前付きのシンボリック定数を作成する方法が
+複数あります: const 修飾されたオブジェクト、列挙定数、オブジェクト形式マクロ」
+[CERT DCL06-C]
+
+
+このルールは、以下の例外を除く整数および浮動小数点定数を違反として
+レポートします。
+- 値が '0' および '1' の定数は、表現形式にかかわらず検出されません。
+- 列挙定数またはグローバル変数の初期化子で使用されている定数は検出
+  されません。
+- マクロおよびプラグマの定義で使用されている定数は検出されません。
+
+参照ルール
+CODSTA-26
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは C コードでだけ有効化されています。
+
+「数値定数をシンボリック定数で置換することは、多くの場合、良いプラクティス
+ですが、行き過ぎてしまうこともあります。目的は可読性の向上であることを
+忘れないようにします。定数自体が表現したいものの抽象化である場合は、
+例外とすることができます。」[CERT DCL06-C]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「数値リテラルを使用すると、コードの読解が難しくなります。
+マジック ナンバーが 1 つの場所 (配列の宣言など) で変更され、別の場所 (配列の
+繰り返し処理など) では変更されていないためにバッファー オーバーフローが起こる
+ことがよくあります。」 [CERT DCL06-C]
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int array[255];       // 違反
+
+void f(int i)
+{
+  if ( i &gt; 20 ) {     // 違反
+    // ...
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define SIZE 255      // OK - 例外
+
+int array[SIZE] = {   // OK
+    10, 20, 30        // OK - 例外
+};
+
+const int limit = 20; // OK - 例外
+
+void f(int i)
+{
+  if ( i &gt; limit ) {  // OK
+    // ...
+  }
+
+  for (i = 0; i &lt; limit; i++) { // OK - 例外
+    //...
+  }
+
+  if ( i &gt; -1 &amp;&amp; i &lt; 1 ) {      // OK - 例外
+    // ...
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   DCL06-C. Use meaningful symbolic constants to represent literal values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL06-C.+Use+meaningful+symbolic+constants+to+represent+literal+values">https://wiki.sei.cmu.edu/confluence/display/c/DCL06-C.+Use+meaningful+symbolic+constants+to+represent+literal+values</A>
+
+2. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 10 Constants - Rule 37
+
+</PRE>
+</BODY>
+</HTML>

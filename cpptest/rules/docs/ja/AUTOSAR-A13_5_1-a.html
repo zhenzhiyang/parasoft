@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+添え字演算子 (operator[]) をオーバーロードする際は、const および非 const の両方のバージョンを実装する [AUTOSAR-A13_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+添え字演算子 (operator[]) をオーバーロードする際は、const および非 const の両方のバージョンを実装する [AUTOSAR-A13_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「添え字演算子の非 const オーバーロードでは、オブジェクトは変更可能である
+べきです。つまり、メンバー データへの参照を返すべきです。const バージョンは、
+const オブジェクトで演算子を呼び出せるようにするために用意します。」
+[HIC++ v4.0, Rule 13.2.4]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは演算子 [] に適用されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+const および 非 const 実装でオブジェクトのデータにアクセスできます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class Array {
+  public:
+    Array() {
+        for (int32_t i = 0; i &lt; Max_Size; ++i) {
+            m_x[i] = i;
+        }
+    }
+    int32_t &amp;operator[](int32_t a) // OK: 非 const 版
+    {
+        return m_x[a];
+    }
+    // 違反: const バージョンがない
+  private:
+    static const int32_t Max_Size = 10;
+    int32_t m_x[Max_Size];
+};
+
+void foo() {
+    Array a;
+    int32_t i = a[3]; // 非 const
+    a[3] = 33;        // 非 const
+    const Array ca;
+    i = ca[3]; // コンパイル エラー
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class Array {
+  public:
+    Array() {
+        for (int32_t i = 0; i &lt; Max_Size; ++i) {
+            m_x[i] = i;
+        }
+    }
+
+    int32_t &amp;operator[](int32_t a) // OK: 非 const バージョン
+    {
+        return m_x[a];
+    }
+
+    int32_t operator[](int32_t a) const // OK: const バージョン
+    {
+        return m_x[a];
+    }
+
+  private:
+    static const int32_t Max_Size = 10;
+    int32_t m_x[Max_Size];
+};
+
+void foo() {
+    Array a;
+    int32_t i = a[3]; // 非 const
+    a[3] = 33;        // 非 const
+    const Array ca;
+    i = ca[3]; // const
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-1. If "operator[]" is to be overloaded with a non-const version,
+   const version shall also be implemented
+
+2. High Integrity C++ Coding Standard
+   13.2.4. When overloading the subscript operator (operator[]) implement both
+   const and non-const versions
+
+</PRE>
+</BODY>
+</HTML>

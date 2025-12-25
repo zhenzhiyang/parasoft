@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタを持ち Qt - を継承するすべてのクラスに対し、コピー コンストラクタおよび = 演算子を宣言する [QT-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタを持ち Qt - を継承するすべてのクラスに対し、コピー コンストラクタおよび = 演算子を宣言する [QT-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+代入演算子およびコピー コンストラクタは、すべての QObject の
+派生クラスで共有の実装ではなく、private でなくてはなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メンバとしてポインタを持つクラスは、コンパイラ実装のコピー コンストラクタや
+代入演算子でコピーすることはできません。暗黙の共有を破壊するため、
+予期しないクラッシュにつながる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+class MyQObject : public QObject       // 違反
+{
+    Q_OBJECT
+};
+
+class MyQWidget : public QWidget       // 違反
+{
+    Q_OBJECT
+
+public:
+    MyQWidget( MyQWidget&amp; );
+    MyQWidget&amp; operator=( MyQWidget&amp; );
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+class MyQObject : public QObject       // OK
+{
+    Q_OBJECT
+
+private:
+    MyQObject( MyQObject&amp; );
+    MyQObject&amp; operator=( MyQObject&amp; );
+};
+
+class MyQWidget : public QWidget       // OK
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(MyQWidget)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

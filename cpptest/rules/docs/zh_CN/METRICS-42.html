@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+遵循基本复杂度为 1 的限制 [METRICS-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+遵循基本复杂度为 1 的限制 [METRICS-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则识别没有满足用户自定义要求的
+基本复杂度的方法。
+如果方法的基本复杂度高于 1，将会报告一个错误。
+
+基本复杂度指标度量软件的非结构化程度。
+
+根据下面的公式计算度量指标：
+  EC = 非结构化分支数量 + 1
+下列每次的发生意味着分支:
+  - 'if', 'for', 'while', 'do-while', 'case'
+  - 在 'if', 'for', 'while', 'do-while' 条件内部的条件表达式 'a?b:c'
+  - 在 'if', 'for', 'while', 'do-while' 条件内部的逻辑运算符 '&amp;&amp;' 和 '||'
+非结构化分支是指条件跳入或跳出其他分支,例如 
+ 在 'if' 里的 'goto' 转向 'switch' 内, 或者
+ 在 'while' 里的 'return' 转向 'for' 内。
+如果一个分支包含非结构化分支，那么这是非结构化分支本身。
+
+参见: METRICS-18, METRICS-28, METRICS-29, METRICS-33, METRICS-34, METRICS-35
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则不认为异常处理 ('catch') 是一个分支。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"结构化编程通过对那些容易分析和分解的代码限制使用控制结构
+防止难以维护的杂乱无章代码( "spaghetti code" )。"
+
+通过比较基本复杂度和圈复杂度可能会发现虽然方法是复杂的
+但是结构良好，这意味着可以被重构。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void Example(int x, int y) /* 违规:基本复杂度= 8  */
+{
+    for(;x || y;) {                     // +2
+        switch (x*y) {
+            case 1:                     // +1
+                while (--x &gt; 0) {       // +1
+                    if (x % y) {        // +1
+                        return;
+                    }
+                }
+                if (x &gt; y) {            // +1
+                    goto OUT;
+                }
+                break;
+            case 2:                     // +1
+                do {
+                    x++;
+                } while (x &amp;&amp; y &amp;&amp; (x * y &lt; 100));
+                break;
+        }
+        OUT:
+        if (y) {
+            ++y;
+        }
+    }
+    if (y) {
+        goto END;
+    }
+    END:
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+这条规则是一条消息规则，当基本复杂度高于 1 时，
+将在每个方法实现上报告违规。
+
+/* 基本复杂度高 = 1的方法示例  */
+int Repair(int x, int y)    /* OK */
+{
+    int ret = 0;
+    if (x &gt; y) {
+        ret = x;
+    } else if (y &lt; x ){
+        ret = y;
+    } else {
+        goto END;
+    }
+    //...
+    END:
+    return ret;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. A Complexity Measure
+   Thomas J. McCabe
+   308 IEEE TRANSACTIONS ON SOFTWARE ENGINEERING, VOL. SE-2, NO.4, DECEMBER 1976
+
+2. Structured Testing: A Testing Methodology Using the Cyclomatic Complexity Metric
+   NIST Special Publication 500-235   
+   Chapter 10 Essential Complexity
+   <A HREF="http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037">http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037</A>
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 3.2 Code Size and Complexity, AV Rule 3
+
+</PRE>
+</BODY>
+</HTML>

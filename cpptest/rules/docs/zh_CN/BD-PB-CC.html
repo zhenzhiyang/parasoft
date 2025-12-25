@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免始终计算为相同值的条件 [BD-PB-CC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免始终计算为相同值的条件 [BD-PB-CC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则标识总是计算相同值的条件。这种情况经常出现在重构过程和代码演化过程
+中——特别是当代码被多个开发人员编辑时。通常，这些条件的存在表明代码中存
+在逻辑错误 (如下面的示例部分所示)。此外，这些条件可能表明过于宽松的假设，
+从而导致效率较低的代码和死代码的片段。
+此规则分析顶层条件和子条件:
+- if 语句 (constexpr if 语句除外)
+- switch 语句
+- while 循环
+- for 循环
+- do...while 循环
+- 三元运算符
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+当条件和使条件保持不变的代码都在
+同一个方法中时，这几乎总是表明逻
+辑存在问题。如果其中一个是在不同
+的方法中，则需要在修复报告的违规
+之前进行更仔细的检查。审查是重要
+的，尽管有一个明显的解决方案可能
+是删除检查，但检查可能会防止以后
+发生更改。
+
+当 "报告内部条件违规" 参数打开时，
+一些违规通常需要额外的分析才能完
+全理解。例如：
+
+void test(int a)
+{
+    if (a &gt; 3 &amp;&amp; a &gt; 2) { // 违规条件 "a &gt; 2" 总是求值为 true
+    }
+}
+
+此示例未显示条件 "a &gt; 2" 在函数入口处始终为 true。
+它表明如果对条件 "a &gt; 2" 求值，它的值始终为 true。
+只有满足 "a &gt; 3" 时才会对该条件求值。
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"报告内部条件违规" 参数在子条件上启用报告违规。如果关闭该参数，
+规则将仅报告顶级控制表达式。
+默认情况下启用此选项。
+
+"使用常数值作为条件参数时报告违规" 参数允许在使用常数值作为控制
+表达式时报告违规。
+默认情况下禁用此选项。
+在启用 "将常量值用作条件时报告违规" 时，"Except when:" 参数集可
+帮助您减少违规次数:
+- 如果启用 "字面量 'true' 或 '1' 用于定义潜在的无限循环"，则规则在字
+面量 'true' 或 '1' 用作循环条件时不会报告违规。
+- 如果启用 "字面量 'false' 或 '0' 用作 do-while 循环的控制表达式"，
+  当字面量 'false' 或 '0' 用作 do-while 循环条件时，规则不会报告违规。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于保持代码的良好状态，并在引入不一致的逻辑时消除它们。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+
+#include "stdio.h"
+
+void processHexValue(char*);
+
+static void checkRange(char* cur)
+{
+    if ((*cur &lt; '0') || (*cur &gt; '9')) {
+        printf("Error: only digits are permitted");
+        return;
+    }
+    // 明显为死代码
+    if ((*cur &gt;= 'a') &amp;&amp; (*cur &lt;= 'f')) { // 违规
+        processHexValue(cur);
+    }
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复代码，请删除冗余检查:
+
+#include "stdio.h"
+
+static void checkRange(char* cur)
+{
+    if ((*cur &lt; '0') || (*cur &gt; '9')) {
+        printf("Error: only decimal digits are permitted");
+        return;
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+CWE-570: Expression is Always False
+<A HREF="http://cwe.mitre.org/data/definitions/570.html">http://cwe.mitre.org/data/definitions/570.html</A>
+
+CWE-571: Expression is Always True
+<A HREF="http://cwe.mitre.org/data/definitions/571.html">http://cwe.mitre.org/data/definitions/571.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-1-2
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 14.3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.0.2 Controlling expressions should not be invariant
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-1-2 A project shall not contain infeasible paths
+
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

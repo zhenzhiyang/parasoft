@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+建议用宏或const定义常数。 [GJB8114-A_1_1_6_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+建议用宏或const定义常数。 [GJB8114-A_1_1_6_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+建议用宏或const定义常数。
+此规则检查是否用户声明参数或局部变量为 const。 
+不可变的值更容易理解，跟踪和定位原因，因此 
+只要在合理的情况下多用常量而不是变量，当定义一个值的时候 
+使 const 作为默认的选择:
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+对于指针类型的参数和变量， cost 修饰符
+应该适用于指针，而不是指向的对象。
+
+此规则不会在数组类型的参数和变量上报告违规。
+在数组声明中添加 'const' 修饰符导致只有
+数组成员元素不能被修改。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这样是安全的，它是在编译时检查，而且与 C++ 的
+类型系统相集成。它还可以防止今后修订
+无意地修改被调用函数的数据。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+int foo1(int param1,          // 违规
+         int* param2,         // 违规
+         const int* param3)   // 违规- const is applied to the
+                              // pointed object, not to the pointer
+{
+    int var1 = 0;             // 违规
+    return  param1 + *param2 + *param3 + var1;
+}
+
+int foo2(int param1,          // OK - param1 is modified
+         int* param2,         // OK - param2 is modified
+         const int* param3)   // OK - param3 is modified
+{
+    int var1 = 0;             // OK - var1 is modified
+    param1++;
+    param2++;
+    param3++;
+    var1 = param1 + *param2 + *param3;
+    return var1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// Fixed violations - const added
+int foo1(const int param1,          // OK
+         int* const param2,         // OK - const is applied to the pointer
+         const int* const param3)   // OK - const is applied to the pointed
+                                    // object and to the pointer
+{
+    const int var1 = 0;             // OK
+    return  param1 + *param2 + *param3 + var1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, “C++ 编码规范”, Addison-Wesley, 
+  (C) 2005 Pearson Education, Inc., 章节: “编码风格”, 第15条规则
+
+2. MISRA C++:2008 C++语言在关键系统中的使用指南
+   第6章, 第7节, 规则7-1-1
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. GJB8114 5.1.2.6 准则A-1-1-6
+
+</PRE>
+</BODY>
+</HTML>

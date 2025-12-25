@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能使用typedef定义类型 [AUTOSAR-A7_1_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能使用typedef定义类型 [AUTOSAR-A7_1_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+类型别名和 typedef 定义类型看起来差不多, 但对于模板来说
+运用类型别名更有优势, 能够保证代码的可读性。因此
+类型别名应该比 typedef 运用的更多
+
+改规则在用户使用 typedef 定义类型时将报告一个违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+类型别名将保证代码的可读性。他们的语法区别在于
+一个类型名称来自另一个类型名称，使复杂类型 (如指针
+函数) 更便于阅读。 另外，typedef 不能用于模板类型
+而类型别名可以。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef char CHAR;                                    // 违规
+typedef char* PCHAR;                                  // 违规
+
+template&lt;typename T&gt;
+struct MyAllocList
+{
+    typedef std::list&lt;T, std::allocator&lt;T&gt;&gt; type;     // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+using CHAR = char;                                    // OK
+using PCHAR = char*;                                  // OK
+
+template&lt;typename T&gt;
+struct MyAllocList
+{
+    using type = std::list&lt;T, std::allocator&lt;T&gt;&gt;;     // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-6. The typedef specifier shall not be used
+
+2. Scott Meyers, "Effective Modern C++: 42 Specific ways to improve your use
+   C++11 and C++14", O'Reilly, Copyright 2015, Chapter 3: "Moving to Modern C++",
+   Item 9
+
+</PRE>
+</BODY>
+</HTML>

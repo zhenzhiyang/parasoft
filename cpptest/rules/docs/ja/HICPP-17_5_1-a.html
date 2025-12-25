@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナーから要素を削除するには、remove 風アルゴリズムの後に erase を使う [HICPP-17_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナーから要素を削除するには、remove 風アルゴリズムの後に erase を使う [HICPP-17_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「コンテナーから要素を削除する唯一の方法はコンテナーのメンバー関数を
+呼び出すことであるため、また remove は操作対象の要素がどのコンテナーに
+保持されているかを関知しないため、remove はコンテナーから要素を削除
+できません。
+...
+remove が実際にはコンテナーから要素を削除できないことがわかったら、
+remove と erase を組み合わせて使うことは第二の天性になります。ほかに覚えて
+おくべき唯一のことは、この問題が当てはまるアルゴリズムは remove だけでは
+ないということです。ほかに次の 2 つの remove 風アルゴリズムがあります:
+remove_if および unique です。」
+[Scott Meyers, Chapter 5, item 32]
+
+このルールは、グローバル関数 'remove'、'remove_if' または 'unique' を使用して
+コンテナーの要素を削除しており、結果を 'erase' 関数の呼び出しに渡していない
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「実際、remove と erase の関係は非常に密接であるため、2 つが結合して
+list のメンバ関数 remove になっている。STL にある remove という名前の
+関数で、コンテナから要素を削除するのはこの関数だけである。」
+[スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 32 項]
+
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+using namespace std;
+
+void bar()
+{
+  list&lt;int&gt; l;
+  for (int i = 1; i &lt;= 20; ++i) l.push_front(i);
+  l.remove(13);                                                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+効率を改善し、メモリリークを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void foo( ) {
+  vector&lt;int&gt; coll;
+  for ( int i=0; i &lt; 10; i++ ) {
+    coll.push_back( i + 65 );
+  }
+  vector&lt;int&gt;::iterator pos;
+  pos = remove( coll.begin(), coll.end(), 5 );                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void foo( ) {
+  vector&lt;int&gt; coll;
+  for ( int i=0; i &lt; 10; i++ ) {
+    coll.push_back( i + 65 );
+  }
+  coll.erase( remove( coll.begin(), coll.end(), 5 ), coll.end() );     // OK                      
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 82
+
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「STL: コンテナ」ルール 82
+
+3. High Integrity C++ Coding Standard
+   17.5.1. Do not ignore the result of std::remove, std::remove_if or
+   std::unique
+
+4. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 5, item 32
+
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 32 項
+
+</PRE>
+</BODY>
+</HTML>

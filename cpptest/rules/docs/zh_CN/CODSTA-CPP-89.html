@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要分配枚举到bool [CODSTA-CPP-89]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要分配枚举到bool [CODSTA-CPP-89]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当你分配一个枚举到bool时，该规则会报告违规.
+
+该规则仅适用于C++语言
+
+也可参见: CODSTA-151, PB-68
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+检测将枚举作为布尔运算的可疑代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum E {
+    EC1,
+    EC2
+};
+void takesBool(bool);
+E returnsEnum();
+bool foo(E e)
+{
+    bool b = e;                 // 违规
+    takesBool(returnsEnum());   // 违规
+    return EC1;                 // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum E {
+    EC1,
+    EC2
+};
+void takesEnum(E);
+E returnsEnum();
+bool foo(E e)
+{
+    bool b = (e != EC1);
+    takesEnum(returnsEnum());
+    return false;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-398 
+   <A HREF="http://cwe.mitre.org/data/definitions/398.html">http://cwe.mitre.org/data/definitions/398.html</A>
+
+</PRE>
+</BODY>
+</HTML>

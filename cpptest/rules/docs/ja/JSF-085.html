@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+== と != など 2 つの演算子が反対の意味を持つ場合、両方を定義する [JSF-085]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+== と != など 2 つの演算子が反対の意味を持つ場合、両方を定義する [JSF-085]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラスに対して演算子を適用できる場合、
+否定の演算子をクラスに対して適用できることが期待されます。
+この良い例が演算子== であり、演算子== の反対は演算子!= です。
+演算子== を定義した場合、演算子!= も定義するべきです。」
+
+このルールはデフォルトで以下の演算子をチェックします。
+- '==' と '!='
+- '&lt;=' と '&gt;='
+- '&lt;' と '&gt;'
+- '++' と '--' (前置演算子と後置演算子)
+- '+' と '-' (単項演算子と 2 項演算子)
+- '&lt;&lt;' と '&gt;&gt;'
+- '&amp;&amp;' と '||'
+
+関連ルール
+CODSTA-CPP-86
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+チェックする演算子の組み合わせをユーザーが定義することができます。
+
+このルールは、python の init メソッドを使用します。リスト 
+oppositeOperatorsList に、ルールが現在チェックしている演算子のリストが
+あります。
+
+oppositeOperatorsList = [
+                          ['+', '-', '1'],
+                          ['+', '-', '0'],
+                          ['&gt;', '&lt;', '1'],
+                          ['&gt;=', '&lt;=', '1'],
+                          ['==', '!=', '1'],
+                          ['&amp;&amp;', '||', '1'],
+                          ['&gt;&gt;', '&lt;&lt;', '1'],
+                          ['++', '--', '1'],
+                          ['++', '--', '0']
+                         ]
+
+演算子をチェック対象から外すには、その演算子の行をリストから削除します。
+たとえば、単項演算子の '+' と '-' をチェックしないようにするには、
+['+', '-', '0'] の行を削除します。
+
+他の演算子をリストに追加できます。たとえば、2 項演算子の '*' と '/' をチェック
+するには、リストに ['*', '/', '1'] を追加します。数字  ('1' または '0') は、
+定義された演算子がパラメーターを 1 個だけ持つのか ('1' - 2 項演算子の場合)、
+あるいはパラメーターを持たないのか ('0' - 単項演算子の場合) を意味します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性を向上させます。
+また、オーバーロードされた演算子の意味が誤解されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C { // 違反
+public:
+    bool operator&lt;=( C&amp; c );
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C { // OK
+public:
+    bool operator&lt;=( C&amp; c );
+    bool operator&gt;=( C&amp; c );
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.7 Operator Overloading - Rec. 36
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 85
+
+</PRE>
+</BODY>
+</HTML>

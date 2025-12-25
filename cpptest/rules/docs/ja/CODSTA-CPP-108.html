@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピーのコストが低い型への const 参照のパラメーターは、値で渡すべきである [CODSTA-CPP-108]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピーのコストが低い型への const 参照のパラメーターは、値で渡すべきである [CODSTA-CPP-108]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「引数と値として渡すと、引数が変更されないことが文書化されます。
+(const への参照として渡すのではなく) 値をコピーすると、関数で値にアクセス
+する際に間接参照が必要ないことが保証されます。」
+[AUTOSAR A8-4-7]
+
+このルールは、コピーのコストが低い型への const 参照がパラメーターとして
+宣言されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールでは、「コピーのコストが低い」とは、2 ワード以内の
+トリビアル コピー可能な型を意味します (たとえばポインターなど)。
+[AUTOSAR A8-4-7]
+
+このルールでは、「ワード」のサイズは 32 ビットであると仮定します。 
+
+「トリビアルコピー可能」な型は、C++17 規格の「トリビアルコピー可能」
+の定義に従って検索されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの効率向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1(const int &amp;p1)  // 違反
+{
+    // ...
+}
+
+struct S                // トリビアル コピー可能な型
+{
+    unsigned int m1;
+    unsigned int m2;
+};
+
+void f2(const S&amp; s)     // 違反
+{
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+パラメーターの型を変更します。
+
+void f1(int p1)         // OK
+{
+    // ...
+}
+
+// 正しいコードの例
+class A                 // トリビアル コピー可能ではない型
+{
+public:
+    A();
+    A(const A&amp; rhs);
+private:
+    unsigned int* p1;
+    unsigned int* p2;
+};
+
+void f2(const A&amp; s)     // OK
+{
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-7. "in" parameters for "cheap to copy" types shall be passed by value
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc. Chapter: "Take Parameters Appropriately
+   by Value, (Smart) Pointer, or Reference", Rule 25
+
+3. ISO/IEC 14882:2017 Programming languages - C++
+   12 Classes
+
+</PRE>
+</BODY>
+</HTML>

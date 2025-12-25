@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typedef ではなくエイリアス宣言を使用する [CODSTA-MCPP-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typedef ではなくエイリアス宣言を使用する [CODSTA-MCPP-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+エイリアス宣言は typedef と似ていますが、エイリアスはテンプレートの処理に
+関する優位性があり、コードの明確さを改善するのに役立ちます。このため、typedef
+よりもエイリアス宣言を優先して使用するべきです。
+
+このルールは、typedef 宣言によるユーザー定義型の宣言を検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エイリアス宣言を使用すると、コードがより明確になります。エイリアスの構文は
+型名と型を分離するため、複雑な型 (関数へのポインターなど) が読みやすくなります。
+さらに、typedef とは異なり、エイリアス宣言はテンプレート化できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef char CHAR;                                    // 違反
+typedef char* PCHAR;                                  // 違反
+
+template&lt;typename T&gt;
+struct MyAllocList
+{
+    typedef std::list&lt;T, std::allocator&lt;T&gt;&gt; type;     // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+using CHAR = char;                                    // OK
+using PCHAR = char*;                                  // OK
+
+template&lt;typename T&gt;
+struct MyAllocList
+{
+    using type = std::list&lt;T, std::allocator&lt;T&gt;&gt;;     // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-6. The typedef specifier shall not be used
+
+2. Scott Meyers, "Effective Modern C++: 42 Specific ways to improve your use
+   C++11 and C++14", O'Reilly, Copyright 2015, Chapter 3: "Moving to Modern C++",
+   Item 9
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+範囲ベースの for ループでは auto 宣言に対して明示的な参照修飾子を使用する [CODSTA-MCPP-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+範囲ベースの for ループでは auto 宣言に対して明示的な参照修飾子を使用する [CODSTA-MCPP-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+範囲ベースの for ループの一部として変数を宣言すると、コピー初期化がいつ使用
+されるかが分かりにくい場合があります。これは、オリジナルのオブジェクトとコピーを
+取り違えやすくし、オリジナルのオブジェクトではなくコピーに対して操作が行われる
+結果を招く場合があります。さらに、コンテナー メンバーのコピーが重複して
+作成され、コードが非効率的になります。
+
+このルールは、範囲ベースの for ループの誘導変数が auto 指定子付きで宣言され、
+明示的な参照修飾子が指定されていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの効率を改善し、オブジェクトのコピーではなくオリジナルに
+対して演算が行われることを保証するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class S {
+    int m;
+public:
+    S(int i) : m(i) {}
+    void modify(int p) { m = p; }
+};
+
+void f() {
+    std::vector&lt;S&gt; Sv{S(1), S(2), S(3)};
+    for (auto i : Sv) {                       // 違反
+        i.modify(10);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class S {
+    int m;
+public:
+    S(int i) : m(i) {}
+    void modify(int p) { m = p; }
+};
+
+void f() {
+    std::vector&lt;S&gt; Sv{S(1), S(2), S(3)};
+    for (auto&amp; i : Sv) {                       // OK
+        i.modify(10);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

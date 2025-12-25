@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指向文件对象的指针不应解除引用 [MISRA2012-RULE-22_5_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指向文件对象的指针不应解除引用 [MISRA2012-RULE-22_5_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向 FILE 对象的指针不应被直接或间接地解引用
+(例如，通过调用 memcpy 或 memcmp)。" [MISRA C:2012 Rule 22.5]
+
+"禁止直接操作 FILE 对象因为这样可能
+与其作为文件流的指定者不兼容。" [MISRA C:2012 Rule 22.5]
+
+规则检查指向文件的指针被直接解引用的情况
+(例如， 在表达式中被用作操作数 'a': '*a', 'a-&gt;b', 'a[b]')。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“标准（C90 Section 7.9.3(6), C99 Section 7.19.3(6)）
+规定用于控制流的 FILE 对象的地址可能很重要，
+该对象的副本可能不会具有相同的行为。 
+该规则确保不能制作这样的副本。” 
+[MISRA C:2012 Rule 22.5]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include&lt;stdio.h&gt;
+
+void f1()
+{
+    FILE* ptrFile;
+
+    *ptrFile;        /* 违规 */
+    ptrFile[0];      /*违规 */
+
+    /* 以下示例假定 FILE * 指定
+       一个有名为 '_file' 的成员的完整类型 */
+    ptrFile-&gt;_file;  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要解引用指向 FILE 对象的指针。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 22.5
+
+2. SEI CERT C Coding Standard
+   FIO38-C. Do not copy a FILE object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO38-C.+Do+not+copy+a+FILE+object">https://wiki.sei.cmu.edu/confluence/display/c/FIO38-C.+Do+not+copy+a+FILE+object</A>
+
+</PRE>
+</BODY>
+</HTML>

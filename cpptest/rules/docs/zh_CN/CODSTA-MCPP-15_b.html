@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 lambda 中显式地使用 'this' 指针具有捕获副作用 [CODSTA-MCPP-15_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 lambda 中显式地使用 'this' 指针具有捕获副作用 [CODSTA-MCPP-15_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+按引用调用捕获 [&amp;] 导致关闭局部变量或参数在lambda定义的 
+范围关闭。它同样通过引用捕获当前对象（如果存在的话）。
+如果有一个具有相同名称的标识符(变量或函数) 作为类成员，
+可以在lambda体中使用，lambda代码就变得模糊。
+为了避免代码模棱两可, 每次当您需要引用类成员时
+使用 'this-&gt;'。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则确保代码的清晰可读, 避免访问类成员时的错误.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int z;
+    void f();
+    void f2(){};
+};
+
+void A::f()
+{
+    z = 0;
+    [&amp;]{
+        f2();      // 违规
+        return z;  // 违规
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int z;
+    void f();
+    void f2(){};
+};
+
+void A::f()
+{
+    z = 0;
+    [&amp;]{
+        this-&gt;f2();      // OK
+        return this-&gt;z;  // OK
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+</PRE>
+</BODY>
+</HTML>

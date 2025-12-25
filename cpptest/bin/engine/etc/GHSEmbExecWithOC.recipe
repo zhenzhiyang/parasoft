@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run tests on GHS embedded target with Assembly Coverage Monitoring (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+        <SetProperty key="report_format" value="html||txt||csv" uiEditable="true" displayName="Assembly coverage report format" />
+        <SetProperty key="report_encoding" value="UTF-8" uiEditable="true" displayName="Assembly coverage report encoding" />
+        <SetProperty key="grun_path" value="grun" uiEditable="true" displayName="&apos;grun&apos; path" />
+        <SetProperty key="grun_opts" value="" uiEditable="true" displayName="&apos;grun&apos; options" />
+        <SetProperty key="dbserv" value="simppc" uiEditable="true" displayName="Debug Server name" />
+        <SetProperty key="dbserv_opts" value="" uiEditable="true" displayName="Debug Server options" />
+        <SetProperty key="script" value="" uiEditable="true" displayName="MULTI board setup script (.mbs)" />
+
+        <SetProperty key="test_exec_name" value="${project_name}Test.elf" uiEditable="true" displayName="Test Executable name"/>
+        <SetProperty key="demangler_cmd" value="decode.exe" uiEditable="true" displayName="Assembly demangler command"/>
+        <SetProperty key="asminst_opts" value="-v" uiEditable="true" displayName="Assembly instrumenter options" />
+        <SetProperty key="report_loc" value="${workspace_loc}/.cpptest/${project_name}/cpptestasm/report-data" displayName="Assembly coverage report location" />
+        <SetProperty key="asminfer_opts" value="-m switch -m blockflow" uiEditable="true" displayName="Assembly analysis options" />
+        <SetProperty key="asmcovbuf_opts" value="" uiEditable="true" displayName="Assembly coverage merging options" />
+        <SetProperty key="asmdemangler_opts" value="" uiEditable="true" displayName="Assembly label demangling options" />
+        <SetProperty key="asmreporter_opts" value="" uiEditable="true" displayName="Assembly reporter options" />
+        <SetProperty key="cpptest_jre_opts" value="-vm &quot;${cpptest:cpptest_jre_exe}&quot;" />
+        <SetProperty key="oc_dynamic_file_name" value="${cpptestproperty:test_exec_name}.padd"  />
+        <SetProperty key="oc_static_file_name" value="${cpptestproperty:test_exec_name}.pail" />
+        <SetProperty key="oc_dynamic_file_quoted" value="&quot;${cpptest:testware_loc}/${cpptestproperty:oc_dynamic_file_name}&quot;" />
+        <SetProperty key="oc_static_file_quoted" value="&quot;${cpptest:testware_loc}/${cpptestproperty:oc_static_file_name}&quot;" />
+        <SetProperty key="oc_cumulative_excludes_file" value="${cpptest:testware_loc}/excluded_functions.psrc" />
+        <SetProperty key="oc_license_settings_file" value="${cpptest:testware_loc}/asmtools_license.properties" />
+        <SetProperty key="oc_asmtool_dir_quoted" value="&quot;${cpptest:engine_loc}/asmtool&quot;" />
+        <SetProperty key="oc_workspace_dir_quoted" value="&quot;${cpptest:testware_root}/cpptestasm&quot;" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:script}" notEquals="">
+
+        <SetProperty key="script_opt" value="setup=&quot;${cpptestproperty:script}&quot;" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <!-- in case there is something wrong with grun-ning following simpler command is left to consider (but no scripting possible) -->
+        <!--SetProperty key="run_cmd" value="${cpptestproperty:dbserv}.exe &quot;${cpptest:testware_loc}/${cpptestproperty:test_exec_name}&quot;" /-->
+        <SetProperty key="run_cmd" value="${cpptestproperty:grun_path} ${cpptestproperty:grun_opts} ${cpptestproperty:script_opt} ${cpptestproperty:dbserv} ${cpptestproperty:dbserv_opts} -- &quot;${cpptest:testware_loc}/${cpptestproperty:test_exec_name}&quot;" />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            asmToolEnableCallbacksGen="true"
+        />
+
+        <PreprocessStep
+           postPreprPlugin="LineFilter"
+           postPreprPluginConf="--lineFilterPattern=#line*"
+         />
+
+	<ASMToolDumpLicensePreferencesFlowStep
+	   asmToolLicenseSettingsFile="${cpptestproperty:oc_license_settings_file}"
+	/>
+
+        <CompileStep asmToolCmdPattern="${cpptestproperty:oc_asmtool_dir_quoted}/bin/asminst.exe ${cpptestproperty:asminst_opts} --assembler-acronym=$(asmAcronym) --workspace=${cpptestproperty:oc_workspace_dir_quoted} --psrc=$(advancedOptionsFile) --excluded-function-file=$(excludedFunctionFile) --settings=&quot;${cpptestproperty:oc_license_settings_file}&quot; --log-dir=${cpptestproperty:oc_workspace_dir_quoted}/logs" />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+	<ASMToolCumulativeExcludesFlowStep
+	    asmToolCumulativeExcludes="${cpptestproperty:oc_cumulative_excludes_file}"
+        />
+
+        <LinkStep
+            removeOldResultBeforeRun="true"
+            asmToolCmdPattern="${cpptestproperty:oc_asmtool_dir_quoted}/bin/asminst.exe ${cpptestproperty:asminst_opts} --assembler-acronym=$(asmAcronym) --workspace=${cpptestproperty:oc_workspace_dir_quoted} --psrc=$(advancedOptionsFile)   --psrc=&quot;${cpptestproperty:oc_cumulative_excludes_file}&quot; --settings=&quot;${cpptestproperty:oc_license_settings_file}&quot; --log-dir=${cpptestproperty:oc_workspace_dir_quoted}/logs --force-callback"
+            result="${cpptest:testware_loc}/${cpptestproperty:test_exec_name}"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="${cpptestproperty:run_cmd}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="asm_cov_merge"
+            label="Merging assembly coverage data..."
+	    workingDir="${cpptest:testware_loc}"
+	    commandLine="${cpptestproperty:oc_asmtool_dir_quoted}/asmcovbuf.bat ${cpptestproperty:asmcovbuf_opts} -d ${cpptestproperty:oc_dynamic_file_quoted} -i ${cpptestproperty:oc_static_file_quoted}"
+	/>
+
+	<CustomStep
+            id="asm_infer"
+            label="Assembly / Source inference..."
+	    workingDir="${cpptest:testware_loc}"
+	    commandLine="${cpptestproperty:oc_asmtool_dir_quoted}/asminfer.bat ${cpptestproperty:cpptest_jre_opts} ${cpptestproperty:asminfer_opts} -i ${cpptestproperty:oc_static_file_quoted}"
+	/>
+
+	<CustomStep
+            id="asm_demangle"
+            label="Assembly label demangler..."
+	    workingDir="${cpptest:testware_loc}"
+	    commandLine="${cpptestproperty:oc_asmtool_dir_quoted}/asmdemangler.bat ${cpptestproperty:asmdemangler_opts} -i ${cpptestproperty:oc_static_file_quoted} -- ${cpptestproperty:demangler_cmd}"
+	/>
+
+       <GenASMToolReportFlowStep
+           asmToolCmdPattern="${cpptestproperty:oc_asmtool_dir_quoted}/asmreporter.bat ${cpptestproperty:cpptest_jre_opts} ${cpptestproperty:asmreporter_opts} -i ${cpptestproperty:oc_static_file_quoted} -r ${cpptestproperty:report_format} -e ${cpptestproperty:report_encoding} --results-directory $(asmReportdir) --project-name ${project_name} --psrc &quot;${cpptestproperty:oc_cumulative_excludes_file}&quot; --settings &quot;${cpptestproperty:oc_license_settings_file}&quot;"
+           asmReportdir="${cpptestproperty:report_loc}"
+           asmReportFormat="${cpptestproperty:report_format}"
+       />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

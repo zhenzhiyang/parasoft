@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+swap を呼び出す場合、std::swap を using 宣言し、swap を名前空間修飾なしで呼び出す [STL-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+swap を呼び出す場合、std::swap を using 宣言し、swap を名前空間修飾なしで呼び出す [STL-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「また、swap を呼び出すときは、その関数内で std::swap を
+可視にするよう using 宣言 (using std::swap) をします。使用する
+swap に直接 std:: を付けてはいけません。」
+
+関連ルール
+STL-41、STL-42
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「コンパイラが「swap の呼び出し」を見つけると、正しい swap が
+呼び出されるように、swap の定義を検索します。C++ の名前検索ルール
+では、T に対する swap を、グローバルなスコープか、T と同じ名前空間で
+探します。(たとえば、T が WidgetStuff 名前空間にある Widget のとき、
+コンパイラは、引数依存検索を使って、WidgetStuff 内の swap を見つけ出し
+ます)。T に対して定義された swap がない場合は、using 宣言で std::swap を
+可視にしたおかげで、コンパイラは std::swap を呼び出すことになります。
+その場合でも、std 内にその T に対して特化した swap があれば、それが
+使われるでしょう。
+したがって、正しい swap の呼び出しは簡単なのです。1 つ注意すべき
+ことは、呼び出す関数を直接 std:: で修飾しないことです。そうすると
+結果が変わってしまいます。
+
+std::swap(obj1, obj2); // 誤った swap 呼び出し
+
+こうすると、コンパイラに std の swap (特化したものも含みますが) だけを
+使うよう指示したことになります。すると、std 外に定義されている (かも
+しれない)、より効率の良い、T に対して特別に定義された swap は使われなく
+なってしまいます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+
+using namespace std;
+
+template&lt;typename T&gt;
+void doSomething( T&amp; obj1, T&amp; obj2 ) {
+    std::swap( obj1, obj2 );              // 違反
+}
+
+void foo( int a, int b ) {
+    doSomething&lt;int&gt;( a, b );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+
+using namespace std;
+
+template&lt;typename T&gt;
+void doSomething( T&amp; obj1, T&amp; obj2 ) {
+    using std::swap;
+    swap( obj1, obj2 );                   // OK
+}
+
+void foo( int a, int b ) {
+    doSomething&lt;int&gt;( a, b );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 4 章 25 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

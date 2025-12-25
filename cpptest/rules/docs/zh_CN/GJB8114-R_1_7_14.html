@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止同一个表达式中调用多个顺序相关函数 [GJB8114-R_1_7_14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止同一个表达式中调用多个顺序相关函数 [GJB8114-R_1_7_14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“除了少数运算符（特别是函数调用运算符 (), &amp;&amp;, ||, ?: 
+和, (逗号)）中的子表达式被赋值的顺序是未指定并可能变化的。
+这意味着子表达式的赋值顺序是不可靠的，尤其不能信赖 
+副作用发生的顺序。
+函数当他们被调用的时候可能有额外的影响（例如修改一些
+全局数据）。在表达式使用它之前先调用函数，
+生成一个临时变量来赋值，可以避免对赋值优先级的依赖。” 
+
+如果一个表达式被两个函数调用，
+其中第一个函数将参数作为一个指针或一个引用，
+用于一个非const变量并修改该变量，
+而第二个函数使用了与第一个函数相同的变量作为参数，
+该规则会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果一个变量在函数中通过赋值直接地修改
+或函数体没有定义在当前的编译单元，规则假设这个变量被修改。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止表达式的赋值依赖于编译器版本。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+int foo(int* ptr)
+{
+    (*ptr)++;
+    return 0;
+}
+int bar(int local_param)
+{
+    return local_param;
+}
+
+void foo_t(int i, int j)
+{
+    i = foo(&amp;j) + bar(j);    // 违规
+}
+
+Example 2:
+unsigned int Vel(unsigned int *pcData); 
+unsigned int Acc(unsigned int *pcData); 
+int main(void) 
+{ 
+    unsigned int dis, hei; 
+    dis = 3; 
+    hei = Vel(&amp;dis) + Acc(&amp;dis);             //违背1 
+    return (0); 
+} 
+unsigned int Vel(unsigned int *pcData) 
+{ 
+    unsigned int x = (*pcData); 
+    (*pcData) = x*x; 
+    return x; 
+} 
+unsigned int Acc(unsigned int *pcData) 
+{ 
+    unsigned int x = (*pcData); 
+    (*pcData) = 2*x; 
+    return x; 
+} 
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+int foo(int* ptr)
+{
+    (*ptr)++;
+    return 0;
+}
+int bar(int local_param)
+{
+    return local_param;
+}
+
+void foo_t(int i, int j)
+{
+    int temp = foo(&amp;j);
+    i = temp + bar(j);    // OK
+}
+
+Example 2:
+unsigned int Vel(unsigned int *pcData); 
+unsigned int Acc(unsigned int *pcData); 
+int main(void) 
+{ 
+    unsigned int dis, hei, temp1, temp2; 
+    dis = 3; 
+    temp1 = Vel(&amp;dis);                    
+    temp2 = Acc(&amp;dis);                    
+    hei = temp1 + temp2;                       //遵循1 
+    return (0); 
+} 
+unsigned int Vel(unsigned int *pcData) 
+{ 
+    unsigned int x = (*pcData); 
+    (*pcData) = x*x; 
+    return x; 
+} 
+unsigned int Acc(unsigned int *pcData) 
+{ 
+    unsigned int x = (*pcData); 
+    (*pcData) = 2*x; 
+    return x; 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.MISRA-C:2004 C语言在关键系统中的使用指南
+  第6章，第12部分
+
+2.来源：Misra指南-第46条规则
+
+3.MISRA C++:2008 C++语言在关键系统中的使用指南，
+  第6章，第5部分，第5-0-1条规则
+
+4. GJB8114 5.7.1.14 准则 R-1-7-14
+
+</PRE>
+</BODY>
+</HTML>

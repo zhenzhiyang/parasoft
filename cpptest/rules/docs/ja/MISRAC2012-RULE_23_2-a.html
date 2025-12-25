@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+マクロから展開されない総称選択の制御式に潜在的な副作用があってはならない [MISRAC2012-RULE_23_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+マクロから展開されない総称選択の制御式に潜在的な副作用があってはならない [MISRAC2012-RULE_23_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「総称選択の制御式は評価されません。型のためだけに使用され、通常は
+何らかの方法で結果値と組み合わせるために繰り返されます。
+文法的に副作用がある式が指定された場合、VLA のように 'sizeof' では評価
+される型であっても、副作用は適用されません。」
+[MISRA C:2012 Amendment 3]
+
+ルールは、マクロから展開されない総称選択の制御式に潜在的な副作用が
+ある場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「volatile オブジェクトへのアクセス、オブジェクトの変更、ファイルの変更、
+またはこれらを行う関数の呼び出しはすべて副作用であり、実行環境の状態の
+変更です。」[ISO/IEC 9899:2011]
+
+「このルールでは、関数呼び出しは副作用とみなされます。」
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int g;
+int bar();
+
+void foo()
+{
+    int l = _Generic (++g, int: 0, default: 1);            // 違反
+    l = _Generic (bar(), int: 0, default: 1);              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+制御式から副作用を取り除きます。
+
+int g;
+
+void foo()
+{
+    int gl = ++g;
+    int l = _Generic (gl, int: 0, default: 1);             // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.2
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

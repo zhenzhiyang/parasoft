@@ -1,0 +1,175 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放済みのラップされたオブジェクトを指してはならない [BD-PB-WRAPESC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放済みのラップされたオブジェクトを指してはならない [BD-PB-WRAPESC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、ローカル変数または一時変数が破棄された後に以下のいずれかの状況が
+発生した場合に違反をレポートします。
+a) 解放されたデータを指すポインターが関数から返された
+b) 解放されたデータを指す変数が関数のスコープ内で存続している
+
+スコープ外で参照されている変数に、より大きなスコープの変数と同じ場所を指す
+解放済みのポインター フィールドが含まれている場合に違反がレポートされます。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+メモリが解放された後に参照すると、プログラムがクラッシュする、予期しない値が
+使用される、または予期しないコードが実行されるなどの問題が発生する可能性が
+あります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+既に解放されたメモリを使用すると、インスタンス化やエラーのタイミングによって、
+データ破壊から任意のコードの実行に至るさまざまな問題が発生する可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+using namespace std;
+
+const char* returnWrapped() {
+    string s = "abc";
+    s.append("def");
+    return s.c_str(); // 違反
+}
+
+struct A {
+    int *p;
+    A() {
+        p = new int(8);
+    }
+    ~A() {
+        delete (p);
+    }
+};
+
+void foo() {
+    int *p;
+    {
+        A a;
+        p = a.p;
+    } // 違反
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+using namespace std;
+
+const char* returnNotWrapped(string&amp; s) {
+    s = "abc";
+    s.append("def");
+    return s.c_str();
+}
+
+struct A {
+    int *p;
+    A() {
+        p = new int(8);
+    }
+    ~A() {
+        delete (p);
+    }
+};
+
+void foo() {
+    int *p;
+    {
+        A a;
+        p = new int(8);
+    }
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-416: Use After Free
+<A HREF="http://cwe.mitre.org/data/definitions/416.html">http://cwe.mitre.org/data/definitions/416.html</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A3-8-1 An object shall not be accessed outside of its lifetime
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 6.8.1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

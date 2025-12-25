@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+二进制算术运算符和位运算符应返回一个 'prvalue' [CODSTA-CPP-102]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+二进制算术运算符和位运算符应返回一个 'prvalue' [CODSTA-CPP-102]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+内置二进制算术运算符和位运算符返回一个纯 'rvalue' ('prvalue') 。
+因此，重载的二进制算术运算符和按位运算符也应该返回一个纯 'rvalue' ，
+以保持与 C++ 标准库的一致性。
+
+这条规则检测返回类型不是 'prvalue' 的重载二进制算术运算符 (+,-,/,*,%) 
+和按位运算符 (|, &amp;, ^) 。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"prvalue 是一个表达式，它的值初始化一个对象或一个位字段，
+或者计算一个运算符的操作数的值。"
+[AUTOSAR C Glossary]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您确保重载的操作符与其对应的内置操作符一致，
+并产生预期的结果。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    int m;
+    volatile A operator-(int);                // 违规
+    A* operator/(A const&amp; rhs);               // 违规
+};
+
+const A operator+(A const&amp; lhs, A const&amp; rhs) // 违规
+{
+    A temp;
+    temp.m = lhs.m + rhs.m;
+    return temp;
+}
+
+A&amp; operator*(A const&amp; lhs, A const&amp; rhs)      // 违规
+{
+    A temp;
+    temp.m = lhs.m * rhs.m;
+    return temp;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    int m;
+    A operator-(int);                   // OK
+    A operator/(A const&amp; rhs);          // OK
+};
+
+A operator+(A const&amp; lhs, A const&amp; rhs) // OK
+{
+    A temp;
+    temp.m = lhs.m + rhs.m;
+    return temp;
+}
+
+A operator*(A const&amp; lhs, A const&amp; rhs) // OK
+{
+    A temp;
+    temp.m = lhs.m * rhs.m;
+    return temp;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-2-2. A binary arithmetic operator and a bitwise operator shall return a
+   "prvalue"
+
+2. High Integrity C++ Coding Standard
+   13.2.2. Ensure that the return type of an overloaded binary operator
+   matches the built-in counterparts
+
+</PRE>
+</BODY>
+</HTML>

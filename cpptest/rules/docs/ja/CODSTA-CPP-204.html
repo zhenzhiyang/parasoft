@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typeid のオペランドがポリモーフィックなクラス型の式であってはならない [CODSTA-CPP-204]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typeid のオペランドがポリモーフィックなクラス型の式であってはならない [CODSTA-CPP-204]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、typeid のオペランドがポリモーフィックなクラス型の
+式である場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、実行時に評価されない場合でもポリモーフィックなクラス型の式に
+対して違反をレポートします。typeid のオペランドが式ではなく型の場合には、
+違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、予期しない副作用や例外を防ぐのに役立ちます。
+typeid のオペランドがポリモーフィックな型の式である場合、
+実行時に評価されることも評価されないこともあり、副作用が
+発生することも発生しないこともあります。
+そのような場合、例外 std::bad_typeid がスローされることもあります。
+typeid のオペランドが非ポリモーフィックな型の式であるか、式ではなく
+型である場合、typeid は式を評価せず、予期しない副作用は発生しません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;typeinfo&gt;
+ 
+struct P { virtual void foo() {} };
+
+const std::type_info &amp; foo( P p )
+{
+  return typeid( p );               // 違反
+}
+
+const std::type_info &amp; foo( P * p )
+{
+  return typeid( *p );              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;typeinfo&gt;
+ 
+struct P { virtual void foo() {} };
+
+const std::type_info &amp; foo1()
+{
+  return typeid( P );               // OK - 例外によりルール準拠
+}
+
+const std::type_info &amp; foo2()
+{
+  return typeid( P* );              // OK - 例外によりルール準拠
+}
+
+// 正しいコードの例:
+
+const std::type_info &amp; bar( P * p )
+{
+  return typeid( p-&gt;foo() );        // OK - 戻り値の型はポリモーフィックではない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.9 The operand to typeid shall not be an expression of polymorphic class type
+
+</PRE>
+</BODY>
+</HTML>

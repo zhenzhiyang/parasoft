@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Do not allocate memory and expect that someone else will deallocate it later [CERT_C-MEM00-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Do not allocate memory and expect that someone else will deallocate it later [CERT_C-MEM00-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+Every class that allocates resources for its data members using 
+the 'new' operator should define the destructor to release these resources.
+This rule detects when a class without explicitly defined destructor contains
+the 'new' operator that allocates the memory and assigns its address to the
+non-local pointer variable.
+
+See also: MRM-19, MRM-18
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps to ensure that all allocated memory is being cleaned 
+up properly.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // Violation
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // OK
+    }
+    ~A( ) {
+        delete var;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 58
+
+2. SEI CERT C Coding Standard
+   MEM00-C. Allocate and free memory in the same module, at the same level of
+   abstraction
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

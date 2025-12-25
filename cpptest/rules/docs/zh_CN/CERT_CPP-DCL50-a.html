@@ -1,0 +1,90 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数不应使用可变数量的参数定义 [CERT_CPP-DCL50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数不应使用可变数量的参数定义 [CERT_CPP-DCL50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“函数不应使用可变数量的参数定义。这个特性存在很多潜在的问题。用户不应该编写
+使用可变数量参数的额外函数。这就排除了使用stdarg.h，va_arg，va_start 
+和va_end。”
+规则报告违规消息在：
+- 包含&lt;stdarg.h&gt;或&lt;cstdarg&gt;头文件
+- 使用va_arg/va_start/va_end宏
+- 具有可变数量参数的函数定义（但不是声明）
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则可防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;                     /* 违规 */
+int average( int first, ... );          /* OK - 定义违规 */
+
+int average( int first, ... ) {         /* 违规 */
+    int count = 0, sum = 0, i = first;
+    va_list marker;
+
+    va_start( marker, first );          /* 违规 */
+    while( i != -1 ) {
+        sum += i;
+        count++;
+        i = va_arg( marker, int );      /* 违规 */
+    }
+    va_end( marker );                   /* 违规 */
+    return( sum ? (sum / count) : 0 );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用具有可变数量参数的函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+2. SEI CERT C++ Coding Standard
+   DCL50-CPP. Do not define a C-style variadic function
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL50-CPP.+Do+not+define+a+C-style+variadic+function">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL50-CPP.+Do+not+define+a+C-style+variadic+function</A>
+
+</PRE>
+</BODY>
+</HTML>

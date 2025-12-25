@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在有符号和无符号整数类型之间进行隐式转换 [AUTOSAR-M5_0_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在有符号和无符号整数类型之间进行隐式转换 [AUTOSAR-M5_0_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果满足以下条件，则不能将整数
+类型的表达式的值隐式转换为其他基础类型:
+a) 它不是转换为具有相同符号的更广泛的整数类型
+b) 表达式很复杂，或者
+c) 表达式不是常量，而是函数参数，或者
+d) 该表达式不是常量，而是一个返回表达式。"
+[MISRA C:2004, Rule 10.1]
+
+此规则检测何时将整数类型的表达式隐式
+转换为具有不同符号的另一基础类型。
+
+"术语“基础类型”定义为如果不是针对整体
+提升的效果，则可以通过评估表达式获得。" [MISRA C:2004, Underlying type]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查纯字符类型，因为纯字符类
+型被认为既不是符号也不是非符号。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"通过遵守所有操作都以一致的（底层）类
+型执行的原理，可以避免程序员的困惑以及
+与整体提升相关的某些危险。"
+[MISRA C:2004, Rule 10.1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+typedef unsigned int uint32_t;
+
+void bar(int32_t arg);
+
+int32_t foo(int i)
+{
+    uint32_t ui;
+    int32_t si = ui;                    // Violation
+    bar(ui);                            // Violation
+    si = (int32_t)(ui + si);            // Violation
+    if (si &gt; ui) ;                      // Violation
+    si = (i &gt; 0) ? si : ui;             // Violation
+    ui = 100;                           // Violation
+    return ui;                          // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef unsigned char uint8_t;
+typedef signed int int32_t;
+typedef unsigned int uint32_t;
+
+void bar(int32_t arg);
+
+int32_t foo(int i)
+{
+    uint32_t ui;
+    int32_t si = (int32_t)ui;           // OK
+    bar((int32_t)ui);                   // OK
+    si = (int32_t)ui + si;              // OK
+    if ((uint32_t)si &gt; ui) ;            // OK
+    si = (i &gt; 0) ? si : (int32_t)ui;    // OK
+    ui = 100u;                          // OK
+    return (int32_t)ui;                 // OK
+}
+
+void foo2()
+{
+    uint8_t uc1, uc2;
+    uc1 = uc1 + uc2;                    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-4. An implicit integral conversion shall not change the signedness of
+   the underlying type
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-4
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10, Rule 10.1
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10.4, Underlying type
+
+</PRE>
+</BODY>
+</HTML>

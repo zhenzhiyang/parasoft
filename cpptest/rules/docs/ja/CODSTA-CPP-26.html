@@ -1,0 +1,90 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+特に共同の作業が意図されていない限り、型と関数は別の名前空間に置く [CODSTA-CPP-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+特に共同の作業が意図されていない限り、型と関数は別の名前空間に置く [CODSTA-CPP-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「この奇妙な現象は、おそらく前述の問題と同じ犯人によるものだ。名前空間からの
+型が近くで使われていたというだけの理由で、ADL が他の名前空間から名前を
+取り込んだのだろう。
+この問題は標準ライブラリの利用に限った話ではない。同じ名前空間で関数
+(特にテンプレート関数だが、最も顕著なのは演算子である) として定義される
+任意の型を利用する C++ でも起こり得る。決してこうしてはいけない。」
+「この問題を避ける一番簡単な方法は、一般に、型 X のインターフェースの
+一部でない非メンバー関数を X と同じ名前空間に置かないことだ。特に、
+テンプレート関数や演算子は、ユーザー定義の型と同じ名前空間に置いてはならない。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+主に標準ライブラリを使用している場合に、不可解なコンパイラ エラーが
+起こるのを防ぎます。
+
+
+このルールが追加されたバージョン
+v7.0
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+namespace NS1 {
+    class Class {};
+    void foo01( );          // 違反
+    void foo02( int x );    // 違反
+    void foo03( Class x );  // OK
+    void foo04( Class* x ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+namespace NS1 {
+    class Class {};
+    void foo03( Class x );  // OK
+    void foo04( Class* x ); // OK
+}
+namespace NS2 {
+    void foo01( );          // OK
+    void foo02( int x );    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「名前空間とモジュール」ルール 58
+
+</PRE>
+</BODY>
+</HTML>

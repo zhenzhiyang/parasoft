@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビットフィールドは適切な型を持つ必要がある [MISRACPP2023-12_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビットフィールドは適切な型を持つ必要がある [MISRACPP2023-12_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ビットフィールドに下記以外の型が使用されている場合に
+違反をレポートします。
+* 符号付きまたは符号なし整数型
+* 符号付きまたは符号なし整数型の固定された基底型を持つ列挙型
+* ブール型
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは名前付きビットフィールドおよび無名のビットフィールドの両方を
+チェックします。
+
+符号付きであるか符号なしであるかが処理系定義の char および wchar_t 型や、
+文字コード ポイントを保存するためだけに設計された char16_t および char32_t
+型は、符号付きまたは符号なし整数型としての使用は考慮されていません。
+これらの型をビットフィールドの型として使用している場合、違反がレポートされます。
+
+また、基底型が明示的に指定されていない列挙型のビット フィールドは、
+表現が符号付きであるか符号なしであるかが処理系定義であるため、これに
+対しても違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+処理系定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Enum1 : unsigned char
+{
+    Value1a,
+    Value1b,
+    Value1c
+};
+
+enum Enum2 : char
+{
+    Value2a,
+    Value2b,
+    Value2c
+};
+
+struct S
+{
+    int a : 2;           // OK
+    signed int b : 2;    // OK
+    int : 2;             // OK
+    char c : 2;          // 違反
+    signed char d : 2;   // OK
+    wchar_t e : 2;       // 違反
+    char32_t f : 2;      // 違反
+    bool g : 1;          // OK
+    Enum1 i : 1;         // OK
+    Enum1 j : 2;         // OK
+    Enum2 k : 1;         // 違反
+    Enum2 l : 2;         // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Enum1 : unsigned char
+{
+    Value1a,
+    Value1b,
+    Value1c
+};
+
+enum Enum2 : unsigned int
+{
+    Value2a,
+    Value2b,
+    Value2c
+};
+
+struct S
+{
+    int a : 2;          // OK
+    signed int b : 2;   // OK
+    int : 2;            // OK
+    signed char c : 2;  // OK
+    signed char d : 2;  // OK
+    bool g : 1;         // OK
+    Enum1 i : 1;        // OK
+    Enum1 j : 2;        // OK
+    Enum2 k : 1;        // OK
+    Enum2 l : 2;        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.2 A bit-field shall have an appropriate type
+
+</PRE>
+</BODY>
+</HTML>

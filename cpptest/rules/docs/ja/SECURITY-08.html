@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+2 番目のパラメータが変数である場合に、fprintf/fwprintf 関数をパラメータ 2 個だけで使用してはいけない [SECURITY-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+2 番目のパラメータが変数である場合に、fprintf/fwprintf 関数をパラメータ 2 個だけで使用してはいけない [SECURITY-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、書式を指定せず、2 つのパラメータで fprintf/fwprintf 関数をパラメータを呼び出しており、
+2 番目のパラメータが変数である場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+書式文字列を使用したセキュリティ攻撃を防止します。fprintf 関数
+が書式指定なしで変数を渡す場合、変数に %n 、%x、 %s などを使用して
+巧妙に書式を設定した文字列を入れることができ、悪意のある命令を実行させたり、
+アプリケーションをクラッシュさせたりするのに利用される恐れがあります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+
+void foo( ) {
+   FILE *stream;
+   char   c = '\n';
+   wchar_t d=8;
+   stream = fopen( "fprintf.out", "w" );
+
+   fprintf( stream, &amp;c );           // 違反
+   fwprintf( stream, &amp;d );          // 違反
+
+   fclose( stream );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+
+void foo( ) {
+   FILE *stream;
+   int    i = 10;
+   char   s[] = "example string";
+   char   c = '\n';
+   unsigned short d=8;
+   stream = fopen( "fprintf.out", "w" );
+
+   fprintf( stream,"abcd");        // OK
+   fprintf( stream, "%s%c", s, c );// OK
+   fprintf( stream, "%d\n", i );   // OK
+ 
+   fwprintf(stream,L"abc:%d",i);   // OK
+   fwprintf(stream,L"abcd");       // OK
+  
+   fclose( stream );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/control-formatting.html">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/control-formatting.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. SEI CERT C Coding Standard
+   FIO30-C. Exclude user input from format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings</A>
+
+</PRE>
+</BODY>
+</HTML>

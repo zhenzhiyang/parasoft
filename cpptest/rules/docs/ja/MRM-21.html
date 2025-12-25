@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+リソース管理にオブジェクトを使用する [MRM-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+リソース管理にオブジェクトを使用する [MRM-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「なお、auto_ptr も tr1::shared_ptr も、デストラクタで delete を使います。
+それは delete[] ではありません (この違いについては 16 項を参照のこと)。
+つまり、auto_ptr や tr1::shared_ptr を、動的に確保した配列に使うという
+ことは、残念ながら、コンパイルエラーにはなりませんが、間違いという
+ことです。(中略) それでも、配列に対して auto_ptr や tr1::shared_ptr のような
+ものがほしければ、Boost を見てください (55 項を参照)。Boost には、
+boost:scoped_array や boost::shared_array といった、おそらくあなたが
+ほしいと思うクラスがあるでしょう。
+この項のリソース管理オブジェクトの使用に関するアドバイスは、
+「リソースを解放するコードを直接書かなければならないなら
+(つまり、リソース管理オブジェクト以外の場所に delete を書かなければ
+ならないなら)、何かが間違っている」ということです。」
+
+関連ルール
+MRM-22
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コンストラクタでリソースを獲得し、デストラクタで解放する RAII オブジェクトの
+使用を推奨し、リソース リークを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;boost/scoped_array.hpp&gt;
+#include &lt;memory&gt;
+
+void myFunction () {
+        std::auto_ptr&lt;int&gt; pInv(new int[100]);                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;boost/scoped_array.hpp&gt;
+#include &lt;memory&gt;
+
+void myFunction()
+{
+    boost::scoped_array&lt;int&gt; pFeatureButtons( new int[22] );  // OK
+} 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 3 章 13 項
+
+</PRE>
+</BODY>
+</HTML>

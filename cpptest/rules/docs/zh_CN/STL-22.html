@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+确保目标范围足够大 [STL-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+确保目标范围足够大 [STL-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当程序员考虑将对象插入到容器中时将会出现问题
+但是并没有告诉 STL 他们想要干什么。 这里是一个
+常用的方法可以体现出来:
+
+ vector&lt;int&gt; values;
+ vector&lt;int&gt; results;
+ transform( values.begin(), values.end(), results.end(), transmogrify);
+
+在这个例子中，告诉了 transform 转换目标范围的开始
+是 results.end()，所以这就是在每个元素值上调用
+transmogrify 开始写入结果的位置。像每个使用一个
+目标范围的算法一样， transform 通过在目标范围中
+分配元素来写入结果， 因此 transform 应用 transmogrify 到
+values[0] 并分配结果到 *results.end()。 然后其将应用
+transmogrify 到 values[1] 并分配结果到 *(results.end()+1)。
+这样的调用 transform 是错误的，因为它要求实施分配的对象
+并不存在。(...) 这样的说法 "请在调用结果的容器结尾
+放置 transform 的结果" 是调用 back_inserter 来
+生成指定目标范围起始的迭代器(iterator)。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这可能导致灾难，因为在 *results.end() 位置没有对象，
+在 *(results.end()+1) 少得多! 调用 transform 是错误的，
+因为其要求实施分配的对象是不存在的。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int transmogrify(int x);
+
+void myFunction()
+{
+    vector&lt;int&gt; values;
+    vector&lt;int&gt; results;
+    // put values to vector
+    transform(values.begin(), values.end(),        // 违规
+              results.end(), transmogrify); 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int transmogrify(int x);
+
+void myFunction()
+{
+    vector&lt;int&gt; values;
+    vector&lt;int&gt; results;
+    // put values to vector
+    transform(values.begin(), values.end(),           // OK
+              back_inserter(results), transmogrify); 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 5, item 30
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

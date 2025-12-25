@@ -1,0 +1,216 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可以从函数中抛出的检测异常应在函数声明之前的注释中指定 [EXCEPT-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可以从函数中抛出的检测异常应在函数声明之前的注释中指定 [EXCEPT-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在 C++ 语言中，所有异常都是未选中的，因为编译器不会强制处理或指定异常。
+由于动态异常规范已经过时且容易出错，因此使用了一种替代机制，即使用 C++ 注释和函数声明来指定已检查异常。
+它是一个基于 Java 异常处理机制的概念。
+当分析一个给定的函数 f 时，静态代码分析需要分析 f 调用的函数，并分析它们是否抛出任何检查过的异常，
+这些异常不是 f 捕获的，也不是 f 在函数注释中列出的。"
+[AUTOSAR-A15-4-5]
+
+此规则标识当从虚拟或非虚拟函数抛出的 Checked Exception 未记录或未正确记录在函数声明之前的注释中。
+
+对于非虚拟函数，该规则检测以下情况:
+- 函数抛出的 Checked Exception 未在函数声明之前的注释中指定。
+- 在函数声明之前的注释中指定的 Checked Exception 类型不会从函数中抛出。
+
+对于虚拟函数，该规则检测以下情况:
+- 函数抛出的 Checked Exception 未在函数声明之前的注释中指定。
+- 在派生类中函数声明之前的注释中指定了重写函数抛出的 Checked Exception，但在基类中函数声明之前的注释中未指定。
+注意:基类中的注释可以指定作为派生类的注释中指定的 Checked Exception 类型的基类型的 Checked Exception 类型。
+
+这个规则假设一个函数在满足下列条件之一时抛出 Checked Exception:
+- 一个函数包含一个'throw'语句，该语句抛出一个未被任何 catch 子句捕获的异常。
+- 一个函数包含一个动态异常规范。
+- 一个函数调用另一个函数，该函数的声明前面有一个注释，该注释指定被调用函数抛出的 Checked Exception。
+
+该规则假定从函数抛出的 Checked Exception 可以在函数声明之前的注释中使用以下注释之一指定:
+- @throw &lt;TYPE&gt;
+- @throws &lt;TYPE&gt;
+- @exception &lt;TYPE&gt;
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"- Checked Exceptions: 用于表示可预期且可以合理恢复的错误，因此它们应该由函数使用专用标签（例如@throws）记录，并且必须由调用函数处理或记录（以相同方式）。 使用在异常类声明之前的单独标记（例如@checkedException）将异常标记为已检查。
+- Unchecked Exceptions:用于表示程序通常无法恢复的错误。 然而，未经检查的异常可以由函数记录，即在所有抛出异常的先决条件都已定义和已知的情况下。 可以在何处捕获此类异常（例如，是否在 main 函数之前完成）以及正确的处理方式（例如，程序终止除外）取决于上下文。 但是，它不是强制的，因此调用函数会记录未经检查的异常（即使它们是由被调用函数记录的）。 默认情况下，所有异常都未选中（也来自使用的第三方库），除非它们的定义前面有专用标记。" 
+[AUTOSAR 6.15 Exception handling]
+
+该规则假定'Checked Exception'是一个异常类
+其声明前面带有以下标记的注释:
+@checkedException
+
+该规则仅在测试范围内的文件中查找'@checkedException'、'@throw'、'@throws'和'@exception'。 因此，针对同一文件报告的违规集可能会有所不同，具体取决于分析范围。
+
+
+例外:
+
+"在泛型代码中，通常不可能知道对模板参数的操作可能抛出哪些类型的异常，因此无法编写精确的异常规范。
+因此，此规则不适用于模板。" [AUTOSAR-A15-4-5]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// @checkedException
+class Exception { };
+
+// @checkedException
+class DerivedException : public Exception { };
+
+// @throw Exception
+void f1()                              // Violation
+{
+    try {
+        throw Exception();
+    } catch (Exception e) {            // The 'Exception' exception is caught
+        // ...
+    }
+}
+
+// @throw exception
+void f2()                              // Violation
+{
+    throw Exception();
+}
+
+class Base
+{
+public:
+    virtual void fm1() = 0;            // Violation
+    virtual void fm2(){                // Violation
+        throw Exception();
+    }
+};
+
+class Derived : public Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() {               // Violation
+        throw Exception();
+    }
+    // @throws Exception
+    virtual void fm2() {               // Violation
+        throw DerivedException();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过在函数声明之前的注释中指定适当类型的异常来修复代码。
+
+// @checkedException
+class Exception { };
+
+// @checkedException
+class DerivedException : public Exception { };
+
+void f1()                               // OK
+{
+    try {
+        throw Exception();
+    } catch (...) {
+    }
+}
+
+// @throw Exception
+void f2()                               // OK
+{
+    throw Exception();
+}
+
+class Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() = 0;             // OK
+
+    // @throws Exception
+    virtual void fm2(){                 // OK - 'Exception' is the base type
+                                        //       of the 'DerivedException' type
+        throw Exception();              // OK
+    }
+};
+
+class Derived : public Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() {                // OK
+        throw Exception();
+    }
+
+    // @throws DerivedException
+    virtual void fm2() {                // OK
+        throw DerivedException();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-4-5 Checked exceptions that could be thrown from a function shall
+   be specified together with the function declaration and they shall be
+   identical in all function declarations and for all its overriders.
+
+</PRE>
+</BODY>
+</HTML>

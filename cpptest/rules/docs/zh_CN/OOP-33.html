@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对含有模板参数的继承非虚拟函数进行重定义 [OOP-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对含有模板参数的继承非虚拟函数进行重定义 [OOP-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“非虚拟函数是静态约束的。从本质上讲，非虚拟函数
+会隐藏其相应的基类型版本。因此，某个特定的衍生类
+对象可能表现为一个基类型对象或者取决于其访问方式
+的衍生类对象 - 通过基类型指针/引用或者衍生类指针/引用。
+为了避免这种具有二义性的行为，禁止对虚拟函数进行
+重定义。”
+参见：OOP-32
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+本规则报告具有模板参数的函数的违规。
+OOP-32规则报告无模板参数的函数的违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则预防对调用函数进行错误解释。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template &lt;class T&gt; class Base
+{
+    public:
+        void foo1(T i) {}
+        void foo2(T i) {}
+        void foo3(T i) {}
+};
+
+template &lt;class T&gt; class Derived : public Base &lt;T&gt;
+{
+    public:
+        void foo1(int i) {} // 违规
+        void foo2(T i) {}   //违规
+         void foo3(T i) {}   // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+template &lt;class T&gt; class Base
+{
+    public:
+        virtual void foo1(T i) {}
+        virtual void foo2(T i) {}
+        void foo3(T i) {}
+};
+
+template &lt;class T&gt; class Derived : public Base &lt;T&gt;
+{
+    public:
+        virtual void foo1(int i) {} // OK
+        virtual void foo2(T i) {}   // OK
+        void foo3_renamed(T i) {}   // OK
+};
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 36
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Inheritance and Object-Oriented Design", Item 37
+
+</PRE>
+</BODY>
+</HTML>

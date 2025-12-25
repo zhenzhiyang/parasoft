@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+赋值运算符应该具有兼容类型的操作数 [PB-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+赋值运算符应该具有兼容类型的操作数 [PB-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在操作数类型不兼容的情况下，规则会报告违规操作。
+识别兼容类型:
+  - 同一类型
+  - typedef类型
+  - 引用类型
+  - 类型仅根据const或volatile限定符而不同
+
+如果将派生类中的对象或引用/指针赋给基类中的
+引用/指针，则该规则不会报告违反。
+
+参见: PORT-14, MISRA2004-10_1_a, MISRA2004-10_1_d, PB-05, PB-11
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止数据丢失，提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(signed int a, int&amp; ref, int* ptr){
+    const short cs = 10;
+    unsigned int b;
+    float f;
+    void* pvoid;
+
+    b = a;        // 违规
+    b = ref;      // 违规
+    a = f;        // 违规
+    pvoid = ptr;  // 违规
+    b = cs + 10;  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef unsigned int u_int;
+
+void foo1(u_int a, u_int&amp; ref, int* ptr){
+    short s;
+    unsigned int b;
+    float f;
+    void* pvoid;
+
+    b = a;                // OK
+    b = ref;              // OK
+    a = (unsigned int)f;  // OK
+    pvoid = (void*)ptr;   // OK
+    s = 10;               // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

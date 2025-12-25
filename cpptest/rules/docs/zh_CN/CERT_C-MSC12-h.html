@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用具有无法到达分支的 switch 语句 [CERT_C-MSC12-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用具有无法到达分支的 switch 语句 [CERT_C-MSC12-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查无法到达的switch分支 - 死代码的一种.
+死代码经常出现在代码重构和演进的过程中 - 尤其是当
+代码被多个开发人员编辑时. 通常, 出现无法到达的switch分支
+表明代码中有逻辑错误(正如示例部分中展示的那样).
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+可以指定是否对无法到达的default分支报告违规. 
+通过勾选或去勾选"Report about unreachable default 
+branch even if it's not explicitly defined"选项来控制。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+规则保持代码的良好格式，同时防止代码逻辑不一致问题的出现。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+如下是引发违规的一个示例:
+
+#include &lt;stdio.h&gt;
+
+enum Figures {
+    SPHERE,
+    CIRCLE,
+    CUBE,
+    SQUARE,
+    HEMISPHERE
+};
+
+static void guessFigure(int round, int volumetric)
+{
+    int figure;
+    if (round &amp;&amp; volumetric) {
+        figure = SPHERE;
+    } else if (round &amp;&amp; !volumetric) {
+        figure = CIRCLE; 
+    } else if (!round &amp;&amp; volumetric) {
+        figure = CUBE;
+    } else {
+        figure = SQUARE;
+    }
+    
+    switch (figure) { // VIOLATION (case HEMISPHERE)
+        case SPHERE:
+            printf("This is a sphere");
+            break;
+        case HEMISPHERE:
+            printf("This is a hemisphere");
+            break;
+        case CIRCLE:
+            printf("This is a circle");
+            break;
+        case CUBE:
+            printf("This is a cube");
+            break;
+        default:
+            printf("This is a square");
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+修复代码, 移除无法到达的分支:
+
+#include &lt;stdio.h&gt;
+
+enum Figures {
+    SPHERE,
+    CIRCLE,
+    CUBE,
+    SQUARE,
+    HEMISPHERE
+};
+
+static void guessFigure(int round, int volumetric)
+{
+    int figure;
+    if (round &amp;&amp; volumetric) {
+        figure = SPHERE;
+    } else if (round &amp;&amp; !volumetric) {
+        figure = CIRCLE; 
+    } else if (!round &amp;&amp; volumetric) {
+        figure = CUBE;
+    } else {
+        figure = SQUARE;
+    }
+    
+    switch (figure) { // NO VIOLATION
+        case SPHERE:
+            printf("This is a sphere");
+            break;
+        case CIRCLE:
+            printf("This is a circle");
+            break;
+        case CUBE:
+            printf("This is a cube");
+            break;
+        default:
+            printf("This is a square");
+            break;
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC07-C. Detect and remove dead code
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

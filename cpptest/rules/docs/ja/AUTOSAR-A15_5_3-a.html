@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::atexit()' または 'std::at_quick_exit()' で登録された関数の実行は、例外によって終了すべきではない [AUTOSAR-A15_5_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::atexit()' または 'std::at_quick_exit()' で登録された関数の実行は、例外によって終了すべきではない [AUTOSAR-A15_5_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「より単純なエラー処理テクニックによって例外処理を放棄しなければならない
+状況があります。それは次のような状況です。
+. . .
+ - 'std::atexit' または 'std::at_quick_exit' によって登録された関数の実行が
+   例外で終了する場合
+. . .
+そのような場合、'std::terminate()' が呼び出されます。」[ISO/IEC 14882:2011]
+
+「terminate() が呼び出される前にコール スタックがアンワインドされるか
+どうかは処理系定義であるため、自動オブジェクトのデストラクターは実行される
+場合もあれば実行されない場合もあります。」[MISRA C++:2008]
+
+このルールは、'atexit()' または 'at_quick_exit()' によって exit ハンドラーと
+して登録された関数に次のいずれかが含まれている場合、違反をレポートします。
+- try ブロックのコンテキスト外にある throw 文
+- try ブロックのコンテキスト外にある例外をスローする可能性がある関数の
+  呼び出し
+
+関連ルール
+EXCEPT-01, EXCEPT-07, EXCEPT-08, EXCEPT-13, EXCEPT-14
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プロセスの異常終了を防ぎます。
+「アプリケーションが異常終了するのを許すと、リソースが解放または
+クローズされないなどの問題につながる可能性があります。
+これはしばしば、サービス拒否攻撃のベクトルになります。」
+[CERT-ERR50-CPP]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+class Exception{ };
+//  'fnExit1' 関数が例外をスローする可能性がある
+void fnExit1 ()
+{
+    throw Exception();
+}
+
+void f1 ()
+{
+    atexit (fnExit1);  // 違反
+}
+
+void canThrowException();
+// 'fnExit2' 関数が例外をスローする可能性がある
+void fnExit2 ()
+{
+	canThrowException();
+}
+
+void f2 ()
+{
+    atexit (fnExit2);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+class Exception{ };
+//  'fnExit1' 関数が例外をスローする可能性はない
+void fnExit1 ()
+{
+    try {
+        throw Exception();
+    } catch (Exception e) {
+
+    }
+}
+
+void f1 ()
+{
+    atexit (fnExit1);  // OK
+}
+
+void canNotThrowException() throw();
+// The 'fnExit2' function can not throw an exception
+void fnExit2 ()
+{
+    canNotThrowException();
+}
+
+void f2 ()
+{
+    atexit (fnExit2);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-2. Program shall not be abruptly terminated. In particular, an
+   implicit or explicit invocation of std::abort(), std::quick_exit(),
+   std::_Exit(), std::terminate() shall not be done
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-5-3
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   15.5.1 The std::terminate() function
+
+5. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+6. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002400: The application must restrict the ability to launch Denial of Service (DoS) attacks against itself or other information systems
+
+</PRE>
+</BODY>
+</HTML>

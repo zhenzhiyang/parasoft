@@ -1,0 +1,85 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Qt カーネルによって設定される特定の Widget 属性を直接設定しない [QT-12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Qt カーネルによって設定される特定の Widget 属性を直接設定しない [QT-12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+Qt カーネルによって設定される特定の Widget 属性を直接設定してはなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Qt はウィジェット属性を使用して、フレームワークの他の部分に状態を
+知らせます。Qt カーネルによって設定される属性を変更すると、不都合な
+影響が発生する可能性があり、最悪の場合は、アプリケーションがクラッシュ
+します。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtGui/QWidget&gt;
+
+class PreviewWindow : public QWidget
+{
+    Q_OBJECT
+
+public:
+    PreviewWindow(QWidget *parent = 0, Qt::WindowFlags flags = 0);
+
+private:
+    Q_DISABLE_COPY(PreviewWindow) 
+};
+
+void updatePreview( Qt::WindowFlags flags )
+{
+    PreviewWindow *previewWindow = new PreviewWindow( 0, flags );
+
+    previewWindow-&gt;setAttribute(Qt::WA_UnderMouse, true);    // 違反
+    previewWindow-&gt;setAttribute(Qt::WA_Disabled, true);      // 違反
+    previewWindow-&gt;setAttribute(Qt::WA_SetPalette, true);    // 違反
+    previewWindow-&gt;setAttribute(Qt::WA_SetCursor, true);     // 違反
+    previewWindow-&gt;setAttribute(Qt::WA_SetFont, true);       // 違反
+    previewWindow-&gt;setAttribute(Qt::WA_Disabled, true);      // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+Qt カーネルによって設定される特定の Widget 属性を直接設定しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

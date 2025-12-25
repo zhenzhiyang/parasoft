@@ -1,0 +1,203 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ライブラリ関数に渡される値を検証する [MISRA2012-DIR-4_11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ライブラリ関数に渡される値を検証する [MISRA2012-DIR-4_11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、標準ライブラリ関数へのパラメーターとして予期されない値が
+渡されている場合に違反をレポートします。
+このルールは、次の関数に渡されている値をチェックします。
+
+&lt;ctype.h&gt;
+    Condition: c&gt;=-1 &amp;&amp; c&lt;=255
+        isalnum ( c );
+        isalpha ( c );
+        isblank ( c ); 
+        iscntrl ( c );
+        isdigit ( c );
+        isgraph ( c );
+        islower ( c );
+        isprint ( c );
+        ispunct ( c );
+        isspace ( c );
+        isupper ( c );
+        isxdigit ( c );
+        tolower ( c );
+        toupper ( c );
+
+&lt;math.h&gt;
+    条件: x&gt;=-1 &amp;&amp; x&lt;=1
+        acos[fl]  ( x );
+        asin[fl]  ( x );    
+        
+    条件: x&gt;-1 &amp;&amp; x&lt;1
+        atanh[fl]  ( x );        
+
+    条件: x&gt;=0
+        sqrt[fl]  ( x );
+        log[fl]  ( x );
+        log10[fl]  ( x );
+        log2[fl]  ( x );
+    
+    条件: x&gt;=1
+        acosh[fl]  ( x );
+    
+    条件: x&gt;=-1
+        log1p[fl]  ( x );    
+    
+    条件:  denom != 0
+        remainder[fl]  ( numer, denom );
+        remquo[fl]  ( numer, denom, quot );
+        fmod[fl]  ( numer, denom );
+    
+&lt;stdio.h&gt;
+
+    条件: character&gt;=-128 &amp;&amp; character&lt;=255
+        fputc ( character, stream );
+        putc ( character, stream );
+        ungetc ( character, stream );
+        putchar ( character );
+        
+    条件: non_neg&gt;=0
+        fgets ( str, non_neg, stream );
+        fseek ( stream, non_neg, origin );
+        
+&lt;string.h&gt;
+
+    条件: value&gt;=-128 &amp;&amp; value&lt;=255
+        memchr ( ptr, value, size_t num );
+        memset ( ptr, value, size_t num );
+        strchr ( str, value );
+        strrchr ( str, value );
+
+&lt;wchar.h&gt;
+    条件: c&gt;=0 &amp;&amp; c&lt;=255
+        btowc ( c );
+        
+&lt;stdlib.h&gt;
+    条件: denom != 0
+        div ( numer, denom );
+        ldiv ( numer, denom );
+        lldiv ( numer, denom );
+        
+    条件: n != INT_MIN
+        abs ( int n );
+        
+関連ルール
+BD-API-BADPARAM、BD-API-CTYPE、BD-API-NEGPARAM
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+関数パラメーターとして期待される範囲外の値を渡すのは API 違反であり、
+実行時エラーにつながる可能性があります
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[ヒューリスティックを使用して ctype.h ヘッダーの関数の呼び出しを検出]  オプションがオンの
+場合、ルールはヒューリスティックを使用して、コードに &lt;ctype.h&gt; ヘッダーの関数の呼び出しが
+含まれているかどうかを判断します。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関数のパラメーターとして予期されない値を渡すことによる API 違反を
+防ぐのに役立ちます。そのような違反は実行時エラーを発生させる場合があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;math.h&gt;
+
+double example() {
+    int tab[3] = { -1, 2, 3 };
+    double sum = 0.0;
+    for (int i = 0; i &lt; 3; i++) {
+        sum += sqrt(tab[i]); // 違反
+    }
+    return sum;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+常に関数に正しい値が渡されているかをチェックします。
+
+
+#include &lt;math.h&gt;
+
+double repair() {
+    int tab[3] = { -1, 2, 3 };
+    double sum = 0.0;
+    for (int i = 0; i &lt; 3; i++) {
+        if (tab[i] &gt;= 0) {
+            sum += sqrt(tab[i]); // 違反ではない
+            }
+       }
+    return sum;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.11
+
+SEI CERT C Coding Standard
+FLP32-C. Prevent or detect domain and range errors in math functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP32-C.+Prevent+or+detect+domain+and+range+errors+in+math+functions">https://wiki.sei.cmu.edu/confluence/display/c/FLP32-C.+Prevent+or+detect+domain+and+range+errors+in+math+functions</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A0-4-4 Range, domain and pole errors shall be checked when using math functions
+
+</PRE>
+</BODY>
+</HTML>

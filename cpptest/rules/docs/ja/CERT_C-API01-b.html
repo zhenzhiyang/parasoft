@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+バッファ オーバーフローの原因になる可能性があるため、安全ではない文字列関数を使用しないようにする [CERT_C-API01-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+バッファ オーバーフローの原因になる可能性があるため、安全ではない文字列関数を使用しないようにする [CERT_C-API01-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、次の安全ではない文字列関数を使用するコードを検出します。
+strcpy、strcat、sprintf、vsprintf、gets
+ David A. Wheeler (下記の関連資料を参照) によると、
+「範囲を絶対に超えないことがはっきりわかっているのでない限り、C 関数の
+ユーザは範囲をチェックしない危険な関数を使用してはいけません。 
+ほとんどの場合に避けるべき関数 ( または必ず保護すべき関数) には、
+strcpy()、strcat()、sprintf() ( とその関連関数の vsprintf() )、および gets() があります。
+これらの関数は、それぞれ strncpy()、strncat()、 snprintf()、 fgets() に
+置き換えるべきです。」
+
+関連ルール
+SECURITY-12、SECURITY-13、SECURITY-16
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファ オーバーフローの原因になる可能性がある関数の使用を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void test()
+{
+    char buffer[16];
+    strcpy(buffer, "To be ");              // 違反
+    strcat(buffer, "or not to be");        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void test()
+{
+    char buffer[16];
+    strncpy(buffer, "To be ", 7);          // OK
+    strncat(buffer, "or not to be", 6);    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/dangers-c.html">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/dangers-c.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. SEI CERT C Coding Standard
+   API01-C. Avoid laying out strings in memory directly before sensitive data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/API01-C.+Avoid+laying+out+strings+in+memory+directly+before+sensitive+data">https://wiki.sei.cmu.edu/confluence/display/c/API01-C.+Avoid+laying+out+strings+in+memory+directly+before+sensitive+data</A>
+
+4. SEI CERT C Coding Standard
+   API02-C. Functions that read or write to or from an array should take an
+   argument to specify the source or target size
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/API02-C.+Functions+that+read+or+write+to+or+from+an+array+should+take+an+argument+to+specify+the+source+or+target+size">https://wiki.sei.cmu.edu/confluence/display/c/API02-C.+Functions+that+read+or+write+to+or+from+an+array+should+take+an+argument+to+specify+the+source+or+target+size</A>
+
+5. SEI CERT C Coding Standard
+   ENV01-C. Do not make assumptions about the size of an environment variable
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV01-C.+Do+not+make+assumptions+about+the+size+of+an+environment+variable">https://wiki.sei.cmu.edu/confluence/display/c/ENV01-C.+Do+not+make+assumptions+about+the+size+of+an+environment+variable</A>
+
+6. SEI CERT C Coding Standard
+   MSC24-C. Do not use deprecated or obsolescent functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC24-C.+Do+not+use+deprecated+or+obsolescent+functions">https://wiki.sei.cmu.edu/confluence/display/c/MSC24-C.+Do+not+use+deprecated+or+obsolescent+functions</A>
+
+7. SEI CERT C Coding Standard
+   STR31-C. Guarantee that storage for strings has sufficient space for
+   character data and the null terminator
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+</PRE>
+</BODY>
+</HTML>

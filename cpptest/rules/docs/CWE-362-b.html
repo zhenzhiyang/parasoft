@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Avoid race conditions while accessing files [CWE-362-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Avoid race conditions while accessing files [CWE-362-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+"A program that performs two or more file operations on a single file name or path name creates 
+a race window between the two file operations. This race window comes from the assumption that the
+file name or path name refers to the same resource both times. If an attacker can modify the file,
+remove it, or replace it with a different file, then this assumption will not hold".
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+This rule detects when the same file is being opened more than once, which may lead to race condition.
+ 
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+SECURITY RELEVANCE
+</STRONG>
+<PRE>
+"An attacker can exploit the race window between the two calls to fopen()..." or other opening 
+function "...to overwrite an existing file".
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+
+</PRE>
+<STRONG>
+PARAMETERS
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+This rule helps you avoid unexpected behavior and prevent hackers from accessing files
+(see SECURITY RELEVANCE).
+
+
+</PRE>
+<STRONG>
+DRAWBACKS
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "r");
+    if (NULL != f) {
+        /* File exists, handle error */
+    } else {
+        if (fclose(f) == EOF) {
+            /* Handle error */
+        }
+        f = fopen(file, "w");    // VIOLATION
+        if (NULL == f) {
+            /* Handle error */
+        }  
+        /* Write to file */
+        if (fclose(f) == EOF) {
+            /* Handle error */
+        }
+    }
+}
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "wx");
+    if (NULL == f) {
+        /* Handle error */
+    }
+    /* Write to file */
+    if (fclose(f) == EOF) {
+        /* Handle error */
+    }    
+}    // NO VIOLATION
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+FIO24-C. Do not open a file that is already open
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open">https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open</A>
+
+SEI CERT C Coding Standard
+FIO45-C. Avoid TOCTOU race conditions while accessing files
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files">https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+連結された指示子を使用する初期化子に指示子なしの初期化子が含まれていてはならない [MISRA2012-RULE-9_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+連結された指示子を使用する初期化子に指示子なしの初期化子が含まれていてはならない [MISRA2012-RULE-9_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+集成体初期化子が初期化子リストで連結された指示子を使用してサブ
+オブジェクトの要素を指定しているが、リストのすべての要素に明示的な
+指示子がない場合、オブジェクトのどの要素が初期化されるのかが明確では
+ありません。同じレベルのすべての初期化子で明示的な指示子を使用すると、
+プログラマにとって初期化子がより明確になります。
+
+このルールは、連結された指示子を使用してオブジェクトの要素が
+初期化されており、同じレベルの要素が指示子なしで初期化されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、複数のアイテムを含む指示子リストを連結された指示子とみなします。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、サブオブジェクトの括弧付きの初期化子に連結された初期化子が
+含まれておらず、サブオブジェクトに連結された指示子を使用して初期化された
+要素がない場合、指示子を省略することを許容します。
+
+int arr[2][2] = {
+    [0][0] = 1,         // OK
+    [0][1] = 2,         // OK
+    [1] = { 1, 2 }      // OK - 例外
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作や混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+} TS1;
+
+typedef struct S2
+{
+    int m21;
+    TS1 mts1;
+    int m22;
+} TS2;
+
+TS2 ts2 = {
+    1,                   // 違反
+    .mts1.m11 = 2,
+    3,                   // 違反
+};
+
+int arr[2][2] = {
+    1,                   // 違反
+    [0][1] = 2,
+    3                    // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+} TS1;
+
+typedef struct S2
+{
+    int m21;
+    TS1 mts1;
+    int m22;
+} TS2;
+
+TS2 ts2 = {
+    1,                  // OK
+    {2, 3},             // OK
+    4,                  // OK
+};
+
+int arr[2][2] = {
+    [0][0] = 1,         // OK
+    [0][1] = 2,         // OK
+    [1][0] = 1,         // OK
+    [1][1] = 2,         // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.3 Rule 9.6
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.9 Initialization
+
+</PRE>
+</BODY>
+</HTML>

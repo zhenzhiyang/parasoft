@@ -1,0 +1,182 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 定義ルールに違反してはならない [AUTOSAR-M3_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 定義ルールに違反してはならない [AUTOSAR-M3_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プログラムには、そのプログラム内で使用されている非インライン関数または
+オブジェクトの定義が必ず 1 つだけ存在するべきです。コンパイラによる検出は不要です。
+定義はプログラム内に明示的に記述してもかまいませんし、標準ライブラリまたは
+ユーザー定義ライブラリに存在するか、(適切であれば) 暗黙的に定義してもかまいません。」
+ [ISO/IEC 14882:1998]
+
+このルールは、プログラムで使用されている外部リンケージを持つオブジェクトまたは
+非インライン関数に 2 つ以上の定義があるか、テストスコープ内に 1 つも定義がない
+場合に違反をレポートします。
+無名の名前空間で宣言されているオブジェクトまたは関数に対しては、違反はレポート
+されません。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一で完全にリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「『One Definition Rule』の違反は未定義の振る舞いにつながります」
+[MISRA C++:2008 Rule 3-2-2]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test.h'、'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test.h */
+extern int x1;
+extern int x2;              /* 違反 - テスト スコープ内に 'x2' の
+                               定義がない */
+extern void foo1();
+extern void foo2();         /* 違反 - テスト スコープ内に 'foo2()' の
+                               定義がない */
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 0;                 /* 違反 - 'x1' オブジェクトの別の外部定義が
+                               'test2.cpp' にある */
+void foo1() { /*...*/ }     /* 違反 - 'foo1()' の別の外部定義が
+                               'test2.cpp' にある */
+static void bar()
+{
+    foo1();
+    foo2();
+}
+
+/* test2.cpp */
+#include "test.h"
+int x1;                     /* 違反 - 'x1' オブジェクトの別の外部定義が
+                               'test1.cpp' にある*/
+void foo1() { /*...*/ }     /* 違反 - 'foo1()' の別の外部定義が
+                               'test1.cpp' にある */
+static int bar()
+{
+    return x1 + x2;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test.h'、'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test.h */
+extern int x1;              /* OK */
+extern int x2;              /* OK */
+extern int x3;              /* OK - 'x3' オブジェクトはテスト スコープ内で使用されてg
+                               いない */
+extern void foo1(int);      /* OK */
+extern void foo1(int*);     /* OK */
+extern void foo2(int);      /* OK - 'foo2' 関数はテスト スコープ内で使用されて
+                               いない */
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 1;                 /* OK - テスト スコープ内に外部定義が 1 つだけ
+                               存在する */
+void foo1(int) { /*...*/ }  /* OK - テスト スコープ内に外部定義が 1 つだけ
+                               存在する */
+static int s1;              /* OK - 内部リンケージを持つ識別子 */
+const int c1 = 1;           /* OK - 内部リンケージを持つ識別子 */
+namespace {
+    int n1;                 /* OK - 識別子は無名の名前空間に
+                               定義されている */
+}
+
+/* test2.cpp */
+#include "test.h"
+int x2;                     /* OK - テスト スコープ内に外部定義が 1 つだけ
+                               存在する */
+void foo1(int*) { /*...*/ } /* OK - テスト スコープ内に外部定義が 1 つだけ
+                               存在する */
+static int s1;              /* OK - 内部リンケージを持つ識別子 */
+const int c1 = 1;           /* OK - 内部リンケージを持つ識別子 */
+namespace {
+    int n1;                 /* OK - 識別子は無名の名前空間に
+                               定義されている */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+   
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 3-2-2
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.1 The one-definition rule shall not be violated
+
+3. ISO/IEC 14882:1998 Programming languages -- C++
+   3.2 One definition rule
+
+4. AUTOSAR C++14 Coding Guidelines
+   M3-2-2. The One Definition Rule shall not be violated
+
+5. SEI CERT C++ Coding Standard
+   DCL60-CPP. Obey the one-definition rule
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL60-CPP.+Obey+the+one-definition+rule">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL60-CPP.+Obey+the+one-definition+rule</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放関数が確実にリソースを解放することを保証する [BD-RES-BADFREEF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放関数が確実にリソースを解放することを保証する [BD-RES-BADFREEF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、リソースを解放するための関数が、どのような状況でもリソースを解放することを保証していない
+場合に違反をレポートします。ルールは、ユーザー指定のパターンと名前が一致する関数 (デフォルトの設定では
+"*free") をチェックします。パラメーターとして渡されたリソースを一部のパスでは解放しているが、解放されない
+パスもある場合に違反をレポートします。これは、特定の状況下でクローズ関数が呼び出されないことを意味し、
+リソース リークにつながる可能性があります。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[チェックする関数の名前 (ワイルドカード)] テキスト フィールドによって、チェック対象関数名のパターンを指定できます。
+デフォルト値は "free*" です。
+
+[大文字と小文字を区別] チェックボックスを使用すると、上記のパラメーターで
+大文字/小文字を区別するかどうかを指定できます。
+
+このルールの対象とするリソースのタイプは、テスト コンフィギュレーション画面で参照および編集できます。
+[静的解析] -&gt; [フロー解析詳細設定] -&gt; [リソース]
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void bad_free(void* p, int condition)
+{
+    if (condition) {
+        free(p);
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void good_free(void* p)
+{
+    if (p != 0) {
+        free(p);
+    }
+}
+
+</PRE>
+</BODY>
+</HTML>

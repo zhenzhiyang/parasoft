@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+等しい値に対して true を返す比較関数を連想コンテナに使用しない [CERT_CPP-CTR57-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+等しい値に対して true を返す比較関数を連想コンテナに使用しない [CERT_CPP-CTR57-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「less_equal が比較型である set を作成し、その set に 10 を挿入する。
+
+set&lt;int, less_equal&lt;int&gt; &gt; s;
+s.insert(10); 
+s.insert(10); // Now try inserting 10 again:
+
+この insert の呼び出しに対し、set は 10 が既に存在するかどうか
+調べる必要がある。set がチェックする処理の過程をわかりやすく
+するため、最初に挿入された 10 を 10A、後で挿入しようとしている
+10 を 10B と呼ぶ。set は内部データ構造を調べ、10B を挿入する場所が
+あるかどうか確認する。最終的には、10B が 10A と同一かどうかを
+調べなければならない。連想コンテナにおける「同一」の定義は等価
+なので、10B が 10A と等価かどうかを調べる。このテストでは、当然
+set の比較関数が使われる。この例では operator&lt;= である。これは、
+less_equal をset の比較関数として指定しており、less_equal は
+operator&lt;= を意味するためだ。したがって、次のようにして、この式が
+true かどうかをチェックする。
+
+!(10A&lt;= 10B)&amp;&amp;!(10B&lt;= 10A) // test 10A and 10B for equivalence
+
+10A と 10B はどちらも 10 であるため、10A &lt;= 10B は明らかに true である。
+同様に、10B &lt;=  10A も明らかに true である。したがって、上の式は
+次のように簡単にできる。
+
+ !(true)&amp;&amp;!(true) 
+
+さらに、次のように簡単にできる。
+
+false &amp;&amp; false
+
+この式は単に false である。つまり、set では、10A と 10B は等価「ではなく」、
+同一「ではない」という結論に達し、10B は 10A とともにコンテナに挿入される。
+実際上、このアクションは未定義の動作を生み出すが、ほとんどの場合、set
+には値 10 が「2 つ」格納されることになる。つまり、set はもはや set では
+なくなってしまう。」
+
+関連ルールSTL-17
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「比較型として less_equal を使うことで、コンテナを破壊してしまった！
+さらに、等しい値に true を返す「すべての」比較関数は同じ結果を引き起こす。
+定義上、等しい値は等価「ではないのだ」!」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt; int, less_equal&lt;int&gt; &gt; setInt;  // 違反
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt; int, less&lt;int&gt; &gt; setInt;        // OK
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A25-4-1. Ordering predicates used with associative containers and STL
+   sorting and related algorithms shall adhere to a strict weak ordering
+   relation
+
+2. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+    第 3 章  第 21 項
+
+3. SEI CERT C++ Coding Standard
+   CTR57-CPP. Provide a valid ordering predicate
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR57-CPP.+Provide+a+valid+ordering+predicate">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR57-CPP.+Provide+a+valid+ordering+predicate</A>
+
+</PRE>
+</BODY>
+</HTML>

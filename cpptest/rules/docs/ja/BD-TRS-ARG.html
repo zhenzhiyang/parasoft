@@ -1,0 +1,163 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数の POSIX スレッドで共有されるオブジェクトは、適切な記憶域期間を持つよう宣言する [BD-TRS-ARG]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数の POSIX スレッドで共有されるオブジェクトは、適切な記憶域期間を持つよう宣言する [BD-TRS-ARG]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、適切な保存期間なしにオブジェクトを POSIX スレッド間で
+共有している場合に違反をレポートします。スレッドのスタックに別のスレッドから
+アクセスすると、他のスレッドがアクセスしようとしたときには、参照された
+スタック フレームが有効ではなく、無効なメモリ アクセスが起きる可能性があります。
+通常の共有変数は、スレッド同期化メカニズムである pthread_join(pthread_t thread, void **retval)
+の呼び出しによって保護されるべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+無効なメモリアクセスを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include&lt;stdio.h&gt;
+#include&lt;pthread.h&gt;
+
+void *childThread(void *val) {
+    int *res = (int *) val;
+    printf("Result: %d\n", *res);
+    return NULL;
+}
+
+void createThread(pthread_t *tid) {
+    int val = 1;
+    int result;
+    if ((result = pthread_create(tid, NULL, childThread, &amp;val)) != 0) {
+        /* Handle error */
+    }
+} // 違反
+
+int main(void) {
+    pthread_t tid;
+    int result;
+    createThread(&amp;tid);
+    if ((result = pthread_join(tid, NULL)) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include&lt;stdio.h&gt;
+#include&lt;pthread.h&gt;
+
+/* val を global static 変数として宣言 */
+int val;
+
+void *childThread(void *val) {
+    /* 正しく 1 を出力 */
+    int *res = (int *) val;
+    printf("Result: %d\n", *res);
+    return NULL;
+}
+
+void createThread(pthread_t *tid) {
+    val = 1;
+    int result;
+    if ((result = pthread_create(tid, NULL, childThread, &amp;val)) != 0) {
+        /* Handle error */
+    }
+} // 違反ではない
+
+int main(void) {
+    pthread_t tid;
+    createThread(&amp;tid);
+    int result;
+    if ((result = pthread_join(tid, NULL)) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+CON34-C. Declare objects shared between threads with appropriate storage durations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON34-C.+Declare+objects+shared+between+threads+with+appropriate+storage+durations">https://wiki.sei.cmu.edu/confluence/display/c/CON34-C.+Declare+objects+shared+between+threads+with+appropriate+storage+durations</A>
+
+SEI CERT C Coding Standard
+POS50-C. Declare objects shared between POSIX threads with appropriate storage durations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS50-C.+Declare+objects+shared+between+POSIX+threads+with+appropriate+storage+durations">https://wiki.sei.cmu.edu/confluence/display/c/POS50-C.+Declare+objects+shared+between+POSIX+threads+with+appropriate+storage+durations</A>
+
+</PRE>
+</BODY>
+</HTML>

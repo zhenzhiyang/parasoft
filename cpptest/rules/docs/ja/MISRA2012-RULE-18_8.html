@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可変長配列を使用するべきではない [MISRA2012-RULE-18_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可変長配列を使用するべきではない [MISRA2012-RULE-18_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ブロックまたは関数プロトタイプで宣言された配列のサイズが整数定数式でない
+場合、可変長配列が指定されます。
+通常、可変長配列は、スタックに格納される可変サイズ オブジェクトとして
+実装されます。したがって、可変長配列型を使用する場合、スタックのために
+確保する静的なメモリ量を決定できません。」
+[MISRA C:2012 Rule 18.8 with Amendment 4]
+
+このルールは、ローカル変数が可変長配列として宣言されている場合に
+違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「サイズが整数定数式であり、要素型が既知の定数サイズを持つ場合、配列型は可変長配列
+型ではありません。その他の場合、配列型は可変長配列型です。」[ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+「可変長配列のサイズが負またはゼロである場合、振る舞いは未定義です。
+おそらくは可変長である別の配列型と比較される状況で可変長配列が使用される
+場合、配列型のサイズは同一でなければなりません。さらに、すべてのサイズは
+正の整数に評価されなければなりません。sizeof 演算子のオペランドとして可変長
+配列型が使用される場合、状況によっては、配列サイズ式が評価されるのかどうかが
+規定されません。」[MISRA C:2012 Rule 18.8 with Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int n;
+
+void foo(void)
+{
+    int v1[n];          /* 違反 */
+    int v2[10][n];      /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define SIZE 10
+
+void foo(void)
+{
+    int v1[SIZE];       /* OK */
+    int v2[10][10];     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.8
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.11 Rule 18.8
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.5.2 Array declarators
+
+</PRE>
+</BODY>
+</HTML>

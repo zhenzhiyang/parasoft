@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+libxerces-c で XML 外部エンティティの解決 (XXE) を無効化する [OWASP2017-A4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+libxerces-c で XML 外部エンティティの解決 (XXE) を無効化する [OWASP2017-A4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、設定が適切ではない libxerces-c ライブラリの XML パーサーを
+使用して XML 入力を処理している場合に違反をレポートします。
+
+新しく作成した XercesDOMParse、SAXParser、SAX2XMLReader パーサーで、
+適切な引数を指定して以下のいずれかのメソッドを呼び出すことで、外部エンティティ
+解決を明示的に無効にせずに XML をパースしている場合に違反をレポートします。
+
+* XercesDOMParser:
+   * setCreateEntityReferenceNodes(false)
+* SAXParser: 
+   * setDisableDefaultEntityResolution(true)
+* SAX2XMLReader:
+   * setFeature(XMLUni::fgXercesDisableDefaultEntityResolution, true)
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4.3
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+
+「XML 外部エンティティインジェクション (XXE)．．．は、XML 入力をパースする
+アプリケーションに対する攻撃タイプです。この攻撃は、機密データの公開、
+サービス拒否、サーバー サイド リクエスト フォージェリ (SSRF)、パーサーが
+配置されたマシンの観点からのポート スキャニング、その他のシステムへの
+影響につながるおそれがあります。」[OWASP Cheat Sheet Series, XML External Entity (XXE)
+Prevention Cheat Sheet]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+XML 外部エンティティ インジェクション攻撃に対して防御するのに役立ちます。
+「セキュリティとの関連」を参照してください。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、新しく作成された XercesDOMParser によって XML 入力が
+処理されています。
+
+#include &lt;xercesc/parsers/XercesDOMParser.hpp&gt;
+
+void example(InputSource&amp; source) {
+    XercesDOMParser *parser = new XercesDOMParser;
+    parser-&gt;parse(source);      // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+setCreateEntityReferenceNodes(false) メソッドを呼び出して、明示的に
+外部エンティティ解決を無効にします。
+
+#include &lt;xercesc/parsers/XercesDOMParser.hpp&gt;
+
+void repair(InputSource&amp; source) {
+    XercesDOMParser *parser = new XercesDOMParser;
+    parser-&gt;setCreateEntityReferenceNodes(false);
+    parser-&gt;parse(source);      // 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+教育とトレーニング
+</STRONG>
+<PRE>
+
+Parasoft の教育パートナーが、この脆弱性と予防ベスト プラクティスに関するトレーニングを提供しています。
+トレーニング リソースへのアクセス方法については、Parasoft 製品サポートにお問い合わせください。
+<A HREF="https://app.hackedu.com/link/685d887e-9eb3-4f72-99d1-003469b7b55f">https://app.hackedu.com/link/685d887e-9eb3-4f72-99d1-003469b7b55f</A>
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+OWASP Top 10 2017
+OWASP Top 10-2021
+A05:2021 - Security Misconfiguration
+<A HREF="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/">https://owasp.org/Top10/A05_2021-Security_Misconfiguration/</A>
+
+A4-XML External Entities (XXE)
+<A HREF="https://owasp.org/www-project-top-ten/2017/A4_2017-XML_External_Entities_(XXE).html">https://owasp.org/www-project-top-ten/2017/A4_2017-XML_External_Entities_(XXE).html</A>
+
+OWASP API Security Top 10-2019
+API8-Injection
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-611: Improper Restriction of XML External Entity Reference
+<A HREF="https://cwe.mitre.org/data/definitions/611.html">https://cwe.mitre.org/data/definitions/611.html</A>
+
+OWASP Cheat Sheet Series
+XML External Entity (XXE) Prevention Cheat Sheet
+<A HREF="https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002390: XML-based applications must mitigate DoS attacks by using XML filters, parser options, or gateways.
+
+</PRE>
+</BODY>
+</HTML>

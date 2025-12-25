@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+本质上带符号或枚举类型的操作数不应用作移位操作符的右侧操作数 [CODSTA-161_f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+本质上带符号或枚举类型的操作数不应用作移位操作符的右侧操作数 [CODSTA-161_f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"移位操作符的右侧操作数本质上应该是无符号类型，
+以确保未定义的行为不会由于负移位而产生。"
+[MISRA C:2012 Rule 10.1]
+
+该规则检测当移位操作符 (&lt;&lt;, &gt;&gt;, &lt;&lt;=, &gt;&gt;=) 的右侧操作数本质上具有带符号的或
+本质上具有枚举类型时的情况。
+
+这个规则假设 定义为 "essentially Boolean" 的枚举类型本质上不是枚举类型。
+
+这个规则假设 定义为 "essentially Boolean" 的有符号类型本质上不是有符号类型。
+
+术语 "essential type" 是由 MISRA C:2012 标准定义的，
+但是工具也可以提供识别 "essentially Boolean" 的其他方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设 "essentially Boolean" 定义为以下类型之一:
+  - C99标准库 'stdbool'中定义的 _Bool 类型
+  - 关系、等式和逻辑运算符的结果
+  - 枚举类型，其名称以 'bool' 开头(不区分大小写)，
+    或包含'bool'（不区分大小写）并且恰好包含 2 个枚举常量
+  - 以 'bool' (不区分大小写)开头的类型定义为
+    或包含'bool'（不区分大小写）:
+	-- 显式定义为有符号或无符号的 char 类型
+	-- short 类型或 int 类型
+	-- 枚举类型，该类型恰好包含 2 个枚举常量
+
+如果枚举常量定义在 "essentially Boolean" 类型中，
+则它们具有 "essentially Boolean" 类型。
+
+
+例外:
+
+"本质上带符号类型的非负整数常量表达式可以用作位 移位运算符的右操作数。"
+[MISRA C:2012 Rule 10.1]
+
+
+如果将本质带符号类型的整数常量表达式用作位 移位运算符的右操作数，
+则该规则不会报告违规。
+对于复杂表达式，该规则不检查常量表达式的值是正的还是负的。
+
+void foo(int i) {
+    i &lt;&lt; 1;        /* OK */
+    i &lt;&lt; -1;       /* 违规 */
+    i &lt;&lt; 1+2;      /* 未报告 */
+    i &lt;&lt; 1-2;      /* 未报告 */
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+signed int ret_int(void);
+
+void foo ( void )
+{
+    signed char c1, c2;
+    int i1;
+    
+    i1 &lt;&lt; c1;                /* 违规 */
+    c1 &gt;&gt; c2;                /* 违规 */
+    i1 &lt;&lt;= (c1 + c2);        /* 违规 */
+ 
+    i1 &gt;&gt;= ret_int();        /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+signed int ret_int(void);
+
+void foo ( void )
+{
+    signed char c1;
+    unsigned char c2;
+    int i1;
+
+    i1 &lt;&lt; (unsigned char)c1;            /* OK */
+    c1 &gt;&gt; c2;                           /* OK */
+    i1 &lt;&lt;= (unsigned char)(c1 + c2);    /* OK */
+    i1 &gt;&gt;= (unsigned int)ret_int();     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

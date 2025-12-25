@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用函数 'asctime()' 和 'asctime_r()' [CERT_C-MSC33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用函数 'asctime()' 和 'asctime_r()' [CERT_C-MSC33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"POSIX基础规范[IEEE Std 1003.1:2013]对asctime() "
+和 "asctime_r() "函数进行了以下说明:
+如果产生的字符串太长，它们会有未定义的行为，
+所以不鼓励使用这些函数。在不检测输出字符串长
+度溢出的实现中，有可能使输出缓冲区溢出，从而
+导致应用程序失败，或可能违反系统安全。此外，
+这些函数不支持本地化的日期和时间格式。为了避免
+这些问题，应用程序应该使用 'strftime()' 来生
+成细分时间的字符串。" [SEI CERT C Coding Standard]
+
+此规则可以检测函数 'asctime()' 和 'asctime_r()' 的使用。
+
+参见: MISRA2004-20_12, MISRA2004-20_12_b, MISRA2004-20_12_c
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"C标准的附件K也定义了 "asctime_s()"，它可以
+作为asctime()的安全替代。" [SEI CERT C Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则帮助您防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;time.h&gt;
+void f1 ( void )
+{
+    struct tm * timeinfo;
+    char* str_time;
+    char* buf;
+
+    str_time = asctime ( timeinfo );         // 违规
+    str_time = asctime_r ( timeinfo, buf );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以通过删除'asctime()'和'asctime_r()'函数或
+用'asctime_s()'函数替换它们来改进你的代码。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC33-C. Do not pass invalid data to the asctime() function
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC33-C.+Do+not+pass+invalid+data+to+the+asctime%28%29+function">https://wiki.sei.cmu.edu/confluence/display/c/MSC33-C.+Do+not+pass+invalid+data+to+the+asctime%28%29+function</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.27.3.1 The asctime function
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对于数组或 STL 容器建议使用智能指针而不是原始指针 [CODSTA-MCPP-16_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对于数组或 STL 容器建议使用智能指针而不是原始指针 [CODSTA-MCPP-16_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在销毁数组以及STL容器时，最重要的是同时释放
+对应的内存空间以及占用的资源。因此推荐使用
+智能指针来代替普通指针声明数组、STL容器
+(list|forward_list|array|vector|stack|deque|queue).\n
+
+当成员数组或者STL容器的指针在类的析构
+函数中被释放时，如果没有使用智能指针
+该规则将报告一条违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+智能指针通过自动化内存管理可以在大多数情况下
+避免内存泄漏问题
+
+该规则可以帮助您简化代码，除了 unique_ptr之外，
+不需要添加任何成员
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class A1 {
+public:
+    ~A1() {
+        for(std::vector&lt;int*&gt;::iterator it = v1.begin(); it != v1.end(); ++it) {
+            delete *it;
+        }
+    }
+private:
+    std::vector&lt;int*&gt; v1;       // 违规
+};
+
+class A2 {
+public:
+	void doDelete();
+	~A2() {
+		doDelete();
+	}
+private:
+    std::vector&lt;char*&gt; v1;      // 违规
+};
+
+void A2::doDelete() {
+    for(char* ptr : v1) {
+        delete ptr;
+    }
+}
+
+class A3 {
+public:
+    ~A3() {
+        for(int i = 0; i &lt; 5; i++) {
+            delete arr[i];
+        }
+    }
+private:
+    int* arr[5];                // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+class A1
+{
+public:
+    ~A1() {}
+private:
+    std::vector&lt;std::unique_ptr&lt;int&gt;&gt; v1;   // OK
+};
+
+class A2
+{
+public:
+    ~A2() {}
+private:
+    std::vector&lt;std::unique_ptr&lt;char&gt;&gt; v1;  // OK
+};
+
+class A3
+{
+public:
+    ~A3() {}
+private:
+    std::unique_ptr&lt;int&gt; arr[5];            // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: Smart Pointers, Item 21: "Prefer std::make_unique and
+   std::make_shared to direct use of new"
+
+</PRE>
+</BODY>
+</HTML>

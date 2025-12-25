@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての関数宣言は適切な文書化を持つべきである [COMMENT-14_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての関数宣言は適切な文書化を持つべきである [COMMENT-14_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「各宣言に適切な文書化を提供する必要があります。これは、C++ 標準ライブラリの
+文書化と互換性があります。これにより、プログラマーは定義される型とそのデータ
+メンバーの責任範囲、メソッドおよび関数の使用方法を明確にするよう強制されます...」
+[AUTOSAR-A2-7-3]
+
+ルールは以下の場合に違反をレポートします。
+- 関数の宣言の前に '@brief' タグを含むコメントがない。
+- void 以外の型の戻り値を持つ関数の宣言の前に '@return' タグを含む
+  コメントがない。
+- 名前付きパラメーターを持つ関数の宣言の前に各パラメーターに対応する
+   '@param' タグを含むコメントがない。'@param' タグの後には空白文字と
+   適切なパラメーター名が続かなければならない。
+- void 関数の宣言の前にあるコメントに '@return' タグが含まれている。
+- 関数宣言の前にあるコメントに含まれる '@param' タグの後に適切な
+  パラメーター名が続いていない。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、定義ではない関数宣言および翻訳単位内に他の宣言がない
+関数定義をチェックします。
+
+コンストラクター、デストラクター、演算子には '@return' タグは不要です。
+
+'@param' タグの後には、任意で方向 ("in"、"out"、"in,out") を示す属性 ['dir'] を
+続けることができます。
+
+// @brief description
+// @param [in] inArg description1
+// @param [out] outArg description2
+// @param [in,out] inOutArg description3
+void foo(int inArg, int* outArg, int* inOutArg);  // OK
+
+'@param' タグは、カンマ区切りのリストを使用して複数のパラメーターを文書化できます。
+
+// @brief description
+// @param x,y,z description
+void foo(int x, int y, int z);                    // OK
+
+仮想関数の場合、'@return' タグまたは '@param' タグの代わりに基底クラス
+の文書への参照として '@see' タグを使用することが許されます。
+
+class C
+{
+public:
+    // @brief description
+    // @param arg description
+    // @return description
+    virtual int foo(int arg);                     // OK
+};
+
+class D : public C
+{
+public:
+    // @see C::foo(int)
+    int foo(int arg);                             // OK
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int arg);                             // 違反
+
+int bar();                                     // 違反
+
+class C
+{
+public:
+    virtual int foo(int arg);                  // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+宣言の前に '@brief'、'@param' または '@return' タグを含むコメントを追加します。
+
+// @brief description
+// @param arg description
+void foo(int arg);                             // OK
+
+// @brief description
+// @return description
+int bar();                                     // OK
+
+class C
+{
+public:
+    // @brief description
+    // @return description
+    // @param arg description
+    virtual int foo(int arg);                  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-7-3 All declarations of 'user-defined' types, static and non-static data
+   members, functions and methods shall be preceded by documentation.
+
+</PRE>
+</BODY>
+</HTML>

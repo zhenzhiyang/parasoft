@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ラムダを typeid のオペランドにしてはならない [AUTOSAR-A5_1_7-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ラムダを typeid のオペランドにしてはならない [AUTOSAR-A5_1_7-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「各ラムダ式には固有の潜在型があるため、decltype  または typeid の引数として
+型を使用してはなりません。」
+[AUTOSAR A5-1-7]
+
+ルールは、ラムダ型の式が typeid 演算子のオペランドとして使用されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない結果を防ぎ、一部のコーディング スタンダードのコンプライアンスを達成
+するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、typeid のオペランドとしてラムダが使用されています。
+
+#include &lt;typeinfo&gt;
+
+void foo() {
+    auto lmdb = []() -&gt; int { return 0; };
+    typeid(lmdb);                              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ラムダを typeid のオペランドとして渡さないようにします。
+
+#include &lt;functional&gt;
+
+void foo() {
+    std::function&lt;int()&gt; f = []() { return 0; };
+    typeid(f);                                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-7. A lambda shall not be an operand to decltype or typeid
+
+</PRE>
+</BODY>
+</HTML>

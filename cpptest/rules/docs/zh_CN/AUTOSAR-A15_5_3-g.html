@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代码中显式抛出的每个异常都应在可能导致该点的所有调用路径中具有兼容类型的处理程序 [AUTOSAR-A15_5_3-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代码中显式抛出的每个异常都应在可能导致该点的所有调用路径中具有兼容类型的处理程序 [AUTOSAR-A15_5_3-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果程序抛出一个未处理的异常，它将以实
+现定义的方式终止。特别是，不管调用堆栈在
+终止之前是否被解绕，它都是实现定义的，因此
+任何自动对象的析构函数都可能被调用，也可能
+不被调用。如果异常作为派生类的对象抛出，
+则“兼容类型”可以是派生类或其任何基类。”
+如果未处理的异常从“main”函数体或在异常规范
+列表中没有任何异常的函数体中抛出，则规则报告违反。
+参见:EXCEPT-18
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查只有一个级别的嵌套函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“这条规则的目标是，程序应该
+捕获预期抛出的所有异常。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {};
+class B {};
+
+void main ( int i ) throw ( )
+{
+    try
+    {
+        if ( i &gt; 10 )
+        {
+            throw A ( );
+        }
+        else
+        {
+            throw B ( ); // Violation
+        }
+    }
+    catch ( A const &amp; )
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {};
+class B {};
+
+void main ( int i ) throw ( )
+{
+    try
+    {
+        if ( i &gt; 10 )
+        {
+            throw A ( );
+        }
+        else
+        {
+            throw B ( ); // OK
+        }
+    }
+    catch ( A const &amp; )
+    {
+    }
+    catch ( B const &amp; )
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-2-1. Constructors that are not noexcept shall not be invoked before
+   program startup
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-3-2. If a function throws an exception, it shall be handled when
+   meaningful actions can be taken, otherwise it shall be propagated
+
+3. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+4. AUTOSAR C++14 Coding Guidelines
+   M15-3-4. Each exception explicitly thrown in the code shall have a handler
+   of a compatible type in all call paths that could lead to that point
+
+5. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+6. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-4, Rule 15-5-3
+
+7. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+8. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+9. SEI CERT C++ Coding Standard
+   ERR51-CPP. Handle all exceptions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions</A>
+
+</PRE>
+</BODY>
+</HTML>

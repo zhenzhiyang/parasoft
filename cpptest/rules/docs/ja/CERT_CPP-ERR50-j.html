@@ -1,0 +1,174 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+例外を常にキャッチする [CERT_CPP-ERR50-j]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+例外を常にキャッチする [CERT_CPP-ERR50-j]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、例外がスローされているがキャッチされていない場合に違反をレポート
+します。デフォルトでは、main メソッドまたはデストラクターで例外をキャッチし損ねて
+いないかをチェックします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[例外をスローしてはならないメソッド] パラメーターを使用すると、例外をスローしてはならない
+メソッドを追加で指定できます。
+
+以下はメソッド テーブルの列に関する説明です。
+
+*[有効] 列を使用すると、定義済みのメソッドのフロー解析を一時的に無効にすることができます。
+
+* [完全修飾型名 (ワイルドカード)] 列にはメソッドを宣言する型の完全修飾名を指定する必要があります。
+任意の型 (または名前空間) で宣言されたメソッド、また型や名前空間の外で宣言されたグローバル メソッド
+を指定するには '*' を使用します。
+
+* [メソッド名 (ワイルドカード)] 列にはメソッドの名前を指定します。
+
+* [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前のメソッド
+に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス メソッドおよび
+非インスタンスメソッドの両方に適用されることに注意してください。
+
+[アグレッシブ モード] : 問題の可能性を検出した場合、誤検出の可能性が高くても
+常に違反をレポートするよう指定します。
+このオプションを適用すると、より多くの違反がレポートされますが、誤検出の数も
+増えます。アグレッシブ モードでは、例外がキャッチされないパスが見つかると、
+パスが main メソッドや [例外をスローしてはならないメソッド] パラメーターで指定
+されたメソッドから開始されていない場合、またはデストラクターを通らない場合でも
+違反をレポートします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+キャッチされない例外をスローしているのは、コードのバグを示唆している可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int n) {
+    if (n &gt; 2) {
+        throw 3;
+    } else {
+        throw 3.0; // 違反
+    }
+}
+
+int main(int argc, char *argv[]) {
+    try {
+        foo(argc);
+    } catch (int&amp; a) {
+    }
+}
+
+上のサンプルでは、argc が 2 までの場合、double 型の例外がキャッチされません。
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int n) {
+    if (n &gt; 2) {
+        throw 3;
+    } else {
+        throw 3.0;
+    }
+}
+
+int main(int argc, char *argv[]) {
+    try {
+        foo(argc);
+    } catch (int&amp; a) {
+    } catch (double&amp; b) {
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2008 Guidelines for the use of the C+ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-5-3 The std::terminate() function shall not be called implicitly
+
+SEI CERT C++ Coding Standard
+DCL57-CPP. Do not let exceptions escape from destructors or deallocation functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions</A>
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+SEI CERT C++ Coding Standard
+ERR51-CPP. Handle all exceptions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions</A>
+
+SEI CERT C++ Coding Standard
+ERR56-CPP. Guarantee exception safety
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety</A>
+
+High Integrity C++ Coding Standard
+15.3.2 Ensure that a program does not result in a call to std::terminate
+
+</PRE>
+</BODY>
+</HTML>

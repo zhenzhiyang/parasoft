@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数およびオブジェクトが 1 つの翻訳単位でだけ参照される場合、外部リンケージが定義されてはならない [MISRA2012-RULE-8_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数およびオブジェクトが 1 つの翻訳単位でだけ参照される場合、外部リンケージが定義されてはならない [MISRA2012-RULE-8_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、外部リンケージを持つ識別子 (オブジェクトまたは関数) が
+定義された翻訳単位内だけで使用されている場合に違反をレポートします。
+そのような識別子は外部リンケージを持つべきではありません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはテスト スコープに含まれるファイル内の参照および定義を検索します。
+そのため、解析スコープによって、同じファイルに対して異なる違反がレポートされる
+場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「内部リンケージを付与するか、リンケージを付与しないことにより、
+オブジェクトの可視性を制限すると、オブジェクトが意図せずアクセスされる
+可能性を減らすことができます。同様に、関数に内部リンケージを付与して
+可視性を制限すると、関数が意図せず呼び出される可能性を減らすことができます。
+
+また、このルールに従うと、ある識別子と、別の翻訳単位またはライブラリにある他の同一の
+識別子を混同する可能性を避けるのに役立ちます。」 [MISRA C:2012 Rule 8.7]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープには'test1.c'、'test2.c' および 'test.h' だけが含まれる。
+
+/* test.h */
+void bar(void);
+extern void bar2(void);
+
+/* test1.c */
+#include "test.h"
+int i = 0;                  /* 違反 - オブジェクト 'i' は翻訳単位 'test1.c'
+                               でだけ参照される */
+static void foo1(int x) {
+    for(; i &lt; x; i++) { /* ... */ }
+}
+
+/* test2.c */
+#include "test.h"
+void bar(void) {            /* 違反 - 関数 'bar()' は翻訳単位 'test2.c'
+   /* ... */                   でだけ参照される */
+}
+
+void bar2(void) {           /* 違反 - 関数 'bar2()' は翻訳単位 'test2.c'
+   /* ... */                   でだけ参照される */
+}
+
+void bar3(void) {           /* 違反 - 関数 'bar3()' は翻訳単位 'test2.c'
+   /* ... */                   でだけ参照される */
+}
+
+static void foo2(void) {
+    bar();
+    bar2();
+    bar3();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープには'test1.c'、'test2.c' および 'test.h' だけが含まれる。
+
+/* test.h */
+extern void bar2(void);
+
+/* test1.c */
+#include "test.h"
+static void foo1(int x) {
+    int i = 0;              /* OK - オブジェクトはリンケージを持たない */
+    for(; i &lt; x; i++) { /* ... */ }
+    bar2();
+}
+
+/* test2.c */
+#include "test.h"
+static void bar(void) {     /* OK - 関数 'bar()' は内部リンケージを
+    /* ... */                  持つ */
+}
+
+void bar2(void) {           /* OK - 関数 'bar2()' は両方の翻訳単位で
+    /* ... */                  参照される */
+}
+
+static void bar3(void) {    /* OK - 関数 'bar3()' は内部リンケージを
+    /* ... */                  持つ */
+}
+
+static void foo2(void) {
+    bar();
+    bar2();
+    bar3();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.7
+
+</PRE>
+</BODY>
+</HTML>

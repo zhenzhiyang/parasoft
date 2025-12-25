@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在转换单元中外部对象或函数不得有多个non-defining声明 [MISRAC2012-RULE_8_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在转换单元中外部对象或函数不得有多个non-defining声明 [MISRAC2012-RULE_8_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在一个转化单元中有不止一个违规的外部
+声明对象或函数的存在，将报告一个违规。
+
+这条规则只适用于 non-defining 声明。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当你有一个以上的声明，规则将检查出来. 例如,
+一个函数可能在多个头文件中声明. 如果这两个头
+包含一个转换单元, 一条违规将会被报告出来:
+    // header1.h
+    void foo(); // Violation
+    // header2.h
+    void foo(); // Violation
+    // source1.c which includes (directly or indirectly) header1.h and header2.h
+
+另一个例子是当你有一个声明在一个源文件和一个头文件中。
+如果两个文件在同一个转换单元中,一条违规将会被报告出:
+    // header3.h
+    void foo3(); // Violation
+    // source2.c which includes (directly or indirectly) header3.h
+    void foo3(); // Violation
+
+最后, 如果一个文件 (源文件或头文件) 有一个以上的声明
+一条违规将会被报告出，例如:
+    void foo4(); // Violation
+    void foo4(); // Violation
+
+"通常情况下, 单个声明会在任意标识符被定义或使用的
+转换单元内的头文件被生成."
+[MISRA C:2012]
+
+尽管这条规则并不能保证有且只有一个声明 
+在整个转换单元的头文件中,但他检测到某些案例中
+这条规则并不被遵循.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在有且仅有一个头文件中有一个
+单个声明保证了不同转换单元内
+声明和定义之间的一致性.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+这条规则不检查模板函数的声明.例如:
+   template&lt;typename T&gt; extern int foo1(); // No Violation
+   template&lt;typename T&gt; extern int foo1(); // No Violation
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int x1;           /* 违规*/
+extern int x2;           /*  违规*/
+extern void foo1(void);  /*  违规*/
+
+
+/* file.c */
+#include "file.h"
+extern int x1;           /*  违规*/
+int x2;                  /* OK - 外部定义 */
+int x2;                  /*  违规- 外部定义 */
+extern void foo1(void);  /*  违规*/
+void foo2(void);         /*  违规*/
+void foo2(void);         /*  违规*/
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int x1;           /* OK */
+extern int x2;           /* OK */
+extern void foo1(void);  /* OK */
+void foo2(void);         /* OK */
+static void foos(void);  /* OK */
+
+/* file.c */
+#include "file.h"
+int x1;                  /* OK - external definition */
+int x2 = 0;              /* OK - external definition */
+void foo1(void){};       /* OK */
+void foo2(void){};       /* OK */
+static void foos(void);  /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.5
+
+</PRE>
+</BODY>
+</HTML>

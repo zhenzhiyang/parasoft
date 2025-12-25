@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+静态对象和线程本地对象应不断初始化 [CODSTA-MCPP-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+静态对象和线程本地对象应不断初始化 [CODSTA-MCPP-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+通常情况下，使用非常量的全局变量和静态变量
+会让 API 真正的依赖变得很模糊，因为源代码的
+任何地方都可以对它们进行访问。因此，这使得
+代码变得难以维护、可阅读性弱以及大大减少可
+测试性。
+
+一个特别的问题那就是构造器和初始化块中的顺序，
+因为调用的静态变量仅是 C++ 语言标准中部分指定，
+而且甚至可以从一个构建更改到另一个构建。这一
+点会造成难以发现或调试的问题。
+
+常量保证在任何其他静态对象或本地线程对象初始
+化前进行初始化，也可能在编译时期进行。因此，
+这确定了不会出现常量初始化的静态对象或本地线
+程对象的初始化器之间的有问题依赖项。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以帮助您保持对某些编码标准的遵从性。
+还帮助提高代码稳定性和易测性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int x1 = 1;
+int x2 = x1;                    // Violation
+
+int f();
+class C1
+{
+    static int m1;
+
+    void fm()
+    {
+        static int m2 = f();    // Violation
+    }
+};
+
+int C1::m1 = x1;                // Violation
+
+static int s1;
+static int s2 = s1;             // Violation
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+const int x1 = 1;
+int x2 = x1;                      // OK
+
+constexpr int f(){ return 0; }
+class C1
+{
+    static int m1;
+
+    void fm()
+    {
+        static int m2 = f();      // OK
+    }
+};
+
+int C1::m1 = x1;                  // OK
+
+const static int s1 = 0;          // OK
+static int s2 = s1;               // OK
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-3-2. Static and thread-local objects shall be constant-initialized.
+
+</PRE>
+</BODY>
+</HTML>

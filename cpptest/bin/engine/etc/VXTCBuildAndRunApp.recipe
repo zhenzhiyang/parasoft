@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Application on Altium TSIM + debugger</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <!-- Application command-line arguments must be provided in the form
+          which is acceptable by 'dbgtc':
+           '<minus><minus>arg=<arg1> <minus><minus>arg=<arg2> ...'
+         -->
+          
+        <SetProperty key="args" value="" uiEditable="true" displayName="Application arguments" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="dcf_config_file" value="" uiEditable="true" displayName="Stand-alone Script Debugger (dbgtc.exe) configuration file (.dcf)"/>
+        <SetProperty key="dcf_option" value="" />
+        <SetProperty key="dbgtc_set_config_dir" value="." uiEditable="true" displayName="Stand-alone Script Debugger (dbgtc.exe) configuration directory (Must be set to . for 6.3 or later)"/>
+        <SetProperty key="dbgtc_sim_config_dir_option" value="" />
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:dcf_config_file}" notEquals="">
+        <SetProperty key="dcf_option" value=" -c=&quot;${cpptestproperty:dcf_config_file}&quot;" />
+    </ConditionalExecution>
+
+    <ConditionalExecution value="${cpptestproperty:dbgtc_set_config_dir}" notEquals="">
+        <SetProperty key="dbgtc_sim_config_dir_option" value=" --sim-config-dir=&quot;${cpptestproperty:dbgtc_set_config_dir}&quot;" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.elf"/>
+        
+        <CopyStep from="${project_loc}/MConfig" to="${cpptest:testware_loc}/MConfig" />
+        <CopyStep from="${project_loc}/DConfig" to="${cpptest:testware_loc}/DConfig" />
+
+        <CustomStep
+            id="gen_dscr"
+            label="Generating debugger script..."
+            commandLine="&quot;${cpptest:cfg_dir}/../bin/tja&quot; &quot;TEST_EXECUTABLE=${project_name}Test.elf&quot; &quot;${cpptest:cfg_dir}/templates/for_recipes/tsim_dscr.tja&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/tsim.dscr"
+            result="${cpptest:testware_loc}/tsim.dscr"
+            bypassConsole="true"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_app"
+            label="Running application..."
+            commandLine="dbgtc.exe ${cpptestproperty:dcf_option} ${cpptestproperty:dbgtc_sim_config_dir_option} ${cpptestproperty:args} &quot;${cpptest:testware_loc}/tsim.dscr&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+
+

@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+誤った型の引数を指定して va_arg を呼び出さない [CERT_C-EXP47-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+誤った型の引数を指定して va_arg を呼び出さない [CERT_C-EXP47-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「可変個引数の関数に渡されれる可変長引数は、'va_arg()' マクロを呼び出すことでアクセス
+されます。マクロは関数呼び出しの可変長引数を表す 'va_list' と、取得対象引数の
+期待される引数型の指定を受け取ります。よくあるケースとしては、ループ内で
+期待される引数ごとにマクロが呼び出されます。しかし、'va_arg' に渡される型と
+関数呼び出し元が渡した型が一致しているという型安全性の保証はありません。」
+[CERT-EXP47-C]
+
+'va_arg()' マクロに渡された型と、可変個引数の関数に渡された型にデフォルトの引数拡張を
+行った後の型が一致していない場合、動作は未定義です。
+
+「プロトタイプはオプションに引数の型を指定しないため、可変個引数の関数の呼び出しでは、
+オプションの引数値に対してデフォルトの引数拡張が行われます。つまり、char 
+または short int (符号の有無にかかわらず) 型のオブジェクトは int または
+unsigned int 型に拡張されます。また、float 型のオブジェクトは double 型に
+拡張されます。そのため、呼び出し元がオプションの引数として char を渡した
+場合、int に拡張されます。」[The GNU C Library]
+
+デフォルトの引数拡張のため、可変個引数の関数は char、short、float 型の引数を受け取る
+ことはありません。そのため、型名 char、short、float を va_arg() マクロの 2 つ目の
+引数として渡すのは誤りです。
+
+このルールは、va_arg() マクロの 2 つ目の引数として 型名 char、short、float、
+またはこれらの型の typedef 名を渡している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    short s = va_arg(ap, short);            // 違反
+}
+
+void foo2(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    float s = va_arg(ap, float);            // 違反
+}
+
+void bar() {
+    short s = 1;
+    float f = 1.1f;
+    foo1(1, s);
+    foo2(1, f);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    short s = (short)va_arg(ap, int);       // OK
+}
+
+void foo2(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    float s = (float)va_arg(ap, double);    // OK
+}
+
+void bar() {
+    short s = 1;
+    float f = 1.1;
+    foo1(1, s);
+    foo2(1, f);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.5.2.2 Function calls
+
+2. SEI CERT C Coding Standard
+   EXP47-C. Do not call va_arg with an argument of the incorrect type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP47-C.+Do+not+call+va_arg+with+an+argument+of+the+incorrect+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP47-C.+Do+not+call+va_arg+with+an+argument+of+the+incorrect+type</A>
+
+3. The GNU C Library
+   A.2.2.4 Calling Variadic Functions
+
+</PRE>
+</BODY>
+</HTML>

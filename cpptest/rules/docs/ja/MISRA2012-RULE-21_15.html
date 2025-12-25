@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリ関数 memcmp、memmove および memcmp へのポインター引数は、互換性のある型の修飾付きおよび修飾なし版へのポインターでなければならない [MISRA2012-RULE-21_15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリ関数 memcmp、memmove および memcmp へのポインター引数は、互換性のある型の修飾付きおよび修飾なし版へのポインターでなければならない [MISRA2012-RULE-21_15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準ライブラリ関数 memcmp、memmove および memcmp は、s1 および s2 が
+指す 2 つのオブジェクトの先頭 n バイトに対してバイト単位でコピー、移動、または比較を
+行います。」(s1 および s2 は関数の第 1 および第 2 引数です) 
+[MISRA C:2012 Amendment 1 Rule 21.15]
+
+このルールは、関数 memcmp、memmove または memcmp に渡された最初の 2 つの
+引数の型が互換性のない型へのポインターである場合に違反をレポートします (cv 修飾子は
+無視します)。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「2 つの型が互換性があるとみなされるには、両方の型の修飾子が等しく、どちらも
+互換性のある型へのポインターでなければなりません。」
+[ISO/IEC 9899:1999, 6.7.5.1 Pointer declarators]
+
+「2 つの型が同じ型である場合、互換性があります。2 つの型に互換性があるかどうかを
+決定するその他のルールは、型指定子については 6.7.2 に、型修飾子については
+6.7.3 に、宣言子については 6.7.5 に記述されています。
+2 つの型に互換性があるとみなされるためには、完全に同一である必要はありません。」
+[ISO/IEC 9899:1999, 6.2.7 Compatible type and composite type]
+
+ルールは、次の型に互換性があるとみなします。
+- 同じ型への typedef
+- 明示的な signed short/int/long 型および暗黙的な signed short/int/long 型
+- 同じ型で次元の異なる配列へのポインター
+
+互換性のある型の例:
+- typedef int INT1; typedef int INT2; (int、INT1 および INT2 は互換性がある)
+- 'signed short' および 'short'
+- 'int*', 'int[]', 'int[4]','int[5]'
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+誤りの可能性を防ぎます。
+「異なる型へのポインターを引数としてこれらの関数 (memcmp、memmove 
+または memcmp) を呼び出している場合、誤りの可能性があります。」
+[MISRA C:2012 Amendment 1 Rule 21.15].
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void foo1(int* pi)
+{
+    unsigned int* pui;
+    memcpy(pi, pui, 8);          /* 違反 */
+}
+
+void foo2(void)
+{
+    int iArr[8];
+    short sArr[8];
+    memcmp(iArr, sArr, 8);       /* 違反 */ 
+}
+
+void foo3(void)
+{
+    int var1;
+    short var2;
+    memmove(&amp;var1, &amp;var2, 1);    /* 違反 */  
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 適切なコードの例 */
+#include &lt;string.h&gt;
+
+typedef unsigned char UCHAR;
+
+void foo1(int* pi)
+{
+    signed int* psi;
+    memcpy(pi, psi, 8);          /* OK */
+}
+
+void foo2(int* pi)
+{
+    int iArr[8];
+    memcmp(pi, iArr, 8);        /* OK */
+}
+
+void foo3(unsigned char* puc)
+{
+    UCHAR uc;
+    memcpy(puc, &amp;uc, 8);         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.15
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.7 Compatible type and composite type
+   6.7.5.1 Pointer declarators
+
+</PRE>
+</BODY>
+</HTML>

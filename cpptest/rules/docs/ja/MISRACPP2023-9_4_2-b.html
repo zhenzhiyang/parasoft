@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての switch ブランチが無条件で終了するべきである [MISRACPP2023-9_4_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての switch ブランチが無条件で終了するべきである [MISRACPP2023-9_4_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+switch ブランチが適切に終了していない場合、制御は次の switch
+ブランチまたは switch 文に続くステートメントに移動します。
+これが意図的な動作である場合もありますが、多くの場合は誤りです。
+エラーを防ぐため、switch ブランチを適切に終了するか、'fallthrough'
+属性を含めるべきです。
+
+このルールは、次のいずれかによって無条件に switch ブランチが終了していない
+場合に違反をレポートします。
+  - break 文
+  - continue 文
+  - return 文
+  - goto 文
+  - throw 式
+  - 'noreturn' 関数の呼び出し
+  - null 文に適用された 'fallthrough' 属性
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+誤りを防ぎ、コードの保守性を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int f1(int x)
+{
+    int i = 0;
+    switch (x) {
+        case 0:             // 違反
+            i++;
+        case 1:             // 違反
+        if(x &lt; 0) {
+            i++;
+            break;
+        }
+        case 2:             // 違反
+            i--;
+            // 中断
+        default:            // 違反
+            return 0;
+            i = 0;
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int f1(int x)
+{
+    int i = 0;
+    switch (x) {
+        case 0:             // OK
+            i++;
+            break;
+        case 1:             // OK
+        if(x &lt; 0) {
+            i++;
+        }
+        break;
+        case 2:             // OK
+            i--;
+            [[fallthrough]];
+        default:            // OK
+            i = 0;
+            return 0;
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   6.1.3. Ensure that a non-empty case statement block does not fall through
+   to the next label
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.4.2 The structure of a switch statement shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

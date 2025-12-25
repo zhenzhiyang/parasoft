@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要分配内存后期望其他人稍后去释放它 [CERT_C-MEM00-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要分配内存后期望其他人稍后去释放它 [CERT_C-MEM00-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+每个使用 'new' 操作符为其数据成员分配资源
+的类应该定义析构函数来释放这些资源。
+这条规则检测一个没有显式定义析构函数的类，
+并且包含使用 'new'分操作符来分配内存和
+将其地址分配给非本地指针变量。
+
+
+参见: MRM-19, MRM-18
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则帮助确保所以分配的内存被正确的清除了。 
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // 违规
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // OK
+    }
+    ~A( ) {
+        delete var;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 58
+
+2. SEI CERT C Coding Standard
+   MEM00-C. Allocate and free memory in the same module, at the same level of
+   abstraction
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在函数参数表中使用省略号 [GJB8114-R_1_7_15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在函数参数表中使用省略号 [GJB8114-R_1_7_15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“不要使用可变数量的参数来定义函数，否则将带来许多潜在的问题。
+用户不能使用一些可变数量的参数来书写增加的函数。
+将阻止使用stdarg.h, va_arg, va_start and va_end。”
+本条规则将在下列地方报出违规信息：
+-包含&lt;stdarg.h&gt; or &lt;cstdarg&gt;的头文件
+-使用va_arg/va_start/va_end的函数
+-使用可变数量的参数来定义的函数（没有声明）
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则阻止不确定的行为.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+#include &lt;stdarg.h&gt;                     /* 违规 */
+int average( int first, ... );          /* 违规 */
+
+int average( int first, ... ) {         /* 违规 */
+    int count = 0, sum = 0, i = first;
+    va_list marker;
+
+    va_start( marker, first );          /* 违规 */
+    while( i != -1 ) {
+        sum += i;
+        count++;
+        i = va_arg( marker, int );      /* 违规 */
+    }
+    va_end( marker );                   /* 违规 */
+    return( sum ? (sum / count) : 0 );
+}
+
+Example 2:
+int fun(int datax, ...);    //违背1 
+int main(void) 
+{ 
+    int ix, iy, iz; 
+    ix = 1; 
+    iy = 2; 
+    iz = fun(ix, iy); 
+    return (0); 
+} 
+int fun(int datax, ...)     //违背2 
+{ 
+    int temp; 
+    temp = 2*datax; 
+    return temp; 
+} 
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用可变参数的函数.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 C语言在关键系统中的使用指南
+第6章，第16部分
+
+2. GJB8114 5.7.1.15 准则 R-1-7-15
+
+</PRE>
+</BODY>
+</HTML>

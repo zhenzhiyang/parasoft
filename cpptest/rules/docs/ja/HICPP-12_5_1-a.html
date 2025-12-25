@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具象クラスでは、コンパイラによって暗黙的に提供される特別なメンバー関数を明示的に =default もしくは =delete で定義する [HICPP-12_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具象クラスでは、コンパイラによって暗黙的に提供される特別なメンバー関数を明示的に =default もしくは =delete で定義する [HICPP-12_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コンパイラは以下の特別なメンバー関数の一部またはすべてを提供する場合があります。
+
+- デストラクター
+- コピー コンストラクター
+- コピー代入演算子
+- ムーブ コンストラクター
+- ムーブ代入演算子
+
+コンパイラがどの関数を暗黙的に提供するかは、1) 宣言済みの特別なメンバー関数、
+および 2) 基底クラスおよびメンバー オブジェクトの特別なメンバーによって
+決定されます。
+
+コンパイラによって生成された関数は、ビットワイズ コピーまたは
+シャロー コピーを行います。しかし、コピーのセマンティクスがクラスにとって
+正しいセマンティクスであるとはかぎりません。また、クラスのクライアントにとって、
+これらの関数が使用できるかどうかが不明確である可能性があります。
+
+このルールは、コンパイラによって暗黙的に提供される具象クラスの特別なメンバー
+関数が明示的に =default または =delete で定義されていない場合に違反をレポートします。
+
+このルールは、具象クラスだけを対象にします。ほとんどの派生クラスは、自分自身と
+サブオブジェクトのオブジェクトが正しいコピー セマンティクスを持つことを保証する
+責任があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ユーザーやコンパイラに明確なガイドを提供します。たとえば、コピー コンストラクター
+を宣言すると、=default ムーブ コンストラクターの宣言がないかぎり、コンパイラは
+ムーブ コンストラクターを出力しません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+class A2 // 違反: 暗黙的に宣言された特別なメンバー
+{
+  public:
+    A2();
+    ~A2();
+
+  private:
+    int32_t *m_i;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+class A2 // Ok: 暗黙的に宣言された特別なメンバーがない
+{
+  public:
+    A2();
+    ~A2();
+    A2(A2 const &amp;) = default;
+    A2 &amp;operator=(A2 const &amp;) &amp; = delete;
+
+  private:
+    int32_t *m_i;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   12.5.1. Define explicitly =default or =delete implicit special member
+   functions of concrete classes
+
+</PRE>
+</BODY>
+</HTML>

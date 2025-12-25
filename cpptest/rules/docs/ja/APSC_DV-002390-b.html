@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+構造化テキストデータをネイティブに処理しない [APSC_DV-002390-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+構造化テキストデータをネイティブに処理しない [APSC_DV-002390-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ただのテキストを使用して XML および HTML ドキュメントを作成および変更するのは、
+エラーを招きやすい処理です。代わりに、既存のライブラリを使用することが推奨
+されます。ライブラリを使用すると、セキュリティ チェックを行うことが可能だから
+です。
+
+このルールは、XML または HTML タグを含む文字列定数に対して以下の処理が行われている
+場合に違反をレポートします。
+- 文字列ライブラリに定義された連結演算子 (+,+=) の引数として使用されて
+  いる
+- 文字列ライブラリの次の関数の引数として渡されている。
+  find(), rfind(), find_first_of(), find_last_of(), find_first_not_of(),
+  find_last_not_of(), compare(), replace(), append(), copy(), insert()
+  memcmp(), memcpy(), memmove(), strcat(), strncat(), strchr(), strcmp(),
+  strncmp(), strcoll(), strcpy(), strncpy(), strpbrk(), strstr(), strtok(),
+  strxfrm()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは文字列定数に左山括弧が含まれ、その直後に文字、スラッシュ (/) または
+否定演算子 (!) が続き、XML/HTML 規格ではサポートされない特殊文字の組み合わせが
+含まれていない場合、文字列が XML または HTML タグであるとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの品質を向上させ、テキスト フォーマットに関連する攻撃を防ぐのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは XML/HTML データ構造が正しいかどうかをチェックしません。そのため、
+文字列に XML/HTML 言語要素ではないが、ルールが対象とするパターンが含まれている
+場合、違反が誤検出される可能性があります。
+
+#include &lt;string&gt;
+
+void foo(std::string&amp; cstr) {
+    // 文字列が XML/HTML タグではない場合にも違反がレポートされる
+    int pos = cstr.find("compare a&lt;b");  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+void foo(std::string&amp; cstr) {
+    int pos = cstr.find("&lt;node key=\"value\"&gt; ");  // 違反
+    cstr.append("&lt;/node&gt;");                        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+既存のライブラリを使用して XML または HTML を処理する。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002390: XML-based applications must mitigate DoS attacks by using XML filters, parser options, or gateways
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 &lt;tgmath.h&gt; 中声明的任何多参数通用类型宏的所有参数应具有相同的标准类型 [CODSTA-108_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 &lt;tgmath.h&gt; 中声明的任何多参数通用类型宏的所有参数应具有相同的标准类型 [CODSTA-108_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"整形提升应用于任何整型参数后，传递给任何在 &lt;tgmath.h&gt;
+中定义的多参数宏的所有操作参数都应具有相同的标准类型
+传递给 'frexp' 和 'remquo' 宏的最后一个参数是用于输
+出的，不被视为操作数。
+在具有扩展实数类型的平台上，基本实数浮动类型可能无法
+按精度严格排序。在这种情况下，如果两个参数有不同的类
+型，推导出的共同实数类型可能是非期望的大小，或者默默
+地丢失了精度，这就存在风险。"[MISRA C:2012 Amendment 3]
+
+此规则可以检测从 &lt;tgmath.h&gt; 头文件传递给调用宏的参数
+的标准类型是否不同: atan2, copysign,fdim, fma, fmax, 
+fmin, fmod, hypot, ldexp, nextafter, nexttoward,
+pow, remainder, remquo, scalbn, scalbln。
+
+只有当两个参数都具有基本有符号、基本无符号或基本浮动的
+类型时，此规则才适用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当标识符的名称与 &lt;tgmath.h&gt; 头文件中定义的宏相同，但
+不是该文件中的宏时，可能会报告违规，例如:
+
+// file1.h
+#include &lt;math.h&gt;
+float f;
+double d;
+void f(void)
+{
+    pow(f, d);  // 报告违规, 但 'pow' 不是来自 &lt;tgmath.h&gt; 的宏
+}
+
+// file2.h
+#include &lt;tgmath.h&gt;
+//...
+
+// file.c
+#include "file1.h"
+#include "file2.h"
+//...
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"确保用于确定整个调用表达式的相应实数类型的类型是一致的，
+使输入值和结果之间的关系更加清晰。"[MISRA C:2012 Amendment 3]
+
+此规则可以帮助你提高代码的可读性和一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+void f1()
+{
+    double d;
+    float f;
+
+    fmax(f, d);            // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+void f1()
+{
+    double d;
+    float f;
+
+    fmax((double)f, d);    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.19 Rule 21.23
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.25 Type-generic math &lt;tgmath.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

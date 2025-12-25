@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+运算符'sizeof'的操作数不能是声明为"array of type"的函数参数 [CODSTA-182]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+运算符'sizeof'的操作数不能是声明为"array of type"的函数参数 [CODSTA-182]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"运算符 sizeof 不能用于决定数组中的 
+元素数量:
+
+size_t arraySize = sizeof(A)/sizeof(A[0]);
+
+当A是指定数组的标识符时结果是正常的,
+ 'array of type'. 它并非指定一个指针 
+sizeof(A) 返回数组类型.
+
+然而，当A是一个函数参数时就不是这样了. 规则 
+说明了函数参数不能是 'array of type' 并且声明为 
+数组的函数参数会 'degenerate' 给 'pointer to type'. 
+这就意味着 sizeof(A) 等同于 sizeof(int32_t*), 不会返回 
+数组的大小." [MISRA C:2012 Rule 12.5]
+
+规则检查运算符 'sizeof' 的操作数是声明为 
+ 'array of type'的函数参数的情况
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"函数参数 A 在void f(int32_t A[4]) 中声明
+ 为 'array of type'." [MISRA C:2012 Rule 12.5]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止涉及到不正确的类型大小计算的
+情况并提高代码的可读性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1( int aint[10] )
+{
+/* 下列表达式结果总是相同, 无关的成员
+ * 出现在数组中 (10 in this case), 因为
+ * 'aint' 是 'int*'类型 不是 'int[10]'.  */
+
+    int numElements = sizeof(aint) / sizeof(aint[0]);     /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+int gint[] = {0, 1, 2, 3, 4};
+
+void f1()
+{
+    int numElements = sizeof(gint) / sizeof(gint[0]);     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1. Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 12.5
+
+</PRE>
+</BODY>
+</HTML>

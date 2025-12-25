@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;cctype&gt; および &lt;cwctype&gt; の文字処理関数を使用してはならない [CODSTA-237]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;cctype&gt; および &lt;cwctype&gt; の文字処理関数を使用してはならない [CODSTA-237]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+標準ライブラリ ヘッダー &lt;cctype&gt; または &lt;cwctype&gt; で宣言された関数 (および対応する 
+&lt;ctype.h&gt; または &lt;wctype.h&gt; の関数) への引数として、符号なしの char 型の範囲内にある値
+または EOF に相当する負値以外の値が渡された場合の動作は未定義です。
+
+このルールは、(外部ライブラリまたはユーザーによってローカルに) extern C 
+リンケージ付きで定義された次の名前を持つ関数が使用されている (呼び出されている
+またはアドレスが取得されている) 場合に違反をレポートします。
+'isalnum', 'isalpha', 'isblank', 'iscntrl', 'isdigit', 'isgraph', 'islower',
+'isprint', 'ispunct', 'isspace', 'isupper', 'isxdigit', 'tolower', 'toupper',
+'iswalnum', 'iswalpha', 'iswblank', 'iswcntrl', 'iswctype', 'iswdigit',
+'iswgraph', 'iswlower', 'iswprint', 'iswpunct', 'iswspace', 'iswupper',
+'iswxdigit', 'towctrans', 'towlower', 'towupper', 'wctrans', 'wctype'
+
+翻訳単位に &lt;cctype&gt;、&lt;ctype.h&gt;、&lt;cwctype&gt; または &lt;wctype.h&gt; のいずれかの
+ヘッダーがインクルードされている場合、上記の名前を持つ関数マクロに対しても
+違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、より安全に使用できる &lt;locale&gt; ヘッダーの分類および文字ケース
+変換関数を使用することを推奨します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cctype&gt;
+
+void f1(int a)
+{
+  std::isalnum(a);                    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+&lt;locale&gt; ヘッダーの関数を使用します。
+
+#include &lt;locale&gt;
+
+void f1(int a, const char* loc)
+{
+  std::isalnum(a, std::locale(loc));  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 24.5.1 The character handling functions from &lt;cctype&gt; and &lt;cwctype&gt; shall not be used
+
+</PRE>
+</BODY>
+</HTML>

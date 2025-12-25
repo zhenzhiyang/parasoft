@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メモリを動的に割り当てるクラスには、コピー コンストラクタを定義する [MRM-38]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メモリを動的に割り当てるクラスには、コピー コンストラクタを定義する [MRM-38]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、new を使用してデータ メンバーを割り当て、delete で解放している
+クラスに、明示的に定義されたコピー コンストラクタがあるかどうかをチェックします。
+
+関連ルール
+CODSTA-CPP-19、MRM-05、MRM-37、MRM-40、MRM-48、MRM-49、
+OOP-27、OOP-30、OOP-34
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、基底クラスにコピー コンストラクタがあるため、該当クラスに
+暗黙のコピー コンストラクタが宣言されることはない場合、エラーをレポート
+しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「オブジェクトが同じ型のオブジェクトで初期化された場合に、コピーコンストラクタが
+予想外の動作をしないようにします。オブジェクトがヒープ上のオブジェクトの
+割り当てと解放を管理している場合 (管理するオブジェクトがクラスのコンストラクタ
+によって作成されたオブジェクトへのポインタを持つ)、ポインタの値だけがコピーされます。
+これにより、ヒープ上の同じオブジェクトに対し 2 回デストラクタが呼び出され、
+おそらく実行時エラーを引き起こします。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class MyClass{ // 違反
+public:
+    MyClass();
+    ~MyClass(){ delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass() {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class MyClass{ // OK
+public:
+    MyClass();
+    MyClass(MyClass&amp;);
+    ~MyClass(){ delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass() {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.5 Constructors and Destructors - Rule 25
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Constructors,
+   Destructors, and Assignment Operators", Item 11
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 53
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

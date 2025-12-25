@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 POD 型のメンバー データは private でなければならない [OOP-48]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 POD 型のメンバー データは private でなければならない [OOP-48]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラス インターフェイスをメンバー関数で実装すると、実装はオブジェクトの
+ステートの変更に関してより制御権を保持することができ、クライアントに影響を
+及ぼさずにクラスを変更できます。」[MISRA C++:2008]
+
+このルールは、非 POD 型のクラス、構造体、または共用体で public または
+protected データ メンバーが宣言されている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+POD とは、Plain Old Data の略です。
+
+以下の条件の少なくとも 1 つに当てはまるクラス、構造体、共用体は非 POD 型です。
+- 集約型ではない
+- 非 POD 型 (または非 POD 要素の配列) の静的でないメンバーを持つ
+- 型参照がある静的でないメンバーを持つ
+- ユーザーが宣言したコピー代入演算子を持つ
+- ユーザーが宣言したデストラクターを持つ
+
+以下のすべての条件に当てはまるクラス、構造体、共用体は集約型です。
+- ユーザーが宣言したコンストラクターがない
+- private または protected の非静的データ メンバーがない
+- 基底クラスがない
+- 仮想関数がない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データ メンバーに対する未認可のアクセスや修正を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    int m1;        // 違反
+protected:
+    int m2;        // 違反
+};
+
+struct S
+{
+    S();
+    int m1;        // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C();
+    int accessM1();
+    int accessM2();
+private:
+    int m1;        // OK
+    int m2;        // OK
+};
+
+struct S           // S は POD 型
+{
+    int m1;        // OK
+    int m2;        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M11-0-1. Member data in non-POD class types shall be private
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 11, Rule 11-0-1
+
+</PRE>
+</BODY>
+</HTML>

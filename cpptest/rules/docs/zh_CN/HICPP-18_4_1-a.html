@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对std::mutex使用 std::condition_variable_any [HICPP-18_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对std::mutex使用 std::condition_variable_any [HICPP-18_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+std::condition_variable_any 类是 std::condition_variable 
+的通用实现，当其对std::mutex类使用时，会增加潜在的大小、性能
+或操作系统开销. 您应该对具有锁和解锁类成员函数的对象使用
+std::condition_variable类和std::unique_lock&lt;std::mutex&gt;, 
+以及std::condition_variable_any.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免不必要的开销，通过消除意外行为提高代码质量.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+#include &lt;vector&gt;
+
+std::mutex mut;
+std::condition_variable_any cv;
+std::vector&lt;int32_t&gt; container;
+
+void producerThread() {
+    int32_t i = 0;
+    std::lock_guard&lt;std::mutex&gt; guard(mut);
+
+    // critical section
+    container.push_back(i);
+
+    cv.notify_one();
+}
+
+void consumerThread() {
+    std::unique_lock&lt;std::mutex&gt; guard(mut);
+
+    cv.wait(guard, [] { return !container.empty(); }); // Violation
+
+    // critical section
+    container.pop_back();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+#include &lt;vector&gt;
+
+std::mutex mut;
+std::condition_variable cv;
+std::vector&lt;int32_t&gt; container;
+
+void producerThread() {
+    int32_t i = 0;
+    std::lock_guard&lt;std::mutex&gt; guard(mut);
+
+    // critical section
+    container.push_back(i);
+
+    cv.notify_one();
+}
+
+void consumerThread() {
+    std::unique_lock&lt;std::mutex&gt; guard(mut);
+
+    cv.wait(guard, [] { return !container.empty(); }); // Violation
+
+    // critical section
+    container.pop_back();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.4.1. Do not use std::condition variable any on a std::mutex
+
+</PRE>
+</BODY>
+</HTML>

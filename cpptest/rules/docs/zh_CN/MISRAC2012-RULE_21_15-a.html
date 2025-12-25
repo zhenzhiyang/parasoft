@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标准库函数 'memcmp', 'memmove' and 'memcmp' 的指针参数应该指向兼容的类型 [MISRAC2012-RULE_21_15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标准库函数 'memcmp', 'memmove' and 'memcmp' 的指针参数应该指向兼容的类型 [MISRAC2012-RULE_21_15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标准库函数 'memcpy, 'memmove' 和 memcmp 是一个字节一个
+字节地进行复制, 移动或比较由 s1 和 s2 指向的两个对象的
+前 n 位." (s1 和 s2 是这些函数的第一个和第二个参数)
+[MISRA C:2012 Amendment 1 Rule 21.15]
+
+规则检查传给函数 memcpy, memmove 或 memcmpcases 的第一个和第二个参数
+是不兼容的指针类型的情况
+(ignoring cv-qualifiers).
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"对于两个兼容的指针类型, 都需要是有资质的 
+并且都指向兼容的类型."
+[ISO/IEC 9899:1999, 6.7.5.1 Pointer declarators]
+
+"如果它们的类型相同，则两种类型具有兼容类型。 确定两种类型
+是否兼容的附加规则在 6.7.2 中描述了类型说明符，6.7.3 中描
+述了类型限定符，6.7.5 中描述了声明符。 两种类型不必相同即
+可兼容。"
+[ISO/IEC 9899:1999, 6.2.7 Compatible type and composite type]
+
+规则假定下列类型是兼容的:
+- 定义为相同类型,
+- 显式signed short/int/long 类型 和隐式的signed short/int/long types,
+- 不同纬度的指向相同数组的指针类型.
+
+兼容类型的示例:
+- typedef int INT1; typedef int INT2; (int、 INT1 和 INT2 兼容)
+- 'signed short' 和 'short'
+- 'int*', 'int[]', 'int[4]','int[5]'
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止可能的错误.
+"尝试对一些函数的调用('memcpy', 'memmove' 或 'memcmp')
+同时使用指向不同类型的参数可能引起错误"
+[MISRA C:2012 Amendment 1 Rule 21.15].
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void foo1(int* pi)
+{
+    unsigned int* pui;
+    memcpy(pi, pui, 8);          /* Violation */
+}
+
+void foo2(void)
+{
+    int iArr[8];
+    short sArr[8];
+    memcmp(iArr, sArr, 8);       /* Violation */ 
+}
+
+void foo3(void)
+{
+    int var1;
+    short var2;
+    memmove(&amp;var1, &amp;var2, 1);    /* Violation */  
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+#include &lt;string.h&gt;
+
+typedef unsigned char UCHAR;
+
+void foo1(int* pi)
+{
+    signed int* psi;
+    memcpy(pi, psi, 8);          /* OK */
+}
+
+void foo2(int* pi)
+{
+    int iArr[8];
+    memcmp(pi, iArr, 8);        /* OK */
+}
+
+void foo3(unsigned char* puc)
+{
+    UCHAR uc;
+    memcpy(puc, &amp;uc, 8);         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.15
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.7 Compatible type and composite type
+   6.7.5.1 Pointer declarators
+
+</PRE>
+</BODY>
+</HTML>

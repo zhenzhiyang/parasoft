@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数は const 参照によって渡されたパラメータへの参照またはポインタを返してはならない [JSF-111_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数は const 参照によって渡されたパラメータへの参照またはポインタを返してはならない [JSF-111_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+処理系によっては、関数に const 参照でオブジェクトを渡すと、一時オブジェクトが
+導入される場合があります。関数が戻るとき、一時オブジェクトは存在しなくなり、
+結果として未定義の動作が発生します。
+
+このルールは、const 参照で渡されている関数パラメーターをチェックし、関数が
+そのようなパラメーターへの参照またはポインターを返している場合、違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+非決定的な動作を防ぎ、一部のコーディング ガイドラインへの準拠を達成するのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A { };
+
+const A&amp; Fn1(const A&amp; ref)
+{
+    return ref;                 // 違反
+}
+
+const A* Fn2(const A&amp; ref)
+{
+    return &amp;ref;                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A { };
+
+const A Fn1(const A&amp; ref)
+{
+    return ref;                 // OK - コピーを返している
+}
+
+const A&amp; Fn2(A&amp; ref)            // OK - パラメータは非 const 参照
+{
+    return ref;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-5-1. A function shall not return a reference or a pointer to a parameter
+   that is passed by reference to const
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13.1 Function Declaration, Definition and Arguments, AV Rule 111
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+互換性のない関数型へのポインターの間で変換を行ってはならない [CODSTA-124_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+互換性のない関数型へのポインターの間で変換を行ってはならない [CODSTA-124_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数へのポインターは、互換性のある型の関数へのポインターとの間でだけ
+変換を行うものとします。互換性のない型のポインターを使用して関数が
+呼び出された場合、その振る舞いは未定義です」 [MISRA C:2012 Rule 11.1]
+
+このルールは、関数へのポインターが (暗黙的または明示的に) 互換性のない
+型の関数へのポインターに変換されている場合に違反をレポートします。
+
+以下の場合に暗黙的な変換が検出されます。
+- 代入式
+- 比較式
+- 初期化 (単純な変数または配列のみ)
+- 関数への引数渡し
+- 関数からの戻り値
+
+「2 つの関数の型に互換性があるとみなすためには、戻り値の型に互換性がなければ
+なりません。さらに、それらの関数にパラメーター型リストがある場合、パラメーターの
+数および末尾の省略記号の有無が一致していなければなりません。また、対応する
+パラメーターは、互換性のある型でなければなりません」
+[ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、C 言語に対してだけ有効です。C++ 言語での関数ポインターの
+変換は、CODSTA-62 ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(short n);
+typedef int* (*FP3)(int n);
+typedef void (*FP4)(const int n);
+typedef void (*FP5)(int n, ...);
+
+/* 誤ったコードの例 */ 
+void f (FP4 fp4);
+
+FP5 foo (void* vptr)
+{
+    FP1 fp1;
+    FP2 fp2;
+    FP3 fp3;
+    FP4 fp4 = fp1;       /* 違反 */
+  
+    fp1 = fp2;           /* 違反 */
+    fp3 = (FP3)fp2;      /* 違反 */
+    f( fp1 );            /* 違反 */
+    
+    return fp2;          /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef short SHORT;
+typedef void (*FP1)(short n);
+typedef void (*FP2)(short int n);
+typedef void (*FP3)(signed short n);
+typedef void (*FP4)(SHORT n);
+typedef void (*FP5)(int* n);
+typedef void (*FP6)(int a[]);
+
+/* 正しいコードの例 */ 
+void f (FP4 fp4);
+
+FP3 foo (void* vptr)
+{
+    FP1 fp1;
+    FP2 fp2;
+    FP3 fp3;
+    FP4 fp4 = fp1;       /* OK - 互換性のある型 */
+    FP5 fp5;
+    FP6 fp6 = fp5;       /* OK - 互換性のある型 */
+  
+    fp1 = fp2;           /* OK - 互換性のある型 */
+    fp3 = (FP3)fp2;      /* OK - 互換性のある型 */
+    f( fp1 );            /* OK - 互換性のある型 */
+    
+    return fp2;          /* OK - 互換性のある型 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators, 6.5.2 Type specifiers, 6.5.3 Type qualifiers
+   6.5.4 Declarators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.2.2 Function calls, 6.5.4 Cast operators
+   6.7.2 Type specifiers, 6.7.3 Type qualifiers, 6.7.5 Declarators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+5. SEI CERT C Coding Standard
+   EXP37-C. Call functions with the correct number and type of arguments
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments">https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments</A>
+
+</PRE>
+</BODY>
+</HTML>

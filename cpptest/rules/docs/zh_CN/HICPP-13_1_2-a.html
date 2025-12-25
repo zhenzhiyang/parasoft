@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在转发引用上使用重载 [HICPP-13_1_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在转发引用上使用重载 [HICPP-13_1_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在很多情况下，可以调用转发引用作为参数的函数。
+由于转发引用几乎可以被用于所有数据类型，
+这将导致函数可以实现任何参数匹配。因此，
+应该避免重载转发引用，以避免函数频繁调用
+超出预期行为。
+
+这条规则检测在参数转发引用上使用重载
+
+
+例外:
+
+"声明一个 '转发引用' 参数为 '=delete' 的重载函数不会违反此规则。
+声明一个因受限制 (通过 SFINAE) 而不与其他任何重载匹配的 '转发构
+造函数' 也同样不会违反此规则"。
+[AUTOSAR A13-3-1]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则可以帮助您避免重载转发引用，
+以避免在调试是发生一些难以预计以及
+难以理解的情况发生。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt; void foo(T&amp;&amp; t);
+template &lt;typename T&gt; void foo(const T&amp; t);     // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+避免在转发引用上使用重载。
+
+#include &lt;type_traits&gt;
+struct S2 {
+  template&lt;class Type&gt;
+  S2(Type&amp;&amp; param, std::enable_if_t&lt;Type::value1,int&gt; = 0) { }
+  S2(S2&amp;&amp; param){ }                                            // OK - 例外
+};
+
+template &lt;typename T&gt; void f1(T&amp;&amp; par) = delete;
+void f1(int&amp; par);                                             // OK - 例外
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-3-1. A function that contains "forwarding reference" as its argument
+   shall not be overloaded
+
+2. High Integrity C++ Coding Standard
+   13.1.2. If a member of a set of callable functions includes a universal
+   reference parameter, ensure that one appears in the same position for all
+   other members
+
+3. Programming languages -- C++ ISO/IEC 14882:2011 
+   8.3.2 References, 13 Overloading
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 5: "Rvalue References, Move Semantics, and Perfect Forwarding.",
+   Item 26: "Avoid overloading on universal references"
+
+</PRE>
+</BODY>
+</HTML>

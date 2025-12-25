@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生クラスのインターフェイス クラスではない基底クラスは最大で 1 つであることを確認する [HICPP-10_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生クラスのインターフェイス クラスではない基底クラスは最大で 1 つであることを確認する [HICPP-10_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「インターフェイス以外の複数の基底クラスから継承するのが適切である
+ことはめったにありません。また、派生クラスが複数の実装の影響を受ける
+ことになるため、その後の基底クラスへの変更によって派生クラスが
+機能しなくなるリスクがあります。」[High Integrity C++ Coding Standard]
+
+このルールは、クラスがインターフェイス以外の複数のクラスから継承している
+場合に違反をレポートします。
+
+関連ルール
+OOP-03、OOP-04、OOP-05、OOP-06、OOP-07、OOP-07_a、OOP-07_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、以下の条件を満たすクラスをインターフェイスとみなします。
+- デストラクター以外のすべての public 関数が純粋仮想関数またはゲッター
+  (名前の先頭に get/Get 接頭辞が付き、その後にアンダースコアまたは大文字が続く
+  メソッド) である。
+- public または protected データ メンバーを持たない。
+- 最大で 1 つの整数型または列挙型の private データ メンバーを持つ。
+- インターフェイスではないクラスを継承していない。
+- ネストされた型を持たない。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class NonInterface1 {
+public:
+  void foo1( );
+};
+
+class NonInterface2 {
+public:
+  NonInterface2() {}
+  void foo2( );
+};
+
+class NonInterface3 {
+public:
+  int mbr;
+};
+
+class NonInterface4 {
+private:
+  int mbr1;
+  int mbr2;
+};
+
+class D1: public NonInterface1, public NonInterface2 {      // 違反
+};
+
+class D2: public NonInterface3, public NonInterface4 {      // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class NonInterface1 {
+public:
+  void foo1( );
+};
+
+class Interface2 {
+public:
+  Interface2() =default;
+  virtual void foo2( ) = 0;
+};
+
+class NonInterface3 {
+public:
+  int mbr;
+};
+
+class Interface4 {
+private:
+  int mbr;
+};
+
+class D1: public NonInterface1, public Interface2 {         // OK
+};
+
+class D2: public NonInterface3, public Interface4 {         // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   10.3.1. Ensure that a derived class has at most one base class which is not
+   an interface class
+
+</PRE>
+</BODY>
+</HTML>

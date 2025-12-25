@@ -1,0 +1,87 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+char 型の範囲を超えた定数は避ける [PB-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+char 型の範囲を超えた定数は避ける [PB-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+範囲を超えた値が明示的または暗黙的に signed char 型に代入される場合、
+このルールは違反をレポートします。
+singed char 型の値の範囲は -128 から 127 です。
+このルールは代入と初期化をチェックします。
+範囲外の値を持つ定数式が変数に代入される場合、
+違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールはデータの損失を防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo()
+{
+  char c = 128;                       // 違反
+  signed char sc = -129;              // 違反
+  signed char sac[3] = {1, 2, 130};   // 違反
+
+  c = 170;                            // 違反
+  sc = -130;                          // 違反
+  sac[2] = 150;                       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo()
+{
+  short c = 128;                      // OK - 変数の型が変更された
+  signed short sc = -129;             // OK - 変数の型が変更された
+  unsigned char sac[3] = {1, 2, 130}; // OK - 変数の型が変更された
+
+  c = 170;                            // OK
+  sc = -130;                          // OK
+  sac[2] = 150;                       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

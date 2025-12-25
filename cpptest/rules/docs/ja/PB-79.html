@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文法的に曖昧な関数宣言を避ける [PB-79]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文法的に曖昧な関数宣言を避ける [PB-79]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+​
+「文法的に曖昧な宣言を書いてはいけません。」
+[SEI CERT C++ Coding Standard]
+
+パラメーターがなくクラス型を返す関数がローカル スコープで宣言されている場合、
+文法的に曖昧です。このような宣言は、引数を取らずクラス型を返す関数ポインター
+の宣言と解釈される可能性も、クラス型のローカル変数の宣言と解釈される可能性も
+あります。
+
+このルールは、パラメーターがなくクラス型を返す関数がローカル スコープで
+宣言されている場合に違反をレポートします。
+
+関連ルール
+FORMAT-48, FORMAT-49
+​
+​
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+​
+2021.2
+​
+​
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+​
+例外仕様を持つ関数に対しては、違反はレポートされません。
+​
+class C;
+​
+void foo()
+{
+  C f() noexcept;              // 違反ではない
+}
+​
+​
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+​
+コードの可読性を改善し、混乱を防ぐのに役立ちます。
+​
+​
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+​
+class C {
+  int m;
+};
+​
+void foo()
+{
+  C c();                       // 違反 - 関数宣言n
+}
+​
+​
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+​
+ローカル スコープから関数宣言を削除します。
+scope.
+​
+// 正しいコードの例
+​
+class C {
+  int m;
+};
+​
+C c();
+​
+void foo()
+{
+  C c1;                        // OK - オブジェクト宣言
+  C c2{};                      // OK - オブジェクト宣言
+}
+​
+​
+参考資料
+​
+1. SEI CERT C++ Coding Standard
+   DCL53-CPP. Do not write syntactically ambiguous declarations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations</A>
+
+</PRE>
+</BODY>
+</HTML>

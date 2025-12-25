@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+拷贝构造函数应复制所有的数据成员以及基类成员 [JSF-077]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+拷贝构造函数应复制所有的数据成员以及基类成员 [JSF-077]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"类可能含有很多数据成员以及存在于继承的层次结构中。
+因此拷贝构造函数必须复制所有的成员，包括其基类中的
+数据成员。"
+参见: INIT-11, MRM-43
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则在类/结构体类型的变量上不报告违规。
+如果基类的拷贝构造函数被调用，那么这条规则假设
+来自于基类的所有变量都被复制。
+如果在构造函数中调用了默认拷贝赋值运算符，
+那么这条规则假设所有成员变量被初始化。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+"确保在复制对象时能够正确地处理数据成员以及基类成员。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    Base();
+    Base (int x) : base_member (x) { }
+    Base (const Base&amp; rhs) : base_member (rhs.base_member) {}
+private:
+   int base_member;
+};
+
+class Derived : public Base
+{
+public:
+    Derived (int x, int y, int z) : Base (x),
+    derived_member_1 (y),
+    derived_member_2 (z) { }
+		
+    Derived(const Derived&amp; rhs)         // Violation
+    {
+    }
+	
+private:
+    int derived_member_1;
+    int derived_member_2;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    Base();
+    Base (int x) : base_member (x) { }
+    Base (const Base&amp; rhs) : base_member (rhs.base_member) {}
+private:
+   int base_member;
+};
+
+class Derived : public Base
+{
+public:
+    Derived (int x, int y, int z) : Base (x),
+    derived_member_1 (y),
+    derived_member_2 (z) { }
+		
+    Derived(const Derived&amp; rhs) : Base(rhs),             // OK
+    derived_member_1 (rhs.derived_member_1),
+    derived_member_2 (rhs.derived_member_2) 
+    {
+    }
+	
+private:
+    int derived_member_1;
+    int derived_member_2;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 77
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 16
+
+3. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 12
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

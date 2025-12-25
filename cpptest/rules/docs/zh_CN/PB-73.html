@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对常量 unsigned 整数表达式求值不应导致回绕 [PB-73]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对常量 unsigned 整数表达式求值不应导致回绕 [PB-73]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果常量操作数的无符号算术运算结果导致回绕，
+此规则将报告违规。
+
+"无符号整数表达式不会溢出，而是以模数方式回绕。
+编译器不会诊断任何回绕的无符号整数常量表达式。
+无符号整数类型提供的模算术可能有其合理用途，但
+如果在运算符具有常量操作数时出现回绕——这可能表
+明存在编程错误，采用这种方式的必要性也就不那么
+明显了。"
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检查加法 (+)、减法 (-) 和乘法 (*) 运算，
+因为除法 (/) 和取余 (%) 运算不会导致回绕。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则有助于防止无符号整数常量回绕。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 示例假定使用 32 位整型。
+void foo()
+{
+    // 导致回绕的代码示例:
+    0u - 1u;                // 违规
+    0xFFFFFFFFu + 1;        // 违规
+    0xFFFFFFu * 0xFFFFFFu;  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 示例假定使用 32 位整型。
+void foo()
+{
+    // 不会导致回绕的代码示例:
+    10u - 1u;           // OK
+    0xFFFFFFu + 1u;     // OK
+    0xFFFFFFu * 2u;     // OK
+
+    // 不会报告未求值的表达式:
+    sizeof(0u - 1u);                // OK - 未求值
+    (1 == 2) &amp;&amp; (0xFFFFFFFFu + 1);  // OK - 未求值
+
+    // 除加法、减法和乘法以外的运算
+    // 不在此规则检查范围内，例如:
+    0x1u &lt;&lt; 64;             // OK - 未检查
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 51
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 203
+
+3. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+4. SEI CERT C Coding Standard
+   MSC14-C. Do not introduce unnecessary platform dependencies
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC14-C.+Do+not+introduce+unnecessary+platform+dependencies">https://wiki.sei.cmu.edu/confluence/display/c/MSC14-C.+Do+not+introduce+unnecessary+platform+dependencies</A>
+
+5. SEI CERT C Coding Standard
+   MSC15-C. Do not depend on undefined behavior
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC15-C.+Do+not+depend+on+undefined+behavior">https://wiki.sei.cmu.edu/confluence/display/c/MSC15-C.+Do+not+depend+on+undefined+behavior</A>
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.20.1 An unsigned arithmetic operation with constant operands should not wrap
+
+</PRE>
+</BODY>
+</HTML>

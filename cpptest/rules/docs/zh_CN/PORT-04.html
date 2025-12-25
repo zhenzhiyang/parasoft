@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用十六进制常数 '0xffffffff' 作为一个错误标识符 [PORT-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用十六进制常数 '0xffffffff' 作为一个错误标识符 [PORT-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在某些情况下值’-1’被当做错误代码或其他特殊记
+号被写作 '0xffffffff'。在64位环境中此表达式是不
+错误的。此时需要显式定义值 '-1'。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免产生错误代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#ifndef size_t
+typedef unsigned int size_t;
+#endif
+
+#define INVALID_RESULT (0xFFFFFFFFu)          // 违规
+#define NULL 0
+
+size_t MyStrLen(const char *str) {
+   size_t n;
+   if (str == NULL)
+     return INVALID_RESULT;
+   // ... 
+   return n;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#ifndef size_t
+typedef unsigned int size_t;
+#endif
+
+#define INVALID_RESULT (size_t(-1))          // OK
+#define NULL 0
+
+size_t MyStrLen(const char *str) {
+   size_t n;
+   if (str == NULL)
+     return INVALID_RESULT;
+   // ...
+   return n;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+<A HREF="http://software.intel.com/en-us/articles/lessons-on-development-of-64-bit-cc-applications/">http://software.intel.com/en-us/articles/lessons-on-development-of-64-bit-cc-applications/</A>
+Lesson 9.
+
+</PRE>
+</BODY>
+</HTML>

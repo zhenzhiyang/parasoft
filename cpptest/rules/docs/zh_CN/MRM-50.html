@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+私有的拷贝构造函数和拷贝赋值运算符要同时声明 [MRM-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+私有的拷贝构造函数和拷贝赋值运算符要同时声明 [MRM-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+一个私有的拷贝构造函数或者拷贝赋值运算符意味着你不想让
+别人复制你的类对象。如果方法没有被定义（只是被声明了）
+则不能做任何的拷贝操作。如果方法被定义了则只有这个类的方法
+和友元类可以进行复制。
+
+如果你只声明其中的一个方法为私有的，那么进行拷贝依然是有
+可能的。当然，这可能不是故意的。
+
+当有以下情况时，这条规则会报告违规：如果有私有的拷贝构造函数
+而没有私有的拷贝赋值操作符；或者只有一个私有的拷贝赋值操作符
+而没有私有的拷贝构造函数。
+
+参见： MRM-04, MRM-05, MRM-37, MRM-38, MRM-40, MRM-47, MRM-48, MRM-49
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+确保拷贝和赋值操作时行为的一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {   // 违规 - 只声明了拷贝构造函数
+    private:
+        C(const C&amp;);
+};
+
+struct D {  // 违规- 只声明了拷贝赋值操作符
+    private:
+        D&amp; operator=(D&amp; other);
+};
+D&amp; D::operator=(D&amp; other) {
+    // 这个方法被声明或者定义没有关系
+    return *this;
+}
+
+// 拷贝赋值运算符是私有的但是并没有私有的拷贝构造函数
+class E {   // 违规
+    public:
+        E(const E&amp;);
+    private:
+        E&amp; operator=(const E&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {   // OK - 两者都声明了
+    private:
+        C(const C&amp;);
+        C&amp; operator=(const C&amp;);
+};
+
+struct D {  // OK -两者都声明了
+    private:
+        D(D&amp; other);
+        D&amp; operator=(D&amp; other);
+};
+D::D(D&amp; other) {
+    // ...
+}
+D&amp; D::operator=(D&amp; other) {
+    // 这个方法被声明或者定义没有关系
+    return *this;
+}
+
+//审查是否是故意的，或者修改代码，或者抑制这条违规
+class E {   // OK
+    public:
+        E(const E&amp;);
+        // 如果拷贝构造函数和拷贝赋值运算符同时都被声明了
+        // 则规则不会检查
+        // E&amp; operator=(const E&amp;);
+};
+
+class F {   // OK - 拷贝构造函数和拷贝赋值运算符都没有被声明
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10.3 Member Functions, AV Rule 68
+
+</PRE>
+</BODY>
+</HTML>

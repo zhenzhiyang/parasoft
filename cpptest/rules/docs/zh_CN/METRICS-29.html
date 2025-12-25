@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+报告圈复杂度 [METRICS-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+报告圈复杂度 [METRICS-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则报告除未实例化函数模板外的
+每个函数的圈复杂度。
+
+圈复杂度的计算公式:
+CC = 分支判断的数量 + 1
+对于分支判断表示每次出现以下的:
+-'if'
+-'for'
+-'while'
+-'do-while'
+-'case'
+-'catch'
+-条件表达式 'a?b:c'
+-逻辑运算符 '&amp;&amp;' 和 '||'
+
+参见:METRICS-18, METRICS-28, METRICS-33, METRICS-34, METRICS-35
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+可以通过修改rule的定义，来修改默认的10的定义。
+要更改圈复杂度的默认限制，修改规则主要的
+收集器 "Count" 表达式 (Collector A) 从 "$$ &gt; 0" 到 "$$ &gt; N"，
+使用 N 表示期望阀值。规则的头部也应该做相应的
+修改。
+
+如果要忽视在圈复杂度计算中的开关语句,
+修改层次的收集器 "Count" 表达式 (Collector C) 从 "$$ &gt; 0" 
+到 "$$ == 0".
+
+如果要忽视在圈复杂度的计算中的具有超过N层的
+开关语句, 修改层次的收集器 "Count" 表达式
+(Collector C) 从 "$$ &gt; 0" 到 "$$ &lt;= N" ，使用 N 表示期望阀值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+研究显示，圈复杂度高的方法是问题多发地.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int a, int b) // 违规- CC value: 8
+{
+    if(a||b)           // 1, 2
+    {
+    }
+    if((a||b)&amp;&amp;(a&amp;&amp;b)) // 3, 4, 5, 6
+    {
+    }
+    do                 // 7
+    {
+    }while(0);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+这条规则会报告每条规则的相关信息
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在基类中避免使用公共(public)拷贝构造函数和赋值运算符 [OOP-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在基类中避免使用公共(public)拷贝构造函数和赋值运算符 [OOP-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"切片的对象不是好的. (...) 
+为达到避免切片的目标，有更好的方式可以进行
+并且能提供更多的价值。一般常用的解决方案
+是将基类的拷贝构造函数设为 protected"
+[C++ Coding Standards - Rule 54]
+参见: OOP-02
+
+
+例外:
+
+"有些设计也许需要将基类中的拷贝构造函数设置成
+public. 在这种情况下, 以(泛型)指针传递比引用
+传递更加适合. 指针传递有比较少切片的弱点和不需
+要的临时构造."
+[C++ Coding Standards - Rule 54]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则避免切片对象的使用.
+"对象切片是自动的, 不可见的, 而且有可能
+对多态性设计的使用造成困扰"
+[C++ Coding Standards - Rule 54]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(A&amp;);                     // 违规
+    A&amp; operator=(const A&amp;);    // 违规
+};
+
+class B
+{
+public:
+   B(B &amp;);                     // 违规
+};
+
+class C : public A
+{
+};
+
+class D : public B
+{
+};
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+using namespace std;
+
+class A
+{
+protected:
+    A(A&amp;);                     // OK
+    A&amp; operator=(const A&amp;);    // OK
+};
+
+class B
+{
+public:
+   B(auto_ptr&lt;B&gt;);             // OK - copy constructor in public section
+                               // with smart pointer as parameter
+};
+
+class C : public A
+{
+};
+
+class D : public B
+{
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-6. Copy and move constructors and copy assignment and move assignment
+   operators shall be declared protected or defined "=delete" in base class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 54
+
+</PRE>
+</BODY>
+</HTML>

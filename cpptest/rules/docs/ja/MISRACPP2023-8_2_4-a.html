@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数へのポインターと他の型の間でキャストしてはならない [MISRACPP2023-8_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数へのポインターと他の型の間でキャストしてはならない [MISRACPP2023-8_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+関数へのポインターと他の型の間での変換、または呼び出し先関数と互換性のない型の
+ポインターを使用した関数呼び出しは未定義の動作につながる可能性があります。
+
+このルールは、関数型へのポインターから、または関数型へのポインターへの
+明示的なキャスト (関数型へのポインター間のキャストを含む) を違反として
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、以下のキャストを許容します。
+- 関数型から互換性がある関数型へのポインター
+- noexcept 関数へのポインターから互換性がある関数型へのポインター
+- nullptr から関数へのポインター
+- ユーザー定義の変換が使用されている場合
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(short n);
+
+void foo (void* vptr)
+{
+    FP1 fp1 = (FP1) vptr; // 違反
+    FP2 fp2 = (FP2)fp1;   // 違反
+    (void*) fp1;          // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(int n) noexcept;
+
+void f(int n);
+
+struct S
+{
+    S(){}
+    S(FP1){}
+};
+
+void foo (FP2 fp2)
+{
+    FP1 fp1 = (FP1) f;   // OK - 例外
+    fp1 = (FP1) fp2;     // OK - 例外
+    fp1 = nullptr;       // OK - 例外
+    S s = (S)fp1;        // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.4 Casts shall not be performed between a pointer to function and any other type
+
+</PRE>
+</BODY>
+</HTML>

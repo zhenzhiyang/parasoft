@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+自身のオブジェクトへの参照を返すメンバー関数は適切に参照修飾されるべきである [CODSTA-CPP-206]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+自身のオブジェクトへの参照を返すメンバー関数は適切に参照修飾されるべきである [CODSTA-CPP-206]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、参照またはポインター型を返し、関数の定義で、少なくとも 1 つの return 式が
+明示的に this、*this または *this のサブオブジェクトを指定している非静的メンバー関数の
+参照修飾をチェックします。
+
+ルールは上記の関数が以下のいずれかの条件にあてはまる場合に違反をレポートします。
+* 参照修飾がない
+* rvalue 参照修飾 (&amp;&amp;) されている
+* 定数 lvalue 修飾 (const &amp;) されており、同じパラメーター型リストを持つ rvalue 参照修飾 
+  (&amp;&amp;) されたオーバーロードが存在しない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+一時オブジェクトでこのようなメンバー関数を呼び出す場合、直接のダングリング参照または
+ポインターを使用したときに発生する可能性がある未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+
+struct X {
+  int i;
+  int j;
+
+  int&amp; getI()        // 違反
+  {
+    return i;
+  }
+
+  int* getJ() &amp;&amp;     // 違反
+  {
+    return &amp;j;
+  }
+
+  X&amp; getMe() const &amp; // 違反
+  {
+    return *this;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct X
+{
+    int i;
+    int j;
+
+    int&amp; getI() &amp;           // OK
+    {
+        return i;
+    }
+
+    int* getJ() &amp;           // OK
+    {
+        return &amp;j;
+    }
+
+    const X&amp; getMe() const&amp; // OK
+    {
+        return *this;
+    }
+    X getMe() &amp;&amp;            // OK
+    {
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.8.4 Member functions returning references to their object should be ref-qualified appropriately
+
+</PRE>
+</BODY>
+</HTML>

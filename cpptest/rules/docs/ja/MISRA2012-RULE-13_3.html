@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+インクリメント (++) またはデクリメント (--) 演算子がある完全な式は、インクリメント/デクリメント演算子によるもの以外の他の副作用の可能性があってはならない [MISRA2012-RULE-13_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+インクリメント (++) またはデクリメント (--) 演算子がある完全な式は、インクリメント/デクリメント演算子によるもの以外の他の副作用の可能性があってはならない [MISRA2012-RULE-13_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「インクリメントまたはデクリメント演算子を他の演算子と組み合わせて使用する
+ことは、次の理由から推奨されません。
+  - コードの可読性が大きく低下する
+  - 未定義の振る舞いの可能性と共に、ステートメントにさらに副作用をもたらす
+他の演算子とは独立してインクリメント/デクリメント演算子を使用すると、
+コードが明確になります。」 [MISRA C:2012]
+
+「volatile オブジェクトへのアクセス、オブジェクトの変更、ファイルの変更、
+およびそれらの操作を行う関数の呼び出しはすべて副作用であり、これは実行環境
+の状態の変化です。」
+ [ISO/IEC 9899:1999]
+
+完全な式で ++ または -- 演算子が使用されていて、副作用を持つ他の演算子が少なく
+とも 1 つ以上ある場合、このルールは違反をレポートします。
+このルールは、個々の関数呼び出しが (非明示的または明示的に) 副作用を引き起こす
+と想定します。
+
+関連ルール: MISRA2004-12_13
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールの目的のために、関数呼び出しは副作用であると見なされます。
+完全な式のすべての副式は、たとえ The Standard によって評価されないよう
+指定されている場合でも、このルールの目的のために評価されるかのように
+扱われます。」[MISRA C:2012]
+
+C++ コードの場合、演算子++ および演算子-- 関数の呼び出しでこのルールは
+違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防止し、コードの可読性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    a = ++b + c--;             /* 違反 */
+    
+    if (a++ &gt; fooint(2))       /* 違反 */
+    {
+        //...
+    }
+    
+    c = fooint(--b);           /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    ++b;                       /* OK */
+    a = b + c;
+    c--;                       /* OK */
+    
+    ++a;                       /* OK */
+    if (a &gt; fooint(2))         /* OK */
+    {
+        //...
+    }
+    
+    b--;                       /* OK */
+    c = fooint(b);             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.3
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+   5.1.2.3 Program execution
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

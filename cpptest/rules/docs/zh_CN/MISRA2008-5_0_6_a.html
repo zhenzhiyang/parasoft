@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整型或浮点型的隐式转换不得减少原始类型的长度 [MISRA2008-5_0_6_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整型或浮点型的隐式转换不得减少原始类型的长度 [MISRA2008-5_0_6_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测基础整数类型的参数、变量或表达式
+隐式转换为小范围的整数基础类型的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则包括以下操作：
+- 通过分配运算符其中之一进行分配。
+- 将参数传递给函数，在该函数中参数的复制就好像
+  是通过分配给相应的参数一样。
+- 从函数返回表达式，在该函数中复制结果，
+  就像通过赋值给具有函数返回类型的对象一样。
+- 使用表达式初始化对象或对象的一部分，
+  包括 C99 中的复合文字、在该复合文字中表达式被复制，
+  就像是通过分配给目标对象一样。
+- 将 switch 语句的 case 标签中的常量表达式转换为控制表达式类型的提升。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"导致减小类型大小的隐式转换
+可能导致信息丢失。" [MISRA C++:2008 Rule 5-0-6]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+unsigned short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long long u64a ) {
+    unsigned char u8a = 255;         /* 违规 */
+    unsigned short u16a = u32a + 1;  /* 违规 */
+
+    u16a = u32a;                     /* 违规 */
+    u8a  = ret_u16a(u16a);           /* 违规 */
+    ret_u16a(u64a);                  /* 违规 */
+    
+    return u64a;                     /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long u32a_long ) {
+    unsigned char u8a = 255u;                           /* OK */
+    unsigned short u16a = (unsigned short)(u32a + 1u);  /* OK */
+
+    /* 'u8a + u8a' 表达式的'基础类型'是无符号字节型 */
+    u16a = u8a + u8a;        /* OK */
+    u16a  = ret_u16a(u32a);  /* OK - 如果有符号和无符号类型之间的转换
+                                     大小相同，则该规则不报告违规情况 */
+    
+    return u32a_long;        /* OK - 只要 'int' 和 'long' 大小相同 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-6. An implicit integral or floating-point conversion shall not reduce
+   the size of the underlying type
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-0-6
+   
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6.5.0, Underlying type
+
+</PRE>
+</BODY>
+</HTML>

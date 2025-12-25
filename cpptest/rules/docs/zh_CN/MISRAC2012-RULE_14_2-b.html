@@ -1,0 +1,188 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for循环的第一个判断条件应该是格式良好的 [MISRAC2012-RULE_14_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for循环的第一个判断条件应该是格式良好的 [MISRAC2012-RULE_14_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+"for循环必须格式良好" [MISRA C:2012 Rule 14.2]
+
+"'for' 循环的三个部分有如下要求:
+- 第一部分
+  - 必须为空, 或
+  - 给循环计数器赋值, 或
+  - 定义或初始化循环计数器 (C99).
+(...)" [MISRA C:2012 Rule 14.2]
+
+规则确保 'for'循环的第一部分是空或
+给循环计数器赋值. 此外,规则检查
+第一部分包含有不良表达式
+或赋值似的for循环的循环
+计数器不止一个的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定循环计数器是一个对象，数组元素或结构体成员
+用于for循环的第三个部分中的修改 
+或条件语句中. 
+
+规则假定在如下条件下对象被改变:
+- 用于赋值运算符左边的操作数
+- 用于自增或自减运算符的操作数
+- 它传递给函数作为参考non-const对象
+- 它的地址传递给函数指针non-const对象
+(除了通过指针调用的函数)
+
+规则检查如下不良影响:
+- 修改对象
+- 访问 volatile 对象
+- 调用产生不良影响的对象
+
+对于函数调用, 规则只检查直接的对不良影响
+函数的调用.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在'for' 循环的描述中提供了通用的循环使用方法. 对使用的
+循环格式进行限制可以使代码更方便进审查和修改." 
+[MISRA C:2012 Rule 14.2]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果数组元素或成员使用在for循环中
+并且符合下列情况，则会报告违规:
+- 算数或赋值运算符,
+- 布尔、浮点常量或字符串常量，
+- 函数调用。
+- sizeof 或条件操作符
+- 转换.
+在这些情况下, 规则可能误认为这些对象是循环
+计数器.
+
+/* In the examples below the rule finds assignments to loop counters */
+int f1();
+int f2();
+
+void foo() {
+    int arr[3];
+    int i;
+
+    for(arr[1 - 1] = 0; arr[1 + 1]; arr[1 + 1]++); /* should be Violation */
+    for(arr[f1()] = 0; arr[f1()]; arr[f2()]++);    /* should be Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int i;
+    int j;
+    int a[3];
+
+    for(i == 0; i &lt; 10; ++i) {        /* 违规 */
+    /* Improper expression is used in the first clause of a 'for' statement */
+    }
+
+    for(int k; a[k] &lt; 10; k += 1) {   /* 违规 */
+    /* The loop counter 'k' is defined but not initialized in the
+     * first clause of a 'for' statement (C99 and C++ code) */
+    }
+
+    for(i = j++; i &lt; 10; ++i) {       /* 违规*/
+    /* The first clause of a 'for' statement contains a persistent side effect
+     * other than a modification of a loop counter */
+    }
+
+    for(i = 0, j = 1; i &lt; 10 &amp;&amp; j &lt; 20; ++i, ++j) {       /* 违规 */
+    /*  'for' 循环的第一部分赋值给
+     * 多个对象 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int i;
+    int j;
+    int a[3];
+
+    for(i = 0; i &lt; 10; ++i) {           /* OK */
+    }
+
+    for(int k = 0; a[k] &lt; 10; k += 1) { /* OK */
+    }
+
+    i = 0;
+    for(; i &lt; 10; ++i) {                /* OK - first clause could be empty */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.2
+   Section 8: Rules, 8.14: Control statement expressions
+
+</PRE>
+</BODY>
+</HTML>

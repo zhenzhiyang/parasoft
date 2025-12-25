@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+初期化リストに永続的な副作用が含まれていてはならない [CODSTA-141_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+初期化リストに永続的な副作用が含まれていてはならない [CODSTA-141_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C99 規格は、実行時に評価される式を含む自動集成体の初期化子を許容します。
+また、匿名の初期化済みオブジェクトとして振る舞う複合リテラルも許容します。
+初期化リスト内の式を評価する際に副作用が発生する順序は未規定であるため、
+副作用が永続的である場合、初期化の振る舞いは予測不可能です。」
+[MISRA C:2012 Rule 13.1]
+
+初期化リストに次のものが含まれている場合、違反がレポートされます。
+- 代入演算子 (単純型または複合型)
+- インクリメントまたはデクリメント演算子
+- volatile オブジェクトの使用
+- メモリの割り当て、解放 ('new' 文または 'malloc' 類の呼び出し、
+  または 'free' の呼び出し)
+- 次の操作を行う標準ライブラリ関数の呼び出し   ファイル操作 ('fopen'、'put'、'flush' など)、
+  シグナル処理 ('raise'、'signal')
+  terminate または unexpected ハンドラーの設定 ('set_terminate'、'set_unexpected')
+  プログラム終了処理 ( 'abort'、'atexit')
+  コマンドの実行 ('system')
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ISO/IEC 9899:1999 規格は副作用を次のように定義しています。
+
+   副作用を引き起こす操作とは、volatile オブジェクトのアクセス、オブジェクトの
+   変更、ファイルの変更、またはこれらの操作を行う関数の呼び出しであり、
+   呼び出し側関数の実行環境の状態を変更するものです。
+
+このルールは、「説明」セクションで挙げられている関数を除いては、関数の呼び出しを
+チェックしません (集成体の初期化子で直接使用されている式だけをチェックします)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、規格が許容する式の評価順序に依存して、結果が異なる式が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct S {
+    int ms1;
+    int ms2;
+} TS;
+
+void foo1( ) {
+    int i;
+    int j;
+    volatile int v;
+    int a1[4] = {i, j, i, j++};   // 違反
+    TS ts1 = {v, 0};              // 違反
+    (int [3]){i = 1, 0, 0};       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef struct S {
+    int ms1;
+    int ms2;
+} TS;
+
+void foo1( ) {
+    int i;
+    int j;
+    int a[2] = {i + j, i - j};                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.1, Appendix J
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.2.5 Compound literals
+   6.7.8 Initialization
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

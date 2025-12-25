@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想関数があるクラスのデストラクタが呼び出される場合、クラスは仮想デストラクタを持つべきである [OOP-38]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想関数があるクラスのデストラクタが呼び出される場合、クラスは仮想デストラクタを持つべきである [OOP-38]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+仮想関数があるクラスに仮想デストラクタを宣言すると、コンパイラは
+オブジェクトが継承するクラスのデストラクタを呼び出すようになります。
+クラスに仮想関数があるが仮想デストラクタがなく、クラスのデストラクタが
+呼び出されている場合、ルールは違反をレポートします。
+
+関連ルール
+OOP-23
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+派生クラスでのメモリ リークを防ぎます。仮想関数のあるクラスは基底
+クラスとしての使用が意図されているため、仮想デストラクタを提供し、
+派生されたオブジェクトが基底クラスへのポインタによって参照された
+場合に、派生クラスのデストラクタが呼び出されるよう保障すべきです。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A        
+{	
+    public:
+        ~A( );              // 違反
+        virtual int foo( );
+};
+
+void foo1(A* a)
+{
+    delete a;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A         
+{	
+    public:
+        virtual ~A( );      // OK
+        virtual int foo( );
+};
+
+void foo1(A* a)
+{
+    delete a;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

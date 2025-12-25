@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应在指向对象的指针和非整数算术类型之间执行强制转换 [CODSTA-130]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应在指向对象的指针和非整数算术类型之间执行强制转换 [CODSTA-130]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果指向 "对象类型" 的指针和"非整数运算类型" 的指针直接
+显性传递被使用，则规则报告违规.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则将以下类型识别为指向 "对象类型" 的指针:
+- 指向不完整类/结构/单元的指针
+- 指向枚举的指针
+- 指向初始类型的指针，如布尔, 字符, 整数, 浮点, 指针等
+  (除了指向空的指针)
+
+此规则将以下识别"非整数运算类型":
+- 普通字符
+- 命名的枚举货在一个对象/函数/类型的定义中
+  被使用的枚举
+-逻辑运算符和比较运算符的结果 (!, &amp;&amp;, ||, ==, !=, &lt;, &gt;, &lt;=, &gt;=)
+- 浮点类型
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"从布尔值，字符或枚举类型到指向对象的指针的
+转换可能导致一个指针未能正确匹配，造成
+意外的运行状况.
+
+从指向对象指针到布尔值，字符或枚举类型的转换
+可能会产生一个在选定整数类型中无法表述的值，
+造成意外的运行状况.
+
+指向对象的指针和浮点类型之间互相转换
+可能导致意外的运行状况." [MISRA C:2012 Rule 11.7]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 导致违反规则的示例代码 */
+
+struct S {
+  int x;
+};
+struct S * sp;  /* pointer to "object type" */
+
+int *ptr_obj;   /* pointer to "object type" */
+
+char c;         /* variable with "non-integer arithmetic type" */
+
+enum E { EV };
+enum { VV } e2; /* variable with "non-integer arithmetic types" */
+
+void foo1 ( void )
+{
+  (char) sp;          /* Violation */
+  (enum E) ptr_obj;   /* Violation */
+
+  (struct S *) c;     /* Violation */
+  (int *) EV;         /* Violation */
+  (char *) e2;        /* Violation */
+
+  (float *) (c &lt; 0);  /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/*不会导致违反规则的示例代码 */
+
+struct S;
+struct S * ptr_to_incomplete;
+void* ptr_to_void;
+
+signed char sc;
+enum { EV };
+
+enum E { E1 };
+struct R { int x; };
+
+void foo1 ( void )
+{
+  (char) ptr_to_incomplete; /* Not reported - pointer to incomplete type */
+  (enum E) ptr_to_void;     /* Not reported - pointer to void */
+
+  (struct R *) sc;          /* Not reported - not plain char */
+  (int *) EV;               /* Not reported - unnamed enum */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.7
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.4 Cast operators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

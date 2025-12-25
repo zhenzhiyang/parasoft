@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+shared_ptr の循環参照を避ける [BD-RES-CSP]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+shared_ptr の循環参照を避ける [BD-RES-CSP]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「std::shared_ptr の循環構造があると、参照カウント メカニズムが決してゼロに下がらないため、
+ポイントされたオブジェクトの割り当てが解除されません。循環を絶つには、参照先のオブジェクトに
+アクセスするために std::shared_ptr に変換される必要がある std::weak_ptr を使用します。」
+[AUTOSAR A20-8-7]
+
+このルールは、2 つのシェアード ポインター間での循環参照を検出します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+シェアード ポインターが循環参照を形成している場合、基底シェアード ポインターのデストラクターが呼び出されず、
+メモリ リークが発生する可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メモリ リークを防ぐのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+template &lt;template &lt;typename&gt; class T, typename U&gt;
+struct Base
+{
+    T&lt;U&gt; sp;
+};
+
+template &lt;typename T&gt;
+using Shared = Base&lt;std::shared_ptr, T&gt;;
+
+struct SBarSFoo;
+struct SFooSBar : public Shared&lt;SBarSFoo&gt; {};
+struct SBarSFoo : public Shared&lt;SFooSBar&gt; {};
+
+int main()
+{
+    std::shared_ptr&lt;SFooSBar&gt; f = std::make_shared&lt;SFooSBar&gt;();
+    std::shared_ptr&lt;SBarSFoo&gt; b = std::make_shared&lt;SBarSFoo&gt;();
+    f-&gt;sp = b;
+    b-&gt;sp = f;    // 違反
+    return 0;
+}
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+次のコードでは、std::shared_ptr ではなく std::weak_ptr ポインターが使用されています。
+
+#include &lt;memory&gt;
+
+template &lt;template &lt;typename&gt; class T, typename U&gt;
+struct Base
+{
+    T&lt;U&gt; sp;
+};
+
+template &lt;typename T&gt;
+using Shared = Base&lt;std::shared_ptr, T&gt;;
+
+template &lt;typename T&gt;
+using Weak = Base&lt;std::weak_ptr, T&gt;;
+
+struct WBarSFoo;
+struct SFooWBar : public Shared&lt;WBarSFoo&gt; {};
+struct WBarSFoo : public Weak&lt;SFooWBar&gt; {};
+
+int main()
+{
+    std::shared_ptr&lt;SFooWBar&gt; f2 = std::make_shared&lt;SFooWBar&gt;();
+    std::shared_ptr&lt;WBarSFoo&gt; b2 = std::make_shared&lt;WBarSFoo&gt;();
+    f2-&gt;sp = b2;
+    b2-&gt;sp = f2; // 違反ではない
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A20-8-7 A std::weak_ptr shall be used to represent temporary shared ownership.
+
+</PRE>
+</BODY>
+</HTML>

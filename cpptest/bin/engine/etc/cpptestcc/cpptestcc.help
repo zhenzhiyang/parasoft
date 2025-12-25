@@ -1,0 +1,263 @@
+Parasoft C/C++test source code instrumenation tool.
+
+General usage: 
+  cpptestcc [options] -- <COMPILE_COMMAND> 
+
+Typical usage: 
+  cpptestcc -compiler <COMPILER_ID> -line-coverage -- <COMPILE_COMMAND> 
+
+For documentation and tutorial see manuals/cpptest_user_guide.pdf
+
+Options:
+
+  Compiler configuration:
+  ========================
+
+  -compiler <COMPILER_ID>
+    Specifies compiler configuration for analyzing C / C++ code.
+    This should reflect the original compiler used for building the code
+    under tests.
+    Use -list-compilers for a list of supported compilers (<COMPILER_ID>s).
+    Examples:
+      -compiler gcc_7
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.compiler <COMPILER_ID>
+
+  -list-compilers
+    Prints available compiler configurations.
+    Can be used to get valid <COMPILER_ID> value for -compiler option.
+
+  Basic coverage metrics:
+  ========================
+
+  -line-coverage
+    Instruments source code for line coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.lineCoverage [true|false]
+
+  -optimized-line-coverage
+    Instruments source code for optimized line coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedLineCoverage [true|false]
+
+  Advanced coverage metrics - C/C++test Professional required:
+  =============================================================
+
+  -function-coverage
+    Instruments source code for function coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.functionCoverage [true|false]
+
+  -optimized-function-coverage
+    Instruments source code for optimized function coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedFunctionCoverage [true|false]
+
+  -statement-coverage
+    Instruments source code for statement coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.statementCoverage [true|false]
+
+  -optimized-statement-coverage
+    Instruments source code for optimized statement coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedStatementCoverage [true|false]
+
+  -block-coverage
+    Instruments source code for block coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.blockCoverage [true|false]
+
+  -optimized-block-coverage
+    Instruments source code for optimized block coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedBlockCoverage [true|false]
+
+  -path-coverage
+    Instruments source code for path coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.pathCoverage [true|false]
+
+  -decision-coverage
+    Instruments source code for decision coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.decisionCoverage [true|false]
+
+  -optimized-decision-coverage
+    Instruments source code for optimized decision coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedDecisionCoverage [true|false]
+
+  -simple-condition-coverage
+    Instruments source code for simple condition coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.simpleConditionCoverage [true|false]
+
+  -optimized-simple-condition-coverage
+    Instruments source code for optimized simple condition coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedSimpleConditionCoverage [true|false]
+
+  -mcdc-coverage
+    Instruments source code for MC/DC coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.mcdcCoverage [true|false]
+
+  -call-coverage
+    Instruments source code for call coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.callCoverage [true|false]
+
+  -optimized-call-coverage
+    Instruments source code for optimized call coverage.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedCallCoverage [true|false]
+
+  Coverage scope:
+  ================
+
+  -include <INCLUDE_FILE_PATH>
+  -exclude <EXCLUDE_FILE_PATH>
+    Limits coverage scope using include/exclude filters - only files that are
+    included (if <INCLUDE_FILE_PATH> is specified) and not excluded
+    (if <EXCLUDE_FILE_PATH> is specified) will be checked for coverage.
+    <INCLUDE_FILE_PATH>, <EXCLUDE_FILE_PATH> is an absolute path to a file.
+    Use "regex:" prefix to specify path patterns.
+    This option can be specified multiple times.
+    Examples:
+      -include /home/project/src/ATM.cxx
+      -exclude regex:/home/project/src/*.cxx
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.include <INCLUDE_FILE_PATH>
+      cpptestcc.exclude <EXCLUDE_FILE_PATH>
+
+    Important: The order of include/exclude options is important. At the
+               beginning there is implicitly added -include regex:* option,
+               so to include only one or a few files you must first disable
+               all files using -exclude regex:* and then use -include option
+               for selected files.
+
+  -ignore <IGNORE_FILE_PATH>
+    Specifies path pattern to be ignored from processing
+    This option can be specified multiple times.
+    Examples:
+      -ignore /home/cpptest/examples/ATM/ATM.cxx
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.ignore <IGNORE_FILE_PATH>
+
+  Workspace:
+  ===========
+
+  -workspace <WORKSPACE_LOCATION>
+    Specifies root location for cpptestcc data files.
+    In this location, coverage data directory will be created (.cpptest),
+    also other test-run specific files may be stored there.
+    If not specified, <WORKING_DIR> will be used instead.
+    If specified, -worksapce option must be also used with cpptestcli
+    when reading cpptest_results.clog output file from test execution.
+    Examples:
+      -workspace /home/cpptest/examples/ATM
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.workspace <WORKSPACE_LOCATION>
+
+    Important: if compilation is executed in different directories
+               use a full path to specify workspace location.
+
+  Advanced options:
+  ==================
+
+  -coverage-data-variants
+    Enables storing multiple variants of the coverage data for different
+    compilations of the same source file.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.coverageDataVariants [true|false]
+
+    By default, cpptestcc will keep a single and unique coverage data for each
+    source file. In a rare condition, when given source file is compiled
+    multiple times during a build, use this option to enable storing multiple
+    variants of the coverage data - one for each compilation of given source
+    file.
+
+    Be sure different compilations of the same source file do not introduce
+    conflicting code - this is an unsupported scenario.
+
+  -coverage-early-init
+    Initializes the coverage runtime at the beginning of
+    application entry point.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.coverageEarlyInit [true|false]
+
+  -coverage-auto-finalization
+    Finalizes the coverage runtime automatically at
+    application exit. This is enabled by default.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.coverageAutoFinalization [true|false]
+
+  -optimized-coverage-corruption-detection
+    Enables corruption detection algorithms for optimized coverage metrics.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.optimizedCoverageCorruptionDetection [true|false]
+
+  -disable-auto-recovery-mode
+    Disables auto-recovery mode for coverage instrumentation.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.disableAutoRecoveryMode [true|false]
+
+    By default, when a file cannot be successfully instrumented, the original
+    (non-instrumented) version will be used instead in a build.
+    Specifying this option disables this mechanism and fails the build
+    with an error in case of instrumentation problems.
+
+  -template-coverage
+    Enables collecting coverage for template classes and functions.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.templateCoverage [true|false]
+
+  -constexpr-coverage
+    Enables collecting coverage for constexpr functions.
+    Note: this feature is available for selected compilers only - see documentation for details.
+    Can be specified in option file (see -psrc option) as:
+      cpptestcc.constexprCoverage [true|false]
+
+  Misc:
+  ======
+
+  -psrc <CUSTOM_PSRC_FILE>
+    Specifies file with additional configuration. Each line in psrc file is
+    treated as a single option with option file format.
+    This option can be specified multiple times.
+    Examples:
+      -psrc /home/cpptest/examples/ATM/cpptest.psrc
+
+    Important: .psrc files in:
+      - C/C++test installation directory
+      - user home directory
+      - current directory or any of its parents
+    are read before command-line options.
+
+  -techsupport
+    Creates an archive with diagnostic files collected from the workspace (see
+    '-workspace'). The archive will be stored in the current working directory.
+    Examples:
+      -techsupport
+      -techsupport -workspace path/to/workspace-dir
+
+  -status
+  -status-verbose
+    Displays diagnostic data collected from the workspace (see '-workspace'),
+    including error and warning information, the number of files, etc.
+    Use '-status-verbose' to display more detailed information.
+    Examples:
+      -status
+      -status -workspace path/to/workspace-dir
+      -status-verbose
+      -status-verbose -workspace path/to/workspace-dir
+
+  -version
+    Prints version information.
+
+  -help
+    Prints this help.
+
+  -verbose
+    Enables verbose console output.

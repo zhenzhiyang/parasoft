@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+等しい値に対して true を返す比較関数を連想コンテナに使用しない [STL-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+等しい値に対して true を返す比較関数を連想コンテナに使用しない [STL-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「降順にソートする、string* ポインタのコンテナ用の比較関数が
+必要だとしよう。当然、既存のコードを調べ、変更する。しかし、
+注意しないと、次のようなコードを思いつくかもしれない
+
+struct StringPtrGreater:                               // this code is flawed!
+public binary_function&lt;const string*, const string*, bool&gt; 
+{
+   bool operator()(const string *ps1, const string *ps2) const
+   {
+       return !(*ps1 &lt;*ps2); //just negate the old test;
+   }                         // this is incorrect!
+};
+
+ここでは、比較関数内部のテストを否定することでソートの順序を逆に
+しようとしている。残念ながら、"&lt;" を否定しても "&gt;" (必要なもの) には
+ならず、"&gt;=" になる。"&gt;=" は等しい値の場合に true を返すため、連想
+コンテナの比較関数としては無効であることがわかる。この落とし穴に
+引っ掛からないようにするには、比較関数の戻り値は、その関数で定義
+されているソート順で一方の値がもう一方の値より前にあるかどうかを
+示すということを覚えておけばよい。等しい値はどちらかの前にある
+ことはないので、比較関数は等しい値に対して常に false を返す。」
+
+関連ルール
+STL-16
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「比較関数が等しい値に対して常に false を返さない限り、重複する
+値を格納できるかに関係なく、すべての標準連想コンテナが破壊される。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+using namespace std;
+
+struct IntGreater:
+public binary_function&lt;const int,const int, bool&gt; {
+    bool operator()(const int ps1, const int ps2) const
+    {
+        return !(ps1 &lt; ps2);
+    }
+};
+
+void myFunction()
+{
+    set&lt; int, IntGreater&gt; setInt; // 違反
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+using namespace std;
+
+struct IntGreater:
+public binary_function&lt;const int,const int, bool&gt; {
+    bool operator()(const int ps1, const int ps2) const
+    {
+        return (ps1 &gt; ps2);
+    }
+};
+
+void myFunction()
+{
+    set&lt; int, IntGreater&gt; setInt; // OK
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 3 章  第 21 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

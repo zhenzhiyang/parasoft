@@ -1,0 +1,255 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+防止来自受污染数据的整数溢出/下溢 [APSC_DV-002550-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+防止来自受污染数据的整数溢出/下溢 [APSC_DV-002550-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+该规则检测在算术操作中使用未经验证的输入(受污染的数据)的情况，从而
+导致数值向上或向下溢出，然后在危险的操作中使用。 
+数值溢出是当操作的数学结果超过可由操作的结果类型表示的最大值时发生
+的条件。当操作的结果小于可由操作的结果类型表示的最小值时，就会出现
+数字向下溢出。
+
+
+溢出可能存在于很多种情况下, 为避免误报规则将会对可能的溢出值随后
+用于下列情形时报告违规:
+
+ - 在内存分配操作中作为内存缓冲区大小
+ (溢出可能导致分配巨大的内存块，并可能拒绝服务),
+
+ - 在循环条件中 (溢出可能导致无限循环并且, 反过来, 拒绝服务),
+
+ - 在数字指针中 (溢出可能导致指向非法地址, 从而导致非预期的行为和程序崩溃).
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.3
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+整型溢出是一种严重的安全威胁，因为它可能导致应用程序崩溃或拒绝服务. 
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认
+为哪些数据源是受污染数据源。可以指定
+以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和来自 MFC 的 CFile)
+   * 低级输入 (Windows API、 POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点方法的参数
+   * 网络
+   * 套接字
+   
+“验证方法” 参数允许您指定可以验证受污染数据的方法。该规则假设，
+如果调用某个验证方法，则参数、目标对象和返回值都是良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁用，则规则不认为该
+     方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明方法的类型的完全
+      限定名称。您可以对任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中配置的信息将应
+     用于在给定类的子类中定义的具有指定名称的方法。请注意，这
+     适用于实例和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将清除调用它的对象。
+- "返回已验证数据" - 如果启用，该方法将清除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。列出由逗号分隔
+     从1开始的参数索引，或使用 '*' 指定所有已清除的方法参数。
+  
+“不要考虑受受污染的数字数据” 参数允许您指定规则如何处理数字数据。
+如果启用了此规则，则该规则假定数值数据(包括原始数据类型和对象)
+不会受到污染，即使它来自不可信的源。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经验证的违规。
+如果启用，数据流分析不会检查是否可以从函数的开始处到达冲突的
+路径。在复杂的情况下，当限制分析深度使流分析无法完成违反验证
+过程时，启用该参数可能很有用，但它可能导致报告误报。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+参见 安全相关性 部分。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define BUFFER_SIZE 64
+char buffer[BUFFER_SIZE];
+
+#define MAX_LEN 1000000L
+
+char decode(char c)
+{
+	/* Decode character */
+	return c;
+}
+
+char* readMessage(FILE* f, char* header, int len)
+{
+	int i, header_len;
+	long msg_len, total_len;
+	char* msg;
+
+	fread(buffer, sizeof(char), BUFFER_SIZE, f);
+	msg_len = atol(buffer);
+	header_len = strlen(header);
+	total_len = header_len;
+	total_len += msg_len;
+
+	msg = (char*)malloc(total_len); /* VIOLATION, USAGE OF OVERFLOWED VALUE */
+	if (!msg) {
+		return 0;
+	}
+
+	strcpy(msg, header);
+
+	fread(msg + msg_len, sizeof(char), msg_len, f);
+
+	for (i = header_len; i &lt; total_len; i++) { /* VIOLATION, USAGE OF OVERFLOWED VALUE */
+		msg[i] = decode(msg[i]);
+	}
+	return msg;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+下面的代码不会触发违规:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define BUFFER_SIZE 64
+char buffer_r[BUFFER_SIZE];
+
+#define MAX_LEN 1000000L
+
+char decode_r(char c)
+{
+	/* Decode character */
+	return c;
+}
+
+char* readMessage(FILE* f, char* header, int len)
+{
+	int i, header_len;
+	long msg_len, total_len;
+	char* msg;
+
+	fread(buffer, sizeof(char), BUFFER_SIZE, f);
+	msg_len = atol(buffer_r);
+	header_len = strlen(header);
+	total_len = header_len;
+	total_len += msg_len;
+
+	if ((total_len &lt; 0) || (total_len &gt; MAX_LEN)) { /* check that total_len is within an acceptable range */
+		return 0;
+	}
+
+	msg = (char*)malloc(total_len); /* NO VIOLATION */
+	if (!msg) {
+		return 0;
+	}
+
+	strcpy(msg, header);
+
+	fread(msg + msg_len, sizeof(char), msg_len, f);
+
+	for (i = header_len; i &lt; total_len; i++) { /* NO VIOLATION */
+		msg[i] = decode_r(msg[i]);
+	}
+	return msg;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+CWE-190: Integer Overflow or Wraparound
+<A HREF="http://cwe.mitre.org/data/definitions/190.html">http://cwe.mitre.org/data/definitions/190.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+SEI CERT C Coding Standard
+INT04-C. Enforce limits on integer values originating from tainted sources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT04-C.+Enforce+limits+on+integer+values+originating+from+tainted+sources">https://wiki.sei.cmu.edu/confluence/display/c/INT04-C.+Enforce+limits+on+integer+values+originating+from+tainted+sources</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

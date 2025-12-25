@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数型と浮動小数点型の間の暗黙的変換を使用してはならない [MISRA2008-5_0_5_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数型と浮動小数点型の間の暗黙的変換を使用してはならない [MISRA2008-5_0_5_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「浮動小数点型から整数型への変換では、情報の損失が発生し、また、浮動小数点型の
+値が整数型では表現できない場合、未定義の振る舞いにつながる可能性があります。」
+
+関連ルール
+MISRA-043、PORT-27、PORT-28
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「通常、明示的なキャストは、情報の損失が起こる変換が特別に必要な場合にだけ
+使用します。この方法では、明示的なキャストが、暗黙の変換に対する静的なチェックより
+優先します。そのため、プログラマは演算に関連する切り捨ての問題および精度の損失の
+可能性を意識するべきであり、コード内で適切なチェックを行うべきです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long foo(unsigned int ui, double d)
+{
+    float f;
+    unsigned short us1;
+    short s2 = d;           // 違反
+    us1 = 0.5;              // 違反
+    ui = f;                 // 違反
+    bar(f);                 // 違反
+    return f;               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long foo(unsigned int ui, double d)
+{
+    float f;
+    unsigned short us1;
+    short s2 = (short)d;           // OK
+    us1 = (unsigned short)0.5;     // OK
+    ui = (unsigned int)f;          // OK
+    bar((unsigned char)f);         // OK
+    return (long)f;                // OK        
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. AUTOSAR C++14 Coding Guidelines
+   M5-0-5. There shall be no implicit floating-integral conversions
+
+3. High Integrity C++ Coding Standard
+   4.4.1. Do not convert floating values to integral types except through use
+   of standard library functions
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180, AV Rule 184
+
+6. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-5
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+   『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+    MISRA-C 研究会 編
+    2006年 日本規格協会
+
+8. Origin: Misra Guidelines rule 43
+
+</PRE>
+</BODY>
+</HTML>

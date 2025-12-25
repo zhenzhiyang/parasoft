@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要让 'catch' 块为空 [EXCEPT-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要让 'catch' 块为空 [EXCEPT-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当使用异常处理阻塞时...，而该块为空，
+则可以阻止软件可靠地运行。如果攻击者
+可以访问相关代码，那么这个可靠性问题
+可能会引入漏洞。" [CWE-1069]
+
+E确保应用程序安全性涉及到通过使用异常
+适当地处理错误。一个空的 'catch' 块可
+能表明在代码级别有一个未处理的错误。
+
+此规则检测具有空体的 'catch' 块。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检测只包含注释的 'catch' 块。
+如果您故意在 'catch' 块中不包含任何
+代码，请留下注释并给出解释。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则帮助你确保使用异常正确处理错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，'catch' 块为空。
+
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+using namespace std;
+
+void foo()
+{
+    char buffer[256];
+    try {
+        ifstream myfile("file.txt");
+        myfile.getline(buffer, 256);
+    }                                                // 下列出现违规
+    catch (std::exception const&amp; e) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过向 'catch' 块添加代码来修复代码。
+
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+using namespace std;
+
+void foo()
+{
+    char buffer[256];
+    try {
+        ifstream myfile("file.txt");
+        myfile.getline(buffer, 256);
+    } catch (std::exception const&amp; e) {              // OK
+        cout &lt;&lt; "Exception: " &lt;&lt; e.what() &lt;&lt; endl;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. OWASP Top 10 2017
+   A6-Security Misconfiguration
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html</A>
+
+2. OWASP API Security Top 10-2019
+   API7-Security Misconfiguration
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md</A>
+
+3. OWASP Top 10-2021
+   A05:2021 – Security Misconfiguration
+   <A HREF="https://owasp.org/Top10/A05_2021-Security_Misconfiguration">https://owasp.org/Top10/A05_2021-Security_Misconfiguration</A>
+   
+4. CWE-1069: Empty Exception Block
+   <A HREF="https://cwe.mitre.org/data/definitions/1069.html">https://cwe.mitre.org/data/definitions/1069.html</A>
+
+5. SEI CERT C++ Coding Standard
+   ERR56-CPP. Guarantee exception safety
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety</A>
+
+</PRE>
+</BODY>
+</HTML>

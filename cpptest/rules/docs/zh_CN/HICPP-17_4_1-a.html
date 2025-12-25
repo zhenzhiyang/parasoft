@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+将结果立即转换为常量迭代器时，请使用常量容器调用 [HICPP-17_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+将结果立即转换为常量迭代器时，请使用常量容器调用 [HICPP-17_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+”标准模板库引入了将常量迭代器返回到容器的方法。调用这些方法并立即分配
+它们返回 const_iterator 的值，删除隐式转换。“
+[AUTOSAR A23-0-1]
+
+在STL容器上调用begin（）、end（）、rbegin（）或rend（）方法时，
+该规则触发它返回一个非常量迭代器，但其结果立即转换为const_iterator。而应调用 cbegin(), cend(), crbegin(), 或 cend() 方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果通过显式调用强制转换运算符执行转换，则规则不会触发。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“2011C++语言标准引入了用于返回常量迭代器的命名访问器。使用这些成员将删除从'iterator'到'const iterator'的隐式转换。
+
+另一个好处是，迭代器对象的声明可以
+可以更改为使用“自动”，而不会影响程序语义。“
+[High Integrity C++ Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std::vector&lt;int32_t&gt; &amp;v) {
+    // Non-Compliant
+    for (std::vector&lt;int32_t&gt;::const_iterator iter = v.begin(), // Violation
+         end = v.end();                                         // Violation
+         iter != end; ++iter) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，分别访问 cbegin() 和 cend() 方法而不是分别访问 begin() 和
+end()方法。
+
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std::vector&lt;int32_t&gt; &amp;v) {
+    for (std::vector&lt;int32_t&gt;::const_iterator iter = v.cbegin(), // OK
+         end = v.cend();                                         // OK
+         iter != end; ++iter) {
+    }
+
+    for (auto iter = v.cbegin(), end = v.cend(); // OK and arguably better
+         iter != end; ++iter) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A23-0-1. An iterator shall not be implicitly converted to const_iterator
+
+</PRE>
+</BODY>
+</HTML>

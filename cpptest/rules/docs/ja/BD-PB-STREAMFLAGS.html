@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+疑わしい値でストリームのフラグを設定している [BD-PB-STREAMFLAGS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+疑わしい値でストリームのフラグを設定している [BD-PB-STREAMFLAGS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、疑わしい値を使用してストリームのフラグを設定している場合に
+違反をレポートします。ストリームのフラグは、常に組み込みの列挙値 (例:
+ std::ios::hex) を使用して設定するべきです。
+
+以下のメソッドを使用してストリームのフラグを設定できます:
+- fmtflags setf(fmtflags flags);
+- fmtflags setf(fmtflags flags, fmtflags mask);
+- void unsetf(fmtflags mask);
+- fmtflags flags(fmtflags flags);
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+疑わしい値を使用してストリームのフォーマットを設定しているのは、コードにバグが
+あることを表す場合があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void bad(iostream&amp; stream) {
+    cout.setf((ios_base::fmtflags) 1); // 違反
+    cout.setf(ios_base::hex | (ios_base::fmtflags) 0x08); // 違反
+    ios_base::fmtflags flags = (ios_base::fmtflags) 123;
+    stream.unsetf(flags); // 違反
+    ios_base::fmtflags flags2 = flags | ios_base::uppercase;
+    stream.flags(flags2); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+
+using namespace std;
+
+void ok(iostream&amp; stream) {
+    cout.setf(ios_base::hex);
+    cout.setf(ios_base::hex | ios_base::uppercase);
+    ios_base::fmtflags flags = ios_base::hex;
+    stream.unsetf(flags);
+    ios_base::fmtflags flags2 = flags | ios_base::uppercase;
+    stream.flags(flags2);
+}
+
+</PRE>
+</BODY>
+</HTML>

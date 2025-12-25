@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果在一个类中定义了两个相反的相等运算符（'=='、'!='），则其中一个运算符应以另一个运算符的形式定义 [AUTOSAR-A13_5_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果在一个类中定义了两个相反的相等运算符（'=='、'!='），则其中一个运算符应以另一个运算符的形式定义 [AUTOSAR-A13_5_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果提供了 operator==()，那么就可以
+合理地期望也提供 operator!=()。" [JSF Rule 85]
+"将一个操作符定义为另一个操作符可以简
+化维护并防止代码开发过程中的意外错误。" [AUTOSAR A13-5-4]
+
+该规则检测当相等运算符('=='和'!=')定义
+在同一个类中，但其中一个不调用另一个的
+情况。
+
+参见: CODSTA-CPP-16
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+This rule does not trigger when the body of one or both of the analyzed
+equality operators is not accessible (for example, when it is
+a non-instantiated template).
+当一个或两个相等操作符的主体不可访问时
+(例如，当它是非实例化的模板时)，则此规
+则不会触发。
+
+template &lt;typename T&gt;
+class A1
+{
+public:
+    bool operator==(const A1&amp; other) {    // 没有违规 - 不可访问实体
+        return m_data == other.m_data;
+    }
+
+    bool operator!=(const A1&amp; other) {    // 没有违规 - 不可访问实体
+        return !(m_data == other.m_data);
+    }
+private:
+    int m_data;
+};
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于代码维护，并帮助您在代码开发
+期间防止意外错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    bool operator == (A&amp; rhs);
+    bool operator != (A&amp; rhs);
+private:
+    int m;
+};
+
+bool A::operator == (A&amp; rhs){  // 违规
+    if(this-&gt;m == rhs.m)
+        return true;
+}
+
+bool A::operator != (A&amp; rhs){  // 违规
+    if(this-&gt;m != rhs.m)
+        return false;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过以 'operator==' 的形式定义 'operator!='
+来修复代码。
+
+class A
+{
+public:
+    bool operator == (A&amp; rhs);
+    bool operator != (A&amp; rhs);
+private:
+    int m;
+};
+
+bool A::operator == (A&amp; rhs){  // OK
+    if(this-&gt;m == rhs.m)
+        return true;
+}
+
+bool A::operator != (A&amp; rhs){  // OK
+    return !(*this==rhs);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-4. If two opposite operators are defined, one shall be defined in
+   terms of the other.
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 85
+
+</PRE>
+</BODY>
+</HTML>

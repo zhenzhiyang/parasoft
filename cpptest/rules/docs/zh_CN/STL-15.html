@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对存放指针的关联容器指定比较方式 [STL-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对存放指针的关联容器指定比较方式 [STL-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"为指针的关联容器指定比较方式。 (...) 在任何时候
+您创建了一个指针的标准关联容器，您必须牢记容器将
+按照指针的值来排序。 很少情况是按照您希望那样，
+所以您总是希望创建您自己的函数类来作为比较方式。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt;string*&gt; ssp;                     // 违规
+    ssp.insert(new string("Anteater"));
+    ssp.insert(new string("Wombat"));
+    ssp.insert(new string("Lemur"));
+    ssp.insert(new string("Penguin"));
+ 
+    set&lt;string*&gt;::const_iterator i;
+    
+    for (i = ssp.begin(); i != ssp.end();++i)
+        cout &lt;&lt; *i &lt;&lt; endl;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+struct StringPtrLess:
+public binary_function&lt;const string*, const string*,bool&gt; 
+{ 
+    bool operator()(const string *ps1, const string *ps2) const
+    {
+        return *ps1 &lt; *ps2;
+    }
+};
+
+void myFunction2()
+{
+    set&lt;string*, StringPtrLess&gt; ssp;       // OK
+    ssp.insert(new string("Anteater"));
+    ssp.insert(new string("Wombat"));
+    ssp.insert(new string("Lemur"));
+    ssp.insert(new string("Penguin"));
+    
+    set&lt;string*, StringPtrLess&gt;::const_iterator i;
+    
+    for (i = ssp.begin(); i != ssp.end();++i)
+        cout &lt;&lt; **i &lt;&lt; endl;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 3, item 20
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

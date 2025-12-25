@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有的 'if...else if' 结构应该包含一个最后的 'else' 分支或明确的注释表示为什么不需要最后的 'else' 分支。 [JSF-192]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有的 'if...else if' 结构应该包含一个最后的 'else' 分支或明确的注释表示为什么不需要最后的 'else' 分支。 [JSF-192]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+所有的 'if...else if' 结构应该包含一个最后的 'else' 分支或明确
+的注释表示为什么没有最后的 'else' 分支。该规则只应用于 'if' 语句
+有 1 个及以上 'else if' 的情况。
+
+该规则假设在最后一个'else if'语句的 '}' 同一行后有注释，且注释
+包含 'else' 字符，即表明了已经对最后没 'else' 做出了解释的原因。
+
+参见: CODSTA-23, MISRA2004-14_10
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+最后的 'else' 可以空着（规则不报告违规），但为了明确
+最好是添加注释解释为什么最后的 else 是空的。
+
+有时候使用 'switch' 代替这一系列 'else if' 会更好。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提供最后的'else'分支（或者注释表明为什么不使用else分支）来确
+保所有的情况都有被处理到。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Status { S1, S2, S3 };
+void foo(int a, enum Status s)
+{
+    if (a &lt; 0)
+    {
+    }
+    else if (a &gt; 3)   // Violation - no final else nor comment
+    {
+    }
+    
+    if (s == S1)
+    {
+    }
+    else if (s == S2)
+    {
+    }
+    else if (s == S3)   // Violation - no final else and comment not recognized
+    {
+    }
+    // Final else not needed because all possible cases handled
+
+    // OK: final else not needed because there is no 'else if'
+    if(a &lt; 0)
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Status { S1, S2, S3 };
+void foo(int a, enum Status s)
+{
+    // Fix: final else added
+    if (a &lt; 0)
+    {
+    }
+    else if (a &gt; 3)   // OK - final else added
+    {
+    }
+    else
+    {
+    }
+    
+    // Fix: comment explaining why final else is not needed placed
+    // in correct line
+    if (s == S1)
+    {
+    }
+    else if (s == S2)
+    {
+    }
+    else if (s == S3)   // OK - comment with 'else' word is in line with '}'
+    {
+    } // Final else not needed because all possible cases handled
+
+    // Sometimes a 'switch' is a better replacement for a series of
+    // 'if...else if'
+    switch (s)
+    {
+        case S1:
+            break;
+        case S2:
+            break;
+        case S3:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 192
+
+</PRE>
+</BODY>
+</HTML>

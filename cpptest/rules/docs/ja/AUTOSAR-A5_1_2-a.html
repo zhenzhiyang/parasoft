@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デフォルトのキャプチャ モードを避ける [AUTOSAR-A5_1_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デフォルトのキャプチャ モードを避ける [AUTOSAR-A5_1_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ラムダには 2 つのデフォルト キャプチャ モードがあります。 by-reference [&amp;]
+と by-value [=] です。どちらにもセキュリティ上の懸念があります。
+    - デフォルトの by-reference キャプチャはダングリング参照につながるおそれがある。
+    - デフォルトの by-value キャプチャはダングリング ポインターの影響を
+      受けやすく、ラムダが自己完結していると誤解させるおそれがある。
+
+このルールは、ラムダ式でデフォルトのキャプチャ モードが使用されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+クラッシュやメモリ破壊 (スタックおよびヒープ) を防ぎ、コードの安全性を
+高めます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;functional&gt;
+
+using Filters = std::vector&lt;std::function&lt;bool (int)&gt;&gt;;
+
+Filters filters1;
+Filters filters2;
+
+void addFilter(int p_low, int p_high)
+{
+    int l_high = 10;
+    int l_low = 20;
+
+    filters1.emplace_back(
+        [&amp;](int value) { return (value &gt;= p_low) &amp;&amp;    // 違反
+                                (value &lt; p_high); }
+    );
+
+    filters2.emplace_back(
+        [=](int value) { return (value &gt;= l_low) &amp;&amp;    // 違反
+                                (value &lt; l_high); }
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;functional&gt;
+
+using Filters = std::vector&lt;std::function&lt;bool (int)&gt;&gt;;
+
+Filters filters1;
+Filters filters2;
+
+void addFilter(int p_low, int p_high)
+{
+    int l_high = 10;
+    int l_low = 20;
+
+    filters1.emplace_back(
+        [&amp;p_low, &amp;p_high](int value) { return (value &gt;= p_low) &amp;&amp;         // OK
+                                              (value &lt; p_high); }
+    );
+
+    filters2.emplace_back(
+        [low=l_low, high=l_high](int value) { return (value &gt;= low) &amp;&amp;    // OK
+                                                     (value &lt; high); }
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-2. Variables shall not be implicitly captured in a lambda expression
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+</PRE>
+</BODY>
+</HTML>

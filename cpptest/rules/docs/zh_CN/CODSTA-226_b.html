@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不需要检查返回值的标准库函数应该被转换为 'void' [CODSTA-226_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不需要检查返回值的标准库函数应该被转换为 'void' [CODSTA-226_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"大多数标准库函数，包括I/O函数和内存分配函数，要么返回有效的值，要么返回
+表示错误的正确返回类型的值（如-1或空指针）。
+假设对这些函数的所有调用都会成功，而不去检查返回值是否有错误指示，这是一种
+危险的做法。 当错误发生时，可能会导致意外或未定义的行为。 程序必须根据错误
+处理策略检测并适当地处理所有错误。" [SEI CERT C Coding Standard]
+
+该规则可以检测以下标准库函数返回值既未被使用，也未被显示转换为 'void' 类型:
+putchar, putwchar, puts, printf, vprintf, wprintf, vwprintf, kill_dependency,
+memcpy, wmemcpy, memmove, wmemmove, strcpy, wcscpy, strncpy, wcsncpy, strcat,
+wcscat, strncat, wcsncat, memset, wmemset.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定，当函数返回值被分配给变量、从函数返回、在选择或迭代语句中被检查、
+用于调用函数等时，则函数返回值被使用。
+
+
+例外:
+
+"函数的返回值可以被忽略，只要:
+( . . .) 它是少数几个按惯例不检查返回值的函数之一。
+该函数的结果应该显示转换为void以表示程序员的意图。" 
+[SEI CERT C Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助你提高代码可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+void bar ()
+{
+    printf("Hello, world\n");              // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以通过将'prinft()'函数的结果转换成'void'类型来改进你的代码。
+
+#include &lt;stdio.h&gt;
+int bar ()
+{
+    (void)printf("Hello, world\n");        // OK - 转换为 void
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ERR33-C. Detect and handle standard library errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

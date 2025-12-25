@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数の翻訳単位で使用されるインライン関数は 1 つのファイルでだけ宣言されなければならない [MISRACPP2023-6_2_3-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数の翻訳単位で使用されるインライン関数は 1 つのファイルでだけ宣言されなければならない [MISRACPP2023-6_2_3-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「複数の翻訳単位での使用を意図したインライン関数は、単一のヘッダー ファイルに
+定義し、どの翻訳単位でもまったく同じ方法で (同じトークンの順序で) 定義が処理
+されるようにするべきです。」["High Integrity C++ Coding Standards"]
+
+このルールは、外部リンケージがあるインライン関数がテスト スコープ内に
+複数の定義を持っている場合に違反をレポートします。
+無名の名前空間で定義されたインライン関数に対しては、違反はレポートされ
+ません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイル内の定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の動作を避け、コードの保守性を向上させるのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提条件:
+テスト スコープには 'test1.cpp'、'test2.cpp' だけが含まれている。
+
+// test1.cpp
+inline void foo() {                    // 違反
+    //...
+}
+
+void bar1() {
+    foo();
+}
+
+// test2.cpp
+inline void foo() {                    // 
+    //...
+}
+
+void bar2() {
+    foo();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提条件:
+テスト スコープには 'test.h'、'test1.cpp'、'test2.cpp' だけが含まれている。
+
+// test.h
+inline void foo() {                    // OK
+    //...
+}
+
+// test1.cpp
+#include "test.h"
+void bar1() {
+    foo();
+}
+
+// test2.cpp
+#include "test.h"
+void bar2() {
+    foo();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+   
+1. High Integrity C++ Coding Standard
+   7.4.2. Ensure that an inline function, a function template, or a type used
+   from multiple translation units is defined in a single header file
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+</PRE>
+</BODY>
+</HTML>

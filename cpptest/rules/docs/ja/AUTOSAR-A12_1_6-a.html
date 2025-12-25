@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+追加の明示的な初期化を必要とせず、基底クラスのすべてのコンストラクターを必要とする派生クラスは、継承コンストラクターを使用する必要がある [AUTOSAR-A12_1_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+追加の明示的な初期化を必要とせず、基底クラスのすべてのコンストラクターを必要とする派生クラスは、継承コンストラクターを使用する必要がある [AUTOSAR-A12_1_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「追加の初期化を必要としないコンストラクターを再実装するのはエラーの原因に
+なりやすく、意図せず誤った基底クラスのコンストラクターを使用することに
+つながる場合があります。」
+[AUTOSAR-A12-1-6]
+
+派生クラスは、新しいデータ メンバーを初期化する必要がなく、
+基底クラスのすべてのコンストラクターが必要な場合、基底クラスの
+コンストラクターを継承するべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と C++ 標準ライブラリとの一貫性を向上させます。
+また、予期しない副作用を防ぎ、一部のセーフティクリティカル関連規格への
+コンプライアンスを推進するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(int x, int y) : x(x + 8), y(y) {}
+    explicit A(int x) : A(x, 0) {}
+
+private:
+    int x;
+    int y;
+};
+
+class B : public A                // 違反
+{
+public:
+    B(int x, int y) : A(x, y) {}
+    B(int x) : A(x) {}
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(int x, int y) : x(x + 8), y(y) {}
+    explicit A(int x) : A(x, 0) {}
+
+private:
+    int x;
+    int y;
+};
+
+class B : public A               // OK
+{
+public:
+    using A::A;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-6. Derived classes that do not need further explicit initialization
+            and require all the constructors from the base class shall use 
+            inheriting constructors
+
+</PRE>
+</BODY>
+</HTML>

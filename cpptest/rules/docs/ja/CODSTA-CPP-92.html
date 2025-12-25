@@ -1,0 +1,192 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+多重継承階層内のすべてのアクセス可能な名前は一意でなければならない [CODSTA-CPP-92]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+多重継承階層内のすべてのアクセス可能な名前は一意でなければならない [CODSTA-CPP-92]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「多重継承階層内のすべてのアクセス可能な名前は一意でなければなりません。
+名前があいまいな場合、コンパイラは名前の競合をレポートするべきであり、
+恣意的な、あるいは予期しない解決が行われるコードを生成するべきではありません。」
+[MISRA C++:2008 Rule 10-2-1]
+
+このルールは、2 つ以上の基底クラスから派生するクラスに名前が同一の識別子が
+含まれ、派生クラスでそれらの識別子が基底クラスへの明示的な参照なしに使用
+されていることが、あいまいさの原因となる場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、基底クラスのプライベート メンバーおよび削除された関数に対しても
+違反をレポートします。
+プライベート メンバーは派生クラスからアクセスできませんが、そのような
+メンバーを使用すると、コンパイラがあいまいさをレポートするため、開発者に
+とっては、プライベート メンバーが派生クラスからアクセスできないことが
+明白ではありません。
+
+class A {
+    int a;           // 違反
+};
+class B {
+    int a;           // 違反
+};
+class C: public A, public B {
+};
+void g(C* pc) {
+//	pc -&gt; a = 1; // エラー: A::a または B::a があいまい
+}
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1.「このルールでは、オーバーロードのセットを構成する参照可能な関数
+   識別子は同一のエンティティとして扱われます。」
+   [MISRA C++:2008 Rule 10-2-1]
+
+2. このルールは、代入演算子関数を検出しません。
+
+   「コピー/ムーブ代入演算子は、ユーザーが宣言しない場合、暗黙的に
+   宣言されるため、基底クラスのコピー/ムーブ代入演算子は、常に派生
+   クラスの代入演算子で隠蔽されます。」[ISO/IEC 14882:2011]
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、多重継承エンティティの名前の競合を防ぎ、期待と異なる解決が
+行われるコードが生成されるのを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    long count;                 // 違反
+    int foo ( )                 // 違反
+    {
+        return 1;
+    }
+};
+
+class B
+{
+public:
+    long count;                 // 違反
+    int foo ( )                 // 違反
+    {
+        return 1;
+    }
+};
+
+class C: public A, public B
+{
+public:
+    using A::foo;
+
+    int count1;
+    void foo1 ( )
+    {
+        // 予期しない解決が行われるコード
+        count1 = foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    long count;                  // OK
+    int foo ( )                  // OK
+    {
+        return 1;
+    }
+};
+
+class B
+{
+public:
+    long count1;                 // OK
+    int foo1 ( )                 // OK
+    {
+        return 1;
+    }
+};
+
+class C: public A, public B
+{
+public:
+    void foo2 ( )
+    {
+        count1 = foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M10-2-1. All accessible entity names within a multiple inheritance
+   hierarchy should be unique
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. 6.10.2 Member name lookup: Rules, Rule 10-2-1
+
+3. Programming languages -- C++ ISO/IEC 14882:2011
+   12.8 Copying and moving class objects
+
+</PRE>
+</BODY>
+</HTML>

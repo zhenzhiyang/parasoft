@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メンバー関数を static にできるときはそうする。そうでない場合、const にできる場合はそうする [MISRA2008-9_3_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メンバー関数を static にできるときはそうする。そうでない場合、const にできる場合はそうする [MISRA2008-9_3_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「メンバー関数を static または const 宣言すると、static でないデータ メンバー
+へのアクセスが制限されます。」
+
+関連ルール
+CODSTA-CPP-54
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データの意図しない変更を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    int foo1 ()         // 違反 - static にできる
+    {
+        return m_s;
+    }
+    int foo2 ()         // 違反 - const にできる
+    {
+        return m_i;
+    }
+    
+private:
+    int m_i;
+    static int m_s;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    static int foo1 ()        // OK
+    {
+        return m_s;
+    }
+    int foo2 () const         // OK
+    {
+        return m_i;
+    }
+    
+private:
+    int m_i;
+    static int m_s;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M9-3-3. If a member function can be made static then it shall be made
+   static, otherwise if it can be made const then it shall be made const
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   9.1.1. Declare static any member function that does not require this.
+   Alternatively, declare const any member function that does not modify the
+   externally visible state of the object
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 9, Rule 9-3-3
+
+</PRE>
+</BODY>
+</HTML>

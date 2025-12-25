@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用 'stdlib.h' 或 'cstdlib' 库中的 'quick_exit()' 和 '_Exit()' 函数 [CERT_CPP-ERR50-n]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用 'stdlib.h' 或 'cstdlib' 库中的 'quick_exit()' 和 '_Exit()' 函数 [CERT_CPP-ERR50-n]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"函数用于立即终止程序。它们不需要调用注册为 'std::atexit()'
+的退出处理程序，也不需要为具有自动、线程或
+静态存储持续时间的对象执行析构函数。由于这
+些函数会使外部资源 (如文件和网络通信) 处于
+不确定的状态，因此应该只在直接响应应用程序
+中的关键错误时显式地调用它们。" [CERT-ERR50-CPP]
+
+在 C++ 代码中，该规则检测对 'cstdlib' 标准库
+中 'std::quick_exit()' 和 'std::_Exit()' 函
+数调用的情况。
+在 C 代码中，该规则检测对 'stdlib.h' 标准库中
+'quick_exit()' 和 '_Exit()' 函数的调用。
+
+另请参阅: PB-75
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"调用一个安全执行析构函数并正确清理资源的
+终止函数 (比如 'std::exit()') 是可以接受的。"
+[CERT-ERR50-CPP]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止实现定义的行为。它允许您
+确保刷新未写入缓冲数据的打开的流，关闭打
+开的流，删除临时文件。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+
+void f1() {
+    std::quick_exit(0);   // 违规
+    std::_Exit(0);        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过删除对 'std::quick_exit' 和 'std::_Exit'
+函数的调用来修复代码。
+
+#include &lt;cstdlib&gt;
+
+void f1() {
+    std::exit(0);         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-2. Program shall not be abruptly terminated. In particular, an
+   implicit or explicit invocation of std::abort(), std::quick_exit(),
+   std::_Exit(), std::terminate() shall not be done
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.5.2 Program-terminating functions should not be used
+
+3. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.41 Rule 21.8
+
+4. SEI CERT C Coding Standard
+   ERR04-C. Choose an appropriate termination strategy
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR04-C.+Choose+an+appropriate+termination+strategy">https://wiki.sei.cmu.edu/confluence/display/c/ERR04-C.+Choose+an+appropriate+termination+strategy</A>
+
+5. SEI CERT C Coding Standard
+   ERR05-C. Application-independent code should provide error detection
+   without dictating error handling
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR05-C.+Application-independent+code+should+provide+error+detection+without+dictating+error+handling">https://wiki.sei.cmu.edu/confluence/display/c/ERR05-C.+Application-independent+code+should+provide+error+detection+without+dictating+error+handling</A>
+
+6. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

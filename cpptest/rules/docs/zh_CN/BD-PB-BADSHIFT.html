@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免不正确的位移操作 [BD-PB-BADSHIFT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免不正确的位移操作 [BD-PB-BADSHIFT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检测不正确的位移操作，
+同时该规则依赖一系列配置。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"当位移的值为负数时报告违规": 设置 true 时，
+检测左移操作数是否为负值，默认为 true
+
+"当位移为负值时报告违规": 设置 true 时，
+检测右移操作数是否为负值，默认为 true
+
+"当位移的值太大时报告违规": 设置true时，
+检测右移操作数是否大于左值位数，默认为 true
+
+"计算左侧操作数的位数是基于其": 该参数决定
+Flow Analysis 引擎如何计算左边操作数的位数。
+可能的选项包括:
+* "标准类型" (默认)
+* "MISRA C 基本类型"
+* "MISRA C++ 基础类型"
+
+"在位移将导致溢出时报告违规": 设置 true 时，
+检测位移操作是否越界，默认为 true
+
+"在位移无符号值将导致溢出时报告违规": 设置 true 时，
+检测无符号类型的位移操作是否越界，默认为 false
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;stdlib.h&gt;
+
+long long* getRandomNumbersBad()
+{
+    long long* res = new long long[8];
+    for (int i = 7; i &gt;= 0; i--) {
+        int nextRand = rand() % (1 &lt;&lt; 8);
+        res[i] = nextRand &lt;&lt; (8 * i); // VIOLATION
+    }
+    return res;
+}
+
+上述示例由于太大的位移导致越界违规
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+long long* getRandomNumbersOK()
+{
+    long long* res = new long long[8];
+    for (int i = 7; i &gt;= 0; i--) {
+        int nextRand = rand() % (1 &lt;&lt; 8);
+        res[i] = (long long)nextRand &lt;&lt; (8 * i); // OK
+    }
+    return res;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 12.2
+
+SEI CERT C Coding Standard
+INT34-C. Do not shift an expression by a negative number of bits or by greater than or equal to the number of bits that exist in the operand
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT34-C.+Do+not+shift+an+expression+by+a+negative+number+of+bits+or+by+greater+than+or+equal+to+the+number+of+bits+that+exist+in+the+operand">https://wiki.sei.cmu.edu/confluence/display/c/INT34-C.+Do+not+shift+an+expression+by+a+negative+number+of+bits+or+by+greater+than+or+equal+to+the+number+of+bits+that+exist+in+the+operand</A>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.21 Operators, AV Rule 164
+
+HIC++ Coding Standard as created by PRQA
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+</PRE>
+</BODY>
+</HTML>

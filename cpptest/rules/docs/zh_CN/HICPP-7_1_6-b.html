@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用类类型或typedef来定义标量或标准整数类型 [HICPP-7_1_6-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用类类型或typedef来定义标量或标准整数类型 [HICPP-7_1_6-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+根据MISRA C:2004 规则 6.3, 您应该使用特定长度的typedefs，
+而不是使用以下有符号或无符号的基本数值类型:
+
+	char
+	int
+	short
+	long and float
+	double
+
+如果直接使用以下任何类型，则此规则将报告违反:
+
+        float, double, long double
+        short, int, long, long long
+        signed char, unsigned char
+
+对于 "char" 类型, 只检查显式符号或显式无符号字符类型(不检查纯字符).
+
+参见: MISRA2004-6_3, CODSTA-155
+
+
+例外:
+
+此规则不适用于如下情况:
+- "main" function return type and parameters
+- "extern" declaration
+- bit-fields
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+明确标量和整数类型的存储大小。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果使用宏来声明类型定义，可能会报告一个错误的正数. 例如:
+    #define DEFINE_TYPE(name, type, bitsize) typedef type name ## bitsize
+    DEFINE_TYPE(uint, unsigned int, 32); /* False Positive reported */
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* Example */
+static signed char a; /* 违规 - no typedef */
+
+short int foo(                /* 违规 (for return type) */
+              short *v_short, /* 违规 */
+              float &amp;r_float) /* 违规 */
+{
+    double h;        /* 违规 */
+    const int z = 1; /* 违规 */
+    return 1;
+}
+
+typedef short int *ptr; /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+typedef short int s16_t;
+typedef double float64;
+typedef const int cs32_t;
+
+s16_t foo(                 /* 修复 */
+          s16_t *p_char,   /* 修复 */
+          float64 r_float) /* 修复 */
+{
+    float64 h;    /* 修复 */
+    cs32_t z = 1; /* 修复 */
+    return 1;
+}
+
+typedef s16_t *ptr; /* 修复 */
+
+struct STRUCT {
+    unsigned int i : 2; /* 修复 (bit-field) */
+};
+char ch;                         /* 修复 (plain char) */
+bool b;                          /* 修复 (boolean type) */
+extern signed char a;            /* 修复 (extern) */
+int main(int argc, char *argv[]) /* 修复 ("main" return type and parameters) */
+{
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.6. Use class types or typedefs to abstract scalar quantities and
+   standard integer types
+
+</PRE>
+</BODY>
+</HTML>

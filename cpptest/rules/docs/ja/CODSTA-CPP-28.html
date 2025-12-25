@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+二項算術演算子 (+、-、*、/、^、%、|、&amp;) を定義する場合は、代入形式も用意する [CODSTA-CPP-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+二項算術演算子 (+、-、*、/、^、%、|、&amp;) を定義する場合は、代入形式も用意する [CODSTA-CPP-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「二項演算子を定義する場合は、その代入形式も同時に提供します。
+一般的に、一部の二項演算子 @ (+、-、* など) に対して、同じ意味を
+持つ代入形式 a@=b および a=a@b を定義するべきです。」
+[C++ Coding Standards - Rule 27]
+
+このルールは、2項演算子( + 、- 、*、 /、 ^、%、|、&amp;) が宣言
+されている場合に、同じ名前空間に代入形式が宣言されていないと違反を
+レポートします。二項演算子はグローバル関数 (2 つのパラメーターを持つ) 
+またはクラスのメンバー関数 (1 つのパラメーターを持つ。最初のパラメーター
+はクラス オブジェクトです) として定義できます。
+
+ルールは、二項演算子とその代入形式のパラメーターの型が同じで、
+戻り値の型も同じである場合に、それらが同じ意味を持つと見なします。
+
+関連ルール
+CODSTA-CPP-20、CODSTA-CPP-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+演算子 @= を使用して演算子 @ を定義することが推奨されます。複素数に対する
+演算子 *= などの場合、演算子が左辺を大幅に変更するため、演算子 * を使用して *= を実装
+するほうが、その反対よりも有利である可能性があります。
+可能であれば、@= を非メンバー関数にします。
+
+ルールは、シフト演算子 ( &gt;&gt;、&lt;&lt;) のオーバーロードに対しては違反をレポート
+しません。なぜなら、これらは一般的に挿入および抽出演算子として使用されますが、
+代入バージョンを必要としないからです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+演算子の代入形式は、独立形式より効率的です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A{};
+A operator+( A&amp; lhs, A&amp; rhs );   // 違反 - このスコープで定義されている演算子+= の
+A operator+=( A&amp; lhs, int rhs ); //             パラメーター型が異なる
+
+A operator-( A&amp; lhs, A&amp; rhs );   // 違反 - このスコープで演算子-= が定義されて
+                                 //             いない
+
+class B{
+    B operator+( B&amp; rhs );       // 違反 - このスコープで定義されている演算子+= の
+    A operator+=( B&amp; rhs );      //              戻り値の型が異なる
+};
+
+class C{};
+namespace N {
+    C operator+( C&amp; lhs, C&amp; rhs ); // 違反 - 演算子+= が別のスコープで
+                                   //             定義されている
+};
+
+C operator+=( C&amp; lhs, C&amp; rhs );
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A{};
+A operator+( A&amp; lhs, A&amp; rhs );   // OK
+A operator+=( A&amp; lhs, A&amp; rhs );
+
+class B{
+public:
+    B operator+=( B&amp; rhs );
+};
+
+B operator+( B&amp; lhs, B&amp; rhs ){   // OK
+    B temp(lhs);
+    return temp += rhs;
+}
+
+class C{};
+namespace N {
+    C operator+( C&amp; lhs, C&amp; rhs ); // OK
+};
+
+namespace N {
+    C operator+=( C&amp; lhs, C&amp; rhs );
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Functions and Operators", Rule 27
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

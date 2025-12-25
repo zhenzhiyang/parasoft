@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同じヘッダー ファイルの内容が 2 回取り込まれないように、予防措置を採らなければならない [MISRA2004-19_15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同じヘッダー ファイルの内容が 2 回取り込まれないように、予防措置を採らなければならない [MISRA2004-19_15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+変換単位がヘッダーファイルの複雑な階層構造を含む場合、特定のヘッダー ファイルが
+2 度以上インクルードされてしまうことがあります。これにより、最も被害が軽微な
+場合でも、ソース コードに混乱が生じます。定義が重複したり矛盾したりする場合、
+未定義の振る舞いや誤った振る舞いを引き起こす可能性があります。
+
+このルールはファイルが 2 度以上インクルードされないようにするメカニズムが
+あるかどうかをチェックします。
+
+#ifndef AHDR_H
+#define AHDR_H
+/* ファイルが 2回以上インクルードされた場合、
+以下の行はプリプロセッサによって除外される。*/
+...
+#endif
+
+または、以下の形式を使用することもできます。
+
+#ifdef AHDR_H
+#error Header file is already included
+#else
+#define AHDR_H
+/* ファイルが 2回以上インクルードされた場合、
+以下の行はプリプロセッサによって除外される。*/
+...
+#endif
+
+関連ルール
+PFO-02, PFO-07, PFO-08.
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の誤った振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+/* foo.h */
+/* 違反 - ファイルに多重インクルードを防ぐメカニズムがない */
+
+/* foo.hh */
+/* 違反 - ファイルに多重インクルードを防ぐメカニズムがない */
+
+/* foo.c */
+#include "foo.h"
+#include "foo.hh"
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+/* foo.h */
+/* OK */
+#ifndef FOO_H
+#define FOO_H
+/* code here */
+#endif
+
+/* foo.hh */
+/* OK */
+#ifdef FOO_HH
+#error Header file is already included
+#else
+#define FOO_HH
+#endif
+
+/* foo.c */
+#include "foo.h"
+#include "foo.hh"
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 19
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if-else 语句的两个分支中的代码(预处理后)相同 [PB-67]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if-else 语句的两个分支中的代码(预处理后)相同 [PB-67]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在 'if' 语句和在相应的 'else' 语句的主体中使用相同的代码,
+那么它可能是一个实现错误,或者不需要 'if-else' 结构。
+
+如果在预处理后的 'if-else' 结构中的两个分支都是相同的,
+那么规则就会报告一个违规。
+
+参见: OPT-40_a, OPT-40_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+对预处理后的代码进行比较。以下情况生效:
+- 扩展到相同代码的宏被视为相同的代码。
+- 忽略了空白、注释和预处理指令。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性并检测可能的错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo1(int i, int j) {
+    if(i &gt; 10) {            // 违规
+        return 10*i + j;
+    } else {
+        return 10*i + j;
+    }
+}
+
+#define NUMBER_1 32
+#define NUMBER_2 32
+
+int foo2(int i, int j) {
+    if(i &gt; 10) {            // 违规 - 预处理后的代码相同
+        return NUMBER_1;
+    } else {
+        return NUMBER_2;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo1a(int i, int j) {
+    if(i &gt; 10) {            // OK - 两个分支的代码不相同
+        return 10*i + j;
+    } else {
+        return 20*i + j;
+    }
+}
+
+int foo1b(int i, int j) {   // OK - 不必要的 'if-else' 语句被删除
+    return 10*i + j;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

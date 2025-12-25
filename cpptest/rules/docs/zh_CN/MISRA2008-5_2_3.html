@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+从基类到派生类的强制类型转换不得在多态类型上进行 [MISRA2008-5_2_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+从基类到派生类的强制类型转换不得在多态类型上进行 [MISRA2008-5_2_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“下向类型转换指一个类类型转换为其衍生类的行为。
+多台现象是接口和层次结构实现的强抽象。显式类型转
+换会忽略抽象层，造成更高层级的相关性耦合。”
+
+“从基类到衍生类的类型转换是危险的，除非提供一
+种多态机制类确保该类型转换是合法的。”
+
+参见: OOP-28, OOP-29, OOP-35, OOP-50
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止非法强制类型转换并确保抽象层不会被忽略。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    D const *d = (D*) &amp;b;  // 违规	
+    d-&gt;foo();
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const = 0;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    b.foo();               // OK - 使用虚函数
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-2-3. Casts from a base class to a derived class should not be performed
+   on polymorphic types
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-3
+
+</PRE>
+</BODY>
+</HTML>

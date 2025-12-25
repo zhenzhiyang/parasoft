@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+依存基底クラスを持つクラス テンプレートでは、依存基底クラスで見つかるすべての名前を修飾識別子または this-&gt; を使用して参照する [AUTOSAR-M14_6_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+依存基底クラスを持つクラス テンプレートでは、依存基底クラスで見つかるすべての名前を修飾識別子または this-&gt; を使用して参照する [AUTOSAR-M14_6_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「依存基底クラスを持つクラス テンプレートでは、依存基底クラスで見つかるすべての
+名前を修飾識別子または this-&gt; を使用して参照します。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「修飾識別子を使用するか、識別子の前に this-&gt; を付けると、選択される
+実体が開発者の期待と確実に一致するようにできます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int TYPE;
+void g ( );
+int i;
+template &lt;typename T&gt;
+class B;
+template &lt;typename T&gt;
+class A : public B&lt;T&gt;
+{
+    void f1 ( )
+    {
+        TYPE t = 0; // 違反
+        g ( );      // 違反
+        i++;        // 違反
+    }
+};
+template &lt;typename T&gt;
+class B
+{
+public:
+    typedef T TYPE;
+    void g ( );
+    int i;
+};
+template class A&lt;int&gt;;
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int TYPE;
+void g ( );
+int i;
+template &lt;typename T&gt;
+class B;
+template &lt;typename T&gt;
+class A : public B&lt;T&gt;
+{
+    void f1 ( )
+    {
+        ::TYPE t1 = 0; // OK - 明示的なグローバル TYPE の使用
+        ::g ( );       // OK - 明示的なグローバル func の使用
+        ::i++;         // OK - 明示的なグローバル var の使用
+        typename B&lt;T&gt;::TYPE t2 = 0; // OK - 明示的な基底 TYPE の使用
+        this-&gt;g ( );                // OK - 明示的な基底 "g" の使用
+        this-&gt;i;                    // OK - 明示的な基底 "i" の使用
+    }
+};
+template &lt;typename T&gt;
+class B
+{
+public:
+    typedef T TYPE;
+    void g ( );
+    int i;
+};
+template class A&lt;int&gt;;
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M14-6-1. In a class template with a dependent base, any name that may be
+   found in that dependent base shall be referred to using a qualified-id or
+   this-&gt;
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.12 Templates, AV Rule 105
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-6-1
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.3 A name that is present in a dependent base shall not be resolved by unqualified lookup
+
+</PRE>
+</BODY>
+</HTML>

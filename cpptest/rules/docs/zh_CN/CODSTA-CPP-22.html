@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+最好使用非成员非友元函数(non-member non-friend)替代成员函数 [CODSTA-CPP-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+最好使用非成员非友元函数(non-member non-friend)替代成员函数 [CODSTA-CPP-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果需要在成员函数 (可以访问的不仅是类的私有数据，
+也包括私有函数，枚举类型，typedefs，等等。)和
+提供相同功能的非成员非友元函数 (它不能访问以上的数据)
+之间做一个选择, 选择产生更大的封装是这个非成员非友元函数，
+因为它不会增加可以访问类所属私有部分的函数数量。"
+[Effective C++, 第三版, 第 23 项]
+
+"一个类可能会包含大量的便捷性函数， 
+某些关于书签，其他的关于输出打印，还有一些关于
+cookie 管理，等等。作为一般规则，许多客户端
+可能会只对这些便捷性函数集合的其中一部分感兴趣。
+没有理由让那些只对书签相关便捷性函数感兴趣的客户端
+是依赖，例如 cookie 相关的便捷性函数的编译。
+直接将他们分开的方式是声明书签相关的便捷性函数到一个头文件，
+cookie相关的便捷性函数到另一个不同的头文件。
+输出相关的便捷性函数到第三个头文件，等等。
+当它们来自于一个类的成员函数，以这种方式区分
+功能是不可能的。因为一个类必须要作为一个整体来定义；
+不能被分割为小的部分。" [Effective C++, 第三版, 第 23 项]
+
+在那些既不使用类的私有 private 成员也不使用
+保护 protected 成员的成员函数，还有就是从这个类本身
+或它父类中至少调用了一次公共public函数的成员函数上，
+此规则将报告违规。
+
+参见: CODSTA-CPP-20, CODSTA-CPP-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不在运算符函数上报告违规。
+运算符由规则 CODSTA-CPP-20 来检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"倾向于使用非成员非友元函数而不是成员函数。
+这样做能够增加封装性，封装的灵活性和功能的可扩展性。"
+[Effective C++, 第三版, 第 23 项]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class WebBrowser {
+public:
+    void clearCache();
+    void clearHistory();
+    void removeCookies();
+  
+    void clearEverything();
+};
+
+void WebBrowser::clearEverything(){   // 违规
+    clearCache();
+    clearHistory();
+    removeCookies();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class WebBrowser {
+public:
+    void clearCache();
+    void clearHistory();
+    void removeCookies();
+};
+
+void clearEverything(WebBrowser&amp; wb){ // OK
+    wb.clearCache();
+    wb.clearHistory();
+    wb.removeCookies();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 23
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 44
+
+</PRE>
+</BODY>
+</HTML>

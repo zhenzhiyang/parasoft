@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应使用一个非 void 返回类型函数返回的值 [CERT_C-EXP12-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应使用一个非 void 返回类型函数返回的值 [CERT_C-EXP12-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在调用一个函数时可能会没有返回值，这可能是一个错误。
+如果一个函数的返回值本来就被设计为不明确的，
+他应该跑出一个void类型。" [MISRA C:2012 Rule 17.7]
+
+该规则检查逗号操作符前的第一个操作数 (",")。
+所有其他情况使用另一个规则进行检查：CODSTA-122_a
+
+参见: CODSTA-122_a
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则需要函数返回值被使用到。例如
+它被分配为一个变量，调用一个函数等等。
+也会跑出一个void类型。
+
+如果函数调用在表达式中使用，该表达式必须被使用到。
+例如，一个表达式将2个函数的调用相加，可能会导致一个违规
+至少该表达式被使用到：
+  (f1() + f2()), i;     /* 违规*/
+  (i = f1() + f2()), i; /* OK */
+
+
+例外:
+
+在C++代码中该规则不对重载操作符进行违规报告。
+其经常被设计为使用它的副作用，不需要检查其使用
+和其返回值情况。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免由使用或检查函数返回值导致的错误。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+某些函数返回值被可以作为一个额外的信息，不需要被额外检查
+或者在每一个函数调用中使用。它不会自动的
+识别返回值的真实意图，所以这种情况也会
+导致一个违规报告。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* Examples of unused function return value: */
+int foo ();
+void bar ( int i )
+{
+  foo ( ), i;                    /* 违规*/
+  ( foo ( ) + foo ( ) ), i;      /* 违规*/
+  ( foo ( ) &amp;&amp; foo ( ) ), i;     /* 违规*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of used function value: */
+int foo ();
+void goo ( int i );
+int bar ( int i )
+{
+  ( i = foo ( ) ), i;                  /* OK - assigned */
+  ( goo ( foo ( ) + foo ( ) ) ), i;    /* OK - passed to a function */
+  ( ( void ) foo ( ), i );             /* OK - cast to void */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.7
+
+2. SEI CERT C Coding Standard
+   EXP12-C. Do not ignore values returned by functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP12-C.+Do+not+ignore+values+returned+by+functions">https://wiki.sei.cmu.edu/confluence/display/c/EXP12-C.+Do+not+ignore+values+returned+by+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

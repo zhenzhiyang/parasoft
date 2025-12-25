@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得在 // 注释中使用行合并 [MISRACPP2023-5_7_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得在 // 注释中使用行合并 [MISRACPP2023-5_7_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当 \ 字符后面紧跟一个换行符时，会出现行合并。
+
+如果在源字符集中源代码行 // 注释的结束包含一个 \ 字符，
+下面的那行就成了注释的一部分。这可能导致意外
+移除代码。" [MISRA C:2012 Rule 3.2]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止意外删除的代码。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+在预处理过程中，在行合并之前，发生下面的阶段:
+
+"如果必要的话物理源文件多字节字符以实现定义的方式
+映射到源代码字符集 (为行尾结束符引入换行符)。
+三字符序列由相应的单字符内部表示所替代。"
+
+不支持这个阶段 - 如果反斜杠或新行是多字节字符映射
+或三字符序列替代的结果。此规则将不会识别到它，
+并且不会报告一个违规。
+
+你可以启用规则 MISRA2004-4_2 来对三字符
+使用的情况报告违规。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 这个例子表明很容易让一个注释以反斜杠
+// 结束并且更改代码的意思:
+
+// 反斜杠计数变量 backslashCount 没有被声明，
+// 并且下一行导致违规:
+// 计算反斜杠的数量: \
+extern int backslashCount;
+
+void foo(char *p)
+{
+  // 由于在注释中的反斜杠，总是执行 "return" !
+  // 下一行导致违规:
+  // 检查是否指针不是一个反斜杠字符: \
+  if (p &amp;&amp; *p == '\\')
+  {
+    return;
+  }
+
+  // 下面的代码将不会被执行
+  // ...
+}
+
+// 如果这里在包含反斜杠的注释后面没有代码
+// 规则将报告一个违规:
+// 违规 \
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 修改注释，例如删除结尾的反斜杠:
+// 计算反斜杠数:
+extern int backslashCount;
+
+void foo(char *p)
+{
+  // 如果它不是最后一个字符你可以移动:
+  // 检查是否指正不是一个反斜杠 '\' 字符:
+  if (p &amp;&amp; *p == '\\')
+  {
+    return;
+  }
+  //...
+}
+
+/* 只有  C++ 语言风格的注释才被检查，反斜杠不是一个违规: \
+ */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-7-1. The character \ shall not occur as a last character of a C++
+   comment
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   2.1 Phases of translation
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   5.1.1.2 Translation phases
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   5.1.1.2 Translation phases
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.7.3 Line-splicing shall not be used in // comments
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 3.2
+
+7. SEI CERT C Coding Standard
+   MSC04-C. Use comments consistently and in a readable fashion
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion">https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion</A>
+
+</PRE>
+</BODY>
+</HTML>

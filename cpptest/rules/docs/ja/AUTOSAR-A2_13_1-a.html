@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ISO/IEC 14882:2014 で定義されたエスケープ シーケンスだけを使用する [AUTOSAR-A2_13_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ISO/IEC 14882:2014 で定義されたエスケープ シーケンスだけを使用する [AUTOSAR-A2_13_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「未定義のエスケープ シーケンスを使用すると、未定義の動作につながります。
+定義済みのエスケープ シーケンス (ISO/IEC 14882:2003) は次のとおりです:
+ \n, \t, \v, \b, \r, \f,\a, \\, \?, \', \", \&lt;Octal Number&gt;, \x&lt;Hexadecimal Number&gt;」[MISRA C++:2008]
+
+ルールは、エスケープ シーケンスの定義またはユニバーサル文字名の作成に使用
+されていない '\' を含む文字定数または文字列定数を違反としてレポートします。
+
+関連ルール
+NAMING-48
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「ユニバーサル文字名 (\u hex-quad および \U hex-quad hex-quad) も
+文字および文字列リテラルで許可されます。」[AUTOSAR A2-13-1]
+
+このルールは、どんな場合でも 'u' または 'U' の前に '\' を使用することを許可し、
+ユニバーサル文字名の値が正しいかどうかをチェックしません。
+
+ルールは raw 文字列内の '\' を検出しません。raw 文字列内では、
+あらゆるエスケープ シーケンスが処理されません。
+
+ルールは #include ディレクティブで使用されている '\' 文字に対して
+違反をレポートしません。この文字は、どんな場合でも #include ディレクティブ
+で使用するべきではなく、他のルールによって禁止されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1( char c, const char* s )
+{
+    c = '\k';           // 違反
+    s = "dir1\dir2";    // 違反
+    s = " \ unknown";   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+void f1( char c, const char* s )
+{
+    c = '\t';           // OK
+    s = "name \n";      // OK
+    s = "\u1234";       // OK
+    s = R"(abc \def)";  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-13-1. Only those escape sequences that are defined in ISO/IEC 14882:2014
+   shall be used
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.13.1 Within character literals and non raw-string literals, \ shall only be used to form a defined escape sequence or universal character name
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デストラクターに空ではない本文がなければならない [OPT-48]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デストラクターに空ではない本文がなければならない [OPT-48]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ユーザー デストラクターが定義されている場合、リソースの管理を
+可能にする何らかのステートメントが含まれているべきです。
+クラスのリソース管理が必要ではない場合は、デストラクターをデフォルト
+として宣言するべきです。
+
+このルールは、ユーザー定義のデストラクターに複合文および null 文
+以外のステートメントが含まれていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  ~C()                       // 違反
+  {
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 正しいコードの例
+
+class C1
+{
+public:
+  ~C1() = default;           // OK
+};
+
+class C2
+{
+public:
+  ~C2() = delete;            // OK
+};
+
+class C3
+{
+public:
+  ~C3()                      // OK
+  {
+    if (ptr) delete ptr;
+  }
+private:
+  int *ptr;
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.0.1 Special member functions shall be provided appropriately
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Test Executable using TRACE32 (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="emb_dbg" value="true" />
+
+        <Echo
+            msg="This execution flow template contains sections to be filled with project specific data${EOL}please review it and adjust to suit your environment.${EOL}"
+        />
+
+        <SetProperty key="core" value="TC1796" uiEditable="true" displayName="Core (System.CPU value)"/>
+        <SetProperty key="test_exec_exit" value="_exit" uiEditable="true" displayName="Test executable exit point"/>
+        <SetProperty key="t32_exec" value="" uiEditable="true" displayName="Path to TRACE32 executable"/>
+        <SetProperty key="t32_config_file" value="" uiEditable="true" displayName="T32 config file (default empty)"/>
+        <SetProperty key="t32_exec_wrk_dir" value="${cpptestproperty:t32_exec}" search="(/|\\)+[^(\\|/)]+$" replace=""/>
+        <Echo msg="TRACE32 working directory set to: ${cpptestproperty:t32_exec_wrk_dir}"/>
+        
+        <SetProperty key="t32_configuration" value="" />
+
+    </RunnableExecution>
+        
+    <ConditionalExecution value="${cpptestproperty:t32_config_file}" notEquals="">
+        <SetProperty key="t32_configuration" value=" -c &quot;${cpptestproperty:t32_config_file}&quot;" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <!-- C++test testing products replaces the original uv project executable /-->
+        <SetProperty key="raw_log_file" value="${cpptest:testware_loc}\cpptest_results.raw" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+        
+        <AppendIncludedTestCases />
+        
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true"  additionalFlags="-D CPPTEST_USE_LAUTERBACH_FDX_COMMUNICATION"/>
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.elf"/>
+
+        <GenExtToolsPsrc/>
+
+        <CustomStep
+            id="db_scr_gen" 
+            label="Preparing Debugger Script..."
+            commandLine="&quot;${cpptest:cfg_dir}/../bin/tja&quot; &quot;CORE=${cpptestproperty:core}&quot; &quot;TEST_EXECUTABLE=${cpptest:testware_loc}/${project_name}Test.elf&quot; &quot;RESULTS_LOG=${cpptestproperty:raw_log_file}&quot; &quot;TEST_EXEC_EXIT=${cpptestproperty:test_exec_exit}&quot; &quot;DEBUG=${cpptest:run_in_debugger}&quot; &quot;${cpptest:cfg_dir}/templates/for_recipes/t32_fdx.tja&quot; &quot;--psrc=${cpptest:testware_loc}/tja.psrc&quot;"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/cpptest_t32.cmm"
+            result="${cpptest:testware_loc}/cpptest_t32.cmm"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.raw"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="t32_run"
+            label="Running tests..."
+            commandLine="&quot;${cpptestproperty:t32_exec}&quot; ${cpptestproperty:t32_configuration} -s &quot;${cpptest:testware_loc}/cpptest_t32.cmm&quot;"
+            workingDir="${cpptestproperty:t32_exec_wrk_dir}"
+            result=""
+            dependencyFiles=""
+            runInDebugger="${cpptest:run_in_debugger}"
+        />
+
+        <CustomStep
+            id="res_col"
+            label="Collecting results - start ..."
+            commandLine="&quot;${cpptest:cfg_dir}/../runtime/listeners/rs232_listener/listener.exe&quot; -v -rm -fi &quot;${cpptest:testware_loc}/cpptest_results.raw&quot; -cn &quot;1b@${cpptest:testware_loc}/cpptest_results.tlog&quot; -cn &quot;2b@${cpptest:testware_loc}/cpptest_results.clog&quot; -sf &quot;${cpptest:testware_loc}/sync&quot;"
+            workingDir="${cpptest:testware_loc}"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+      
+    </RunnableExecution>
+
+    <FinalizeExecution timeout="10000">
+        <ClearTempCoverageData />
+        <TerminateProcessStep jobId="res_col" />
+    </FinalizeExecution>
+    
+</FlowRecipeTemplate>

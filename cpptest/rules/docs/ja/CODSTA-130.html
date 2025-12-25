@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトへのポインターと非整数数値型との間でキャストしてはならない [CODSTA-130]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトへのポインターと非整数数値型との間でキャストしてはならない [CODSTA-130]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、「オブジェクト型」へのポインターと「非数値型」の間で明示的な
+キャストが行われている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下の型を「オブジェクト型」へのポインターとして認識します。
+- 不完全ではないクラス/構造体/共用体へのポインター
+- 列挙型へのポインター
+- bool、char、int、float、ポインターなどのプリミティブ型へのポインター
+  (void へのポインターを除く)
+
+このルールは、以下を「非整数数値型」として認識します。
+- 単純な char
+- 名前付きの列挙型、またはオブジェクト、関数、型の定義の中で使用されている列挙型
+- 論理演算子および比較演算子 (!, &amp;&amp;, ||, ==, !=, &lt;, &gt;, &lt;=, &gt;=) の結果
+- 浮動小数点型
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ブール型、文字型、または列挙型をオブジェクトへのポインターに変換すると、
+結果のポインターは、境界の位置合わせが不正になり、未定義の振る舞いを
+引き起こす可能性があります。
+
+オブジェクトへのポインターをブール型、文字型、または列挙型に変換すると、
+結果が特定の整数型として表現できない値になり、未定義の振る舞いを引き起こす
+可能性があります。
+オブジェクトへのポインターと浮動小数点型の間の変換は、未定義の振る舞いを引き起こします」 [MISRA C:2012 Rule 11.7]
+
+
+ルールが導入されたバージョン
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 違反がレポートされるコードの例 */
+
+struct S {
+  int x;
+};
+struct S * sp;  /* 「オブジェクト型」へのポインター */
+
+int *ptr_obj;   /* 「オブジェクト型」へのポインター */
+
+char c;         /* 「非数値型」の変数 */
+
+enum E { EV };
+enum { VV } e2; /* 「非数値型」の変数 */
+
+void foo1 ( void )
+{
+  (char) sp;          /* 違反 */
+  (enum E) ptr_obj;   /* 違反 */
+
+  (struct S *) c;     /* 違反 */
+  (int *) EV;         /* 違反 */
+  (char *) e2;        /* 違反 */
+
+  (float *) (c &lt; 0);  /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 違反がレポートされないコードの例 */
+
+struct S;
+struct S * ptr_to_incomplete;
+void* ptr_to_void;
+
+signed char sc;
+enum { EV };
+
+enum E { E1 };
+struct R { int x; };
+
+void foo1 ( void )
+{
+  (char) ptr_to_incomplete; /* 違反のレポートなし: 不完全型へのポインター */
+  (enum E) ptr_to_void;     /*違反のレポートなし: void へのポインター */
+
+  (struct R *) sc;          /* 違反のレポートなし:  単なる char ではない */
+  (int *) EV;               /* 違反のレポートなし: 無名の列挙型 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.7
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.4 Cast operators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

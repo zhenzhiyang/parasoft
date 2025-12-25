@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不给不兼容类型的变量赋函数返回值 [PB-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不给不兼容类型的变量赋函数返回值 [PB-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果将函数调用分配给不具有兼容类
+型的表达式，则规则报告违规。
+
+参见: MISRA-043, PORT-14, MISRA2004-10_1_g, PB-05, PB-06, PB-11
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定兼容类型为:
+  - typedef 类型
+  - 引用类型
+  - 类型只有 const 或 volatile 说明符不同
+  - 基类型和派生类型
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止数据丢失，提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+unsigned int ret_unsigned_int();
+int* ret_pointer_int();
+
+void foo1(signed int signed_int, void* pointer_void){
+    unsigned short unsigned_short;
+
+    signed_int = ret_unsigned_int();        // 违规
+    unsigned_short = ret_unsigned_int();    // 违规
+    pointer_void = ret_pointer_int();       // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+unsigned int ret_unsigned_int();
+int* ret_pointer_int();
+
+void foo1(signed int signed_int, void* pointer_void){
+    unsigned short unsigned_short;
+
+    signed_int = (signed int)ret_unsigned_int();          // OK
+    unsigned_short = (unsigned short)ret_unsigned_int();  // OK
+    pointer_void = (void*)ret_pointer_int();              // OK
+}
+
+// Cases not reported by rule
+
+typedef int UINT;
+
+UINT ret_typedef_int();
+signed int ret_signed_int();
+const int ret_const_int();
+int&amp; ret_reference_int();
+char* ret_pointer_char();
+
+void foo2(){
+    int int_type;
+    const char* const_pointer_char;
+	
+    int_type = ret_typedef_int();            // OK
+    int_type = ret_signed_int();             // OK
+    int_type = ret_const_int();              // OK
+    int_type = ret_reference_int();          // OK
+    const_pointer_char = ret_pointer_char(); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

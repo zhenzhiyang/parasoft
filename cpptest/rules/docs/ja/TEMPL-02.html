@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+型変換をさせたいなら、メンバでない関数をクラステンプレートの中で定義する [TEMPL-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+型変換をさせたいなら、メンバでない関数をクラステンプレートの中で定義する [TEMPL-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「型変換をさせたいなら、メンバでない関数をクラステンプレートの中で定義しよう」
+「クラステンプレートに、*this を含むすべての "引数" について暗黙の型変換を
+サポートする関数が必要なら、クラステンプレートの中でその関数を friend 宣言しよう。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「テンプレートに関係する関数ですべてのパラメータについて暗黙の型変換をサポート
+する場合、関数を friend 宣言すると関数が不適切に使用されるのを防ぐことが
+できます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template&lt;typename T&gt;
+class Rational {
+public:
+    Rational( const T&amp; ); 
+};
+
+template&lt;typename T&gt;
+const Rational&lt;T&gt; operator*( // 違反
+const Rational&lt;T&gt;&amp; lhs, const Rational&lt;T&gt;&amp; rhs ) 
+{ /* ... */ }
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+template&lt;typename T&gt;
+class Rational {
+public:
+    Rational( const T&amp; ); 
+
+    friend
+    const Rational&lt;T&gt; operator*( // OK
+    const Rational&lt;T&gt;&amp; lhs, const Rational&lt;T&gt;&amp; rhs ) 
+    { /* ... */ }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 7 章 46 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

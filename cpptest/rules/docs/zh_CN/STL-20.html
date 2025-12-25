@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+出于删除目的时，应谨慎使用 reverse_iterator 的基迭代器 [STL-20]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+出于删除目的时，应谨慎使用 reverse_iterator 的基迭代器 [STL-20]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"了解如何使用一个 reverse_iterator 的基本迭代器(iterator)。
+(...) 一个 reverse_iterator 的 base 成员函数返回
+"对应的" 迭代器(iterator)是不准确的说法。对于插入目的， 确实
+是这样，但是对于删除目的，它却不是。当转换 reverse_iterators
+为迭代器(iterator)时，重要的是您知道对于产生的迭代器
+应该要做什么，因为只有这样您才能确定是否您拥有的就是
+您所需要的。
+为了模拟删除由一个 reverse_iterator ri 指定的位置，相反在
+ri.base() 之前删除这个位置。 对于删除的目的，ri
+和 ri.base() 是不相同的， 并且 ri.base() 也不等同于对应于 ri 的
+迭代器(iterator)。" 
+当在删除调用中发现使用基本迭代器并且对于
+基本迭代器没有执行递增/递减运算时规则报告
+警告消息。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止不确定的结果。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void foo()
+{
+	vector&lt;int&gt; v;
+	list&lt;int&gt; li;
+	vector&lt;int&gt;::reverse_iterator ri = find(v.rbegin(), v.rend(), 3);
+	list&lt;int&gt;::reverse_iterator ri2 = find(li.rbegin(), li.rend(), 3);
+	
+        v.reserve(5);
+	for(int i = 1;i &lt;= 5;++i){
+		v.push_back(i);
+		li.push_back(i);
+	}
+	
+	v.erase(ri.base());     // 违规	
+	li.erase(ri2.base());   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void foo()
+{
+	vector&lt;int&gt; v;
+	list&lt;int&gt; li;
+	vector&lt;int&gt;::reverse_iterator ri = find(v.rbegin(), v.rend(), 3);
+	list&lt;int&gt;::reverse_iterator ri2 = find(li.rbegin(), li.rend(), 3);
+	
+        v.reserve(5);
+	for(int i = 1;i &lt;= 5;++i){
+		v.push_back(i);
+		li.push_back(i);
+	}
+	
+	v.erase((--ri).base()); // OK
+	li.erase(--ri2.base()); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+Standard Template Library", Chapter 4, item 28
+
+</PRE>
+</BODY>
+</HTML>

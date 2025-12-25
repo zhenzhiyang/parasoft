@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+テンプレート パラメーターを持つ継承された非仮想関数を再定義してはいけない [OOP-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+テンプレート パラメーターを持つ継承された非仮想関数を再定義してはいけない [OOP-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「仮想ではない関数は、静的にバインドされます。つまり、仮想ではない
+関数は、基底クラスの対応するバージョンの関数を隠蔽します。このため、
+1 つの派生クラス オブジェクトは、どのようにアクセスされたかに応じて、
+基底クラスのオブジェクトとして、あるいは派生クラスのオブジェクトとして
+振る舞います。つまり基底クラスのポインター/参照でアクセスされたか、
+派生クラスのポインター/参照でアクセスされたかということです。
+このような振る舞いの二重性を避けるには、仮想ではない関数を再定義
+しないようにします。」
+
+関連ルール
+OOP-32
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、テンプレート パラメーターのある関数に対して違反をレポートします。
+OOP-32 ルールは、テンプレート パラメーターのない関数に対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+どの関数が呼び出されたのかが誤って解釈されるのを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template &lt;class T&gt; class Base
+{
+    public:
+        void foo1(T i) {}
+        void foo2(T i) {}
+        void foo3(T i) {}
+};
+
+template &lt;class T&gt; class Derived : public Base &lt;T&gt;
+{
+    public:
+        void foo1(int i) {} // 違反
+        void foo2(T i) {}   // 違反
+        void foo3(T i) {}   // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+template &lt;class T&gt; class Base
+{
+    public:
+        virtual void foo1(T i) {}
+        virtual void foo2(T i) {}
+        void foo3(T i) {}
+};
+
+template &lt;class T&gt; class Derived : public Base &lt;T&gt;
+{
+    public:
+        virtual void foo1(int i) {} // OK
+        virtual void foo2(T i) {}   // OK
+        void foo3_renamed(T i) {}   // OK
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 6 章 38 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Inheritance and Object-Oriented Design", Item 37
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不允许在三元运算符中使用混合类型 [PB-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不允许在三元运算符中使用混合类型 [PB-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果条件运算符的一个结果直接赋值给
+类型不兼容条件运算符的第二个或第三个
+操作数的表达式。这条规则会报告违规。
+
+认为是兼容的类型是:
+- 相同类型
+- typedef 为相同的类型
+- 对相同类型的引用
+- 只是由于 const 或 volatile 限定符区别的类型
+- 相同类型的指针和数组
+
+如果一个操作数用作整数常量 '0'， 那么它的类型是
+兼容指针类型。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防有可能导致信息丢失的隐式转换，
+提高代码的可读性与可维护性。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果两个类型是指向 typedef 定义的相同类型的指针
+也会报告违规。
+
+typedef int INT1;
+typedef int INT2;
+
+void foo(int x) {
+    INT1* ti1;
+    INT2* ti2;
+
+    ti1 = (x == 0) ? ti1 : ti2;  // 报告违规
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int x) {
+    char c;
+    short s;
+    short* ps;
+    int i;
+    unsigned int ui;
+    int* pi;
+    float f;
+
+  
+    i = (x == 0) ? i : c;        // Violation
+    i = (x == 0) ? s : i;        // Violation
+    i = (x == 0) ? ui : i;       // Violation
+    c = (x == 0) ? 'c' : 's';    // Violation - the type of character constant is 'int'
+    s = (x == 0) ? s : (s + s);  // Violation - the type of expression (s + s) is 'int'
+    s = (x == 0) ? s : 10;       // Violation - the type of constant '10' is 'int'
+    pi = (x == 0) ? pi : ps;     // Violation
+    f = (x == 0) ? f : 0.1;      // Violation - the type of constant '0.1' is 'double'
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int INT;
+
+void foo(int x) {
+    INT ti;
+    int i;
+    signed int si;
+    const volatile int cvi = 0;
+    int* pi;
+    int ai[5];
+
+    i = (x == 0) ? i : ti;     // OK
+    i = (x == 0) ? si : i;     // OK
+    i = (x == 0) ? i : cvi;    // OK
+    i = (x == 0) ? i : 'i';    // OK  - the type of character constant is 'int'
+    i = (x == 0) ? i : *pi;    // OK
+    i = (x == 0) ? 10 : 20;    // OK
+    pi = (x == 0) ? 0 : pi;    // OK
+    pi = (x == 0) ? 0 : ai;    // OK
+}
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,41 @@
+$
+include "coverage_lib.tja";
+\$
+$
+if IS_TEMPLATE:
+    args = createTemplateArgs(TEMPLATE_ARGS);
+
+    if IS_CLASS_MEMBER:
+        scope = "cpptest_instance_id";
+    else:
+        scope = "0";
+    end
+
+$const unsigned int _CppTest_defId = CppTest::CoverageMarker<$FUNC_DEF_ID$, $scope$, CppTest::FunctionMarker<$args$> >::funcId;$;
+$const unsigned int _CppTest_offset = CppTest::CoverageMarker<$FUNC_DEF_ID$, $scope$, CppTest::FunctionMarker<$args$> >::offset;$;
+    funcDefId = "_CppTest_defId";
+else:
+    funcDefId = FUNC_DEF_ID;
+end
+
+\$
+$if IS_CONSTEXPR:
+  constexpr = "Constexpr";
+  constexprUp = "_CONSTEXPR";
+end
+if ADD_COVERAGE_FUNCTION_CALL:\$
+$if USE_FAST_COVERAGE && ADD_FAST_COVERAGE_AUTO_INIT:\$
+unsigned int _CppTest_funcId = (CPPTEST_COVERAGE_AUTO_INIT$constexprUp$(__CPTR_cui), cpptestFastCoverageFunction$constexpr$($funcDefId$));$\$
+$elif USE_FAST_COVERAGE:\$
+unsigned int _CppTest_funcId = cpptestFastCoverageFunction$constexpr$($funcDefId$);$\$
+$elif FUNC_CALL_ID_USED:\$
+unsigned int _CppTest_funcId = cpptestCoverageFunctionCall$constexpr$(__CPTR_cui, $funcDefId$);$\$
+$else:\$
+unsigned int _CppTest_funcId = cpptestCoverageFunction$constexpr$(__CPTR_cui, $funcDefId$);$\$
+$end\$
+$elif USE_FAST_COVERAGE && ADD_FAST_COVERAGE_AUTO_INIT:\$
+unsigned int _CppTest_autoInitVar = CPPTEST_COVERAGE_AUTO_INIT$constexprUp$(__CPTR_cui);$\$
+$end\$
+$if ADD_SWITCH_MARKER_VARIABLE:\$
+unsigned int _CppTest_switchMarker = 0;$\$
+$end\$

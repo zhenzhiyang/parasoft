@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数がエラー情報を戻す場合、エラー情報をテストしなければならない [JSF-115]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数がエラー情報を戻す場合、エラー情報をテストしなければならない [JSF-115]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数は、標準ライブラリ関数であれ、サード パーティ製であれ、ユーザ定義関数であれ、
+エラーの発生を示すなんらかの手段を持つ場合があります。その手段としては、エラー フラグや
+特別な戻り値などがあります。関数にそのようなメカニズムがある場合は、呼び出し側の
+プログラムは、関数から戻ったら直ちにエラーの発生をチェックしなければなりません。
+ただし、関数が終了した後でエラーを検出するよりも、関数への入力値をチェックする
+ほうが、より堅牢なエラー予防の手段と考えられます(ルール MISRA2004-20_3 を参照)。また
+errno を使用して関数からエラー情報を返すのは優れたやり方ではないため、注意して
+使用すべきです (ルール MISRA2004-20_5 を参照)。」[MISRA C:2004]
+
+
+このルールは bool、char、short、int、enum 型を返す関数の戻り値が使用  (代入またはチェック) 
+されないか、void 型にキャストされていない場合に違反を報告します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「戻り値を無視すると、アプリケーションが実行されているコンテキスト (または
+処理対象のアイテム) が有効であるという誤った仮定の下でアプリケーションが
+処理を続行する可能性があります。」
+[JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int SomeFunctionReturningError( );
+void foo( )
+{
+    SomeFunctionReturningError( );  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int SomeFunctionReturningError( );
+int foo( ) 
+{
+    int x;
+    x = SomeFunctionReturningError( );        // OK
+    (void)SomeFunctionReturningError( );      // OK
+    if (SomeFunctionReturningError( ));       // OK
+    switch (SomeFunctionReturningError( )) {  // OK
+    }
+    return SomeFunctionReturningError( );     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-3-2. If a function generates error information, then that error
+   information shall be tested
+
+2. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Function, AV Rule 115
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-3-2
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 86
+
+7. The Power of Ten - Rules for Developing Safety Critical Code.
+   Rule 7
+
+</PRE>
+</BODY>
+</HTML>

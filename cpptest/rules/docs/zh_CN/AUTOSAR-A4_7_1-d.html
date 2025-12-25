@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用可能导致信息丢失的从较宽到较窄的整数类型的隐式转换 [AUTOSAR-A4_7_1-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用可能导致信息丢失的从较宽到较窄的整数类型的隐式转换 [AUTOSAR-A4_7_1-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 语言执行许多隐式和默认的类型转换，以便在表达式运算时统一类型。
+这些转换有时可能会导致数据丢失。这样的隐式转换不可使用，
+而应该使用显示的转换。"
+
+如果一个整型表达式隐式转换为一个更窄的整型，
+本规则将报告一个违规。
+
+参见: MISRA2004-10_1_b, MISRA2004-10_1_d, MISRA2004-10_2_a,
+MISRA2004-10_2_b, PORT-27, PORT-28, PB-56
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则假定数据类型大小顺序如下：
+char &lt; short &lt; int &lt; long &lt; long long
+signed '类型' &lt; unsigned '类型'  例如： signed int &lt; unsigned int
+
+本规则假定枚举类型的大小与有符号 int 类型大小一致。
+
+当可以从评估一个表达式中获得类型时，如果其不受整型提升的影响，
+那么将检查到这个表达式的整数类型。
+
+
+例外:
+
+本规则不报告下面的转换违规：
+- 常量表达式上的转换
+- 位域上的转换
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"显示转换通常应该只用在程序员特别要求处理的类型转换情况下。
+ 如果隐式转换的静态检查被显示转换以这种方式覆盖了，
+那么程序员应该意识到这种问题导致的数据精度丢失问题，
+应该在代码中提供合适的值检查。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long sl;
+int foo(unsigned int ui, short s)
+{
+    signed int si;
+    signed char sc;
+    unsigned short us = ui; /* 违背: int 转换为 short */
+    sc = s;                 /* 违背: short 转换为 char */
+    bar(ui);                /* 违背: int 转换为 char */
+    si = ui;                /* 违背: 未标记 int 转换为 已标记 int */
+    return sl + us;         /* 违背: long 转换为 int */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long sl;
+int foo(unsigned int ui, short s)
+{
+    signed int si;
+    signed char sc;
+
+    /* 关于如何处理转换的一些提示
+     * 在信息丢失的时候: */
+
+    /* 如果确定信息不会丢失，请使用显示类型转化*/
+    unsigned short us = (unsigned short)ui; /* OK (显示类型转化) */
+ 
+    /* 检查是否可以在不丢失信息的情况下分配价值。
+     * 下面的例子使用了一些任意选择的值。* /
+    if (s &gt;= 0 &amp;&amp; s &lt; 10) {
+       sc = (signed char)s;           /* OK (仍然需要显示类型转换) */
+    } else {
+       /* 可能需要一些错误处理 */
+    }
+
+    bar((unsigned char)ui);          /* OK (显示类型转化) */
+    si = (signed int)ui;             /* OK (显示类型转化) */
+    return (int)sl + us;             /* OK (显示类型转化) */
+}
+
+/* 异常 */
+
+struct S {unsigned int uib : 3;} s;
+
+void except(unsigned int ui, unsigned short us){
+    unsigned char uc = 300;       /* OK - 常数表达式 */
+    unsigned short us1 = us + us; /* OK - 尽管有整体提升 */
+    uc = s.uib;                   /* OK - 位域 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+3. Origin: Misra Guidelines rule 43
+
+4. SEI CERT C Coding Standard
+   INT02-C. Understand integer conversion rules
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules">https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules</A>
+
+5. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

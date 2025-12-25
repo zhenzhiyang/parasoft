@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デフォルトの by-reference キャプチャを使用するラムダでは、明示的に 'this' ポインターを使用する [CODSTA-MCPP-15_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デフォルトの by-reference キャプチャを使用するラムダでは、明示的に 'this' ポインターを使用する [CODSTA-MCPP-15_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+by-reference キャプチャ [&amp;] では、クロージャーはラムダが定義されたスコープで
+利用可能なローカル変数またはパラメーターへの参照を持ちます。また、現在の
+オブジェクト (もし存在するなら) を参照でキャプチャします。同じ名前の識別子
+(変数または関数) がクラス メンバーとして存在し、ラムダ本体で使用可能な場合、
+ラムダ コードがあいまいになります。あいまいさを避けるため、クラス メンバーを
+参照する際は常に 'this-&gt;' を使用します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの明確さを保ち、クラス メンバーにアクセスする際の誤りを
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int z;
+    void f();
+    void f2(){};
+};
+
+void A::f()
+{
+    z = 0;
+    [&amp;]{
+        f2();      // 違反
+        return z;  // 違反
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int z;
+    void f();
+    void f2(){};
+};
+
+void A::f()
+{
+    z = 0;
+    [&amp;]{
+        this-&gt;f2();      // OK
+        return this-&gt;z;  // OK
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,177 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免访问数组和指针越界 [CWE-119-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免访问数组和指针越界 [CWE-119-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测指向数组的指针（指向使用 new[] 
+进行动态分配的数组变量的地址），对该指针
+的操作可能导致分配内存越界的指针解引用，
+同时该规则也检测使用 new() 分配的内存地
+址的操作。
+
+参见 : BD-PB-ARRAY
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+潜在的数组越界操作是严重的安全问题，如果
+应用程序有此类漏洞，可以被利用执行任何的
+代码，获取对应用程序的完全控制
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下面是一个将触发违规的示例:
+
+void bar(int* p) {
+    *p = 1;
+    p++;
+    *p = 2;
+    p++;
+    *p = 3; // VIOLATION
+}
+
+void foo() {
+    int* arr = new int[2];
+    bar(arr);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+以下是修复的例子，没有违规将被报告:
+
+void bar(int* p) {
+    *p = 1;
+    p++;
+    *p = 2;
+    p++;
+    *p = 3;
+}
+
+void foo() {
+    int* arr = new int[3];
+    bar(arr);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-125: Out-of-bounds Read
+<A HREF="http://cwe.mitre.org/data/definitions/125.html">http://cwe.mitre.org/data/definitions/125.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.1
+
+High Integrity C++ Coding Standard
+5.2.1 Ensure that pointer or array access is demonstrably within bounds of a valid object
+
+SEI CERT C Coding Standard
+EXP39-C. Do not access a variable through a pointer of an incompatible type
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-2-5 An array or container shall not be accessed beyond its range
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

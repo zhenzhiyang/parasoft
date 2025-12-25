@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+几乎所有的复制是通过调用成员函数而不是插入迭代器来确定目的范围 [STL-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+几乎所有的复制是通过调用成员函数而不是插入迭代器来确定目的范围 [STL-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"(...)当目的范围被指定使用插入迭代子的时候，
+(例如.. 通过 inserter, back_inserter. 或者front_inserter)
+可以—应该可以— 被取代为一些列成员函数的调用。许多的STL程序
+过度使用copy，所以我再重复给出一遍一件: 几乎所有用到复制的
+那些目标范围被指使用迭代子的地方都可以被一些列指向成员函数
+的调用地方所取代。"
+参见: STL-04
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"简而言之，区间成员函数的产出的代码，很容易被写以及
+容易理解。(...) 它将会更广泛的作用于商定的标准去
+搭建成员函数对于一个单元素角色的优越性。对于一个标准的
+序列容器，我们有一个: 效率。当我们处理标准的序列容器
+的时候，一个拥有单元素成员函数在内存分配上面有更多
+需要的应用程序，拷贝对象更佳的频繁，与或执行冗余
+相对于一些烈成员函数可以达到一样的目的。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget{};
+
+void  myFunction()
+{
+    vector&lt;Widget&gt; v1, v2;
+    v1.clear();
+    copy(v2.begin() + v2.size() / 2, v2.end(), back_inserter(v1 )); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget{};
+
+void  myFunction()
+{
+    vector&lt;Widget&gt; v1, v2;
+    v1.clear();
+    v1 .insert(v1 .end(), v2.begin() + v2.size() / 2, v2.end());   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 1, item 5
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

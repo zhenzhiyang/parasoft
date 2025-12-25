@@ -1,0 +1,219 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+表达式的值不应分配给不同基本类型类别的对象 [CODSTA-163_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+表达式的值不应分配给不同基本类型类别的对象 [CODSTA-163_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+”C语言允许程序员有相当大的自由，并允许自动执行不同算术类型之间的赋值。
+然而，使用这些隐式转换可能导致意想不到的结果，可能会丢失值、符号或精度。
+MISRA基本类型模型强制使用了更强的类型，从而降低了发生这些问题的可能性。”
+[MISRA C:2012 Rule 10.3]
+
+当表达式的值被分配给具有不同（"essential type" ）基本类型类别的对象时，
+或者当 switch 语句的 case 标签中的常量表达式被转换为不同基本类型（"essential type" ）
+类别时，此规则将检测到该情况。
+
+术语 基本类型（"essential type"） 由 MISRA C:2012 标准定义，
+但是工具也可能提供额外的方法来识别 “基本布尔” （ "essentially Boolean" ）类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+“本规则包括下列行动:
+- 通过赋值操作符进行赋值;
+- 将参数传递给一个函数，在这种情况下，参数被复制，就像赋值给相应的参数一样;
+- 从函数返回一个表达式，在这种情况下，结果被复制，就像通过使用函数返回类型给对象赋值一样;
+- 使用表达式给一个对象的全部或部分初始化，包括 C99 中的复合文字，在这种情况下，表达式被复制，就像给目标赋值一样;
+- 将 switch 语句的 case 标签中的常量表达式转换为控制表达式的提升类型。”
+[MISRA C:2012 规则 10.3，附录 J]
+
+该规则假设“基本布尔”（"essentially Boolean"）类型定义如下:
+- 在 C99 标准库 'stdbool' 中定义的 _Bool 类型
+- 关系运算符、等式运算符和逻辑运算符的结果
+- 名称以 'bool' 开头的枚举类型（不区分大小写）
+  或包含'bool'（不区分大小写）并且恰好包含两个枚举常数
+- 名称以 'bool' 开头的 typedef（不区分大小写）
+  或包含'bool'（不区分大小写）：
+    -- 显式定义为带符号或无符号的 char 类型
+    -- short 或 int 类型
+    -- 枚举类型，它恰好包含两个枚举常量
+
+枚举常量如果在“基本布尔”（"essentially Boolean"）类型中定义，
+则具有“基本布尔”（ "essentially Boolean" ）类型。
+
+值为 “0” 和 “1” 的整数常量被认为是 “基本布尔” 类型的常量。
+
+此规则不检查复合赋值操作符。这些操作符由 CODSTA-164_a 
+规则进行检查。唯一的例外是:
+
+- 当第一操作数具有基本有符号或基本无符号类型，第二
+  操作数具有基本字符类型时，为复合加法运算符。
+
+void foo(void) {
+    signed int si;
+    unsigned int ui;
+    char c;
+    si += c;    /* 违规 - 对于规则 CODSTA-164_a 来说，正确 */
+    ui += c;    /* 违规 - 对于规则 CODSTA-164_a 来说，正确 */
+    si += ui;   /* OK - 对于规则 CODSTA-164_a 来说，不正确 */
+}
+
+- 当第一操作数具有基本实数浮动类型，第二操作数具有
+  基本复数浮动类型时，为复合二进制运算符。
+
+void foo(void) {
+    float f;
+    double d;
+    _Complex float cf;
+    f += cf;           /* 违规 - 对于规则 CODSTA-164_a 来说，正确  */
+    d *= cf;           /* 违规 - 对于规则 CODSTA-164_a 来说，正确 */
+}
+
+
+例外
+
+如果一个基本无符号类型的对象的值可以用该类型表示，
+则可以将i基本无符号类型的非负整数常量表达式赋给该对象。
+[MISRA C:2012 Rule 10.3]
+
+此例外仅应用于简单整数常量。如果在赋值中使用复杂常数
+表达式，仍然会报告违规。
+
+void foo(void) {
+    unsigned int ui;
+    ui = 10;          /* OK */
+    ui = 5 + 5;       /* 报告违规 */
+}
+ 
+"initializer { 0 } 可用于初始化聚合或联合类型。"
+[MISRA C:2012 Rule 10.3]
+
+"基本实数浮动表达式可以分配给基本复数浮动类型的对象，
+条件是其对应的实数类型不比表达式的类型窄。"
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止值、符号或精度的丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void short_int( int i){ };
+
+double foo(int i)
+{
+    char ch = 10;             /* 违规 - 字符并且有符号 */
+    i = 20.0;                 /* 违规 - 有符号并且浮点 */
+    short_int(1UL);           /* 违规 - 有符号并且无符号 */
+    switch(i)
+    {
+        case 'a':             /* 违规 - 字符并且有符号 */
+            i = 'a' + 1;      /* 违规 - 字符并且有符号 */
+        case 3u:              /* 违规 - 有符号并且无符号 */
+            i = 'a' - 1;      /* 违规 - 字符并且有符号 */
+    }
+    return i;                 /* 违规 - 有符号并且浮点 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+
+void short_int(unsigned long i){ };
+
+double foo1(int i)
+{
+    char ch = 'a';            /* OK */
+    i = (int)20.0;            /* OK */
+    short_int(1UL);           /* OK */
+    switch(i)
+    {
+        case 0:               /* OK */
+            ch = 'a' + 1;     /* OK */
+        case 1:               /* OK */
+            ch = 'a' - 1;     /* OK */
+    }
+    return (double)i;         /* OK */
+}
+
+void foo2(unsigned char uc1)
+{
+    unsigned char uc2 = 10u;  /* OK */
+    uc1 = uc1 + uc2;          /* OK */
+}
+
+void foo3(unsigned int ui)
+{
+    char ch[10] = { 0 };      /* OK - 例外 */
+    ui = 10;                  /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.3
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.8 Rule 10.3
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

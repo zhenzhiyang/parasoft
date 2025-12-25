@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+挿入反復子によりコピー先範囲を指定するほとんどの場合を、範囲メンバ関数の呼び出しに置き換えるべきである [STL-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+挿入反復子によりコピー先範囲を指定するほとんどの場合を、範囲メンバ関数の呼び出しに置き換えるべきである [STL-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「copy を使い、挿入反復子によりコピー先範囲を指定するほとんどの
+場合 (つまり、inserter、back_inserter、または front_inserter を使う場合)、
+範囲メンバ関数の呼び出しに置き換えることができるし、置き換えるべきこと
+だけを指摘しておく。」
+「copy を使いすぎる STL プログラマが多いため、
+先ほどのアドバイスを繰り返しておこう。copy を使い、挿入反復子により
+コピー先範囲を指定するほとんどの場合、範囲メンバ関数の呼び出しに
+置き換えるべきである。」
+
+関連ルール
+STL-04
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「要するに、範囲メンバ関数を使うと、コードを書きやすく、理解しやすく
+なる。」
+「単一要素メンバ関数に対する範囲メンバ関数の優位を確立する
+ような、広く合意されている基準があれば便利である。標準シーケンスコンテナ
+に対しては、効率こそ基準になる。標準シーケンスコンテナを扱う場合、
+単一要素メンバ関数を適用すると、同じ目的を達成する範囲メンバ関数に
+比べ、メモリアロケータへの要求が多く、オブジェクトのコピー回数が
+多く、処理が冗長になる。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget{};
+
+void  myFunction()
+{
+    vector&lt;Widget&gt; v1, v2;
+    v1.clear();
+    copy(v2.begin() + v2.size() / 2, v2.end(), back_inserter(v1 )); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget{};
+
+void  myFunction()
+{
+    vector&lt;Widget&gt; v1, v2;
+    v1.clear();
+    v1 .insert(v1 .end(), v2.begin() + v2.size() / 2, v2.end());   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 5 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

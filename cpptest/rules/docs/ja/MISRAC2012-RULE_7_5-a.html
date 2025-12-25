@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数定数マクロの引数は、適切な値を持つ 10 進数、8 進数、16 進数定数であるべきである [MISRAC2012-RULE_7_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数定数マクロの引数は、適切な値を持つ 10 進数、8 進数、16 進数定数であるべきである [MISRAC2012-RULE_7_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、マクロ INT(N)_C または UINT(N)_C ( (N) は 8、16、32、64 または MAX)
+の引数が以下の条件を満たしていない場合に違反をレポートします。
+- 引数は接尾辞なしの整数定数 (10 進数、8 進数、16 進数) でなければならない。
+- 引数の値はマクロの名前が示す幅を超えてはならない。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+void f1() {
+    INT32_C  ( 10.0 );                      // 違反 - double 型定数
+    UINT8_C  ( 100UL );                     // 違反 - 接尾辞付き定数
+    INT32_C  ( 10 + 10 );                   // 違反 - 定数式
+    INT32_C  ( 0b1010 );                    // 違反 - バイナリ定数
+
+    // 以下のサンプルでは、引数の値が許可された制限を超えている
+    UINT16_C ( -1 );                        // 違反
+    UINT8_C  ( 256 );                       // 違反
+    INT8_C   ( -129 );                      // 違反
+    INT16_C  ( 0x10001 );                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+マクロの名前によって示された幅を超えない値を持つ接尾辞なしの整数定数を
+マクロの引数として使用します。
+
+#include &lt;stdint.h&gt;
+void f1() {
+    INT32_C  ( 10 );                      // OK
+    UINT8_C  ( 100 );                     // OK
+    INT32_C  ( 20 );                      // OK
+    INT32_C  ( 0xa );                     // OK
+    INT16_C  ( -1 );                      // OK
+    UINT16_C ( 256 );                     // OK
+    INT16_C  ( -129 );                    // OK
+    INT32_C  ( 0x10001 );                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.4 Rule 7.5
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.20.4 Macros for integer constants
+
+</PRE>
+</BODY>
+</HTML>

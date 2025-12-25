@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+限制依赖 C++ 语言表达式中的运算符优先级规则 [MISRA2008-5_0_2_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+限制依赖 C++ 语言表达式中的运算符优先级规则 [MISRA2008-5_0_2_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“使用括号的表达式的优先级会高于表达式默认的运算顺序，
+也会起到强调的作用。在复杂的C语言运算规则中，
+很容易出错，使用括号可以避免发生这种错误，
+也有助于我们理解代码。但是不要使用太多的括号，
+这样会使代码变得零乱，并且影响代码的可读性。”
+“如果所有的运算符优先级相同，可以使用括号来控制操作数的
+运算顺序。部分运算符（例如加法和乘法）在代数上可以结合
+但在C语言里并不一定能够结合。同样，整型运算
+涉及很多混合类型（有些类型已被某些规则禁止使用），
+可能会由于整型提升产生不同类型的运算结果。下面的例子中
+对于16位数据加法的执行情况充分证明
+加法是不能结合的，并且对于表达式的结构清晰非常重要：”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则在算术运算中增加了安全性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#ifdef _MSC_VER
+typedef unsigned __int16 uint16;
+typedef unsigned __int32 uint32;
+#elif __GNUC__
+#include &lt;sys/types.h&gt;
+typedef u_int16_t uint16;
+typedef u_int32_t uint32;
+#endif
+
+void fooPlus( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = (a + b) + c; /* 违规- d 等于 9; a + b 超出范围 65536 */ 
+}
+
+void fooMultiply( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = (a * b) * c; /* 违规- d 等于 65526; a * b 超出范围 65536 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#ifdef _MSC_VER
+typedef unsigned __int16 uint16;
+typedef unsigned __int32 uint32;
+#elif __GNUC__
+#include &lt;sys/types.h&gt;
+typedef u_int16_t uint16;
+typedef u_int32_t uint32;
+#endif
+
+void fooPlus( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = a + (b + c); /* 正确-d 的值是65545 */
+}
+
+void fooMultiply( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = a * (b * c); /* 正确- d的值是 655350 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-2. Limited dependence should be placed on C++ operator precedence
+   rules in expressions
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+4. Origin: Misra Guidelines - Rule 47
+
+</PRE>
+</BODY>
+</HTML>

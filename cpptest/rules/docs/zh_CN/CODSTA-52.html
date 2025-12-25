@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+除了初始化单个for循环参数的值外，for循环中的初始化表达式将不执行任何操作 [CODSTA-52]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+除了初始化单个for循环参数的值外，for循环中的初始化表达式将不执行任何操作 [CODSTA-52]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"for循环中的初始化表达式将只执行初始化单个for循环参数的值的操作。"
+
+如果在一个'for'循环中的初始化表达式中出现以下情况，该规则将会报告错误:
+- 声明多个变量
+- 使用多个赋值
+- 不是用于初始化这个'for'循环参数的值的表达式
+
+另请参阅: CODSTA-49, CODSTA-53, MISRA2004-13_5
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2, var2 = 3; var1 &gt; 0; var1--){}        // 违规
+    
+    for(int i = 0, j = 2; i &lt; 10, j &lt; 20; i++, j++){}  // 违规
+    
+    for(var2 = var1++; var2 &gt; 0; var2--){}             // 违规
+	
+    for(var1 == 0; var1 &lt; 10; var1++){}                // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2; var1 &gt; 0; var1--){}               // OK
+    
+    for(int i = 0; i &lt; 10; i++){                    // OK
+        for(int j = 2; j &lt; 20; j++){                // OK
+        	
+        }
+    }
+    
+    var1 = var2;
+    for( ; var1 &gt; 0; var1--){}                      // OK
+    
+    for(var1 = (var2 + 10) * 5; var1 &gt; 0; var1--){} // OK   
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-4. For-init-statement and expression should not perform actions other
+   than loop-counter initialization and modification
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 198
+
+</PRE>
+</BODY>
+</HTML>

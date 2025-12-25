@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基底クラスがダイアモンド型階層内で使われる場合にだけ、virtual として宣言する [GLOBAL-VIRTBASECLASS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基底クラスがダイアモンド型階層内で使われる場合にだけ、virtual として宣言する [GLOBAL-VIRTBASECLASS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「基底クラスがダイヤモンド階層の共通の基底クラスとして使用される
+場合にだけ、基底クラスを virtual として宣言します。」
+[MISRA C++:2008 Rule 10-1-2]
+
+このルールは、ダイヤモンド階層の共通の基底クラスとして使用されていない基底クラスが
+virtual として宣言されている場合に違反を検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「仮想基底クラスを使用すると、多数の未定義の振る舞いおよび潜在的に
+まぎらわしい振る舞いの原因になる可能性があります。」
+[MISRA C++:2008 Rule 10-1-2]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+class A {};
+class B : virtual public A {};
+class C : virtual public A {};
+class D : virtual public B, virtual public C {};   /* 違反 */
+class E : virtual public C {};
+class F : public D, public E {};
+  
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+class A {};
+class B : virtual public A {};
+class C : virtual public A {};
+class D : public B, virtual public C {};	         /* OK */
+class E : virtual public C {};
+class F : public D, public E {};
+   
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 10, Rule 10-1-2
+
+2. AUTOSAR C++14 Coding Guidelines
+   M10-1-2. A base class shall only be declared virtual if it is used in a
+   diamond hierarchy
+
+</PRE>
+</BODY>
+</HTML>

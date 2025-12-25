@@ -1,0 +1,192 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指针操作数和使用该操作数的指针算术产生的任何指针都应同时指向同一数组的元素。 [MISRA2012-RULE-18_1_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指针操作数和使用该操作数的指针算术产生的任何指针都应同时指向同一数组的元素。 [MISRA2012-RULE-18_1_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则将报告下列情况的违规:
+- 一个指针算术运算没有在数组对象上执行 (另请参阅 "参数" 部分)
+- 运算结果没有指向数组元素或超出数组范围
+
+此规则适用于下列运算操作:
+  pointer_expression + integer_expression
+  integer_expression + pointer_expression
+  pointer_expression - integer_expression
+  ++ pointer_expression
+  pointer_expression ++
+  -- pointer_expression
+  pointer_expression --
+  &amp; pointer_expression [ integer_expression ]
+  &amp; integer_expression [ pointer_expression ]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3.3
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+"如果上述表达式的结果未指向数组的元素或超出
+数组范围，那么该行为属于未定义的行为"
+[MISRA C++:2008 Guidelines for the use of the 
+C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-16]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"允许对非数组对象进行指针算术运算，并将其视为
+单元素数组" 参数会阻止在对非数组对象进行指针算
+术运算时报告违规，并将其视为单元素数组。
+该参数默认禁用。
+
+"当结构边界内的指针超出字段边界时报告违规" 参数
+会允许在两种情况下报告违规:
+- 指针算术运算结果超出了结构的边界，且该结构的最
+   后一个字段是长度为 0 或 1 的数组，
+- 指针算术运算结果超出了字段的边界，即使它所指向
+   的是包含的结构对象的位置。
+该参数默认禁用。
+
+"当指针指向数组末尾以外的一个元素时报告违规" 参数
+会允许在结果指针指向数组末尾以外的一个元素时报告
+违规。
+例如，启用该参数，规则将报告以下违规行为:
+int32_t a2[ 10 ];
+int32_t * p2 = &amp;a2 [ 10 ];   // 违规
+该参数默认禁用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+运用此规则有助于避免异常行为导致的运行时错误，
+同时可以提升应用程序的健壮性
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+以下是触发违规的示例代码:
+
+#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+
+void f1 ( const int32_t * a1 ) 
+{ 
+   int32_t a2[ 10 ];
+   const int32_t * p1 = &amp;a1 [  1 ];   // 违规 - a1 不是数组
+         int32_t * p2 = &amp;a2 [ 10 ];   // 没有违规
+         int32_t * p3 = &amp;a2 [ 11 ];   // 违规 
+}
+void f2 ( ) 
+{ 
+   int32_t b; 
+   int32_t c [ 10 ];
+   f1 ( &amp;b ); 
+   f1 ( c ); 
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+使用数组变量代替非数组变量，并且
+最多只能操作数组最后一个元素
+
+#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+
+void f1 ( const int32_t * a1 ) 
+{ 
+   int32_t a2[ 10 ];
+   const int32_t * p1 = &amp;a1 [  1 ];   // 没有违规
+         int32_t * p2 = &amp;a2 [ 10 ];   // 没有违规
+         int32_t * p3 = &amp;a2 [  9 ];   // 没有违规
+}
+void f2 ( ) 
+{ 
+   int32_t b [  2 ]; 
+   int32_t c [ 10 ];
+   f1 ( b ); 
+   f1 ( c ); 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-16
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems 
+Section 8: Rules, Rule 18.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.1 Pointer arithmetic shall not form an invalid pointer
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-2-5 An array or container shall not be accessed beyond its range
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-16 A pointer operand and any pointer resulting from pointer arithmetic using that operand shall both address elements of the same array
+
+</PRE>
+</BODY>
+</HTML>

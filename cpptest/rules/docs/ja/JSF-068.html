@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+private のコピー コンストラクターとコピー代入演算子は、両方同時に宣言する [JSF-068]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+private のコピー コンストラクターとコピー代入演算子は、両方同時に宣言する [JSF-068]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+private コピー コンストラクターまたはコピー代入演算子は、他者がクラス オブジェクトの
+コピーを作成できないようにしたいということを意味します。メソッドが定義されていない
+(宣言のみ) 場合、コピーを作成できません。定義されていれば、該当クラスの
+メソッドおよび friend クラスだけがコピーを作成できます。
+
+2 つのコピー メソッドの一方だけを private 宣言した場合、依然として
+コピーが可能です。これは意図とは異なる可能性があります。
+
+このルールは、private コピー コンストラクターがあるが private コピー代入演算子が
+ない場合、または private コピー代入演算子があるが private コピー コンストラクターが
+ない場合に違反をレポートします。
+関連ルール
+MRM-04、MRM-05、MRM-37、MRM-38、MRM-40、MRM-47、MRM-48、MRM-49
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コピーおよび代入操作時に一貫性のある振る舞いを保証します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C {   // 違反 - コピー コンストラクターだけが宣言されている
+    private:
+        C(const C&amp;);
+};
+
+struct D {  // 違反 - コピー代入演算子だけが宣言されている
+    private:
+        D&amp; operator=(D&amp; other);
+};
+D&amp; D::operator=(D&amp; other) {
+    // メソッドは宣言だけでも、定義されていてもよい
+    return *this;
+}
+
+// コピー代入演算子は private だが private コピー コンストラクターがない
+class E {   // 違反
+    public:
+        E(const E&amp;);
+    private:
+        E&amp; operator=(const E&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C {   // OK - 両方が宣言されている
+    private:
+        C(const C&amp;);
+        C&amp; operator=(const C&amp;);
+};
+
+struct D {  // OK - 両方が宣言されている
+    private:
+        D(D&amp; other);
+        D&amp; operator=(D&amp; other);
+};
+D::D(D&amp; other) {
+    // ...
+}
+D&amp; D::operator=(D&amp; other) {
+    // メソッドは宣言だけでも、定義されていてもよい
+    return *this;
+}
+
+// これが意図的なものであるかを確認し、コードを適切に変更するか
+// 違反を抑制する
+class E {   // OK
+    public:
+        E(const E&amp;);
+        // ルールは、コピー コンストラクターとコピー代入演算子の両方が宣言されているか
+        // をチェックしない
+        // E&amp; operator=(const E&amp;);
+};
+
+class F {   // OK - コピー コンストラクターもコピー代入演算子も宣言されていない
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10.3 Member Functions, AV Rule 68
+
+</PRE>
+</BODY>
+</HTML>

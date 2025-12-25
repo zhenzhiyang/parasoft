@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+なるべく raw ポインター メンバーではなくスマート ポインター メンバーを使用する [CODSTA-MCPP-16_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+なるべく raw ポインター メンバーではなくスマート ポインター メンバーを使用する [CODSTA-MCPP-16_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+raw ポインターがポインター データ メンバーとして宣言され、クラスのデストラクター
+で削除される場合、意図しないメモリ リークを避け、あらゆる場合に正しくメモリが
+解放されるよう、スマート ポインターを使用するべきです。
+
+このルールは、ポインター データ メンバーがデストラクターまたはデストラクターから
+直接呼び出される関数で削除され、削除が無条件であるか、下の「注意」セクション
+で指定されている条件にあてはまる場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下の場合にだけ、デストラクター内で条件付で削除されているポインター
+メンバーに対して違反をレポートします。
+- ポインター メンバーが if 文の中で削除されており、if 条件にポインターが NULL
+  ではないことを確認する単純式だけが含まれている。
+  if (!ptr), if(ptr != 0), if (ptr != nullptr)
+- ポインター メンバーが else 文の中で削除されており、if 条件にポインターが NULL
+  ではないことを確認する単純式だけが含まれている。
+  if (ptr), if(ptr == 0), if (ptr == nullptr)
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+スマート ポインターを使用すると、メモリの解放が自動化され、大部分のメモリ リーク
+を防ぐことができます。
+
+このルールに従うと、unique_ptr オブジェクトにポインター自体以外の余計な
+データ メンバーを追加する必要がないため、コードを単純化するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct
+{
+    int m1;
+    float m2;
+} S;
+
+class A1
+{
+    int *m1;                  // 違反
+    int* m2;                  // 違反
+    S*   m3;                  // 違反
+
+    void doDelete();
+
+    ~A1()
+    {
+        delete m1;
+        delete this-&gt;m2;
+        doDelete();
+    }
+};
+
+void A1::doDelete()
+{
+    if( m3 != nullptr )
+    {
+        delete m3;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+typedef struct
+{
+    int m1;
+    float m2;
+} S;
+
+class A1
+{
+    std::unique_ptr&lt;int&gt; m1;   // OK
+    std::unique_ptr&lt;int&gt; m2;   // OK
+    std::unique_ptr&lt;S&gt;   m3;   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: Smart Pointers, Item 21: "Prefer std::make_unique and
+   std::make_shared to direct use of new"
+
+</PRE>
+</BODY>
+</HTML>

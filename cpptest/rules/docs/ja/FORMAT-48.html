@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数宣言中のパラメーター名は括弧で囲むべきではない [FORMAT-48]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数宣言中のパラメーター名は括弧で囲むべきではない [FORMAT-48]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数スタイルのキャストと宣言の類似性から発生する曖昧さは、宣言のコンテキスト
+でも起こる可能性があります。
+宣言のコンテキストでは、パラメーター名を囲む冗長な括弧と、関数スタイルの
+キャストを初期化子として持つオブジェクトの宣言の間で混乱が生じます。」
+[ISO/IEC 14882:2017, 11.2]
+
+このルールは、関数宣言内のパラメーター名が括弧で囲まれている場合、違反として
+レポートします。
+
+関連ルール
+FORMAT-49、PB-79
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは関数宣言内で関数マクロの呼び出しが使用されている場合に
+違反をレポートすることがあります。
+\n
+#define DECL(var) int var
+void f( DECL(i) );                            // 違反
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+パラメーター名が括弧で囲まれた関数宣言は、オブジェクト宣言に似ています。
+このルールは、コードの可読性を改善し、関数宣言とオブジェクト宣言の
+取り違いを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C(int(i));                                   // 違反
+};
+
+const int one = 1;
+
+void bar()
+{
+  C foo(int(one));                             // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+不要な括弧を宣言から削除します。
+
+class C
+{
+public:
+  C(int i);                                    // OK
+};
+
+const int one = 1;
+
+void bar()
+{
+  C foo(int one);                              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   11.2 Ambiguity resolution
+
+2. ISO/IEC 14882:2017 Programming languages - C++
+   9.8 Ambiguity resolution
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.1 Block scope declarations shall not be visually ambiguous
+
+4. SEI CERT C++ Coding Standard
+   DCL53-CPP. Do not write syntactically ambiguous declarations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations</A>
+
+</PRE>
+</BODY>
+</HTML>

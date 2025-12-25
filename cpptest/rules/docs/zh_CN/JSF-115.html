@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果函数返回错误信息，则应测试该错误信息 [JSF-115]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果函数返回错误信息，则应测试该错误信息 [JSF-115]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个函数 (标准库中的函数、第三方库函数、或者是用户定义的函数)_
+能够提供一些指示错误发生的方法。这可以通过使用错误标记、特殊的
+返回数据或者其他手段。不管什么时候函数提供了这样的机制，调用程序
+应该在函数返回时立刻检查错误指示。
+然而要注意到，相对于在函数完成后才检测错误的做法 (见规则 MISRA2004-20_3)
+来说，对函数输入值的检查是更为稳健的防止错误的手段。
+还要注意的是，使用 errno (为了返回函数的错误信息) 不太明智
+，建议谨慎使用 (见规则 MISRA2004-20_5)。" [MISRA C:2004]
+
+如果函数返回值的返回类型为: bool、char、short、int、enum，且
+返回值没有被使用 (被赋值，被检查) 也没有被强制转换为 void 类型，
+那么这条规则将报告违规。
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"忽略返回值可能导致应用程序错误地认为在其操作的上下文中
+(或者在其操作的项目上) 是有效的，然后继续处理。"
+[JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int SomeFunctionReturningError( );
+void foo( )
+{
+    SomeFunctionReturningError( );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int SomeFunctionReturningError( );
+int foo( ) 
+{
+    int x;
+    x = SomeFunctionReturningError( );        // OK
+    (void)SomeFunctionReturningError( );      // OK
+    if (SomeFunctionReturningError( ));       // OK
+    switch (SomeFunctionReturningError( )) {  // OK
+    }
+    return SomeFunctionReturningError( );     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-3-2. If a function generates error information, then that error
+   information shall be tested
+
+2. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Function, AV Rule 115
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-3-2
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+6. Origin: Misra Guidelines - Rule 86
+
+7. The Power of Ten - Rules for Developing Safety Critical Code.
+   Rule 7
+
+</PRE>
+</BODY>
+</HTML>

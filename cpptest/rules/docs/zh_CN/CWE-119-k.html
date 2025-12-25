@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用路径操作函数时确保输出缓冲区足够大 [CWE-119-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用路径操作函数时确保输出缓冲区足够大 [CWE-119-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测潜在的缓冲区溢出，当调用将计算的路径存储在预分配缓冲区中
+的路径操作函数时，输出缓冲区参数不够大，无法适应具有最大可能长度的路径。
+
+具体来说，如果将大小小于最大路径长度的缓冲区作为输出缓冲区传递给以下函
+数之一，则会报告违规：
+
+&lt;stdlib.h&gt; (POSIX)
+    char *realpath(const char *, char * out_buf)
+
+&lt;unistd.h&gt; (POSIX)
+    char *getwd(char * out_buf)
+
+&lt;shlwapi.h&gt; (Windows)
+    PathAddBackslashA(LPSTR out_buf)
+    PathAddBackslashW(LPWSTR out_buf)
+    PathAddExtensionA(LPSTR out_buf, LPCSTR)
+    PathAddExtensionW(LPWSTR out_buf, LPCWSTR)
+    PathAppendA(LPSTR out_buf, LPCSTR)
+    PathAppendW(LPWSTR out_buf, LPCWSTR)
+    PathCanonicalizeA(LPSTR out_buf, LPCSTR)
+    PathCanonicalizeW(LPWSTR out_buf, LPCWSTR)
+    PathCombineA(LPSTR out_buf, LPCSTR, LPCSTR)
+    PathCombineW(LPWSTR out_buf, LPCWSTR, LPCWSTR)
+    PathCommonPrefixA(LPCSTR, LPCSTR, LPSTR out_buf)
+    PathCommonPrefixW(LPCWSTR, LPCWSTR, LPWSTR out_buf)
+    PathCompactPathA(HDC, LPSTR out_buf, UINT)
+    PathCompactPathW(HDC, LPWSTR out_buf, UINT)
+	
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2022.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+当使用允许将缓冲区大小与缓冲区本身一起传递的函数时，该规则不会
+报告违规行为，例如：来自 &lt;unistd.h&gt; (POSIX):
+    ssize_t readlink(const char *, char * out_buf, size_t buf_size);
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+缓冲区溢出的可能性是严重的安全威胁。
+如果应用程序存在此类漏洞，则可以利用它来
+执行任意代码并获得对应用程序的完全控制。
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“最大路径长度”参数确定给定环境的最大路径长度。
+该规则强制使用至少此大小的缓冲区作为对路径操作
+函数的调用中的输出缓冲区。
+当将此参数的值指定为负值时（例如 -1），它被解释
+为如果最大路径长度为 (2^31 - 1)。
+该参数的默认值为 4096
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可帮助您避免缓冲区溢出错误。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+在以下 POSIX 示例中，假设“最大路径长度”参数 (4096) 的默认值，
+规则将触发违规：
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* #include &lt;stdlib.h&gt; (POSIX) */
+char *realpath(const char * path, char * resolved_path);
+
+char* example(const char* path)
+{
+    char out[128];
+    realpath(path, out); // VIOLATION
+	return strdup(out);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* #include &lt;stdlib.h&gt; (POSIX) */
+char *realpath(const char * path, char * resolved_path);
+
+char* repair(const char* path)
+{
+    char out[4096];
+    realpath(path, out); // NO VIOLATION
+	return strdup(out);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+<A HREF="http://cwe.mitre.org/data/definitions/120.html">http://cwe.mitre.org/data/definitions/120.html</A>
+
+CWE-785: Use of Path Manipulation Function without Maximum-sized Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/785.html">http://cwe.mitre.org/data/definitions/785.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

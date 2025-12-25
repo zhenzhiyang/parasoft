@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+为任何具有指针的Qt继承对象声明一个复制构造函数和操作符= [QT-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+为任何具有指针的Qt继承对象声明一个复制构造函数和操作符= [QT-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+赋值运算符和复制构造函数应该是私有的，而不是为所有QObject子类实现的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+不能用编译器实现的复制构造函数或赋值运算符复制以指针为成员的类，因为这会破坏隐式共享，并可能导致意外的崩溃。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyQObject : public QObject       // 违规
+{
+    Q_OBJECT
+};
+
+class MyQWidget : public QWidget       // 违规
+{
+    Q_OBJECT
+
+public:
+    MyQWidget( MyQWidget&amp; );
+    MyQWidget&amp; operator=( MyQWidget&amp; );
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyQObject : public QObject       // OK
+{
+    Q_OBJECT
+
+private:
+    MyQObject( MyQObject&amp; );
+    MyQObject&amp; operator=( MyQObject&amp; );
+};
+
+class MyQWidget : public QWidget       // OK
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(MyQWidget)
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

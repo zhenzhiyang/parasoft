@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免调用只有一个参数而不是字符串常量的函数 printf/wprintf [SECURITY-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免调用只有一个参数而不是字符串常量的函数 printf/wprintf [SECURITY-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"绝对不要使用不可信用户的未经过滤数据作为格式参数.
+不遵循这条规则通常会导致格式字符串的缺陷"
+[Secure Programming HOWTO]
+"格式字符串应该始终作为一个常量字符串, 并
+可能涉及到函数的调用来实现对国际化的查找"
+[Secure Programming HOWTO]
+
+这条规则检查函数 printf/wprintf 的调用只有一个参
+数，而不是字符串常量的情况。
+
+参见: BD-SECURITY-TDCONSOLE
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则不会检查传给函数printf/wprintf的参数是否来自
+于不可信的来源，因此，即便参数中包含安全数据也可能
+会报告违规。
+
+#include &lt;stdio.h&gt;
+void f1() {
+    char* msg = "message";
+    printf(msg);           /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止格式字符串类型的安全攻击.
+
+"如果攻击者可以修改外部控制的格式字符串,
+这可能导致缓冲区溢出,拒绝服务,或数据
+展示问题。" [CWE-134]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;wchar.h&gt;
+#include &lt;stdio.h&gt;
+
+wchar_t f1(void);
+int main(int argc, char** argv) {
+    wchar_t msg_t = f1();
+    printf(argv[1]);           /* 违规 */
+    wprintf(&amp;msg_t);           /* 违规 */
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;wchar.h&gt;
+#include &lt;stdio.h&gt;
+
+wchar_t f1(void);
+int main(int argc, char** argv) {
+    wchar_t msg_t = f1();
+    printf("%s", argv[1]);    /* OK */
+    wprintf(L"%s", &amp;msg_t);   /* OK */
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. "Secure Programming HOWTO", David A. Wheeler
+   9.4. Control Data Formatting (Format Strings)
+
+2. AUTOSAR C++14 Coding Guidelines
+   A27-0-1. Inputs from independent components shall be validated
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. SEI CERT C Coding Standard
+   FIO30-C. Exclude user input from format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings</A>
+
+</PRE>
+</BODY>
+</HTML>

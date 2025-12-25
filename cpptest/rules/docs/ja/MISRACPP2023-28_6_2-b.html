@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+転送参照を転送する場合にだけ 'std::forward' 関数を使用するべきである [MISRACPP2023-28_6_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+転送参照を転送する場合にだけ 'std::forward' 関数を使用するべきである [MISRACPP2023-28_6_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'std::forward' 関数は、他の関数に転送参照を転送するために使用するべきです。
+その他の目的での使用は誤解を招きます。
+
+このルールは、転送参照以外の引数を指定して 'std::forward' 関数が
+使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+転送参照とは、cv 修飾されていない関数テンプレート パラメーターへの
+rvalue 参照として宣言された関数引数です。
+
+このルールでは、'auto&amp;&amp;' 型のパラメーターも転送参照とみなされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの一貫性と明確性を向上させるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(std::forward&lt;C&gt;(arg));       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::forward' 関数を使用して転送参照を渡し、'std::move' 関数を使用して
+rvalue 参照を渡します。
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(std::move(arg));       // OK
+}
+
+template&lt;class T&gt;
+void f2(T&amp;&amp; arg)
+{
+  foo(std::forward&lt;T&gt;(arg));   // OK
+}
+
+C retC();
+
+void instance(C c)
+{
+    f2(retC());
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.3.2. Use std::forward to forward universal references
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 28.6.2 Forwarding references and std::forward shall be used together
+
+</PRE>
+</BODY>
+</HTML>

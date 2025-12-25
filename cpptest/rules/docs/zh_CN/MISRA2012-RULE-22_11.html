@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要连接或分离以前连接或分离的线程 [MISRA2012-RULE-22_11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要连接或分离以前连接或分离的线程 [MISRA2012-RULE-22_11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"C 语言标准, 7.26.5.6 [ISO/IEC 9899:2011], 说明当一个线程在之前
+已经被连接或分离时，它将不会被连接。类似地，在子条款 7.26.5.3 中指出一旦线程
+之前已经被连接或分离，线程就不会被分离。"
+[SEI CERT C Coding Standard, CON39-C. Do not join or detach a thread that was previously joined or detached]
+
+这个规则检测代码数据流路径，是否连接或分离的线程对象在之前已经是连接或分离的。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"连接或分离一个先前连接或分离的线程是未定义的行为。"
+[SEI CERT C Coding Standard, CON39-C. Do not join or detach a thread that was previously joined or detached]
+  
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则帮助您避免未定义的行为（参见安全性相关性）。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+  
+void* thread_func(void *arg) {
+	/* Do work */  
+  	return 0;
+}
+
+void test() {
+	 
+	pthread_t thread_id;
+
+	pthread_create (&amp;thread_id, NULL, &amp;thread_func, NULL);
+    pthread_join(thread_id, 0);
+    pthread_detach(thread_id);			// 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+不要分离先前连接的线程: 
+
+#include &lt;pthread.h&gt;
+   
+void* thread_func(void *arg) {
+	/* Do work */  
+  	return 0;
+}
+
+void test() {
+	 
+	pthread_t thread_id;
+
+	pthread_create (&amp;thread_id, NULL, &amp;thread_func, NULL);
+    pthread_join(thread_id, 0);     // 未违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.11
+
+SEI CERT C Coding Standard
+CON39-C. Do not join or detach a thread that was previously joined or detached
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON39-C.+Do+not+join+or+detach+a+thread+that+was+previously+joined+or+detached">https://wiki.sei.cmu.edu/confluence/display/c/CON39-C.+Do+not+join+or+detach+a+thread+that+was+previously+joined+or+detached</A>
+
+</PRE>
+</BODY>
+</HTML>

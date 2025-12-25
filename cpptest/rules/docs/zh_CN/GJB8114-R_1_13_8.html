@@ -1,0 +1,197 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止仅依赖大小写区分的变量 [GJB8114-R_1_13_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止仅依赖大小写区分的变量 [GJB8114-R_1_13_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+如果两个标识符因为以下情况不同，则会报告违规;
+- 不区分大小写，或
+- 下划线字符的出现/丢失，或
+-字母o与数字0或者字母D互换，或
+- 字母I与字母1或者字母l互换，或
+- 字母s与数字5互换，或
+- 字母Z与字母2互换，或
+- 字母n 与字母h 互换.
+
+在以下情况中，标识符会对比：
+- 他们在嵌套作用域内被声明
+- 两个标识符在同一个作用域看得见。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+仅当标识符之间的差异与描述中指定的差异种类相关时
+报告违规。 例如：
+
+  // 在一个种类的差别: 没有区分大小写
+   FOO, foo     // 违规
+
+   // 在两个种类的区别:未区分大小写和下划线字符的
+   // 出现/消失
+   BAR, bar_    // OK
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高了代码的可读性.
+
+
+缺点
+
+1. 不支持"using"指令.例如:
+  namespace N {
+    void foo();
+  }
+  namespace M {
+    //即使FOO和foo都能被看见，也不会报告违规
+    void FOO();
+    using N::foo; // "using" 不支持
+  }
+
+2.模板函数中声明的标识符没有被检测
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void FOO();     //违规- 与'foo'相似
+int foo;        //违规 - 与'FOO'和'foo_'相似
+namespace N {
+    void foo_();// 违规 - 与'foo'相似
+}
+
+class A {
+public:
+    void mf();
+private:
+    int mem1;   // 违规-与成员函数中的'meml'相似
+};
+
+void A::mf() {
+    int meml;   //违规 -与类中声明的'mem1'相似
+}
+
+// 派生类成员被视为在基类作用域中的"nested" 作用域
+//中被声明:
+class Base {
+    void IdZ();  //违规- 与'Id2'相似
+};
+class Derived : public Base {
+    void Id2();  // 违规-与'IdZ'相似
+};
+
+// 因为基类中的标识符可以在派生类中被看见,它们
+//被视为在派生类的作用域内被含蓄声明:
+struct AnotherBase {
+    int x;       // 违规- 与'x_'相似
+};
+namespace M {
+    int x_;      // 违规- 与 'x'相似
+    struct AnotherDerived : public AnotherBase {
+        void method() {
+            // x可以在这被使用
+        }
+    };
+}
+
+//声明的顺序没有被检测- 此处 'Y' 在外部作用域被声明
+//，'y' 在嵌套作用域被声明:
+void N2fun() {
+    int y;           //违规
+}
+int Y;               //违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void FOO2();     // OK -  在一个以上的带有'fooZ'种类中的区别
+int fooZ;        // OK - 在一个以上的'FOO2'种类中的区别
+
+class A {
+public:
+    void mf1();
+    void mf2();
+};
+
+void A::mf1() {
+    int mem1;    // OK - 'meml'在分开的作用域被声明(非嵌套作用域)
+}
+
+void A::mf2() {
+    int meml;    // OK - 'mem1'在分开的作用域被声明(非嵌套作用域)
+}
+
+void fun() {
+    int VAR;
+    {
+        int VAR; // OK - 标识符相同，一个标识符隐藏了另一个
+    }
+}
+
+namespace N1 {
+    class Id2{}; // OK - 'IdZ'在不同的作用域被声明
+}
+
+namespace N2 {   // OK - 'Id2'在不同的作用域被声明
+    int IdZ;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. 联合攻击战斗机,飞行器, C++ 编码标准
+   第4.9章节 Style, AV Rule 48
+
+2. GJB8114 : 5.13.1.8 准则 R-1-13-8; 5.13.1.9 准则 R-1-13-9; 5.13.1.10 准则 R-1-13-10
+
+</PRE>
+</BODY>
+</HTML>

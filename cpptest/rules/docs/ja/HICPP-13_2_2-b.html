@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+2 項算術演算子およびビット演算子は 'prvalue' を返す必要がある [HICPP-13_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+2 項算術演算子およびビット演算子は 'prvalue' を返す必要がある [HICPP-13_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ビルトインの 2 項算術演算子およびビット演算子は、純粋な 'rvalue' ('prvalue')
+を返します。そのため、オーバーロードされた 2 項算術演算子およびビット演算子も
+純粋な 'rvalue' を返すことによって C++ 標準ライブラリとの一貫性を保つべきです。
+
+このルールは、オーバーロードされた算術演算子 (+、-、/、*、%)  および
+ビット演算子 (|、&amp;、^) が 'prvalue' ではない型を返している場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「prvalue は、評価がオブジェクトまたはビットフィールドを初期化する式、
+または演算子のオペランドの値を計算する式です。」
+[AUTOSAR C Glossary]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オーバーロードされた演算子が対応するビルトイン演算子と一貫性を持ち、
+期待される結果を返すことを保証するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    int m;
+    volatile A operator-(int);                // 違反
+    A* operator/(A const&amp; rhs);               // 違反
+};
+
+const A operator+(A const&amp; lhs, A const&amp; rhs) // 違反
+{
+    A temp;
+    temp.m = lhs.m + rhs.m;
+    return temp;
+}
+
+A&amp; operator*(A const&amp; lhs, A const&amp; rhs)      // 違反
+{
+    A temp;
+    temp.m = lhs.m * rhs.m;
+    return temp;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    int m;
+    A operator-(int);                   // OK
+    A operator/(A const&amp; rhs);          // OK
+};
+
+A operator+(A const&amp; lhs, A const&amp; rhs) // OK
+{
+    A temp;
+    temp.m = lhs.m + rhs.m;
+    return temp;
+}
+
+A operator*(A const&amp; lhs, A const&amp; rhs) // OK
+{
+    A temp;
+    temp.m = lhs.m * rhs.m;
+    return temp;
+}
+
+
+関連資料
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-2-2. A binary arithmetic operator and a bitwise operator shall return a
+   "prvalue"
+
+2. High Integrity C++ Coding Standard
+   13.2.2. Ensure that the return type of an overloaded binary operator
+   matches the built-in counterparts
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+</BODY>
+</HTML>

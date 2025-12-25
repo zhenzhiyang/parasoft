@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+模板专门化应声明在与主模板或用户定义类型相同的文件中，为其声明专门化 [MISRACPP2023-6_2_3-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+模板专门化应声明在与主模板或用户定义类型相同的文件中，为其声明专门化 [MISRACPP2023-6_2_3-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"模板专门化应声明在与 (1) 主模板或 (2) 用户定义类型相同的
+文件中，为其声明专门化。
+
+在编译器发现模板专门化在其实例化主模板或专门化程度较低
+的模板之后，则这就是一个未定义的行为。而且，情况 (2) 允许
+编译时间为可继承的，因为开发者可以安全地提供自定义专门化
+例如用于 traits 类或 'std::hash'。" [AUTOSAR A14-7-2]
+
+该规则将在模板专门化定义上触发，当:
+- 主模板没有声明或定义为与模板专门化相同的文件
+- 模板参数没有任何用户指定的类型，该类型是与模板专门化
+  相同的文件
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// file.h
+template &lt;typename T&gt; void f1(T t){}
+struct S { int m1; };
+
+// file.cpp
+#include "file.h"
+
+template &lt;&gt; void f1&lt;&gt;(S t){}     // 违规 - 'S' 在头文件中定义
+template &lt;&gt; void f1&lt;S*&gt;(S* t){}  // 违规 - 'S' 在头文件中定义
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// file.h
+template &lt;typename T&gt; void f1(T t){}
+
+// file.cpp
+#include "file.h"
+
+struct S { int m1; };
+
+template &lt;&gt; void f1&lt;&gt;(S t){}     // OK
+template &lt;&gt; void f1&lt;S*&gt;(S* t){}  // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A14-7-2. Template specialization shall be declared in the same file (1) as
+   the primary template (2) as a user-defined type, for which the
+   specialization is declared.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整型或浮点型的显式转换不得增加 cvalue 表达式的原始类型的长度 [MISRA2008-5_0_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整型或浮点型的显式转换不得增加 cvalue 表达式的原始类型的长度 [MISRA2008-5_0_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在一个复杂整型表达式被强制转换为不同符号类型或比
+基础类型表达式要长的类型时，
+规则报告违例。
+“复杂表达式这一术语定义为除下列条件外的任何表达式：
+    -一个常量表达式
+    -一个lvalue（例如一个对象）
+    -函数的返回值
+基本类型是指可以从
+表达式的运算中获得的运算类型，并且是该表达式不经过
+整形提升。”
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则预防了和开发者预期不一致的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void myFunction()
+{
+    unsigned int ui1, ui2;
+    signed int si1, si2;
+    unsigned short us1, us2;
+    double d;
+    
+    ui1 = (unsigned int)(si1 + si2); /* 违规-有符号类型强制转换成无符号类型 */
+    si1 = (signed int)(ui1 / ui2);   /* 违规-有符号类型强制转换成无符号类型 */
+    ui1 = (unsigned int)(us1 - us2); /* 违规-有符号类型强制转换成无符号类型 */
+    d = (double)(ui1 * ui2);         /* 违规-有符号类型强制转换成无符号类型 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void myFunction()
+{
+    unsigned int ui1, ui2;
+    signed int si1, si2;
+    unsigned short us1, us2;
+    double d;
+    
+    ui1 = (unsigned int)si1 + (unsigned int)si2; /* OK */
+    si1 = (signed int)ui1 / (signed int)ui2;     /* OK */
+    ui1 = (unsigned int)us1 - (unsigned int)us2; /* OK */
+    d = (double)ui1 * (double)ui2;               /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-7. There shall be no explicit floating-integral conversions of a
+   cvalue expression
+
+2. AUTOSAR C++14 Coding Guidelines
+   M5-0-8. An explicit integral or floating-point conversion shall not
+   increase the size of the underlying type of a cvalue expression
+
+3. AUTOSAR C++14 Coding Guidelines
+   M5-0-9. An explicit integral conversion shall not change the signedness of
+   the underlying type of a cvalue expression
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-7
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-8
+
+6. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-9
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+プロジェクトに未使用の型宣言が含まれていてはならない [MISRA2008-0_1_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+プロジェクトに未使用の型宣言が含まれていてはならない [MISRA2008-0_1_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、プロジェクト内で使用されていない型の宣言を違反として検出
+します。次の型の宣言がチェックされます: クラス、構造体、共用体、列挙型、
+typedef
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、型が参照されている場合、型が使用されているとみなします。
+ただし、型がそれ自体の定義の中でだけ参照されている場合、未使用とみなされ
+ます。例：
+
+struct S {   /* 'S' は未使用の型 */
+  S* s;
+  void f1();
+};
+
+void S::f1() {
+  S s;
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「型が宣言されているが使用されていない場合、レビューアーにとっては、型が
+不要なのか、誤って未使用のままになっているのかが不明確です。」
+[MISRA C++:2008 Rule 0-1-5]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. このルールは前方宣言を検出しません。
+2. このルールは、型が以下のコンテキストでだけ使用されている場合、
+   誤って違反をレポートします。
+   - 'using' 宣言内
+   - テンプレート関数内で定義されたローカル型内
+   - メンバーへのポインターの宣言内
+   - ビルトイン マクロの呼び出しの引数として (例: 'va_arg' や 'offsetof') 
+3. このルールは、typedef が以下のコンテキストでだけ使用されている場合、
+   誤って違反をレポートする可能性があります。
+   - ネストされた型、静的オブジェクト、または関数を参照する際のスコープ接頭辞として
+     使用されている
+   - クラス/構造体のコンストラクターの呼び出して使用されている
+   - テンプレート引数として使用されている (ローカル typedef だけに該当)
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int INT_T;    /* 違反 - 'INT_T' は 1 回も使用されていない */
+
+class C1 {            /* 違反 - 'C1' は 1 回も使用されていない */
+public:
+    int m1;
+};
+
+enum E {              /* 違反 - 'E' は 1 回も使用されていない */
+    E1, E2
+};
+
+int f1(int i) {
+    return E1 + i;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int INT_T;    /* OK */
+
+/* 未使用の型宣言 'C1' が削除された */
+
+enum {                /* OK */
+    E1, E2
+};
+
+int f1(INT_T i) {
+    return E1 + i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-5
+
+2. AUTOSAR C++14 Coding Guidelines
+   A0-1-6. There should be no unused type declarations
+
+</PRE>
+</BODY>
+</HTML>

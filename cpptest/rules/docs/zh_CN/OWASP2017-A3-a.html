@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在伪随机数生成器中指定适当的种子 [OWASP2017-A3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在伪随机数生成器中指定适当的种子 [OWASP2017-A3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+默认情况下，使用default_seed常量初始化伪随机生成器。然而，这对开发人员来说可能并不明显，
+并可能导致意外的程序行为。 [AUTOSAR A26-5-2]
+
+如果用相同的初始状态调用伪随机数生成器，它将在程序的不同运行中生成相同的随机数序列。
+这使得攻击者能够预测在未来运行中生成的随机数序列。因此，在调用“rand”和“random”函数之前，
+应该分别调用“srand”或“srandom”，每次运行程序时都应该使用不同的参数。
+这个规则检测何时:
+-调用“rand”或“random”之前不分别调用“srand”或“srandom”。
+-“srand”或“srandom”在程序的不同运行中以相同的参数调用。
+-一个带有'default_seed'常量值的从c++标准库是已初始化的伪随机数引
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+如果PRNG随后以相同的初始种子值播种，那么它将生成相同的序列。
+因此，在第一轮播种不当的PRNG之后，攻击者可以预测未来运行中生成的随机数序列。
+播种不当或未能播种PRNG可能导致漏洞，尤其是在安全协议中”。 [MSC32-C.]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+该规则通过防止攻击者预测程序未来运行中生成的随机数来帮助您避免漏洞。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+这条规则假定，只有在初始化函数“srand”或“srandom”与“rand”或“random”分别在同一个函数中调用时，才初始化伪随机数生成器。
+如果规则检测到同一函数中“rand”/“random”之前没有“srand”/“srandom”，
+即使在“main”函数的开头调用了“srand”/“srandom”，它也将始终触发该规则。
+      
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个会触发违规的例子:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;random&gt;
+ 
+void func1(void) {
+    for (unsigned int i = 0; i &lt; 10; ++i) {
+        /* Always generates the same sequence */
+        printf("%ld, ", rand()); // 违规
+    }
+}
+
+void func2() {
+    std::default_random_engine eng{};
+    std::uniform_int_distribution&lt;int&gt; ud{0, 100};
+    int r = ud(eng);           // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+以下代码不会触发违规:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+#include &lt;random&gt;
+ 
+void func1(void) {
+    srandom(time(NULL));
+    for (unsigned int i = 0; i &lt; 10; ++i) {    
+        printf("%ld, ", rand()); // 未违规
+    }
+}
+
+void func2() {
+    std::random_device rd;
+    std::default_random_engine eng{rd()};
+    std::uniform_int_distribution&lt;int&gt; ud{0, 100};
+    int r = ud(eng);           // 未违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A02:2021 - Cryptographic Failures
+<A HREF="https://owasp.org/Top10/A02_2021-Cryptographic_Failures/">https://owasp.org/Top10/A02_2021-Cryptographic_Failures/</A>
+   
+OWASP Top 10 2017
+A3-Sensitive Data Exposure
+<A HREF="https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure.html">https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure.html</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+SEI CERT C Coding Standard
+MSC32-C. Properly seed pseudorandom number generators
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC32-C.+Properly+seed+pseudorandom+number+generators">https://wiki.sei.cmu.edu/confluence/display/c/MSC32-C.+Properly+seed+pseudorandom+number+generators</A>
+
+SEI CERT C++ Coding Standard
+MSC51-CPP. Ensure your random number generator is properly seeded
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC51-CPP.+Ensure+your+random+number+generator+is+properly+seeded">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC51-CPP.+Ensure+your+random+number+generator+is+properly+seeded</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A26-5-2 Random number engines shall not be default-initialized.
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002290: The application must use the Federal Information Processing Standard (FIPS) 140-2-validated cryptographic modules and random number generator if the application implements encryption, key exchange, digital signature, and hash functionality.
+
+</PRE>
+</BODY>
+</HTML>

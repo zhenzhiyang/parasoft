@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+暗黙的な整数型または浮動小数点型の変換で潜在型のサイズを小さくしてはならない [MISRA2008-5_0_6_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+暗黙的な整数型または浮動小数点型の変換で潜在型のサイズを小さくしてはならない [MISRA2008-5_0_6_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、潜在的な整数型のパラメーター、変数、式が暗黙的に
+より狭い整数潜在型に変換されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下の演算をカバーします。
+- いずれかの代入演算子による代入
+- 関数への引数の引き渡しで、対応するパラメーターへの代入と同様に引数がコピー
+ されるケース
+- 関数からの return で、関数の戻り値の型を持つオブジェクトへの代入と同様に
+  結果がコピーされるケース
+- C99 の複合リテラルを含む、オブジェクトのすべてまたは一部を初期化する式の
+  使用で、代入と同様に式がコピーされるケース
+- switch 文の case ラベルの定数式から制御式への変換
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「型のサイズが小さくなる暗黙的な変換は、情報の損失を招く
+可能性があります。」[MISRA C++:2008 Rule 5-0-6]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long long u64a ) {
+    unsigned char u8a = 255;         /* 違反 */
+    unsigned short u16a = u32a + 1;  /* 違反 */
+
+    u16a = u32a;                     /* 違反 */
+    u8a  = ret_u16a(u16a);           /* 違反 */
+    ret_u16a(u64a);                  /* 違反 */
+    
+    return u64a;                     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long u32a_long ) {
+    unsigned char u8a = 255u;                           /* OK */
+    unsigned short u16a = (unsigned short)(u32a + 1u);  /* OK */
+
+    /* 'u8a + u8a' 式の「潜在型」は unsigned char */
+    u16a = u8a + u8a;        /* OK */
+    u16a  = ret_u16a(u32a);  /* OK - このルールは、signed 型と unsigned 型が
+                                     同じサイズを持つ場合、signed 型と unsigned 型の間の
+                                     変換に対して違反を検出しない */
+    
+    return u32a_long;        /* OK - 'int' と 'long' が同じサイズの場合 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-6. An implicit integral or floating-point conversion shall not reduce
+   the size of the underlying type
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-0-6
+   
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6.5.0, Underlying type
+
+</PRE>
+</BODY>
+</HTML>

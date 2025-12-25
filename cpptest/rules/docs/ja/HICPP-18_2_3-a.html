@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数のスレッドで volatile データを共有しない [HICPP-18_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数のスレッドで volatile データを共有しない [HICPP-18_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+volatile 修飾子は、スレッド同期セマンティクスと混同されることがよくあります。
+この修飾子はスレッド同期セマンティクスとは関係がなく、その目的で使用する
+べきではありません。volatile 修飾子は、特定の最適化が意図したとおり動作
+しない可能性があり、変数の値は確認されたときに毎回メモリから取得する
+必要があることをコンパイラに通知するものです。変数は他の未知のソース 
+(ハードウェア スイッチなど) によって変更される可能性があるため、レジスターに
+キャッシュできません。
+
+「volatile キーワード付きの変数を宣言することは、以下の同期に必須の保証のうち
+いずれも提供しません。
+  a. 原子性
+  b. 可視性
+  c. 順序付け」
+
+[HIC++ v4.0, Rule 18.2.3]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+同期に関連する競合状態と混乱を避け、それによってコードの品質とセキュリティを
+向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;unistd.h&gt;
+class DataWrapper {
+  public:
+    DataWrapper() : flag(false), data(0) {}
+
+    void incrementData() {
+        while (flag == 0) {
+            sleep(1000);
+        }
+        flag = true;
+        ++data;
+        flag = false;
+    }
+
+  private:
+    mutable volatile bool flag; // 違反
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    DataWrapper() : data(0) {}
+    void incrementData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        ++data;
+    }
+
+  private:
+    /*
+       mutex ロックまたはアトミックな変数を使用するのが、複数のスレッド間で
+       通信する安全な方法
+    */
+    mutable std::mutex mut; // OK
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.2.3. Do not share volatile data between threads
+
+</PRE>
+</BODY>
+</HTML>

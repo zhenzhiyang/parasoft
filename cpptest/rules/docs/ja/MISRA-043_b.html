@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つの式の中で精度の異なる算術演算を混在させない [MISRA-043_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つの式の中で精度の異なる算術演算を混在させない [MISRA-043_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語は多くの型変換を暗黙的に行ないます。これは、式を評価する前に、式に
+含まれる型を一致させるためです。このような変換によって情報が失われる場合が
+あります。このような暗黙の変換は使用してはなりません。代わりに、明示的に
+キャストするべきです。
+一般的な原則として、異なる精度の演算を 1 つの式に混ぜないようにします。」
+このルールは、二項演算子 (算術演算、関係等式、ビット演算) のオペランドとして
+異なる型の 2 つの非定数が使用されている場合に違反をレポートします。
+
+関連ルール
+MISRA-043, CODSTA-99, CODSTA-100, MISRA2004-10_1_b, MISRA2004-10_2_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+以下の変換に対しては違反はレポートされません。
+- 符号付型と符号なし型の間の変換
+- 汎整数型と浮動小数点型の間の変換
+- シフト演算子
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない振る舞いを防ぎます。
+「通常、混合演算は暗黙の拡張や型のバランシング (変換) を必要とし、
+予期しない振る舞いにつながる場合があります。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(){
+    int i;
+    short s1, s2, s3;
+    float f;
+    double d;
+	
+    s1 = i + s2;        // 違反
+    i = s1 + (s2 - s3); // 違反- 汎整数昇格による
+    if( i &gt; s1 ){       // 違反
+        //...
+    }
+		
+    d = f - d;          // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(unsigned int ui){
+    int i;
+    short s1, s2, s3;
+    float f;
+    double d;
+	
+    s1 = i + (int)s2;          // OK
+    i = s1 + (short)(s2 - s3); // OK
+    if( i &gt; (int)s1 ){         // OK
+    	
+        //...
+    }
+		
+    d = (double)f - d;         // OK
+    
+    /* 例外*/
+    f = f + i;          // OK
+    s1 = s2 + 10;       // OK
+    ui = ui + i;        // OK
+    s1 &gt;&gt;= i;           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines rule 43
+
+2. SEI CERT C Coding Standard
+   EXP14-C. Beware of integer promotion when performing bitwise operations on
+   integer types smaller than int
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP14-C.+Beware+of+integer+promotion+when+performing+bitwise+operations+on+integer+types+smaller+than+int">https://wiki.sei.cmu.edu/confluence/display/c/EXP14-C.+Beware+of+integer+promotion+when+performing+bitwise+operations+on+integer+types+smaller+than+int</A>
+
+3. SEI CERT C Coding Standard
+   INT02-C. Understand integer conversion rules
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules">https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+广泛地使用断言证明内部假设和不变式 [OWASP2019-API9-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+广泛地使用断言证明内部假设和不变式 [OWASP2019-API9-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"对于一个必须总是为 true 的模块，使用断言或等价判断来广泛地
+证明内部假设，否则表示编程错误。避免 assert(false), 而是
+倾向于使用 assert(!"informational message")。 大多数的
+编译器将有助于在其错误输出中呈现这些字符串。同样可以考虑
+添加 &amp;&amp; "informational message" 到更复杂的断言，尤其是
+作为一个注释的替代" [C++ Coding Standards: 101 Rules, Guidelines,
+and Best Practices, Herb Sutter &amp; Andrei Alexandrescu, Rule 68]
+这条规则检查调用包含以下其中之一的 'assert' 宏:
+- 只有 'false' 标识符 (不区分大小写)
+- 只有数字常量 '0'
+- 逻辑运算符 ('&amp;&amp;' 或 '||'), 并且不包含任何字符串。
+这条规则可以检测 'assert' 宏至少在宏定义中使用了以下
+其中之一的函数: assert, _Assert, __assert_fail, __assert,
+__assert_func, _assert, _wassert, __aeabi_assert, __rxabi_assert
+
+参见: CODSTA-150, CODSTA-150_b
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则改善代码可读性并且允许你在断言失败时获得更多信息。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+这条规则只检查在 'assert' 的调用中直接使用的标识符和操作符。
+
+#include &lt;assert.h&gt;
+#define STR "string"
+void f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0 &amp;&amp; STR);                    /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+int f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0);                           /* 违规 */
+    if (id1 &lt; id2) {
+        return id1;
+    } else {
+        return id2;
+    }
+    assert(0);                                              /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+int f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0 &amp;&amp; "id1 and id2 can not be '0'");  /* OK */
+    if (id1 &lt; id2) {
+        return id1;
+    } else {
+        return id2;
+    }
+    assert("The end of function 'foo' was reached");               /* OK */
+}
+
+/* Examples not reported by this rule */
+#define ZERO 0
+void f2(int id) {
+    assert(id != 0);  /* OK - simple assertion */
+    assert(ZERO);     /* OK - only direct 'false' and '0' are detected */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards: 101 Rules,
+   Guidelines, and Best Practices" 1st Edition
+   Chapter: "Error Handling and Exceptions", Rule 68
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C Coding Standard
+   MSC11-C. Incorporate diagnostic tests using assertions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC11-C.+Incorporate+diagnostic+tests+using+assertions">https://wiki.sei.cmu.edu/confluence/display/c/MSC11-C.+Incorporate+diagnostic+tests+using+assertions</A>
+
+4. OWASP API Security Top 10-2019
+   API9-Improper Assets Management
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md</A>
+
+</PRE>
+</BODY>
+</HTML>

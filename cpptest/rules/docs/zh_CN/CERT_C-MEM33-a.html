@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+动态分配包含灵活数组成员的结构体 [CERT_C-MEM33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+动态分配包含灵活数组成员的结构体 [CERT_C-MEM33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"为了避免潜在的未定义行为，包含灵活数组成员的结构应该总是动态分配。"
+[CERT-MEM33-C]
+
+此规则检测变量的声明类型是结构或包含灵活数组成员的结构数组。
+其结果是，没有空间分配给数据成员。兼容的解决方案是声明
+指针类型的变量，并为其分配存储。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(void) {
+    struct flex_array_struct flex_struct;              // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(void) {
+    struct flex_array_struct *flex_struct;             // OK
+    int array_size = 4;
+
+    /* Dynamically allocate memory for the struct */
+    flex_struct = (struct flex_array_struct *) malloc(
+        sizeof(struct flex_array_struct) + sizeof(int) * array_size);
+}
+
+
+参考文献:
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.2.1 Structure and union specifiers
+
+2. SEI CERT C Coding Standard
+   MEM33-C. Allocate and copy structures containing a flexible array member
+   dynamically
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically</A>
+
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.2.1 Structure and union specifiers
+
+2. SEI CERT C Coding Standard
+   MEM33-C. Allocate and copy structures containing a flexible array member
+   dynamically
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically</A>
+
+</PRE>
+</BODY>
+</HTML>

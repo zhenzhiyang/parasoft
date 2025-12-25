@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ライブラリ関数に渡される値については、その妥当性をチェックしなければならない [CERT_C-MEM07-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ライブラリ関数に渡される値については、その妥当性をチェックしなければならない [CERT_C-MEM07-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+ISO 規格は、標準 C ライブラリの多くの関数に対し、引数として渡される値の妥当性を
+検証するよう要求していません。規格によって検証が要求されている場合や、コンパイラ
+の作者が引数をチェックするよう求めている場合でも、適切なチェックが行われている
+という保証はありません。そのため、プログラマはすべてのライブラリ関数に対し、
+適切な入力値チェックを行う必要があります。
+
+このルールは、関数呼び出しに先立って、引数が条件文の条件に使用されているか、
+またはなんらかの関数に渡されているかを検索します。
+そのような使用がなされていれば、このルールの要件を満たす引数の妥当性検証が
+行われていると解釈されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの誤りを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+void* memcpy( void *, void*, int n );
+
+void test( void *v ) {}
+
+int getSomeIntValue( ) {
+    return 0;
+}
+
+void foo( void *p, void *q ) {
+    int n;
+    memcpy( p, q, n );    /* 違反 - p、q および n に違反がレポートされる */ 
+    test( q );            /* q の検証と見なされる */
+    memcpy( p, q, n );    /* 違反 - p および n に違反がレポートされる */ 
+    switch( n ) {         /* n  の検証と見なされる */
+    case 0:
+        break;
+    }
+    if (p == 0) {}        /* p の検証と見なされる */
+    memcpy( p, q, getSomeIntValue( ) );  /* 違反 - getSomeIntValue の呼び出しだけに違反がレポートされる */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+void* memcpy( void *, void*, int n );
+
+void test( void *v ) {}
+
+int getSomeIntValue( ) {
+    return 0;
+}
+
+void foo( void *p, void *q ) {
+    int n;
+    test( p );            /* p の検証と見なされる */
+    test( q );            /* q の検証と見なされる */
+    if (n != 0) {
+        memcpy( p, q, n );    /* OK */ 
+        memcpy( p, q, n );    /* OK */ 
+    }
+    switch( n ) {         /* n の検証と見なされる */
+    case 0:
+        break;
+    }
+    if (p == 0) {}        /* p の検証と見なされる */
+    n = getSomeIntValue( );
+    if (n != 0) {
+        memcpy( p, q, n );    /* OK */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 20
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+2. Origin: Misra Guidelines - Rule 117
+
+3. SEI CERT C Coding Standard
+   MEM04-C. Beware of zero-length allocations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM04-C.+Beware+of+zero-length+allocations">https://wiki.sei.cmu.edu/confluence/display/c/MEM04-C.+Beware+of+zero-length+allocations</A>
+
+4. SEI CERT C Coding Standard
+   MEM07-C. Ensure that the arguments to calloc(), when multiplied, do not
+   wrap
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM07-C.+Ensure+that+the+arguments+to+calloc%28%29%2C+when+multiplied%2C+do+not+wrap">https://wiki.sei.cmu.edu/confluence/display/c/MEM07-C.+Ensure+that+the+arguments+to+calloc%28%29%2C+when+multiplied%2C+do+not+wrap</A>
+
+</PRE>
+</BODY>
+</HTML>

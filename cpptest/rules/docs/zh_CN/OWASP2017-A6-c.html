@@ -1,0 +1,260 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确使用 errno 值 [OWASP2017-A6-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确使用 errno 值 [OWASP2017-A6-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测未正确使用 errno 值的情况。它可以在以下情况下触发:
+
+1) 在调用 errno-setting-function 之前,errno 的值未设置为0。在这种情况下,
+errno-setting-function 将保持 errno 的值不被修改。因此,如果在调用之前未将
+该值设置为0,则不能使用 errno 来检测错误。
+
+2) 在调用 errno-setting-function 之后,errno 的值不会针对0进行测试。如果errno
+已由库函数设置,则其结果可能不正确。
+注意:如果函数最终返回表示错误的值,则不需要检查 errno 的值。
+
+3) 在调用非 errno-setting-function 函数后,errno 的值将针对0进行测试。
+函数 errno-setting-functions 以外的函数可能会,也可能不会设置 errno 来表示发生了
+错误。因此,必须将 errno 的值视为不可靠的,并且不能用于检测此类函数中的错误。
+
+可以对规则进行参数化,以指定上述哪种情况应报告违规。
+
+errno-setting-functions 的列表:
+
+&lt;stdio.h&gt;
+    long int ftell (FILE* stream)
+    int fgetpos (FILE* stream, fpos_t* pos )
+    int fsetpos (FILE* stream, const fpos_t* pos )
+    
+&lt;inttypes.h&gt;
+    intmax_t strtoimax (const char* str, char** endptr, int base)
+    uintmax_t strtoumax (const char* str, char** endptr, int base)
+    intmax_t wcstoimax (const wchar_t* wcs, wchar_t** endptr, int base)
+    uintmax_t wcstoumax (const wchar_t* wcs, wchar_t** endptr, int base)
+    
+&lt;stdlib.h&gt;
+    long int strtol (const char* str, char** endptr, int base)
+    unsigned long int strtoul (const char* str, char** endptr, int base)
+    long long int strtoll (const char* str, char** endptr, int base)
+    unsigned long long int strtoull (const char* str, char** endptr, int base)
+    float strtof (const char* str, char** endptr)
+    double strtod (const char* str, char** endptr)
+    long double strtold (const char* str, char** endptr)
+    
+&lt;wchar.h&gt;
+    wint_t fgetwc (FILE* stream)
+    wint_t fputwc (wchar_t wc, FILE* stream)
+    long int wcstol (const wchar_t* str, wchar_t** endptr, int base)
+    unsigned long int wcstoul (const wchar_t* str, wchar_t** endptr, int base)
+    long long int wcstoll (const wchar_t* str, wchar_t** endptr, int base)
+    unsigned long long int wcstoull (const wchar_t* str, wchar_t** endptr, int base)
+    float wcstof (const wchar_t* str, wchar_t** endptr)
+    double wcstod (const wchar_t* str, wchar_t** endptr)
+    long double wcstold (const wchar_t* str, wchar_t** endptr)
+    size_t wcrtomb (char* pmb, wchar_t wc, mbstate_t* ps)
+    size_t wcsrtombs (char* dest, const wchar_t** src, size_t max, mbstate_t* ps)
+    size_t mbrtowc (wchar_t* pwc, const char* pmb, size_t max, mbstate_t* ps)
+    size_t mbsrtowcs (wchar_t* dest, const char** src, size_t max, mbstate_t* ps)
+    
+&lt;uchar.h&gt;
+    size_t c16rtomb (char* pmb, char16_t c16, mbstate_t* ps)
+    size_t c32rtomb (char* pmb, char32_t c32, mbstate_t* ps)
+    size_t mbrtoc16 (char16_t* pc16, const char* pmb, size_t max, mbstate_t* ps)
+    size_t mbrtoc32 (char32_t* pc32, const char* pmb, size_t max, mbstate_t* ps)
+   
+&lt;math.h&gt;
+   double acos(double); float acosf(float); long double acosl(long double);
+   double asin(double); float asinf(float); long double asinl(long double);
+   double cosh(double); float coshf(float); long double coshl(long double);
+   double sinh(double); float sinhf(float); long double sinhl(long double);
+   double acosh(double); float acoshf(float); long double acoshl(long double);
+   double atanh(double); float atanhf(float); long double atanhl(long double);
+   double exp(double); float expf(float); long double expl(long double);
+   double log(double); float logf(float); long double logl(long double);
+   double log10(double); float log10f(float); long double log10l(long double);
+   double exp2(double); float exp2f(float); long double exp2l(long double);
+   double expm1(double); float expm1f(float); long double expm1l(long double);
+   int ilogb(double); int ilogbf(float); int ilogbl(long double);
+   double log1p(double); float log1pf(float); long double log1pl(long double);
+   double log2(double); float log2f(float); long double log2l(long double);
+   double logb(double); float logbf(float); long double logbl(long double);
+   double sqrt(double); float sqrtf(float); long double sqrtl(long double);
+   double erfc(double); float erfcf(float); long double erfcl(long double);
+   double tgamma(double); float tgammaf(float); long double tgammal(long double);
+   double lgamma(double); float lgammaf(float); long double lgammal(long double);
+   long lround(double); long lroundf(float); long lroundl(long double);
+   long long llround(double); long long llroundf(float); long long llroundl(long double);
+   long lrint(double); long lrintf(float); long lrintl(long double);
+   long long llrint(double); long long llrintf(float); long long llrintl(long double);  
+   double atan2(double, double); float atan2f(float, float); long double atan2l(long double, long double);
+   double ldexp(double, int); float ldexpf(float, int); long double ldexpl(long double, int);
+   double scalbn(double, int); float scalbnf(float, int); long double scalbnl(long double, int);
+   double scalbln(double, long); float scalblnf(float, long); long double scalblnl(long double, long);
+   double pow(double, double); float powf(float, float); long double powl(long double, long double);
+   double hypot(double, double); float hypotf(float, float); long double hypotl(long double, long double);
+   double fmod(double, double); float fmodf(float, float); long double fmodl(long double, long double);
+   double remainder(double, double); float remainderf(float, float); long double remainderl(long double, long double);
+   double nextafter(double, double); float nextafterf(float, float); long double nextafterl(long double, long double);
+   double nexttoward(double, long double); float nexttowardf(float, long double); long double nexttowardl(long double, long double);
+   double remquo(double, double, int *); float remquof(float, float, int *); long double remquol(long double, long double, int *);
+    
+&lt;signal.h&gt;
+   signal-handler signal(int, signal-handler)
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+错误的使用 errno 可能导致无法检测到错误情况或在不存在错误时识别错误情况。
+[SEI CERT C Coding Standard, Rule 12: Error Handling (ERR), ERR30-C]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+如果启用 "在 errno-setting-function 的调用之前未将 errno 设置为0,则会报告违规" 选项,则该规则将触发
+第1点中指定的情况(参见说明部分)。
+这涵盖了MISRA C:2012 附加安全指南中的规则 22.8。
+
+如果启用 "在 errno-setting-function 的调用之后未对 errno 进行0测试,则会报告违规" 选项,则该规则将触
+发第2点中指定的情况(参见说明部分)
+这涵盖了 MISRA C:2012 附加安全指南中的规则 22.9。
+
+如果启用 "在非 errno-setting-function 函数的调用之后对 errno 进行了0测试,则会报告违规" 选项,则该规
+则将触发第3点中指定的情况(参见说明部分)
+这涵盖了  MISRA C:2012 附加安全指南中的规则 22.10。
+
+默认情况下启用以上所有参数。
+
+"额外的 errno setting functions" 允许用户定义应被视为 errno-setting-functions 的函数。
+以下列允许您在函数表中定义函数的不同方面: 
+
+* '已启用' 列可用于临时禁用某些已定义的数据流分析函数。
+
+* 应使用 '完全限定类型名称或命名空间(通配符)' 列来提供声明函数的类型或命名空间的完全限定名称。
+    如果要描述在任何类型或命名空间中声明的函数,或在任何类型或命名空间之外声明的全局函数,请使用'*'。
+
+* '函数名(通配符)' 列应包含所描述函数的名称。
+
+* '+子类中的定义' 用于表示当前行是否将应用于具有在给定类的子类中定义的给定名称的函数。
+     请注意,这适用于实例和非实例函数。
+  
+* 当函数返回带外的错误指示符时,应指定 "正确的返回值约束"。这意味着当发生错误时,它返回了在任何成功
+    的调用中无法返回的值。如果检查出了存在这种返回值,则不必对 errno 进行0测试。
+  可能的值有 : &gt;A / &gt;=A / &lt;A / &lt;=A / ==B / !=B, 其中 A 是常数, B 是常数/"true"/"false",
+  例如, "&gt;=-1", "!=0", "==true"
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+void example(const char* p)
+{
+    double d = strtod(p, NULL); // 违规 - 在调用 "strtod" 之前应将 errno 设置为0,并在调用后进行检查
+    errno = 0;
+    d = atof(p);
+    if (0 != errno) { // 违规 - "atof" 可能会或者也可能不会设置 errno
+        // Handle error...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+void repair(const char* p)
+{
+    errno = 0;
+    double d = strtod(p, NULL);
+    if (0 != errno) {
+        // 处理错误...
+    }
+    d = atof(p);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A05:2021 - Security Misconfiguration
+<A HREF="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/">https://owasp.org/Top10/A05_2021-Security_Misconfiguration/</A>
+
+OWASP Top 10 2017
+A6-Security Misconfiguration
+<A HREF="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html</A>
+
+OWASP API Security Top 10-2019
+API7-Security Misconfiguration
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 22.8, 22.9, 22.10
+
+SEI CERT C Coding Standard
+ERR30-C. Set errno to zero before calling a library function known to set errno, and check errno only after the function returns a value indicating failure
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152351">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152351</A>
+
+SEI CERT C Coding Standard
+ERR32-C. Do not rely on indeterminate values of errno
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR32-C.+Do+not+rely+on+indeterminate+values+of+errno">https://wiki.sei.cmu.edu/confluence/display/c/ERR32-C.+Do+not+rely+on+indeterminate+values+of+errno</A>
+
+</PRE>
+</BODY>
+</HTML>

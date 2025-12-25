@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+多重继承不应该使用任何public实现 [OOP-07_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+多重继承不应该使用任何public实现 [OOP-07_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+只有当 "implementation"类没有带有public访问说明符的继承时，
+才允许使用多重继承.
+
+规则只检查具有不止一个直接父类的类
+
+如果找到一个直接基类并且继承具有public访问说明符，而且该类不是一个
+ "interface"，则会报告违规。
+
+一个"interface" 是指一个没有成员变量并且所有的成员函数
+（析构函数除外）都是纯虚函数。
+
+参见: OOP-07_a, OOP-07, OOP-06, OOP-05, OOP-04, OOP-03
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使得维护和理解继承层级结构更简单更容易.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// Non-interface (实现)
+class A { int x; };
+
+// Non-interface (实现)
+struct B { virtual void foo(); };
+
+// Interface
+struct C { virtual void foo() = 0; };
+
+// Examples of non-compliant code:
+
+//具有public说明符的是实现类 'A' 
+struct D : public A, private B { };   // 违规
+
+// 具有public继承的实现类 'B' 
+class E : protected C, public B { };  // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// Non-interface (实现)
+class A { int x; };
+
+// Non-interface (实现)
+struct B { virtual void foo(); };
+
+// 接口
+struct C { virtual void foo() = 0; };
+
+// Examples of compliant code:
+
+// Implementation class 'A' with non-public inheritance
+struct D : protected A, private B { };  // OK
+
+// Implementation class 'B' with non-public inheritance
+class E : protected C, private B { };   // OK
+
+//无多重继承:
+struct F : public A { int x; };         // OK
+class G : public F { int x; };          // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 36
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10.8 Operator Overloading, AV Rule 88
+
+</PRE>
+</BODY>
+</HTML>

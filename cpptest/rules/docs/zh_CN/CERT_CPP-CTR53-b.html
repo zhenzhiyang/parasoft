@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要比较来自不同容器的迭代器 [CERT_CPP-CTR53-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要比较来自不同容器的迭代器 [CERT_CPP-CTR53-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则报告来自不同容器的迭代器比较的违规
+
+在迭代器上使用以下操作符之一被视为比较:
+	operator&gt;
+	operator&lt;
+	operator&gt;=
+	operator&lt;=
+	operator==
+	operator!=
+	operator-
+
+检查如下类型的容器:
+  	std::list
+  	std::map
+  	std::multimap
+  	std::set
+  	std::multiset
+  	std::vector
+    
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"报告未经验证的违规"参数可能导致更多违规，但也可能导致更多的误报。
+在这种模式下，数据流分析不会检查从函数的开始是否可以查找到违规路径。
+ 在一些复杂的情况下，受限的分析深度可能会阻止数据流分析完成违规验证程序。
+如果发生这种情况，则只能在打开该参数时发现违规。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+来自不同容器的迭代器的比较可能导致出现定义或未定义行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+void comp_vect()
+{
+    std::vector&lt;int&gt; myvector1;
+    std::vector&lt;int&gt; myvector2;
+
+    for (std::vector&lt;int&gt;::iterator it = myvector1.begin(); it != myvector2.end(); ++it) { // 违规
+        //...
+    }
+}
+
+void comp_iter(std::list&lt;int&gt;&amp; l1, std::list&lt;int&gt;&amp; l2)
+{
+    if (l1.begin() == l2.end()) {    // VIOLATION
+            //...
+    }
+}
+
+void def_iter()
+{
+    std::list&lt;int&gt; mylist1;
+    std::list&lt;int&gt; mylist2;
+
+    comp_iter(mylist1, mylist2);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+void comp_vect()
+{
+    std::vector&lt;int&gt; myvector;
+
+    for (std::vector&lt;int&gt;::iterator it = myvector.begin(); it != myvector.end(); ++it) { // 修复
+        //...
+    }
+}
+
+void comp_iter(std::list&lt;int&gt;&amp; l1, std::list&lt;int&gt;&amp; l2)
+{
+    if (l1.begin() == l1.end()) { // 修复
+            //...
+        if (l2.begin() == l2.end()) { // 修复
+                //...
+        }
+    }
+}
+
+void def_iter()
+{
+    std::list&lt;int&gt; mylist1;
+    std::list&lt;int&gt; mylist2;
+
+    comp_iter(mylist1, mylist2);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+CTR53-CPP. Use valid iterator ranges
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

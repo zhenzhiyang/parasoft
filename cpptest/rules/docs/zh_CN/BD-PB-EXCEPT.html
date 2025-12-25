@@ -1,0 +1,173 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+始终捕获异常 [BD-PB-EXCEPT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+始终捕获异常 [BD-PB-EXCEPT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检测抛出异常但未捕获的情况。默认情况下，它检查
+开发人员是否未能在'main'方法或析构函数中捕获异常。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"不能抛出异常的函数"参数允许你定义额外的不允许抛出异常的函数。
+
+下面列允许您在函数表中定义函数的不同功能：
+
+* '启用'列可用于临时禁用数据流分析的一些已定义函数。
+
+* '全限定类型名称或名称空间(通配符)' 列应用于提供声明该函数
+  的类型或命名空间的完全修饰名。如果想描述在任何类型或命名空间内的
+  函数声明，或者在任何类型或命名空间之外声明的全局函数，请使用"*"。
+
+* '函数名称(通配符)' 应该包含所描述函数的名称。
+
+* '+ 在子类中定义' 用于表示当前条目是否将应用于指定类的子类中
+  定义的具有确切名称的函数。注意，这既适用于实例化函数，也适用于非
+  实例化函数。
+
+
+"积极模式" 深度流分析在流分析过程中报告任何有问题违规行为——即使
+这种情况很可能不确切。应用这种配置将导致报告更多的错误，但它也会增
+加误报的数量。 在 "积极模式"中, 当发现路径中有未捕获的异常时，将
+会报告违规，即使路径不是以main方法开头，也不是以"不能抛出异常的
+函数"参数中定义的方法开头，或者不包含析构函数。 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+抛出一个未被捕获的异常可能表明代码中存在错误。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+
+void foo(int n) {
+    if (n &gt; 2) {
+        throw 3;
+    } else {
+        throw 3.0; // 违规
+    }
+}
+
+int main(int argc, char *argv[]) {
+    try {
+        foo(argc);
+    } catch (int&amp; a) {
+    }
+}
+
+在上面的示例中，如果argc小于2，则不会捕获double类型的异常。
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int n) {
+    if (n &gt; 2) {
+        throw 3;
+    } else {
+        throw 3.0;
+    }
+}
+
+int main(int argc, char *argv[]) {
+    try {
+        foo(argc);
+    } catch (int&amp; a) {
+    } catch (double&amp; b) {
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2008 Guidelines for the use of the C+ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-5-3 The std::terminate() function shall not be called implicitly
+
+SEI CERT C++ Coding Standard
+DCL57-CPP. Do not let exceptions escape from destructors or deallocation functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions</A>
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+SEI CERT C++ Coding Standard
+ERR51-CPP. Handle all exceptions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR51-CPP.+Handle+all+exceptions</A>
+
+SEI CERT C++ Coding Standard
+ERR56-CPP. Guarantee exception safety
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR56-CPP.+Guarantee+exception+safety</A>
+
+High Integrity C++ Coding Standard
+15.3.2 Ensure that a program does not result in a call to std::terminate
+
+</PRE>
+</BODY>
+</HTML>

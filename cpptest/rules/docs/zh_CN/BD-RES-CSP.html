@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免循环引用 shared_ptr [BD-RES-CSP]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免循环引用 shared_ptr [BD-RES-CSP]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+“std::shared_ptr 的循环结构导致引用计数机制从不降为零，这阻止了
+指向对象的重新分配。打破这样的循环是使用 std::weak_ptr 来完成的，
+它必须转换为 std::shared_ptr，以便访问引用的对象。(AUTOSAR A20-8-7)
+
+这个规则检测两个共享指针之间的循环引用。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+当共享指针形成循环引用时，不会调用底层共享指针的析构函数，这可能会导致内存泄漏。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则有助于防止内存泄漏(参见安全相关性)。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的示例。
+
+#include &lt;memory&gt;
+
+template &lt;template &lt;typename&gt; class T, typename U&gt;
+struct Base
+{
+    T&lt;U&gt; sp;
+};
+
+template &lt;typename T&gt;
+using Shared = Base&lt;std::shared_ptr, T&gt;;
+
+struct SBarSFoo;
+struct SFooSBar : public Shared&lt;SBarSFoo&gt; {};
+struct SBarSFoo : public Shared&lt;SFooSBar&gt; {};
+
+int main()
+{
+    std::shared_ptr&lt;SFooSBar&gt; f = std::make_shared&lt;SFooSBar&gt;();
+    std::shared_ptr&lt;SBarSFoo&gt; b = std::make_shared&lt;SBarSFoo&gt;();
+    f-&gt;sp = b;
+    b-&gt;sp = f;    // 违规
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在下面的代码中，使用std::weak_ptr指针代替std::shared_ptr。
+
+#include &lt;memory&gt;
+
+template &lt;template &lt;typename&gt; class T, typename U&gt;
+struct Base
+{
+    T&lt;U&gt; sp;
+};
+
+template &lt;typename T&gt;
+using Shared = Base&lt;std::shared_ptr, T&gt;;
+
+template &lt;typename T&gt;
+using Weak = Base&lt;std::weak_ptr, T&gt;;
+
+struct WBarSFoo;
+struct SFooWBar : public Shared&lt;WBarSFoo&gt; {};
+struct WBarSFoo : public Weak&lt;SFooWBar&gt; {};
+
+int main()
+{
+    std::shared_ptr&lt;SFooWBar&gt; f2 = std::make_shared&lt;SFooWBar&gt;();
+    std::shared_ptr&lt;WBarSFoo&gt; b2 = std::make_shared&lt;WBarSFoo&gt;();
+    f2-&gt;sp = b2;
+    b2-&gt;sp = f2; // 没有违规
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A20-8-7 A std::weak_ptr shall be used to represent temporary shared ownership.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,184 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+goto 文によって参照されるラベルは、同じブロックまたは goto 文を含む外側のブロックで宣言されなければならない [CODSTA-78]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+goto 文によって参照されるラベルは、同じブロックまたは goto 文を含む外側のブロックで宣言されなければならない [CODSTA-78]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「goto 文を無制限に使用すると、プログラムの理解と解析が極端に困難になる可能性があり、
+また C++ の場合は未定義の振る舞いにつながる場合もあります。
+
+しかし多くの場合、goto 文を全面的に禁止すると、フローを正しく制御するためにフラグ
+を導入する必要がありますが、それらのフラグが goto 文よりもわかりにくくなる可能性も
+あります。
+
+このため、goto の使用が開発者の期待に反する意味にならない場合は、限定的に
+goto を使用することができます。ネストされたブロックにジャンプすることは、
+複雑なフローグラフをもたらす可能性があるため、禁止されています。」
+
+goto を使用して、ネストされたブロックにジャンプしている場合、または
+現在のブロックを (直接的または間接的に) 包含しないブロックにジャンプしている
+場合、このルールは違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. このルールの目的のために、複合文から構成されない switch 句は、ブロックであるかの
+ように扱われます。
+例:
+  void f1 ( int k ) {
+    switch ( k ) {
+      case 0:
+        goto L1;  /* 非準拠 */
+        [...]
+      case 1:
+        /* たとえ複合ブロックではない場合でも、この case はブロックとして扱われる */
+        L1: [...]
+    }
+  }
+MISRA C:2012 はそのようなジャンプを許可しないことを明言しています。
+MISRA C++:2008 はそのようなケースを記載していませんが、そのようなジャンプは
+複雑なフロー グラフをもたらし、結果として開発者の期待に反する意味になるため、我々は、
+そのようなコードは標準の意図に反していて使用するべきではないと考えます。
+
+2. 「可変的に変更される型を使用する場合、C99 はより制約的です。
+可変的に変更される型を使って識別子のスコープの外からジャンプしようとすると、
+制約違反になります。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ブロック間のジャンプまたはネストされたブロックへのジャンプを防止し、
+コードの見た目の複雑さを最小限にします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int f1 ( void )
+{
+    int j;
+    goto L1;  /* 違反 - ネストされたブロックへのジャンプ */
+
+    for ( j = 0; j &lt; 10 ; ++j )
+    {
+        /* ... */
+    L1:
+        return j;
+    }
+}
+void f2 ( int k )
+{
+  if ( k &gt; 0 )
+  {
+    goto L; /* 違反: ターゲット ブロックは現行ブロックを包含していない */
+  }
+  if ( k &lt; 0 )
+  {
+    L:
+    ++k;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int f1 ( void )
+{
+    int j = 0;
+	
+    for ( j = 0; j &lt; 10 ; ++j )
+    {
+        goto L1; /* OK - 外のブロックにジャンプ */
+        /* ... */
+    }
+
+    L1:
+    return j;
+}
+void f2 ( int k )
+{
+  while ( k &lt; 0 )
+  {
+    int j = k * 2;
+    while ( j &lt; 10 )
+    {
+      if ( k &gt; 0 )
+      {
+        goto L; /* OK: ターゲット ブロックが (間接的に) 現行ブロックを包含している */
+      }
+    }
+    L:
+    ++k;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-6-1. Any label referenced by a goto statement shall be declared in the
+   same block, or in a block enclosing the goto statement
+
+2. High Integrity C++ Coding Standard
+   6.3.1. Ensure that the label(s) for a jump statement or a switch condition
+   appear later, in the same or an enclosing block
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-6-1
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.6.2 A goto statement shall reference a label in a surrounding block
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 15.3
+
+</PRE>
+</BODY>
+</HTML>

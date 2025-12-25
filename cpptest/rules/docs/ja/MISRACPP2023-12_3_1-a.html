@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+union キーワードを使用してはいけない [MISRACPP2023-12_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+union キーワードを使用してはいけない [MISRACPP2023-12_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+共用体メンバーは書き込むことができ、そして明確に定義された方法で同じ共用体
+メンバーを読み込むことができます。
+ただし、ある共用体メンバーに書き込んだ後に、別の共用体メンバーを読み込んだ場合、
+その相対的なサイズによって振る舞いは異なります。
+- 読み込まれるメンバーのサイズが、書き込まれたメンバーよりも大きい場合、
+  値は指定されません。
+- そうでない場合、値は実装定義です。
+規格は、共用体メンバーのバイトが、配列型または unsigned char 型の別のメンバー
+によってアクセスされることを許可します。しかし、指定されない値を使ってバイトに
+アクセスできるため、共用体を使用するべきではありません。
+
+コード中で union キーワードの使用を検出するたびに、このルールは違反をレポート
+します。
+
+関連ルール: MISRA-110, MISRA2004-18_4
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義であり規定されていない、実装定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define UNION union   // 違反
+
+typedef union {       // 違反
+    int i;
+    int j;
+}U;
+
+void foo(union U* pu) // 違反
+{
+    union U u;        // 違反
+    union             // 違反
+    {
+        char c;
+        short s;
+    };
+
+    UNION             // マクロ定義でレポートされる
+    {
+        /*...*/
+    };       
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+union キーワードを使用してはいけません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.3.1 The union keyword shall not be used
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 19.2
+
+</PRE>
+</BODY>
+</HTML>

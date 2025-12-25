@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アクティブではない共用体フィールドの値を読み取らない [BD-PB-NAUNF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アクティブではない共用体フィールドの値を読み取らない [BD-PB-NAUNF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+共用体では、1度にアクティブにできるデータ メンバーは最大でも 1 つです。
+アクティブではない共用体メンバーの値は不定です。
+そのようなメンバーの値を読み取ると、未定義の動作が発生します。
+
+このルールは、アクティブではない共用体メンバーにアクセスしている場合に
+違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+アクティブではない共用体メンバーの値を読み取ると、攻撃者がプログラムの動作を制御したり、機密データへの
+アクセス権を得たりするのを許す可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+関数 "foo" によって共用体 "u" のアクティブではないメンバー "b" が返されています。
+
+union u
+{
+  int a;
+  int b[2];
+};
+
+int foo()
+{
+  u o;
+  o.a = 42;
+  return o.b[0]; // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+必ず現在アクティブな共用体メンバーを使用するようにします。
+
+union u
+{
+  int a;
+  int b[2];
+};
+
+int foo()
+{
+  u o;
+  o.a = 42;
+  return o.a; // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 6.8.1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ユーザー定義の変換関数を使用しない [JSF-177]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ユーザー定義の変換関数を使用しない [JSF-177]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ユーザ定義の変換関数に注意してください。
+このルールは、ユーザ定義の変換関数を発見したときに警告を出します。
+このような呼び出しは、最も影響が少ない場合でも、一時オブジェクトの生成と
+破壊を招き、ランタイムに影響を与えます。最悪の場合は、まったく意味のない
+コードがコンパイルされます。この場合、コンパイル時に検出できるはずの問題が
+実行時テストに持ち越されます。
+
+関連ルール
+CODSTA-CPP-04
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+一般的に、実行時のパフォーマンスを向上させ、プログラムの振る舞いを
+予想しやすくします。コンパイラによって隠蔽された重大な問題を検出
+できる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    operator const char*( ) const;  // 違反
+};
+
+void foo(){
+	A a;
+	const char* ch_ptr = a; // 暗黙的な変換
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const char* asPointerToConstChar( ) const; // OK
+};
+
+void foo(){
+	A a;
+	const char* ch_ptr = a.asPointerToConstChar(); // 明示的な変換
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-3. User-defined conversion operators should not be used
+
+2. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「クラス設計と継承」 ルール 40
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 177
+
+4. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Operators", Item 5
+
+</PRE>
+</BODY>
+</HTML>

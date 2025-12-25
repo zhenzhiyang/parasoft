@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应使用 'std::move' 函数转发右值引用 [HICPP-17_3_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应使用 'std::move' 函数转发右值引用 [HICPP-17_3_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'std::move' 函数无条件将右值引用强制转换为右值，而 'std::forward'
+函数仅在参数使用右值初始化的情况下执行同样的操作。(...)
+由于右值引用总绑定到右值，因此应使用 'std::move' 将右值引用转发给其
+他函数" [AUTOSAR A18-9-2] 
+
+将非转发引用的右值引用参数作为参数传递给 'std::move' 以外的函数时，
+此规则将检测到该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+转发引用由 CODSTA-MCPP-13_b rule 进行检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于提高代码一致性和清晰度。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(arg);                   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可使用 'std::move' 函数传递右值引用来修复代码。
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+void f1(C&amp;&amp; arg)
+{
+    foo(std::move(arg));       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-9-2. Forwarding values to other functions shall be done via:
+   (1) std::move if the value is an rvalue reference,
+   (2) std::forward if the value is forwarding reference.
+
+2. High Integrity C++ Coding Standard
+   17.3.2. Use std::forward to forward universal references
+
+3. Scott Meyers, "Effective Modern C++: 42 Specific ways to improve your use
+   C++11 and C++14", O'Reilly, Copyright 2015,
+   Chapter 5: "Rvalue References, Move Semantics, and Perfect Forwarding",
+   Item 25
+
+</PRE>
+</BODY>
+</HTML>

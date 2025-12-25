@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+限制使用系统属性（环境变量） [CERT_C-ENV02-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+限制使用系统属性（环境变量） [CERT_C-ENV02-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检查使用系统属性或者环境变量的代码每次从stdlib.h头文件
+调用getenv()/putenv()函数都会报告违规
+
+与环境变量相关的有多元问题和实行定义运行状况:
+
+- 被getenv()函数返回的字符串指针可能会随后调用到 此getenv()
+  函数或者其他环境修改函数中被修改（重写）此字符串不应被程序
+  修改。如果你在不复制的情况下使用它你可能会以无效（摇摆的）
+  的指针或者另一串字符串的指针而告终然后一个被最初的 getenv()
+  函数调用。 即使立刻复制也不完全安全。 在getenv()调用和复制
+  字符串之间有竞争窗口
+
+- 根据平台，变量可能或可能不区分大小写的。匹配的条件没有
+  很好的定义，比如"VAR=value" 可能在一些系统上匹配，但是
+  另外一些不匹配
+
+- 环境变量的名字不是标准的，所以根据它们的出现，赋值，或者
+  设置无法得到期望的结果
+
+- 改变环境的函数是实行定义的例如 putenv()不是标准的C99函数。
+  putenv()函数不需要重新进入（因此也不需要被设定为线程安全）
+
+- 袭击者可以频繁更改环境变量的值，所以应该在它们的值上建构
+  起有限信任机制；
+
+- 某些被期望在环境中出现的变量，如果丢失或者被不合理设置，
+  则会引起不安全的程序运行状况
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+通过控制环境变量在应用中的使用会使其拥有更高的安全性。
+环境变量可以被利用为安全漏洞如果一个恶意用户将特殊制作的字符串通过
+一个环境变量传递给正在运行的程序，就可以执行缓冲区溢出漏洞攻击
+另一方面，如果一个程序在一个环境变量putenv里写入了高度机密信息
+(例如密码），那么它能被获取并用来获取对高度机密信息的未授权权限或者获取方法。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo( void ) {
+    char *envvar;
+    envvar = getenv( "LIB" );                   // 违规
+    putenv( "LIB=c:\\mylib;c:\\yourlib" );      // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+检测每一次 getenv/putenv 函数的使用，如果函数是正确的
+那么抑制违规
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. The Open Group Base Specifications
+   <A HREF="http://pubs.opengroup.org/onlinepubs/9699919799/functions/getenv.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/getenv.html</A>
+   <A HREF="http://pubs.opengroup.org/onlinepubs/9699919799/functions/putenv.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/putenv.html</A>
+
+2. Robert C. Seacord
+   CERT CS 15-392 Secure Programming - Environment Variables
+   <A HREF="https://www.securecoding.cert.org/confluence/download/attachments/3524/Environment+Variables+v3.pdf">https://www.securecoding.cert.org/confluence/download/attachments/3524/Environment+Variables+v3.pdf</A>
+
+3. Build Security In - GetEnv
+   <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/747-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/747-BSI.html</A>
+
+4. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+5. SEI CERT C Coding Standard
+   ENV02-C. Beware of multiple environment variables with the same effective
+   name
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV02-C.+Beware+of+multiple+environment+variables+with+the+same+effective+name">https://wiki.sei.cmu.edu/confluence/display/c/ENV02-C.+Beware+of+multiple+environment+variables+with+the+same+effective+name</A>
+
+6. SEI CERT C Coding Standard
+   POS34-C. Do not call putenv() with a pointer to an automatic variable as
+   the argument
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument">https://wiki.sei.cmu.edu/confluence/display/c/POS34-C.+Do+not+call+putenv%28%29+with+a+pointer+to+an+automatic+variable+as+the+argument</A>
+
+7. OWASP API Security Top 10-2019
+   API3-Excessive Data Exposure
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

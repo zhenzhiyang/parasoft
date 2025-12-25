@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免不安全宏参数造成的不良影响 [CERT_C-PRE31-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免不安全宏参数造成的不良影响 [CERT_C-PRE31-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不安全的类似函数的宏是一种其扩展导致对其参数之一进行多次评估或根本不评估的宏。切勿使用包含赋值、递增、递减、易失性访问、输入/输出或其他具有副作用（包括函数调用，可能会导致副作用）的表达式的参数调用不安全的宏。" [CERT C: PRE31-C]
+
+当不安全的类似函数的宏与包含赋值、递增或递减运算符的参数一起使用时，该规则报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则不会报告名称以'assert'结尾的宏的违规行为。
+另参见 CODSTA-150 规则。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可维护性并防止混淆。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1.如果在另一个宏中使用了赋值、递增或递减运算符，则该规则不会报告违规。
+
+   #define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+   #define INC(x) x++
+
+   int foo1(int i, int j){
+      int res = min(INC(i), j);                  // Violation not reported
+   }
+
+2.如果在其他宏中调用了不安全的类似函数的宏，则该规则不会报告违规。
+
+   #define PLUS_ONE(x) x + x + 1
+   #define MACRO_IN_MACRO(x) x = PLUS_ONE(x++)   // Violation not reported
+
+   int foo2(int i) {
+      MACRO_IN_MACRO(i);
+   }
+
+3.在当前翻译单元中的至少一个宏定义被认为是不安全时，该规则假定宏标识符代表一个不安全的宏。 当一个翻译单元包含同一宏的安全和不安全定义时，这可能会导致误报。
+
+   #define MACRO1(X) X + X                       // unsafe macro
+   #undef MACRO1
+
+   #define MACRO1(X) X                           // safe macro
+
+   void foo(int i) {
+      MACRO1(i++);                               // Violation reported
+   }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+
+void foo(int i, int j) {
+    int res = min(i++, j);           // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+
+void foo(int i, int j) {
+    i++;
+    int res = min(i, j);             // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   PRE31-C. Avoid side effects in arguments to unsafe macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

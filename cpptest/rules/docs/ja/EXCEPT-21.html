@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべてのユーザー定義のムーブ コンストラクターおよびムーブ代入演算子は、例外で終了してはならない [EXCEPT-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべてのユーザー定義のムーブ コンストラクターおよびムーブ代入演算子は、例外で終了してはならない [EXCEPT-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ムーブ コンストラクターおよびムーブ代入演算子は、通常は例外をスローしないことが
+期待されます。これらが例外をスローする場合、すでに元の型の値が変更されているか、
+部分的に変更されている可能性があるため、強固な例外安全性を保障できません。」
+[AUTOSAR A15-5-1]
+
+このルールは、ユーザー定義のムーブ コンストラクターまたはムーブ代入演算子が
+ある場合、すべてに対して 'noexcept' または 'throw()' を追加するよう要求します。
+
+関連ルール
+EXCEPT-01
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「ジェネリック ムーブ コンストラクター、ジェネリック ムーブ代入演算子、およびジェネリック
+スワップ関数は、テンプレート仮引数の型プロパティに応じた noexcept 仕様を持つ
+ことができます。」[AUTOSAR A15-5-1]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ムーブ コンストラクターおよび代入演算子は、強固な例外安全性を保障するため、例外を
+スローしないことが期待されます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1(C1&amp;&amp; rhs) noexcept(false) // 違反
+    {
+    }
+    C1&amp; operator=(C1&amp;&amp; rhs) // 違反
+    {
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1(C1&amp;&amp; rhs) noexcept(true)      // OK
+    {
+    }
+    C1&amp; operator=(C1&amp;&amp; rhs) noexcept // OK
+    {
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-1. All user-provided class destructors, deallocation functions, move
+   constructors, move assignment operators and swap functions shall not exit
+   with an exception. A noexcept exception specification shall be added to
+   these functions as appropriate
+
+2. High Integrity C++ Coding Standard
+   12.5.4. Declare noexcept the move constructor and move assignment operator
+
+</PRE>
+</BODY>
+</HTML>

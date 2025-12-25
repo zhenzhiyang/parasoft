@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パス操作関数を使用するときは、出力バッファーに十分な大きさがあることを確認する [APSC_DV-002590-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パス操作関数を使用するときは、出力バッファーに十分な大きさがあることを確認する [APSC_DV-002590-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、可能な最大の長さのパスに対応できるほどの大きさがない引数を指定して、
+計算されたパスを事前に割り当てられたバッファーに格納するパス操作関数を呼び出している場合に発生する
+可能性がある潜在的なバッファー オーバーフローを検出します。
+
+特に、以下の関数のいずれかに、パスの最大の長さよりも小さいサイズのバッファーが渡されている場合に
+違反をレポートします。
+
+&lt;stdlib.h&gt; (POSIX)
+    char *realpath(const char *, char * out_buf)
+
+&lt;unistd.h&gt; (POSIX)
+    char *getwd(char * out_buf)
+
+&lt;shlwapi.h&gt; (Windows)
+    PathAddBackslashA(LPSTR out_buf)
+    PathAddBackslashW(LPWSTR out_buf)
+    PathAddExtensionA(LPSTR out_buf, LPCSTR)
+    PathAddExtensionW(LPWSTR out_buf, LPCWSTR)
+    PathAppendA(LPSTR out_buf, LPCSTR)
+    PathAppendW(LPWSTR out_buf, LPCWSTR)
+    PathCanonicalizeA(LPSTR out_buf, LPCSTR)
+    PathCanonicalizeW(LPWSTR out_buf, LPCWSTR)
+    PathCombineA(LPSTR out_buf, LPCSTR, LPCSTR)
+    PathCombineW(LPWSTR out_buf, LPCWSTR, LPCWSTR)
+    PathCommonPrefixA(LPCSTR, LPCSTR, LPSTR out_buf)
+    PathCommonPrefixW(LPCWSTR, LPCWSTR, LPWSTR out_buf)
+    PathCompactPathA(HDC, LPSTR out_buf, UINT)
+    PathCompactPathW(HDC, LPWSTR out_buf, UINT)
+	
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2022.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+バッファー自体とともにバッファーのサイズを渡すことができる関数を使用している場合、ルールは
+違反をレポートしません。&lt;unistd.h&gt; (POSIX) の場合:
+    ssize_t readlink(const char *, char * out_buf, size_t buf_size);
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+バッファー オーバーフローの可能性は深刻なセキュリティの脅威です。
+アプリケーションにこの種の脆弱性がある場合、恣意的なコードを実行し、
+アプリケーションの完全な制御を取得するのにこの脆弱性が悪用される可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[パスの最大の長さ] パラメーターは、特定の環境でのパスの最大の長さを指定します。
+パス関数の呼び出しで、少なくともここで指定された大きさのバッファーを出力バッファーと
+して使用することを強制します。
+このパラメーターに負の値 (例: -1) が指定された場合、最大のパスの長さが (2^31 - 1) であると
+解釈されます。
+デフォルト値は 4096 です。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+バッファー オーバーフローを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+[パスの最大の長さ] パラメーターがデフォルト値 (4096)の場合、次の POSIX サンプルに対して違反がレポートされます。
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* #include &lt;stdlib.h&gt; (POSIX) */
+char *realpath(const char * path, char * resolved_path);
+
+char* example(const char* path)
+{
+    char out[128];
+    realpath(path, out); // 違反
+	return strdup(out);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* #include &lt;stdlib.h&gt; (POSIX) */
+char *realpath(const char * path, char * resolved_path);
+
+char* repair(const char* path)
+{
+    char out[4096];
+    realpath(path, out); // 違反ではない
+    return strdup(out);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+<A HREF="http://cwe.mitre.org/data/definitions/120.html">http://cwe.mitre.org/data/definitions/120.html</A>
+
+CWE-785: Use of Path Manipulation Function without Maximum-sized Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/785.html">http://cwe.mitre.org/data/definitions/785.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

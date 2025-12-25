@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+実質的な文字型の式を加算または減算演算で不適切に使用するべきではない [CODSTA-162]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+実質的な文字型の式を加算または減算演算で不適切に使用するべきではない [CODSTA-162]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「実質的な文字型の式を加算または減算演算で不適切に使用するべきではありません。
+
+適切な使用とは、次のようなものです。
+1. + 演算子の場合、1 つのオペランドが実質的な文字型であり、他のオペランドが
+    int 以下の順位を持つ実質的な signed 型または実質的な unsigned 型である。
+    演算の結果は実質的な文字型である。
+
+2. - 演算子の場合、最初のオペランドが実質的な signed 型であり、2 番目のオペランドが
+      - 実質的な符号付き型または実質的な符号なし型または実質的な文字型である。
+      - int 以下の順位を持つ。
+両方のオペランドが実質的な文字型の場合、結果は標準型 (この場合、通常は int) であり、
+その他の場合、結果は実質的な文字型である。」
+      」[MISRA C:2012 with Technical Corrigendum 2 Rule 10.2]
+
+このルールは、次の演算子のオペランドをチェックします。
++ (2 項), -(2 項) (および対応する複合代入演算子 +=,-=)
+
+
+1 つのオペランドが実質的な文字型であり、他のオペランドがポイント 1 および 2で
+指定された型と異なる場合に違反をレポートします。
+
+「実質的な型」という用語は、MISRA C:2012 規約で定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱を防ぎ、実質的な文字型の式が算術で使用されないようにします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef enum {EN1, EN2} TE1;   /* 実質的な列挙型 */
+enum { EN11, EN12 } en1;       /* 実質的な列挙型 */
+
+void foo()
+{
+    char ch;
+    unsigned long ul;
+    TE1 te1;
+    float f;
+    ch   + EN1;         /* 違反 - "character"     + "enum constant" */
+    ch   -= f;          /* 違反 - "character"     - "floating" */
+    EN12 - ch;          /* 違反 - "enum constant" - "character" */
+    en1  += ch;         /* 違反 - "enum"          + "character" */
+    1    - ch;          /* 違反 - "signed"        - "character" */
+    te1  -= '1';        /* 違反 - "enum"          - "character" */
+    ch   + ul;          /* 違反 - "character"     + "unsigned long" */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+enum { EN11, EN12 };    /* EN11、EN22 は実質的な signed 型 */
+
+void foo( int res )
+{
+    char ch;
+    int  i;
+    unsigned char uch;
+    float f;
+    EN11 + ch;          /* OK - "signed"    + "character" */
+    1u   + ch;          /* OK - "unsigned"  + "character" */
+    ch   - EN12;        /* OK - "character" - signed */
+    ch   -= i;          /* OK - "character" - int */
+    ch   -= 'a';        /* OK - "character" - "character" */
+    uch  += ch;         /* OK - "unsigned character" + "character" */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.2
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.9 Rule 10.2
+
+</PRE>
+</BODY>
+</HTML>

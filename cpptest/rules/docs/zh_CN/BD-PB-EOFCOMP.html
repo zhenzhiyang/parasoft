@@ -1,0 +1,174 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该将宏 EOF 与标准库函数中未修改的返回值进行比较 [BD-PB-EOFCOMP]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该将宏 EOF 与标准库函数中未修改的返回值进行比较 [BD-PB-EOFCOMP]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测可能返回 EOF 的标准库函数，
+在与 EOF 宏比较值钱转换为其他类型
+
+
+下列函数可能返回 EOF：
+	int fclose ( FILE * stream )
+	int fflush ( FILE * stream )
+	int fgetc ( FILE * stream )
+	int fputc ( int character, FILE * stream )
+    int fputs ( const char * str, FILE * stream )
+	int fputws (const wchar_t* ws, FILE* stream)
+	int fscanf ( FILE * stream, const char * format, ... )
+	int fwscanf (FILE* stream, const wchar_t* format, ...)
+	int getc ( FILE * stream )
+	int getchar ( void )
+	int putc ( int character, FILE * stream )
+	int putchar ( int character )
+	int puts ( const char * str )
+	int scanf ( const char * format, ... )
+	int sscanf ( const char * s, const char * format, ...)
+	int swscanf (const wchar_t* ws, const wchar_t* format, ...)
+	int ungetc ( int character, FILE * stream )
+	int vfscanf ( FILE * stream, const char * format, va_list arg )
+	int vfwscanf (FILE* stream, const wchar_t* format, va_list arg)
+	int vscanf ( const char * format, va_list arg )
+	int vsscanf ( const char * s, const char * format, va_list arg )
+	int vswscanf (const wchar_t* ws, const wchar_t* format, va_list arg)
+	int wscanf (const wchar_t* format, ...)
+	int wctob (wint_t wc)
+	int wscanf (const wchar_t* format, ...)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3.0
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+函数返回 EOF 表明文件操作流到文件末尾或
+者读写操作发生错误。如果将返回值转换
+为其它类型可能导致 EOF 成为无效的字符。
+因此验证转换后的 EOF 是不可靠的，无法正
+确识别文件末尾或错误发生。
+[MISRA C:2012 Amendment 1 Rule 22.7]
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助确保EOF宏的比较操作是可靠的
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+void f1 (FILE* f)
+{
+	char ch;
+	ch = (char)fgetc(f);
+	 /*
+	 * The following test is non-compliant. It will not be reliable as the
+	 * return value is cast to a narrower type before checking for EOF.
+	 */
+	if (EOF != (int32_t)ch)		// VIOLATION
+	{
+	}
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+void f2 (FILE* f)
+{
+    char ch;
+    ch = (char)fgetc(f);
+
+    if (!feof(f))			// NO VIOLATION
+    {
+    }
+}
+
+void f3 (FILE* f)
+{
+    int32_t i_ch;
+    i_ch = fgetc(f);
+
+     /*
+    * The following test is compliant. It will be reliable as the
+    * unconverted return value is used when checking for EOF.
+    */
+    if (EOF != i_ch)				// NO VIOLATION
+    {
+        char ch;
+        ch = (char)i_ch;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 22.7
+
+SEI CERT C Coding Standard
+FIO34-C. Distinguish between characters read from a file and EOF or WEOF
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO34-C.+Distinguish+between+characters+read+from+a+file+and+EOF+or+WEOF">https://wiki.sei.cmu.edu/confluence/display/c/FIO34-C.+Distinguish+between+characters+read+from+a+file+and+EOF+or+WEOF</A>
+
+</PRE>
+</BODY>
+</HTML>

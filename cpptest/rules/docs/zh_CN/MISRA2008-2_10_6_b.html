@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果一个标识符指向一个类型，它不得再指向在同一个范围内的一个对象或函数 [MISRA2008-2_10_6_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果一个标识符指向一个类型，它不得再指向在同一个范围内的一个对象或函数 [MISRA2008-2_10_6_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"为了 C 语言的兼容性，在 C++ 语言中有可能一个
+名称指向一个类型和一个对象或者一个类型和函数。
+这可能会导致混乱。" [MISRA C++:2008 Rule 2-10-6]
+
+"一个类名或枚举名称可以被一个在同一作用域的对象， 
+函数，或者枚举成员所隐藏。如果一个类或枚举名称和一个 
+对象，函数，枚举成员在同一个作用域中(以任何顺序)
+声明同样的名称，那么这个类或枚举名称将会被隐藏，
+无论这个对象，函数，或枚举成员的名称是否可见。" [ISO/IEC 14882]
+
+如果在类范围中声明的类型 (类/结构体/联合类型或枚举)
+和一个对象，一个函数或一个枚举常量具有相同的名称，
+规则将报告一个违规。
+
+如果标示符是类的成员或者它们是声明在
+类中的匿名联合类型的成员，则表示声明
+在一个类范围的标示符。
+
+参见: CODSTA-CPP-83, CODSTA-CPP-84, CODSTA-CPP-85, MISRA2004-5_2_a,
+          MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性并且防止混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class AAA {
+    class A1 {      //  违规 - 'A1' 也指向函数
+        int m1;
+    };
+
+    int A1();       //  违规 - 'A1' 也指向类
+
+    struct S1 {     // 违规 - 'S1' 也指向匿名
+                    //             联合类型的成员
+        int m1;
+    };
+
+    union {
+        int S1;     //  违规 - 'S1' 也指向结构体
+    };
+
+    struct S2 {     // 违规 - 'S2' 也指向对象
+        int m1;
+    } S2;           // 违规 - 'S2' 也指向结构体
+
+    enum E1 {       // 违规 - 'E1' 也指向枚举常量
+        E1          // 违规 - 'E1' 也指向枚举类型
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class AAA {
+public:
+    class A1 {        // OK - 'A1' 不指向声明在类范围
+                      //      的任何对象，函数或枚举常量
+        int m1;
+    };
+
+    int a1();         // OK - 'a1' 不指向声明在类范围
+                      //      的任何类型
+
+    struct S1 {
+        int A1;       // OK - 对象声明在类范围
+    };
+
+    void foo() {
+        int A1;       // OK - 对象声明在局部范围
+    }
+};
+
+class BBB : public AAA {
+public:
+    int A1;           // OK - 对象声明在派生类范围中
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-6. A class or enumeration name shall not be hidden by a variable,
+   function or enumerator declaration in the same scope.
+
+2. ISO/IEC 14882 Programming languages -- C++
+   3.3 Declarative regions and scopes
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-6
+
+</PRE>
+</BODY>
+</HTML>

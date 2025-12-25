@@ -1,0 +1,669 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+始终将一个新值赋给指向已释放内存的全局或成员变量 [CERT_C-MEM01-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+始终将一个新值赋给指向已释放内存的全局或成员变量 [CERT_C-MEM01-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止访问指针或已删除的对象的引用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+说明:
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+注意:
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+优点:
+
+规则防止访问指针或已删除的对象的引用。
+
+
+示例:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+修复:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+参考资料:
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+说明:
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+注意:
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+优点:
+
+规则防止访问指针或已删除的对象的引用。
+
+
+示例:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+修复:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+参考资料:
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+说明:
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+注意:
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+优点:
+
+规则防止访问指针或已删除的对象的引用。
+
+
+示例:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+修复:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+参考资料:
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+说明:
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+注意:
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+优点:
+
+规则防止访问指针或已删除的对象的引用。
+
+
+示例:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+修复:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+参考资料:
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+说明:
+
+所有的指针应该在 delete 语句后立即赋值一个0
+或者是有效的地址。
+如果在 delete 删除之后直接在一个全局或成员变量中使用
+而没有对这个表达式赋值，本规则报告一个违规。 
+参见: MRM-09, MRM-11, MRM-31
+
+
+注意:
+
+如果在析构函数中在非静态成员变量上使用 delete，
+本条规则不报告违规。
+如果在宏内部的 delete 语句之前使用一个语句，
+有些在 MSVC 编译器上可能不会报告违规。
+
+
+优点:
+
+规则防止访问指针或已删除的对象的引用。
+
+
+示例:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// 违规 - set deleted pointer in next expression
+    delete q;	// 违规 - set deleted pointer in next expression
+    p = 0;
+    q = new int(10);
+    //...
+    delete q;    // 违规 - set deleted pointer to 0
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+void A::clear(){
+    delete ptr;    // 违规 - set deleted pointer to 0
+}
+
+
+修复:
+
+int* p;
+int* q;
+void foo(){
+    p = new int;
+    q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    q = 0;
+}
+
+class A {
+public:
+    A();
+    ~A();
+    void clear();
+    int* ptr;
+};
+
+A::A(){
+    ptr = new int(10);
+}
+
+A::~A(){
+    delete ptr;    // OK - exception
+}
+
+void A::clear(){
+    delete ptr;    // OK
+    ptr = 0;
+}
+
+
+参考资料:
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+</PRE>
+</BODY>
+</HTML>

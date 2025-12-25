@@ -1,0 +1,213 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列の境界を超えてアクセスしてはならない [MISRACPP2023-8_7_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列の境界を超えてアクセスしてはならない [MISRACPP2023-8_7_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、境界外アクセスにつながる恐れのある配列アクセス操作を検出します。
+とくに、明らかな境界外アクセスの可能性がある実行パスをレポートします。
+境界外アクセスは、添え字が負数の場合、あるいは配列サイズ以上の場合に発生します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0.22
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+配列の境界外にアクセスする可能性があることは深刻な脅威です。
+アプリケーションにこの種の脆弱性がある場合、悪用されて任意のコードが実行され、
+アプリケーションを完全にコントロールされる可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[構造体の境界内のアクセスが配列の境界外である場合に違反をレポートする] パラメーターをオンにすると、
+以下の 2 つの場合に違反をレポートできます。
+- 境界外にアクセスされた配列は構造体の最後のフィールドであり、0 または 1 の長さを持つと宣言
+  されている
+- 境界外にアクセスされた配列は構造体のフィールドであるが、アクセスは構造体の境界内を指している
+このパラメーターは、デフォルトではオフです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+配列の境界外へのアクセスという重大な問題を防ぐことができます。
+アプリケーション全体の堅牢性を保障するのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void fillArray(int array[], int size)
+{
+    int i;
+    for (i = 0; i &lt;= size; i++) { // 0 から 100 まで繰り返す
+        array[i] = 0; // 違反
+    }
+}
+
+void example()
+{
+    int array[100];
+    fillArray(array, 100);
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+'&lt;=' 比較演算子を '&lt;' に変更します。
+
+void fillArray(int array[], int size)
+{
+    int i;
+    for (i = 0; i &lt; size; i++) { // 0 から 99 まで繰り返す
+        array[i] = 0; // 違反ではない
+    }
+}
+
+void example()
+{
+    int array[100];
+    fillArray(array, 100);
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-125: Out-of-bounds Read
+<A HREF="http://cwe.mitre.org/data/definitions/125.html">http://cwe.mitre.org/data/definitions/125.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+CWE-129: Improper Validation of Array Index
+<A HREF="http://cwe.mitre.org/data/definitions/129.html">http://cwe.mitre.org/data/definitions/129.html</A>
+
+CWE-131: Incorrect Calculation of Buffer Size
+<A HREF="http://cwe.mitre.org/data/definitions/131.html">http://cwe.mitre.org/data/definitions/131.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 5, Rule 5-0-16
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.1 Pointer arithmetic shall not form an invalid pointer
+
+SEI CERT C Coding Standard
+ARR30-C. Do not form or use out-of-bounds pointers or array subscripts
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR30-C.+Do+not+form+or+use+out-of-bounds+pointers+or+array+subscripts">https://wiki.sei.cmu.edu/confluence/display/c/ARR30-C.+Do+not+form+or+use+out-of-bounds+pointers+or+array+subscripts</A>
+
+SEI CERT C Coding Standard
+ARR39-C. Do not add or subtract a scaled integer to a pointer
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer">https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer</A>
+
+SEI CERT C Coding Standard
+EXP08-C. Ensure pointer arithmetic is used correctly
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP08-C.+Ensure+pointer+arithmetic+is+used+correctly">https://wiki.sei.cmu.edu/confluence/display/c/EXP08-C.+Ensure+pointer+arithmetic+is+used+correctly</A>
+
+SEI CERT C Coding Standard
+FIO37-C. Do not assume that fgets() or fgetws() returns a nonempty string when successful
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO37-C.+Do+not+assume+that+fgets%28%29+or+fgetws%28%29+returns+a+nonempty+string+when+successful">https://wiki.sei.cmu.edu/confluence/display/c/FIO37-C.+Do+not+assume+that+fgets%28%29+or+fgetws%28%29+returns+a+nonempty+string+when+successful</A>
+
+SEI CERT C Coding Standard
+MSC19-C. For functions that return an array, prefer returning an empty array over a null value
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value">https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value</A>
+
+SEI CERT C Coding Standard
+STR31-C. Guarantee that storage for strings has sufficient space for character data and the null terminator
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+High Integrity C++ Coding Standard
+5.2.1 Ensure that pointer or array access is demonstrably within bounds of a valid object
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-2-5 An array or container shall not be accessed beyond its range
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-2 A C-style string shall guarantee sufficient space for data and the null terminator
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-16 A pointer operand and any pointer resulting from pointer arithmetic using that operand shall both address elements of the same array
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

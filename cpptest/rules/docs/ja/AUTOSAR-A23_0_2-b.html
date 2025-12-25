@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+有効な参照、ポインター、イテレーターを使用して basic_string の要素を参照する [AUTOSAR-A23_0_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+有効な参照、ポインター、イテレーターを使用して basic_string の要素を参照する [AUTOSAR-A23_0_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、basic_string コンテナーの要素を参照する無効化された参照、
+ポインター、イテレーターが使用されている場合に違反をレポートします。
+
+「std::basic_string テンプレート クラスには、通常とは異なる無効化のセマンティクス
+があります。C++ 言語規格は . . . 次のように規定しています。
+    『basic_string シーケンスの要素を参照する参照、ポインター、イテレーターは、
+      以下の basic_string の使用によって無効化される場合があります。
+         * 非 const basic_string を引数として受け取る標準ライブラリ関数への
+           引き数として使用された場合。
+         * operator[]、at、front、back、begin、rbegin、end、rend 以外の
+           非 const メンバー関数を呼び出した場合。
+無効化された参照、ポインター、イテレーターを使用してはいけません。使用すると
+未定義の動作が発生します。」[SEI CERT C++ Coding Standard, STR52-CPP.]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を避けるのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+void f(const std::string &amp;input) {
+    std::string email;
+
+    // ";" を " " に変換して入力を email にコピー
+    std::string::iterator loc = email.begin();
+    for (auto i = input.begin(), e = input.end(); i != e; ++i, ++loc) {    // 違反
+        email.insert(loc, *i != ';' ? *i : ' ');
+    }
+}
+
+'loc' イテレーターを無効化する 'email' オブジェクトでの 'insert' メソッドの呼び出しに
+よってルール違反が発生します。
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+'loc' イテレーターを更新し、無効化されたイテレーターにアクセスされないように
+する必要があります。
+
+#include &lt;string&gt;
+
+void f(const std::string &amp;input) {
+    std::string email;
+
+    // ";" を " " に変換して入力を email にコピー
+    std::string::iterator loc = email.begin();
+    for (auto i = input.begin(), e = input.end(); i != e; ++i, ++loc) {
+        loc = email.insert(loc, *i != ';' ? *i : ' ');
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+STR52-CPP. Use valid references, pointers, and iterators to reference elements of a basic_string
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR52-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+basic_string">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR52-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+basic_string</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A23-0-2 Elements of a container shall only be accessed via valid references, iterators, and pointers
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在switch语句的不同子句中使用了相同的代码（预处理之后） [OPT-40_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在switch语句的不同子句中使用了相同的代码（预处理之后） [OPT-40_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则报告违规如果：
+- 在两个不同的switch子句(case 或 default)中的代码在预处理之后是相同的，并且
+- 该switch子句包含一个 break, continue, 或return 语句，并且
+- 重复的代码并不是平凡的 (忽略简单的情况)
+
+参考: PB-67
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查预处理的代码。由于:
+- 展开为相同代码的宏被认为是相同的。
+- 忽略空格、注释和预处理指令。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果在一个 'switch'语句的不同子句使用了相同的代码，那么它可能是一个实现错误或者
+表明该代码属于代码重构的候选。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_switch_1(int x, int y, int z)
+{
+    switch (x) {                      /* 违规- 代码中错误 */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 1);
+            break;
+        default:
+            x = foo(x, y, z, 3);
+            break;
+    }
+    
+    switch (x) {                      /* 违规- 没有必要的重复 */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 1);
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_switch_1(int x, int y, int z)
+{
+    switch (x) {                    /* OK */
+        case 1:
+            x = foo(x, y, z, 1);
+            break;
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 3);
+            break;
+    }
+    
+    switch (x) {                    /* OK */
+        case 2:
+            x = foo(x, y, z, 2);
+            break;
+        default:
+            x = foo(x, y, z, 1);
+            break;
+    }
+    
+    switch (x) {                    /* OK -简单情况不报告*/
+        case 1:
+            x = y;
+            break;
+        case 2:
+            x = y;
+            break;
+    }
+    
+    switch (x) {                    /* OK - case子句中不包含n
+                                       break, continue 以及return 语句*/
+        case 0 :
+            x = foo(x, y, z, 1);
+        case 1:
+            y = x + 1;
+        case 2:
+            x = foo(x, y, z, 1);
+        case 3:
+            y = x + 3;
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

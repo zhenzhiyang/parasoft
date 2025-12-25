@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在同一个文件中有 #if 而没有 #endif [GJB5369-4_1_1_18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在同一个文件中有 #if 而没有 #endif [GJB5369-4_1_1_18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当语句块的包含和不包含由一系列预处理指令控制时，
+如果所有相关的指令不在一个文件里面的话，
+可能会引起混淆。此规则要求预处理指令 #if/ifdef/ifndef 的
+个数必须与文件中 #endi f的个数相匹配。 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提升了良好的代码结构，阻止了一些问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 违规 */
+
+/* file.c */
+#if defined(X)
+  /*...*/
+#elif defined(Y)
+  /*...*/
+#include "file.h"
+  /*...*/
+
+/* file.h */
+#else
+  /*...*/
+#ifdef C
+  /*...*/
+#endif
+  /*...*/
+#endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* OK */
+
+/* file.c */
+#if defined(X)
+  /*...*/
+#elif defined(Y)
+  /*...*/
+#else
+  #include "file.h"
+  /*...*/
+#endif
+
+/* file.h */
+
+#ifdef C
+  /*...*/
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-1-2. All #else, #elif and #endif pre-processor directives shall reside
+   in the same file as the #if or #ifdef directive to which they are related
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-1-2
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.1.2 All #else, #elif and #endif preprocessor directives shall reside in the same file as the #if, #ifdef or #ifndef directive to which they are related
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.14
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.17
+
+</PRE>
+</BODY>
+</HTML>

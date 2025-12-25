@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果一个复合表达式被用作运算符的一个操作数，在该操作数中执行通常的算术转换，那么另一个操作数不应该具有更广泛的基本类型 [MISRA2012-RULE-10_7_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果一个复合表达式被用作运算符的一个操作数，在该操作数中执行通常的算术转换，那么另一个操作数不应该具有更广泛的基本类型 [MISRA2012-RULE-10_7_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"限制复合表达式上的隐式转换意味着表达式中的
+算术运算序列必须在相同的基本类型中进行，但基
+本实数浮动和基本复数浮动的运算可以并存。这减
+少了可能让开发者困惑的代码。
+
+表达式 u32a + u16b + u16c 会被编译为 uint32_t
+类型进行加法运算。在这个例子中仅非复合表达式被
+隐式转换。
+
+表达式 (u16a + u16b) + u32c 的左边会按照 uint16_t
+类型进行运算，而右边则会按照uint32_t类型运算，
+这就要求复合表达式 u16a + u16b 隐式转换为 uint32_t。"
+[MISRA C:2012 Rule 10.7 with Amendment 3]
+
+当满足如下条件时规则将在复杂表达式处报告违规：
+- 在操作数上执行通常的算术转换运算
+- 复合表达式被用作操作数使用，而其他操作数具更宽的基本类型
+
+术语 "composite expression" 和 "essential type" 的定义参见
+MISRA C:2012标准。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查条件运算符(?:)中的操作数。
+这种条件运算符规则的检查请参见规则 CODSTA-156_b。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则用于减少易使开发困惑的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + u16a + u32b;                            /* 违规 */
+    u32a = u32b * (u16a + u16b);                          /* 违规 */
+    u32a += u16b &gt;&gt; 4;                                    /* 违规 */
+}
+
+void foo2(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = f32a + f32b + 10.0;                            /* 违规 */
+    f64a = f64a + ((x &gt; 0) ? f32a + f32b : 0.1f);         /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1ok( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + (u16a + u32b);                          /* OK */
+    u32a = u32b * ((unsigned int)u16a + u16b);            /* OK */
+    u32a += (unsigned int)u16b &gt;&gt; 4;                      /* OK */
+}
+
+void foo2ok(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = f32a + f32b + 10.0f;                           /* OK */
+    f64a = f64a + ((x &gt; 0) ? (double)f32a + f32b : 0.1f); /* OK */
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.7, 8.10 The essential type model
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.11 Rule 10.7
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

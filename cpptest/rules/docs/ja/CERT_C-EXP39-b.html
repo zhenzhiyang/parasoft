@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクト型を指すポインタとオブジェクト型を指す異なるポインタの間でキャストすべきでない [CERT_C-EXP39-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクト型を指すポインタとオブジェクト型を指す異なるポインタの間でキャストすべきでない [CERT_C-EXP39-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクト型を指すポインタとオブジェクト型を指す異なるポインタの間でキャストすべきでない.」
+「新しいポインタがより厳密な境界整列を必要とする場合、このタイプの変換は無効です。
+ポインタ型は以下のように分類できます。
+- オブジェクトへのポインタ
+- 関数へのポインタ
+- void へのポインタ
+- null ポインタ定数 (void * 型にキャストされた 0 値)」
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、const または volatile 修飾子だけが異なるポインタをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不正なポインタの境界整列を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( )
+{
+    unsigned int* ui;
+    signed char*  sc;
+
+    /* 誤ったコードの例 */
+    ui = (unsigned int*) sc;          /* 違反 */
+    ui = (unsigned int*) &amp;sc;         /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef unsigned int uint32_t;
+void foo( )
+{
+    unsigned int* ui;
+    uint32_t*  ui_t;
+
+    /* Examples of correct code */ 
+    ui = (unsigned int*) ui_t;         /* OK */
+    ui = (unsigned int* const) ui_t;   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+2. Misra Guidelines rule 45
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-7
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28.2 Data Representation, AV Rule 211
+
+5. 2022 CWE Weaknesses On the Cusp
+   CWE-843: Access of Resource Using Incompatible Type ('Type Confusion')
+   <A HREF="https://cwe.mitre.org/data/definitions/843.html">https://cwe.mitre.org/data/definitions/843.html</A>
+
+6. ISO/DIS 26262
+   point 8.4.4
+
+7. SEI CERT C Coding Standard
+   EXP39-C. Do not access a variable through a pointer of an incompatible type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>
+
+</PRE>
+</BODY>
+</HTML>

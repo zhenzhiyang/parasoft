@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用链式指示符的初始化器不应包含没有指示符的初始化器 [PB-80]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用链式指示符的初始化器不应包含没有指示符的初始化器 [PB-80]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当一个聚合初始化器在初始化器列表中使用链式指定器
+来指定子对象中的一个元素，但该列表中并非所有元素
+都有明确的指定器，那么就会不清楚对象中的哪个元素
+被初始化。在同一级别的每个初始化器中使用显式指定
+符，可以让程序员更清楚地了解初始化器。
+
+此规则用于检测使用链式指示符初始化对象的某个元素,
+以及在没有指示符的情况下初始化同一级别的某些元素。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定链式指示符是一个包含多个项目的指示符列表。
+
+
+例外:
+
+如果支撑子对象初始化程序不包含任何链式指示符,
+并且此子对象的任何元素未使用链式指示符初始化,
+则此规则允许省略该子对象初始化程序的指示符。
+
+int arr[2][2] = {
+    [0][0] = 1,         // OK
+    [0][1] = 2,         // OK
+    [1] = { 1, 2 }      // OK - 例外
+};
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止意外行为和混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+} TS1;
+
+typedef struct S2
+{
+    int m21;
+    TS1 mts1;
+    int m22;
+} TS2;
+
+TS2 ts2 = {
+    1,                   // 违规
+    .mts1.m11 = 2,
+    3,                   // 违规
+};
+
+int arr[2][2] = {
+    1,                   // 违规
+    [0][1] = 2,
+    3                    // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef struct S1
+{
+    int m11;
+    int m12;
+} TS1;
+
+typedef struct S2
+{
+    int m21;
+    TS1 mts1;
+    int m22;
+} TS2;
+
+TS2 ts2 = {
+    1,                  // OK
+    {2, 3},             // OK
+    4,                  // OK
+};
+
+int arr[2][2] = {
+    [0][0] = 1,         // OK
+    [0][1] = 2,         // OK
+    [1][0] = 1,         // OK
+    [1][1] = 2,         // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.3 Rule 9.6
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.9 Initialization
+
+</PRE>
+</BODY>
+</HTML>

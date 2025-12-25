@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド セーフでない関数を使用してはならない [SECURITY-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド セーフでない関数を使用してはならない [SECURITY-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C の標準ライブラリ関数の中には、スレッドに関して再入が保証されていないものが
+あります。複数のスレッドが同じ関数を呼び出すと、同時実行性の問題が発生する可能性が
+あり、多くの場合は異常な振る舞いにつながるほか、異常終了、サービス拒否攻撃、
+データの完全性の侵害など、より深刻な問題を引き起こすこともあります。」[CERT-CON33-C]
+
+このルールは、以下の関数が呼び出されている場合、または以下の関数の
+アドレスが取得されている場合に違反をレポートします。
+asctime(), basename(), catgets(), crypt(), ctime(), dbm_clearerr(),
+dbm_close(), dbm_delete(), dbm_error(), dbm_fetch(), dbm_firstkey(),
+dbm_nextkey(), dbm_open(), dbm_store(), dirname(), dlerror(), drand48(),
+encrypt(), endgrent(), endpwent(), endutxent(), ftw(), getdate(), getenv(),
+getgrent(), getgrgid(), getgrnam(), gethostent(), getlogin(), getnetbyaddr(),
+getnetbyname(), getnetent(), getopt(), getprotobyname(), getprotobynumber(),
+getprotoent(), getpwent(), getpwnam(), getpwuid(), getservbyname(),
+getservbyport(), getservent(), getutxent(), getutxid(), getutxline(), gmtime(),
+hcreate(), hdestroy(), hsearch(), inet_ntoa(), l64a(), lgamma(), lgammaf(),
+lgammal(), localeconv(), localtime(), lrand48(), mblen(), mbtowc(), mrand48(),
+nftw(), nl_langinfo(), ptsname(), putenv(), pututxline(), rand(), readdir(),
+setenv(), setgrent(), setkey(), setlocale(), setpwent(), setutxent(),
+strerror(), strsignal(), strtok(), system(), ttyname(), unsetenv(), wctomb(),
+srand(), getenv_s(), ATOMIC_VAR_INIT(), atomic_init(), tmpnam(), mbrtoc16(),
+c16rtomb(), mbrtoc32(), c32rtomb()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「競合状態は、複数のスレッドが同じライブラリ関数を呼び出していることに
+よって発生し、アプリケーションの異常終了、データの完全性の侵害、
+サービス拒否攻撃などにつながる恐れがあります。」[CERT-CON33-C]
+
+このルールは、競合状態を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo()
+{
+    char *name = ttyname(1);               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo()
+{
+    char name[100];
+    int status = ttyname_r(1, name, 100);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON33-C. Avoid race conditions when using library functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON33-C.+Avoid+race+conditions+when+using+library+functions">https://wiki.sei.cmu.edu/confluence/display/c/CON33-C.+Avoid+race+conditions+when+using+library+functions</A>
+
+2. The Open Group Base Specifications Issue 7, 2018 edition
+   IEEE Std 1003.1-2017 (Revision of IEEE Std 1003.1-2008)
+   2.9.1 Thread-Safety
+   <A HREF="https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap02.html#tag_15_09_01">https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap02.html#tag_15_09_01</A>
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001995: The application must not be vulnerable to race conditions
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002400: The application must restrict the ability to launch Denial of Service (DoS)
+   attacks against itself or other information systems
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+没有显式地指定lambda的返回类型 [HICPP-7_1_9-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+没有显式地指定lambda的返回类型 [HICPP-7_1_9-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"允许隐式lambda的返回类型，减少了意外隐式转换的危险，并简化了将来的
+维护，在这种情况下，对lambda中使用的类型的更改将导致需要更改返回类型。" 
+[HIC++ v4.0, Rule 7.1.9]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果类型在未来发生变化，则减少对lambdas的代码维护。防止编译器执行
+意外的隐式类型转换。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int32_t&gt; &amp;v1, std::vector&lt;int32_t&gt; &amp;v2) {
+    v2.reserve(v1.size());
+    std ::transform(
+        v1.cbegin(), v1.cend(), v2.begin(),
+        [](std ::vector&lt;int32_t&gt;::value_type i) -&gt; int32_t // 违规
+        { return i + 10; });
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std ::vector&lt;int32_t&gt; const &amp;v1, std ::vector&lt;int32_t&gt; &amp;v2) {
+    v2.reserve(v1.size());
+    std ::transform(v1.cbegin(), v1.cend(), v2.begin(),
+                    [](std ::vector&lt;int32_t&gt;::value_type i) // 修复
+                    { return i + 10; });
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.9. Do not explicitly specify the return type of a lambda
+
+</PRE>
+</BODY>
+</HTML>

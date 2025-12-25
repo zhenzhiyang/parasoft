@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+要使复制有效、正确且不会产生切片问题，应该创建指针容器而不是对象容器 [STL-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+要使复制有效、正确且不会产生切片问题，应该创建指针容器而不是对象容器 [STL-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"容器控制对象，但是不是你给他们的那种。此外, 当你
+从容器中获得一个对象，你得到的对象并不一定是容器中的那个。
+ 反而, 当你往容器中插入一个对象 (通过. 比方说..
+insert或者push_back. 等等.)，进入容器的是你指定对象的一份拷贝
+当你从容器中获取一个对象 (通过.比方说.. front
+或者back)，你设置的是一个被容器包含的拷贝。拷进，拷出。
+这就是STL的方式。
+
+一个简单的途径使得拷贝更加正确有效并且不受切片问题的影响
+就是创建指针或者智能指针的容器来取代
+对象指针."
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"拷贝指针速度很快，它总是想你希望的那样准确(它拷贝
+组成指针的那些位)，当指针被拷贝的时候，并没有
+切片生成。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;map&gt;
+using namespace std;
+
+class example {
+};
+
+void foo() 
+{
+  list&lt;example&gt; cont1;            // 违规
+  map&lt;int,example&gt; cont2;      // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;map&gt;
+using namespace std;
+
+class example {
+};
+
+void foo() {
+  list&lt;example*&gt; cont1;            // OK
+  map&lt;int,example*&gt; cont2;      // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 1, item 3
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

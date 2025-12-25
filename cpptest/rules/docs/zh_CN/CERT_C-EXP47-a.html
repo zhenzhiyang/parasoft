@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用错误的参数类型调用va_arg [CERT_C-EXP47-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用错误的参数类型调用va_arg [CERT_C-EXP47-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通过调用va_arg宏的方式将一个可变参数传递给函数,这个宏接受表示变量
+的‘va_list'函数调用的参数和表示预期输入检索的参数类型.
+该宏通常在内部调用循环,对每个预期参数调用一次.但是,没有一个
+安全可靠的类型与"va_arg"宏的调用者传递的参数类型进行匹配"(CERT-EXP47-C)
+
+传递给"va_arg()"宏的类型不兼容性在默认参数提升之后传递给变量函数
+应用结果,是一个未定义的行为.
+
+对于一个可变参数函数,由于原型在调用中没有为可选参数指定类型,默认参数类型的提升是在
+可选的参数值的范围之内.这意味着类型 char或 short int 的对象(无论是否被标记)被提升为
+int 或 nsigned int,适当的类型为float的对象被提升为double.
+因此,如果调用者将 char 作为可选参数传递，它就会被提升
+对 int [The GNU C Library]
+
+由于默认参数升级,可变参数函数将永远不会收到类型 char 、 short 或 float 的参数。
+为此,传递类型。名称 char、 short 或 float 是 va_arg()宏的第二个参数是不正确的.
+
+当第二个参数传递给"va_arg()"宏时,该规则检测
+是这些类型的类型名"char"、"short"或"float"或类型定义名.
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+规则可禁止未定义行为.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    short s = va_arg(ap, short);            // 违规
+}
+
+void foo2(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    float s = va_arg(ap, float);            // 违规
+}
+
+void bar() {
+    short s = 1;
+    float f = 1.1f;
+    foo1(1, s);
+    foo2(1, f);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    short s = (short)va_arg(ap, int);       // OK
+}
+
+void foo2(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    float s = (float)va_arg(ap, double);    // OK
+}
+
+void bar() {
+    short s = 1;
+    float f = 1.1;
+    foo1(1, s);
+    foo2(1, f);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.5.2.2 Function calls
+
+2. SEI CERT C Coding Standard
+   EXP47-C. Do not call va_arg with an argument of the incorrect type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP47-C.+Do+not+call+va_arg+with+an+argument+of+the+incorrect+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP47-C.+Do+not+call+va_arg+with+an+argument+of+the+incorrect+type</A>
+
+3. The GNU C Library
+   A.2.2.4 Calling Variadic Functions
+
+</PRE>
+</BODY>
+</HTML>

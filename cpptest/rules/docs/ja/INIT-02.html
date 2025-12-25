@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+signed 定数を使って unsigned integer 変数を初期化してはいけない [INIT-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+signed 定数を使って unsigned integer 変数を初期化してはいけない [INIT-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、負の定数で unsigned integer 変数を初期化している場合に
+違反をレポートします。
+関連ルール
+PB-08, MISRA2004-10_1_a
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+好ましくない非明示的なキャストを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned int m_i;
+};
+
+void foo()
+{
+   unsigned int y = -21;    // 違反
+   S s = {-10};             // 違反
+}
+
+class A {
+public:
+    A();
+private:
+    unsigned int ai;
+};
+
+A::A() : ai(-10){           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned int m_i;
+    signed int n_i;
+};
+
+void foo()
+{
+   unsigned int y = 21;    // OK
+   signed int x = -21;     // OK
+   S s = { 10, -10};       // OK
+}
+
+class A {
+public:
+    A();
+private:
+    unsigned int ai;
+    signed int si;
+};
+
+A::A() : ai(10), si(-10){  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

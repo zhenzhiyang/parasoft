@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要传递 const 引用类型的 std::unique_ptr 对象 [HICPP-8_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要传递 const 引用类型的 std::unique_ptr 对象 [HICPP-8_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在大多数情况下，传递一个 const 引用类型的 
+std::unique_ptr参数并不能够传递一个指向const
+数据的指针，这将程序运行出错。可以通过传递非
+const引用类型或值传递避免这一问题。
+
+如果传递一个const引用类型的 std::unique_ptr
+对象，该规则将报告一个违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+保证代码的干净，避免潜在的未定义行为
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+传递一个const std::unique_ptr&amp; 不能够修
+改其本身（如：防止重新分配或重置）
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+void foo(const std::unique_ptr&lt;int32_t&gt; &amp;p_impl_detail); // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+void foo(std::unique_ptr&lt;int32_t&gt; &amp;p_impl_detail); // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12. A std::unique_ptr shall be passed to a function as: (1) a copy to
+   express the function assumes ownership (2) an lvalue reference to express
+   that the function replaces the managed object
+
+2. High Integrity C++ Coding Standard
+   8.2.4. Do not pass std::unique ptr by const reference
+
+</PRE>
+</BODY>
+</HTML>

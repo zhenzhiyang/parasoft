@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run Application on Metaware ARC Simulator</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="sim_exec" value="mdb" uiEditable="true" displayName="Simulator Executable"/>
+        <SetProperty key="sim_opts" value="" uiEditable="true" displayName="Metaware Sim Options"/>
+
+        <PrecompileStep />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" autoBuildDefault="true"/>
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.elf"/>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Running Application..."
+            commandLine="${cpptestproperty:sim_exec} ${cpptestproperty:sim_opts} -nsim -nooptions -noproject -run ${cpptest:testware_loc}/${project_name}Test.elf --start-after=${cpptestproperty:test_case_start_number}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+
+

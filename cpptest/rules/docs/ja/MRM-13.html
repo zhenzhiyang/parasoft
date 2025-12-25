@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new の使用では、慣例に従う [MRM-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new の使用では、慣例に従う [MRM-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+演算子 new を使用している場合、このルールは、デフォルトの new と一致しているかどうかを
+チェックします。
+「operator new を実装するコンベンションは、次のようなものです。
+正しい値を戻すこと、メモリが不足しているときは new-handler 関数を呼び出す
+こと (49 項を参照)、また、メモリをまったく要求しない場合にも対処することです。」
+「おもしろいことに、C++ の規格では、ゼロバイトのメモリを要求された場合でも、
+operator new は有効なポインタを戻すように決められています (このような一見
+不思議な振る舞いのおかげで、ものごとが単純化される場合があるのです。) 以上から、
+メンバ関数でない operator new の定義は、次のようなものになるでしょう。
+
+void * operator new(std::size_t size) throw(std::bad_alloc)
+{ // your operator new might
+  using namespace std; // take additional params
+
+  if (size == 0) { // 0 バイトの要求も
+     size = 1;     // 1 バイトの要求として扱う
+  }
+
+/* ... */
+}
+」
+「たとえば、X というクラスの new を、sizeof(X) の大きさのメモリ確保で
+もっとも効率的になるように書くわけです。すると、その new は sizeof(X) と
+異なる大きさのメモリ確保では効率的である保証はないわけです。ところが、
+継承があると、「基底クラスの operator new が、派生クラスのオブジェクトを
+生成するために呼び出される」ということも起こってしまいます。
+
+class Base {
+ public:
+    static void * operator new(std::size_t size) throw(std::bad_alloc);
+ ...
+};
+
+class Derived: public Base // Derived で operator new を
+{ ... }; // 宣言しないとする
+
+Derived *p = new Derived; // Base::operator new の呼び出し!
+
+一般に、基底クラスの operator new は、派生クラスのことまで想定して書かれるわけ
+ではないのです。したがって、派生クラスのメモリ確保は、おそらく、最適には処理
+されないでしょう。このような場合に備えるには、「自身のクラスの大きさと異なった
+量」のメモリ要求は、デフォルトの operator new に任せてしまうのがよいと考えられ
+ます。
+
+void * Base::operator new(std::size_t size) throw(std::bad_alloc)
+{
+   if (size != sizeof(Base))       // size が違っている場合
+      return ::operator new(size); // デフォルトの operator new を呼び出して使う
+   ... 
+}
+」
+
+関連ルール
+MRM-12
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+規約に従わずに new を作成すると、不整合によって new および delete 演算子の使用者を
+混乱させる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+class A {
+public:
+    A( );
+    void* operator new(size_t size) {           // 違反
+        // 適切なメモリ割り当てかどうかをチェックする if 文がない
+        return (int *)(new int);
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+class A {
+public:
+    A( );
+    void* operator new(size_t size) {           // OK
+        if (size !=sizeof(A) ) {
+            return ::operator new(size);
+        }
+        if (size==0) { 
+            size=1; 
+        }
+        return (int *)(new int);
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 8 章 51 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 8
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

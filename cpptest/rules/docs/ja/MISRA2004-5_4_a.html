@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+タグ名を他の目的で再利用してはならない [MISRA2004-5_4_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+タグ名を他の目的で再利用してはならない [MISRA2004-5_4_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「タグ名を他の目的で再利用してはなりません。ISO 9899:1990 は、すべての宣言の集合
+の中で、1 つのタグが異なる形式の型識別子として使用されている場合の振る舞いを定義
+していません。」 [MISRA C:2004]
+
+「タグ」とは、クラス、構造体、共用体、または列挙型の名前です。
+
+このルールは、クラス、構造体、共用体、または列挙型の宣言があり、
+型の名前が関数、パラメーター、変数、またはラベルとして使用されている
+場合に違反をレポートします。
+
+関連ルール
+MISRA2004-5_4_b
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. このルールは別のタグを宣言するためのタグの再利用をチェックしません。
+    struct stag1 {
+        int a;
+    };
+    void foo() {
+        struct stag1 {  // OK - このルールではチェックされない
+            float a;
+        };
+    }
+これは MISRA2004-5_4_b ルールによってチェックされます。
+
+2. typedef 名は「タグ」として認識されません - typedef 名がタグと同一の名前で
+   ある場合、違反がレポートされます。
+    struct stag1 {
+        int a;
+    };
+    typedef struct {
+        int b;
+    } stag1;            // 違反   
+「例外」セクションも参照してください。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「タグ名は、それに関連する typedef 名と同じにすることができます。」
+[MISRA C:2012]
+例:
+    typedef struct stag1 {
+        int a;
+    } stag1;            // OK - 例外(typedef と構造体の名前が同じ)
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+タグ名を再利用すると、エラーや混乱につながるおそれがあります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールは、1 度に 1 つの翻訳単位だけをチェックします。つまり、
+   タグが別の翻訳単位で再利用されていても、違反はレポートされません。
+例:
+    // file1.c:
+    struct stag { int a; };      
+    // file2.c
+    void stag(void); // 違反はレポートされない - 構造体 stag の宣言がこの翻訳単位から
+                     // 参照できない
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct stag { int a; };      
+
+void stag(void){}     // 違反 - 構造体名が関数名として使用されている
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct stag { int a; }; 
+
+void foo(void){}      // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5, Rule 5.4
+
+</PRE>
+</BODY>
+</HTML>

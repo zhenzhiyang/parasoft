@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当操作等同于编译器操作时，将特殊变量定义为 default [CODSTA-CPP-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当操作等同于编译器操作时，将特殊变量定义为 default [CODSTA-CPP-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果一个类包含用户定义的成员版本，而该成员具有相同的
+由编译器提供的定义，那么它将不
+容易出错，更容易用=default替换定义。”
+[HIC++ v4.0, Rule 12.5.2]
+
+此规则检查默认构造函数，复制构造函数，移动构造函数
+或默认可以使用析构函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可维护性，减少混乱，删除
+无关的代码，并符合编码标准。
+
+
+版本：
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();                    // Violation
+    A(A&amp; rhs);              // Violation
+    ~A(){ }                 // Violation
+
+private:
+    int m;
+};
+
+A::A() { }                  // Violation
+A::A(A&amp; rhs) : m(rhs.m){ }  // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A() = default;         // OK
+    A(A&amp; rhs) = default;   // OK
+    ~A() = default;        // OK
+
+private:
+    int m;
+};
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-7-1. If the behavior of a user-defined special member function is
+   identical to implicitly defined special member function, then it shall be
+   defined "=default" or be left undefined
+
+2. High Integrity C++ Coding Standard
+   12.5.2. Define special members =default if the behavior is equivalent
+
+</PRE>
+</BODY>
+</HTML>

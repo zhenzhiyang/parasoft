@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+格式字符串中的格式说明符的数量和调用字符串格式化函数时相应的参数的数量应该相等 [CERT_C-FIO47-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+格式字符串中的格式说明符的数量和调用字符串格式化函数时相应的参数的数量应该相等 [CERT_C-FIO47-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+编译器不会检查变量并进函数的变量参数的类型。因此，程序员负责确保它们在默认参数提升后与
+相应的参数兼容。[DCL11-C.]
+
+此规则检测字符串类型参数中的格式说明符数量与传递给字符串格式化函数调用的可选参数数量不同的函数调用。
+
+此规则检查满足以下条件的字符串格式化函数:
+-它们的名称包括“printf”或“scanf”，例如printf()、fprintf()、scanf()、fscanf()(不区分大小写)
+-它们是变量可变函数，前面省略字符串类型的参数
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检测字符串参数中包含的格式说明符指定的类型与传递给字符串格式化函数调用的相应参数的类型之间的不匹配。
+检测格式说明符不匹配的规则如下:PB-45、PB-46、PB-47、PB-48、PB-49。
+
+这个规则假设字符串参数中的以下值是格式说明符:
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n
+其他值不受支持，在确定函数调用的参数数量时将被忽略。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止异常程序终止或意外信息披露。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    printf("file %s, number %u", name);               // 违规
+    printf("file %s, number %u", name, name, value);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    printf("file %s, number %u", name, value);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL10-C. Maintain the contract between the writer and caller of variadic
+   functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL10-C.+Maintain+the+contract+between+the+writer+and+caller+of+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL10-C.+Maintain+the+contract+between+the+writer+and+caller+of+variadic+functions</A>
+
+6. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

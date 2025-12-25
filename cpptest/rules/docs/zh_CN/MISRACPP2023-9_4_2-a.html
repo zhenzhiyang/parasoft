@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+除非测试了所有枚举值，否则 switch 语句的第一个或最后一个标签应为 'default' 标签 [MISRACPP2023-9_4_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+除非测试了所有枚举值，否则 switch 语句的第一个或最后一个标签应为 'default' 标签 [MISRACPP2023-9_4_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在每个 switch 语句中使用 'default' 标签为防御性编程做法，
+可以确保程序员考虑到没有选择其他选项的情况。将 'default' 
+标签作为 switch 语句中的第一个或最后一个标签能够使代码更
+容易审查。
+
+当 'switch' 语句不包含 'default' 标签，或 'default' 标签
+不是 switch 语句中的第一个或最后一个标签时，此规则会检测到
+该情况。
+
+
+例外:
+
+当 'switch' 语句的条件包含一个不具有固定基础类型的无作用域
+枚举类型表达式，并且其所有枚举值均用作 case 标签中的索引时，
+则不需要 'default' 标签。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则有助于提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Colours { RED, BLUE, GREEN } colour;
+
+void f1(int i)
+{
+    switch( i )              // 违规
+    {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            break;
+    }
+
+    switch( colour )         // 违规
+    {
+        case RED:
+            break;
+        case GREEN:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Colours { RED, BLUE, GREEN } colour;
+
+void foo(int i)
+{
+    switch( i )              // OK
+    {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            break;
+        default:
+            // 合适的注释
+            break;
+    }
+
+    switch( colour )         // OK - 例外
+    {
+        case RED:
+            break;
+        case BLUE:
+            break;
+        case GREEN:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.4.2 The structure of a switch statement shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

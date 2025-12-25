@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+生存期間を表現する場合にだけパラメーター型としてスマートポインターを使用する [AUTOSAR-A8_4_12-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+生存期間を表現する場合にだけパラメーター型としてスマートポインターを使用する [AUTOSAR-A8_4_12-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「スマート ポインターは、生存期間を表現する場合にだけパラメーター型として
+使用します。関数に渡される型が、生存期間に影響を与えず使用されるだけの
+場合は、参照または raw ポインターとして渡すことが推奨されます。」
+[AUTOSAR A8-4-11]
+
+このルールは、スマート ポインター型のパラメーターが、関数内で単に間接参照
+演算子 ('operator*' または 'operator-&gt;')  または 'get()' 関数によって、格納された
+ポインターにアクセスするためだけに使用されている場合、違反をレポートします。
+
+次の型のスマート ポインターがチェックされます: 'auto_ptr'、
+'shared_ptr'、'unique_ptr' および 'weak_ptr'.
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、スマート ポインター型のパラメーターが、関数の本体内で
+使用されていない場合は、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+スマート ポインターを使用する呼び出し側だけが関数を使用できるという制限を避けます。
+また、共有スマート ポインターを渡すことによる実行時コストを抑制します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、shared ポインターは 'i' メンバーにアクセスするためだけに
+使用されています。
+
+#include &lt;memory&gt;
+
+class W {
+public:
+    int i;
+};
+
+void foo(std::shared_ptr&lt;W&gt; arg) {               // 違反
+    int i = arg-&gt;i;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+shared ポインターを raw ポインターに置き換えます。
+
+class W {
+public:
+    int i;
+};
+
+void foo(W* arg) {                               // OK
+    int i = arg-&gt;i;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-11 A smart pointer shall only be used as a parameter type
+   if it expresses lifetime semantics.
+
+</PRE>
+</BODY>
+</HTML>

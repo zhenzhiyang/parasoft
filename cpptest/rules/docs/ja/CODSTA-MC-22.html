@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド オブジェクト、スレッド同期オブジェクト、スレッド固有記憶域ポインターは、適切な標準ライブラリ関数を使用してアクセスする [CODSTA-MC-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド オブジェクト、スレッド同期オブジェクト、スレッド固有記憶域ポインターは、適切な標準ライブラリ関数を使用してアクセスする [CODSTA-MC-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「スレッド オブジェクトおよびスレッド同期オブジェクトは、対応する
+スレッドおよび同期リソースでユニークでなければなりません。
+スレッド固有記憶域ポインターは、ユニーク キーで識別されます。
+直接操作 (コピー、代入など) は未定義の動作につながる可能性があり
+ます。」[MISRA C:2012 Amendment 4]
+
+ルールは以下の場合に違反をレポートします。
+- 'thrd_t' 型の式が 'thrd_detach()'、'thrd_join()' または 'thrd_equal()' 関数
+呼び出しの引数以外の用途で使われている。
+-  'tss_t' 型の式が 'tss_delete()'、'tss_get()' または 'tss_set()' 関数
+呼び出しの引数以外の用途で使われている。
+- 'mtx_t' または 'cnd_t' 型の式が使用されている
+- 'thrd_t'、'mtx_t'、'cnd_t' または 'tss_t' 型のメンバーを含む構造体または
+  共用体型の式が使用されている
+- 'thrd_t'、'mtx_t'、'cnd_t' または 'tss_t' 型へのポインター式が
+  別の型へのポインターに代入されている
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+thrd_t t1;
+thrd_t t2;
+mtx_t m;
+
+void recv_func(void *);
+
+void f1() {
+    recv_func(&amp;m);            // 違反
+    if (t1 == t2) {}          // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+thrd_t t1;
+thrd_t t2;
+mtx_t m;
+
+void recv_func(void *);
+
+void f1() {
+    mtx_lock( &amp;m );             // OK
+    if (thrd_equal(t1, t2)) {}  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.14 Rule 22.12
+
+</PRE>
+</BODY>
+</HTML>

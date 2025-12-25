@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+生存期間が終了したオブジェクトを使用しない [MISRACPP2023-6_8_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+生存期間が終了したオブジェクトを使用しない [MISRACPP2023-6_8_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、生存期間が終了したオブジェクトを使用している場合に違反をレポートします。
+
+たとえオブジェクトが使用していたメモリが解放されていない場合でも、そのようなオブジェクト
+へのアクセスは未定義の動作です。
+
+ルールは以下のケースをチェックします。
+- デストラクターの呼び出しによって割り当て解除されたオブジェクト
+- delete 演算子の呼び出しによって割り当て解除されたオブジェクト
+- スコープ範囲を外れた変数を参照するポインター
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v2023.2
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo()
+{
+  int *ptr;
+  {
+    int i = 10;
+    ptr = &amp;i;
+  }
+  *ptr = 1; // 違反
+}
+
+void bar()
+{
+  int *ptr = new int;
+  delete ptr;
+  *ptr = 1; // 違反
+}
+
+struct X
+{
+  ~X();
+  void doSomething();
+};
+
+void goo( X *px )
+{
+  px-&gt;~X();
+  px-&gt;doSomething(); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo()
+{
+  int *ptr;
+  int i = 10;
+  ptr = &amp;i;
+  *ptr = 1; // 違反ではない
+}
+
+void bar()
+{
+  int *ptr = new int;
+  delete ptr;
+  ptr = new int;
+  *ptr = 1; // 違反ではない
+  delete ptr;
+}
+
+struct X
+{
+  ~X();
+  void doSomething();
+};
+
+void goo( X *px )
+{
+  px-&gt;doSomething(); // 違反ではない
+  px-&gt;~X();
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 6.8.1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

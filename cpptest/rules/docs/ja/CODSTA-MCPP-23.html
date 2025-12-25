@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラスの public なデストラクターが非 virtual である場合、クラスを final 宣言するべきである [CODSTA-MCPP-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラスの public なデストラクターが非 virtual である場合、クラスを final 宣言するべきである [CODSTA-MCPP-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'virtual'、'override'、または 'final' キーワードを付けて宣言されたデストラクターは
+仮想です。仮想ではない public デスクトラクターを持つクラスは、継承階層の中で
+基底クラスとして使用するべきではありません。なぜなら、そうするとメモリ リークが
+発生する可能性があるからです。
+
+クラス/構造体に非仮想 public デストラクターがある場合、メモリ リークを防ぐために
+クラス/構造体を final としてマークするべきです。クラス/構造体から派生された
+オブジェクトを指す基底ポインターを削除することで、クラス/構造体を final として
+マークします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+派生オブジェクトを指す基底ポインターで delete を呼び出すことによるメモリ リークを
+防ぎます。また、一部のコーディング ガイドラインのコンプライアンスを達成するのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A // Violation
+{
+public:
+  ~A() = default;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B final // OK
+{
+public:
+  ~B() = default;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-4-2. If a public destructor of a class is non-virtual, then the class
+   should be declared final
+
+</PRE>
+</BODY>
+</HTML>

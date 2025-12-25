@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+复制和销毁一致 [MRM-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+复制和销毁一致 [MRM-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果你定义了拷贝构造函数，拷贝赋值操作符，析构函数中的任何一个，
+那么你需要定义它们之间的一个或者所有。如果您编写/禁用拷贝构造函数
+而不是拷贝赋值操作符，那么您可能需要为另一个函数执行相同的操作:
+如果一个函数执行“特殊”操作，那么另一个函数也应该执行相同的操作，
+因为这两个函数应该具有相似的效果。
+如果显式地编写拷贝函数，则可能需要编写析构函数:如果拷贝构造函数中
+的“特殊”工作是分配或拷贝某些资源，则需要在析构函数中释放资源。
+如果显式地编写析构函数，可能需要显式地编写或禁用拷贝。" 
+[C++ Coding Standards]
+
+这条规则检查当类定义任何特殊成员函数 '=default'、'=delete'或具有
+函数定义，但并没有定义所有特殊成员函数的情况。作为特殊函数，这条规则
+检测拷贝构造函数、拷贝赋值操作符和析构函数。
+
+参见: CODSTA-CPP-02, CODSTA-CPP-19, CODSTA-CPP-21, CODSTA-CPP-24, MRM-04,
+      MRM-05, MRM-37, MRM-38, MRM-47, MRM-48, MRM-49, OOP-27, OOP-30, OOP-34
+
+
+例外:
+
+"当任何一个特殊的函数被声明是私有的或者虚函数，
+没有特殊的意义，并不意味着需要其他函数也需要。"
+[C++ Coding Standards]
+
+当在基类中声明一个缺失的特殊成员函数为私有或
+删除时，这条规则不会触发。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免产生内存管理问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {       // 违规 - 缺少拷贝构造函数
+public:
+    A() {}
+    A&amp; operator=(const A&amp;) {
+        return *this;
+    }
+    ~A(){}
+};
+
+class B {       // 违规 - 缺少拷贝赋值操作符
+public:
+    B();
+    B(B&amp;);
+    ~B();
+};
+
+class C {       // 违规 - 缺少析构函数
+public:
+    C() = default;
+    C(C&amp;) = delete;
+    C&amp; operator=(const C&amp;) = delete;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {       // OK - 拷贝构造函数,拷贝赋值操作符和析构函数
+public:
+    A(){}
+    A(A&amp;){}
+    A&amp; operator=(const A&amp;){
+        return *this;
+    }
+    ~A(){}
+};
+
+class B {  // OK 没有定义拷贝构造函数,拷贝赋值操作符和析构函数
+};
+
+class C {       // OK - 拷贝构造函数,拷贝赋值操作符和析构函数
+public:
+    C() = default;
+    ~C() = default;
+    C(C&amp;) = delete;
+    C&amp; operator=(const C&amp;) = delete;
+};
+
+class D {       // OK - 析构函数是虚函数并且没有定义
+public:
+    D();
+    virtual ~D();
+};
+
+class Base {
+    Base();
+private:
+    Base(Base&amp;);
+    Base&amp; operator=(const Base&amp;);
+};
+
+class Derived : public Base {  // OK - 在基类中禁用拷贝
+public:
+    Derived();
+    ~Derived();
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

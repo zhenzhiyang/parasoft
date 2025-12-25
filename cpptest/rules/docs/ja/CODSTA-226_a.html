@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+エラーを返す可能性がある標準ライブラリ関数から返された値を使用するべきである [CODSTA-226_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+エラーを返す可能性がある標準ライブラリ関数から返された値を使用するべきである [CODSTA-226_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「I/O 関数やメモリ割り当て関数も含めた大部分の標準ライブラリ関数は、
+有効な値またはエラーを示す適切な戻り値型の値 (例: -1 または null ポインター)
+を返します。このような関数の呼び出しがすべて成功するとみなし、戻り値が
+エラーを示していないかをチェックしないことは危険な習慣であり、エラーが
+発生した場合には、予期しない動作や未定義の動作につながります。
+プログラムですべてのエラーを検出し、エラー処理ポリシーに従って
+適切に処理する必要があります。」
+[SEI CERT C Coding Standard]
+
+このルールは、以下の標準ライブラリ関数から返された値が使用されていない
+場合に違反をレポートします。
+aligned_alloc, asctime_s, at_quick_exit, atexit, bsearch, bsearch_s, btowc,
+c16rtomb, c32rtomb, calloc, clock, cnd_broadcast, cnd_init, cnd_signal,
+cnd_timedwait, cnd_wait, ctime_s, fclose, fflush, fgetc, fgetpos, fgets,
+fgetwc, fopen, fopen_s, fprintf, fprintf_s, fputc, fputs, fputwc, fputws,
+fread, freopen, freopen_s, fscanf, fscanf_s, fseek, fsetpos, ftell, fwprintf,
+fwprintf_s, fwrite, fwscanf, fwscanf_s, getc, getchar, getenv, getenv_s,
+gets_s, getwc, getwchar, gmtime, gmtime_s, localtime, localtime_s, malloc,
+mblen, mbrlen, mbrtoc16, mbrtoc32, mbrtowc, mbsrtowcs, mbsrtowcs_s, mbstowcs,
+mbstowcs_s, mbtowc, memchr, mktime, mtx_init, mtx_lock, mtx_timedlock, rename,
+mtx_trylock, mtx_unlock, printf_s, putc, putwc, raise, realloc, remove,
+setlocale, setvbuf, scanf, scanf_s, signal, snprintf, snprintf_s, sprintf,
+sprintf_s, sscanf, sscanf_s, strchr, strerror_s, strftime, strpbrk, strrchr,
+strstr, strtod, strtof, strtoimax, strtok, strtok_s, strtol, strtold, strtoll,
+strtoumax, strtoul, strtoull, strxfrm, swprintf, swprintf_s, swscanf, time,
+swscanf_s, thrd_create, thrd_detach, thrd_join, thrd_sleep, timespec_get,
+tmpfile, tmpfile_s, tmpnam, tmpnam_s, tss_create, tss_get, tss_set, ungetc,
+ungetwc, vfprintf, vfprintf_s, vfscanf, vfscanf_s, vfwprintf, vfwprintf_s,
+vfwscanf, vfwscanf_s, vprintf_s, vscanf, vscanf_s, vsnprintf, vsnprintf_s,
+vsprintf, vsprintf_s, vsscanf, vsscanf_s, vswprintf, vswprintf_s, vswscanf,
+vswscanf_s, vwprintf_s, vwscanf, vwscanf_s, wcrtomb, wcschr, wcsftime, wcstok,
+wcsrchr, wcsrtombs, wcsrtombs_s, wcsstr, wcstod, wcstof, wcstoimax, wcspbrk,
+wcstok_s, wcstol, wcstold, wcstoll, wcstombs, wcstombs_s, wcstoumax, wcstoul,
+wcstoull, wcsxfrm, wctob, wctomb, wctomb_s, wctrans, wctype, wmemchr,
+wprintf_s, wscanf, wscanf_s
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、関数の戻り値が変数に代入されたり、関数から返されたり、選択
+または繰り返し文でチェックされていたり、関数の呼び出しに使用されたり
+している場合に戻り値が使用されているとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+標準ライブラリ関数の呼び出しでエラーが発生した場合の予期しない動作や
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 未使用の関数戻り値の例 */
+#include &lt;stdio.h&gt;
+#define HEAD_NUM 10
+void bar (FILE* fin, char *buff)
+{
+    fseek(fin, 0, SEEK_SET);                                  // 違反
+    fread(buff, sizeof(char), HEAD_NUM, fin);                 // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 使用されている関数値の例 */
+#include &lt;stdio.h&gt;
+#define HEAD_NUM 10
+int bar (FILE* fin, char *buff)
+{
+    if(0 != fseek(fin, 0, SEEK_SET))                          // OK
+    {
+        return 1;
+    }
+    if(HEAD_NUM != fread(buff, sizeof(char), HEAD_NUM, fin))  // OK
+    {
+        return 1;
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ERR33-C. Detect and handle standard library errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

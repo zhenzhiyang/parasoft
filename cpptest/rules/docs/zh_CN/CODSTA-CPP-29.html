@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+算术和赋值操作符应该有规范的形式 [CODSTA-CPP-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+算术和赋值操作符应该有规范的形式 [CODSTA-CPP-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+定义二进制操作符 @ ( @ 包括 + , - , * , / , ^ , % , | , &amp; , &gt;&gt; , &lt;&lt; )
+根据其赋值操作符版本， @= so a@=b and a=a@b
+表示相同操作。 达成这些目的规范性的方式
+是就操作符 @= 定义 @ , 如下：
+
+T&amp; T::operator@=(const T&amp;){
+ // implementation
+ return *this;
+}
+
+T operator@( const T&amp; lhs, const T&amp; rhs){
+ T templ(lhs);
+ return temp @= rhs;
+}
+
+这样可能是操作符 @= 为一个非成员函数。
+有了操作符 @ 则可接受首参数通过值传递
+并且返回一个 const 值。
+
+规范检查是否声明二进制操作符 @, @= 并且按
+如上方式进行编码。
+参见: CODSTA-CPP-28, CODSTA-CPP-52
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果操作符 @ 是非成员函数， 他应该具备
+一种属性：接受左值和右值隐式转换。
+通过操作符 @ 可是首参数可通过值传递，
+你可以使用编译器的隐式拷贝函数，
+这能够给编译器留更多余地进行优化。
+使操作符 @ 返回一个 const 值，其优点是：
+能使一些明显错误的代码如 a + b = c 无效。
+ 但同时它也使一些有用的构造函数如 a = (b + c) 无效。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A{
+public:
+    A( const A&amp; );
+    A operator+=( A&amp; a ){}
+    A operator-=( A&amp; a ){}
+    A&amp; operator-( A&amp; a ){}   // 违规 - Operator method should result
+                             //             class as a direct type
+                             //           - Operator method should be global
+    A operator*=( A&amp; a ){}   // 违规 - The function's return type should
+                             //             be a reference to class
+                             //           - The last operation of "*=" function
+                             //             should be return *this
+};
+A operator+( A&amp; a, A&amp; b ){   // 违规 - No return statement...
+    return a.operator+=( a );//           - Declare and initialize temporary
+                             //             local variable by first parameter
+};
+
+A operator*( A&amp; a, A&amp; b ){   // 违规 - Code does not match with example
+                             //             code from rule description
+    A tmp(a);    
+    return tmp += b;         // 违规 - Incorrect operation name
+    return tmp *= b;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A{
+public:
+    A&amp; operator+=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+    A&amp; operator-=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+    A&amp; operator*=( A&amp; a ){  // OK
+        // ... implementation ...
+        return *this;
+    }
+};
+A operator-( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp -= b;         // OK
+}
+
+A operator+( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp += b;         // OK
+};
+
+A operator*( A&amp; a, A&amp; b ){   // OK
+    A tmp(a);                // OK
+    return tmp *= b;         // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Functions and Operators", Rule 27
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

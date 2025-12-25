@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能在指向函数的指针和任何其他类型之间执行转换 [MISRA2012-RULE-11_1_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能在指向函数的指针和任何其他类型之间执行转换 [MISRA2012-RULE-11_1_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向函数的指针只能转换为 指向具有兼容类型的函数的指针 
+或 从指向具有兼容类型的函数的指针 转换为 指向函数的指针。
+如果通过类型与被调用函数不兼容的指针调用函数，则行为未定义。"
+[MISRA C:2012 Rule 11.1]
+
+如果函数指针被转换(隐式或显式)为非兼容类型的函数指针，则该规则将报告违规。
+
+在以下情况下将检测到指针的隐式转换:
+- 赋值表达式
+- 比较表达式
+- 初始化(只是简单变量)
+- 传递参数给函数调用
+- 从函数返回值
+
+"要使两个函数类型兼容，这两个函数类型都必须指定兼容的返回类型。
+此外，如果两个函数都存在参数类型列表，
+则它们在参数数量和省略号终止符的使用上应一致;
+相应的参数应具有兼容的类型。"
+[ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则仅对 C 语言启用。
+C++ 中函数指针的转换由规则 CODSTA-62 检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止未定义的行为
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(short n);
+typedef int* (*FP3)(int n);
+typedef void (*FP4)(const int n);
+typedef void (*FP5)(int n, ...);
+
+/* 错误代码的例子 */ 
+void f (FP4 fp4);
+
+FP5 foo (void* vptr)
+{
+    FP1 fp1;
+    FP2 fp2;
+    FP3 fp3;
+    FP4 fp4 = fp1;       /* 违规 */
+  
+    fp1 = fp2;           /* 违规 */
+    fp3 = (FP3)fp2;      /* 违规 */
+    f( fp1 );            /* 违规 */
+    
+    return fp2;          /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef short SHORT;
+typedef void (*FP1)(short n);
+typedef void (*FP2)(short int n);
+typedef void (*FP3)(signed short n);
+typedef void (*FP4)(SHORT n);
+typedef void (*FP5)(int* n);
+typedef void (*FP6)(int a[]);
+
+/* 正确代码示例 */ 
+void f (FP4 fp4);
+
+FP3 foo (void* vptr)
+{
+    FP1 fp1;
+    FP2 fp2;
+    FP3 fp3;
+    FP4 fp4 = fp1;       /* OK - 兼容的类型 */
+    FP5 fp5;
+    FP6 fp6 = fp5;       /* OK - 兼容的类型 */
+  
+    fp1 = fp2;           /* OK - 兼容的类型 */
+    fp3 = (FP3)fp2;      /* OK - 兼容的类型 */
+    f( fp1 );            /* OK - 兼容的类型 */
+    
+    return fp2;          /* OK - 兼容的类型 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators, 6.5.2 Type specifiers, 6.5.3 Type qualifiers
+   6.5.4 Declarators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.2.2 Function calls, 6.5.4 Cast operators
+   6.7.2 Type specifiers, 6.7.3 Type qualifiers, 6.7.5 Declarators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+5. SEI CERT C Coding Standard
+   EXP37-C. Call functions with the correct number and type of arguments
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments">https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments</A>
+
+</PRE>
+</BODY>
+</HTML>

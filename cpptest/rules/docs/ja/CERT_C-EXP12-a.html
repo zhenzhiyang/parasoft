@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+戻り型が void ではない関数によって返却される値を使用しなければならない [CERT_C-EXP12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+戻り型が void ではない関数によって返却される値を使用しなければならない [CERT_C-EXP12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「戻り値を使用せずに関数を呼び出すことは可能ですが、これはエラーになる可能性が
+あります。関数の戻り値を明示的に使用しないことを意図している場合、戻り値は void 型に
+キャストするべきです」[MISRA C:2012 Rule 17.7]
+
+このルールは、カンマ演算子 (",") の 1 番目のオペランドをチェックしません。カンマ演算子の
+ 1 番目のオペランドは別のルールでチェックされます: CODSTA-122_b
+
+関連ルール: CODSTA-122_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは関数の戻り値の使用を要求します。たとえば、戻り値は、変数に代入されたり、
+関数から返却されたり、選択文または反復文でチェックされたり、関数を呼び出す
+ために使用されたりすることができます。
+関数の呼び出しを式で使用する場合、その式は使用されなければなりません。たとえば、 
+2 つの関数呼び出しを加算する式は、使用されない限り、違反になります。
+  f1() + f2(); /* 違反 */
+  return f1() + f2(); /* OK */
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+C++ の場合、このルールはオーバーロードされた演算子をレポートしません。多くの場合、
+演算子の目的はその副作用のために使用されることであり、その戻り値を使用したりチェック
+したりする必要はありません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、使用またはチェックされない関数の戻り値が引き起こすエラーを防止します。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+関数の戻り値の中には、追加情報としての使用を意図されたものもあります。その場合、
+関数呼び出しごとにチェックしたり使用したりする必要はありません。戻り値の用途を
+自動的に認識するのは不可能なため、そのようなケースも違反になります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 使用されない関数の戻り値の例: */
+int foo ();
+void bar ()
+{
+  foo ( );                /* 違反 */
+  foo ( ) + foo ( );      /* 違反 */
+  foo ( ) &amp;&amp; foo ( );     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 使用される関数値の例: */
+int foo ();
+void goo ( int i );
+int bar ( int i )
+{
+  i = foo ( );                  /* OK - 代入 */
+  goo ( foo ( ) + foo ( ) );    /* OK - 関数への引き渡し */
+  if ( foo ( ) )                /* OK - 選択文で使用 */
+  {
+    ( void ) foo ( );           /* OK - void にキャスト */
+  }
+  return foo ( ) &amp;&amp; foo ( );    /* OK - 返却 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.7
+
+2. SEI CERT C Coding Standard
+   EXP12-C. Do not ignore values returned by functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP12-C.+Do+not+ignore+values+returned+by+functions">https://wiki.sei.cmu.edu/confluence/display/c/EXP12-C.+Do+not+ignore+values+returned+by+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

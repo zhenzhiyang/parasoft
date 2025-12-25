@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+选择使用智能指针而不是原始局部指针 [HICPP-3_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+选择使用智能指针而不是原始局部指针 [HICPP-3_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个局部指针被声明，然后在同一个函数中被删除。
+您应该使用一个智能指针而不是一个原始指针来避免无意
+的内存泄漏，并确保在所有情况下都正确地释放内存。
+
+这条规则检测由 'new' 分配的局部指针。(初始化或赋值)
+并同一个函数中通过 'delete' 进行释放。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+智能指针可以通过自动内存释放防止大多数的内存泄漏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(int divider)
+{
+    int* p = new int;                         // 违规
+
+    // if exception - resource not freed
+    int res = *p / divider;
+
+    delete p;
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+int foo(int divider)
+{
+    std::unique_ptr&lt;int&gt; p (new int());       // OK
+
+    // if exception - resource freed
+    int res = *p / divider;
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   3.4.3. Use RAII for resources
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,43 @@
+;------------------------------------------------------------------------
+;                                                                       |
+;   FILE        :lowlvl.src                                             |
+;   DATE        :Thu, Dec 13, 2007                                      |
+;   DESCRIPTION :Program of Low level                                   |
+;   CPU TYPE    :SH/All                                                 |
+;                                                                       |
+;------------------------------------------------------------------------
+
+
+;- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+;                            lowlvl.src                                 |
+;- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+;            SH-series simulator debugger interface routine             |
+;- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      .include    "simio.inc"
+
+      .EXPORT     _cpptest_i_o_simulation   ; I/O simulation system call
+
+CPPTEST_IO:   .EQU   CPPTEST_IO_ADDR  ; Set TRAP_ADDRESS
+
+      .SECTION    P, CODE, ALIGN=4  ; P:Program section 
+
+;- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+;  _i_o_simulation: call I/O simulation                                |
+;          C program interface: void _i_o_simulation(unsigned int,     |
+;                                                    Parameter_Block*) |
+;- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+;The simulator for SH makes the contents of R0 and R1 the parameter do input-output processing.
+;Therefore, I do the following in the user program before doing the system call.
+; - The function code specified in the 1st argument is set as R0.
+; - The parameter block address specified in the 2nd argument is set as R1.
+
+_cpptest_i_o_simulation:
+          MOV           R4,R0       ; The function code specified in the 1st argument is set as R0.
+          MOV           R5,R1       ; The parameter block address specified in the 2nd argument is set as R1.
+          MOV.L         #CPPTEST_IO,R2  ; System call address is set as R2.
+          JSR           @R2         ; System call.
+          NOP
+          RTS                       ; Returns from subroutine.
+          NOP
+
+      .END

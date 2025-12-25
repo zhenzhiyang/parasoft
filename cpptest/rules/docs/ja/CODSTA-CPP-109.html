@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+「コピーのコストが低い」型以外のパラメーターは参照で渡すべきである [CODSTA-CPP-109]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+「コピーのコストが低い」型以外のパラメーターは参照で渡すべきである [CODSTA-CPP-109]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+大きなオブジェクトを値ではなく参照で渡すと、コピーおよび不要な
+一時オブジェクトの作成を避けられます。
+
+このルールは、コピーのコストが低い型ではないパラメーターが宣言
+されている場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-108、OPT-14
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールでは、「コピーのコストが低い」とは、2 ワード以内の
+トリビアル コピー可能な型を意味します (たとえばポインターなど)。
+[AUTOSAR A8-4-7]
+
+このルールでは、「ワード」のサイズは 32 ビットであると仮定します。 
+
+「トリビアルコピー可能」な型は、C++17 規格の「トリビアルコピー可能」
+の定義に従って検索されます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+C++ の型システムおよび QString、RWCString、CString は暗黙的に共有される
+という事実により、これらは int またはその他の基本型と同様に扱うことが
+できます。
+
+ルールは、次のスマート ポインターに対して違反をレポートしません: scoped_ptr、
+scoped_array、unique_ptr、shared_ptr、shared_array、auto_ptr、intrusive_ptr、および
+weak_ptr。
+関数が特にスマート ポインターを操作する処理を行う場合、値で渡すべきです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの効率改善に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S        // コピーのコストが低い型ではない
+{
+    int arr[4];
+};
+
+int func(const S s);          // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S       // コピーのコストが低い型ではない
+{
+    int arr[4];
+};
+
+int func(const S&amp; s);         // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-3. Common ways of passing parameters should be used
+
+</PRE>
+</BODY>
+</HTML>

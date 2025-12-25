@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シフト演算子のオペランドは符号なしの型でなければならない [MISRACPP2023-7_0_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シフト演算子のオペランドは符号なしの型でなければならない [MISRACPP2023-7_0_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、シフト演算子 (&lt;&lt;, &gt;&gt;) およびこれらの複合代入版
+(&lt;&lt;=, &gt;&gt;=) のオペランドが符号なしの型ではない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、以下の条件を満たす場合には、符号付きの左辺のオペランドを違反として
+レポートしません。
+* 整数拡張前の型 T の負数ではない定数であり
+* 右辺のオペランドも範囲 [0, sizeof(T) * CHAR_BIT - 1] 内の定数であり
+* シフト演算の結果が「オーバーフロー」しない
+
+ルールは、符号付きの右辺のオペランドが範囲 [0, sizeof(T) * CHAR_BIT - 1] 内の定数
+(T は整数拡張前の左辺のオペランドの型) である場合には違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作または未定義の動作を防ぐのに役立ちます。
+シフト演算の結果は、符号ビットが影響を受けない場合にだけ
+定義済みであることが保証されています。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(signed char sc, unsigned char uc)
+{
+    sc &gt;&gt; 2U;       // 違反- 左辺のオペランドが符号なしではない
+    1U &gt;&gt; sc;       // 違反- 右辺のオペランドが符号なしではない
+    sc &gt;&gt;= (int)uc; // 違反 x2 - どちらのオペランドも符号なしではない
+
+    1 &lt;&lt; 2; // 例外 - どちらのオペランドも例外条件に一致する定数
+}
+
+enum E : signed long
+{
+    U,
+    V,
+    W
+};
+
+void bar(E e)
+{
+    e &lt;&lt; 1u; // 違反 - 左辺のオペランドが符号なしではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(signed char sc, unsigned char uc)
+{
+    (unsigned)sc &gt;&gt; 2U;  // OK - どちらのオペランドも符号なし
+    1U &gt;&gt; uc;            // OK - どちらのオペランドも符号なし
+    uc &gt;&gt;= (unsigned)sc; // OK - どちらのオペランドも符号なし
+}
+
+enum E : unsigned long
+{
+    U,
+    V,
+    W
+};
+
+void bar(E e)
+{
+    e &lt;&lt; 1u; // OK - どちらのオペランドも符号なし
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.4 The operands of bitwise operators and shift operators shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

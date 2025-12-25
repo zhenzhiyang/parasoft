@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'assert' 宏不得与常量表达式一起使用 [CODSTA-314]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'assert' 宏不得与常量表达式一起使用 [CODSTA-314]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当常量表达式被用作 'assert' 宏的条件时，此规则将报告该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检查 'assert' 宏的一些常用扩展的使用情况。
+
+
+例外
+
+此规则不会报告以下情况:
+* assert(false)
+* assert(false &amp;&amp; "string literal")
+* assert(!"string_literal")
+
+此外，仅针对 C 代码，此规则不会报告以下情况:
+* assert(0) 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于识别 'assert' 宏的使用，可在编译期间而非运行时检查该宏。
+对于 C11 和 C++11 而言，可在这类情况下使用 'static_assert' 代替
+'assert'。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#ifdef __cplusplus
+const int C = 42;
+#define FALSE false
+#else
+enum E {
+    A = 40, B, C
+};
+#define FALSE 0
+#endif
+
+void test(int x)
+{
+    assert(C == 42);                  // 违规
+	assert(sizeof(x) &lt; sizeof(long)); // 违规
+	assert(FALSE);                    // 例外
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#ifdef __cplusplus
+const int C = 42;
+#else
+enum E {
+    A = 40, B, C
+};
+#endif
+
+void test(int x)
+{
+    static_assert(C == 42);           // OK
+	assert(x &gt; 0);                    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 22.3.1 The assert macro shall not be used with a constant-expression
+
+</PRE>
+</BODY>
+</HTML>

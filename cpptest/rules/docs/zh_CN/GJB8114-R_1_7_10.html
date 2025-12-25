@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数返回值的类型必须与定义一致 [GJB8114-R_1_7_10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数返回值的类型必须与定义一致 [GJB8114-R_1_7_10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述：
+
+该规则在返回值类型与声明的函数返回值类型
+不一致的情况下报告一个违规。
+如果一个函数的返回类型属于以下情况，将不会报告违规：
+- 一个类型定义或返回类型的引用
+- 一个只因为返回类型的常量或 volatie 修饰符而不同的类型
+- 一个非空对象或函数的指针
+- 一个返回类型的基类的引用
+参见： PORT-14, MISRA2004-10_1_e, PB-06, PB-11
+违背示例： 
+unsigned int fun(unsigned int par); 
+int main(void) 
+{ 
+    unsigned int i = 1; 
+    unsigned int j; 
+    j = fun(i); 
+    return (0); 
+} 
+unsigned int fun(unsigned int par) 
+{ 
+    if(1 == par) 
+    { 
+        return (-1);      //违背1 
+    } 
+    else if(2 == par) 
+    { 
+        return (1.5);     //违背2 
+    } 
+    else 
+    { 
+        return (2*par); 
+    } 
+} 
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在 C 语言中单独的字符常量的类型是 '整型'， 但是本规则
+假设其为 'char' (类似于在 C++ 中的定义) 以防止混乱。 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防有可能导致信息丢失的隐式转换，
+提高代码的可读性与可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+float foo1( int i ) {
+    return i;            // 违规
+}
+
+void* foo3(int* ptr ) {
+    return ptr;          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int int_t;
+
+float foo1( int i ) {
+    return (float)i;            // OK
+}
+
+void* foo2(int* ptr ) {
+    return (void*)ptr;          // OK
+}
+
+int foo3(const volatile int_t cvi ) {
+    return cvi;            // OK
+}
+
+int foo4(int&amp; ref ) {
+    return ref;            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by ParaSoft
+
+2. GJB8114 5.7.1.10 准则 R-1-7-10
+
+</PRE>
+</BODY>
+</HTML>

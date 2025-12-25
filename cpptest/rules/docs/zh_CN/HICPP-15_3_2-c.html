@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免从声明不抛出异常的函数中抛出异常 [HICPP-15_3_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免从声明不抛出异常的函数中抛出异常 [HICPP-15_3_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"如果声明为 noexcept、noexcept(true) 或 noexcept(true condition)
+的函数抛出异常，则立即调用 std::terminate()。调用 std::terminate()
+之前是否解除调用堆栈是由实现定义的。" [AUTOSAR C++14, A15-4-2]
+
+此规则检测从声明不抛出任何异常的函数中抛出异常的情况。
+
+它还包括隐式声明不抛出异常的函数，如析构函数。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"果用异常规范声明的函数抛出规范中没有包含的类型异常，
+则调用 unexpected() 函数。" [MISRA C++:2008, Rule 15-5-2]
+
+从声明不抛出任何异常的函数中抛出异常可能导致未定义的行为。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于防止未定义的行为 (参阅 "安全相关性")。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+ 
+#include &lt;stdexcept&gt;
+
+void foo() noexcept
+{
+    throw std::runtime_error("Error"); // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在下面的代码中，函数声明允许函数抛出异常。
+
+#include &lt;stdexcept&gt;
+
+void foo() noexcept(false)
+{
+    throw std::runtime_error("Error"); // 没有违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A15-4-2 If a function is declared to be noexcept, noexcept(true) or noexcept(&lt;true condition&gt;), then it shall not exit with an exception
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+High Integrity C++ Coding Standard
+15.3.2 Ensure that a program does not result in a call to std::terminate
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 15, Rule 15-5-2
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 18.5.1 A noexcept function should not attempt to propagate an exception to the calling function
+
+</PRE>
+</BODY>
+</HTML>

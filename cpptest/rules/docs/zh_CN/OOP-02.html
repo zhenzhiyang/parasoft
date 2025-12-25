@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用切片，基类中应该使用克隆而非拷贝 [OOP-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用切片，基类中应该使用克隆而非拷贝 [OOP-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+对象切片非良好的编码习惯. 
+"对象切片是自动且不可见的. 在基类中, 应该考虑
+禁用拷贝构造函数和拷贝赋值运算符. 
+如果调用端需要做多态 (complete, deep)拷贝反而
+应该提供虚克隆成员函数."
+ 
+拷贝构造函数的基类如下:
+
+class A    
+{
+public:
+    A* Clone() const
+    {
+      A* p = DoClone();
+      assert(typeid(p) == typeid(this));
+      return p;
+    }
+protected:
+    A(A&amp;);
+    virtual A* DoClone() const = 0;
+};
+
+这规则检测:
+I) 如果有保护拷贝构造函数
+II) 如果 'DoClone' 函数:
+- 受保护的
+- 常量的
+- 是纯虚的
+- 返回指针到基类
+III) 如果 'Clone' 函数:
+- 是公共的
+- 是常量的
+- 返回指针到基类
+- 有被 'DoClone'函数初始化的局部变量
+- 如上包含断言
+参见: OOP-01
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免使用对象切片.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+#include &lt;typeinfo&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+class A      // 违规 - function Clone defined incorrectly
+{
+
+public:
+    A* Clone() const
+    {
+      A* p = 0;
+      return p;
+    }
+protected:
+    A(A&amp;);
+    virtual A* DoClone() const = 0;
+};
+
+class B      // 违规 - no DoClone function
+{
+
+protected:
+    B(B&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+#include &lt;typeinfo&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+class C      // OK
+{
+
+public:
+    C* Clone() const
+    {
+      C* p = DoClone();
+      assert(typeid(p) == typeid(this));
+      return p;
+    }
+protected:
+    C(C&amp;);
+    virtual C* DoClone() const = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Construction, Destruction, and Copying", Rule 54
+
+</PRE>
+</BODY>
+</HTML>

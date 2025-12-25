@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+small integer 版の最少幅整数定数マクロを使用するべきではない [CODSTA-220_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+small integer 版の最少幅整数定数マクロを使用するべきではない [CODSTA-220_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「INTN_C(value) マクロは、int_leastN_t 型に相当する整数定数式に展開
+されます。UINTN_C(value) マクロは、uint_leastN_t 型に相当する整数定数
+式に展開されます。」[ISO/IEC 9899:2011]
+
+「これらのマクロを呼び出すたびに、#if 前処理指令で利用するのに適した
+整数定数式に展開されます。式の型は、対応する型の式が整数拡張に従って
+変換された型と同じです。式の値は、引数の値です。」[ISO/IEC 9899:2011]
+
+名前に '8' または '16' が付く最小幅整数定数マクロを使用した場合、
+整数拡張が行われるため、マクロ展開の結果が期待した小さい整数型ではなく、
+'int' 型である可能性があります。
+この場合、マクロ名がユーザーの混乱を招く可能性があります。
+
+このルールは、最小幅整数定数マクロの small integer 版 (INT8_C、UINT8_C、
+INT16_C、UINT16_C) の名前を持つ識別子に対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、'int' 型は 32 ビットであると仮定します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作や混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+void f1(){
+  uint8_t a = UINT8_C(100);   // 違反
+  int16_t b = INT16_C(200);   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+void f1(){
+  uint32_t a = UINT32_C(100); // OK
+  int32_t b = INT32_C(200);   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.2 Rule 7.6
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.20.4 Macros for integer constants
+   7.20.4.1 Macros for minimum-width integer constants
+
+</PRE>
+</BODY>
+</HTML>

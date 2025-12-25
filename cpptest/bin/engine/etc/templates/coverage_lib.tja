@@ -1,0 +1,77 @@
+$
+
+def createTemplate(arg):
+    ret = "";
+    if arg["TYPE_KIND"] == "template":
+        ret += "typename CppTest::MarkerSelector< " + arg["TYPE"] + " >::CppTestMarker";
+    elif arg["TYPE_KIND"] == "template_template":
+        ret += "CppTest::TemplateMarker";
+    else:
+        e = "";
+        for cvp in arg["CVP"]:
+            if cvp == "ptr":
+                ret += "CppTest::PointerMarker< ";
+                e += " >";
+            elif cvp == "ref":
+                ret += "CppTest::RefMarker< ";
+                e += " >";
+            elif cvp == "rval_ref":
+                ret += "CppTest::RValMarker< ";
+                e += " >";
+            elif cvp == "const":
+                ret += "CppTest::ConstMarker< ";
+                e += " >";
+            elif cvp == "volatile":
+                ret += "CppTest::VolatileMarker< ";
+                e += " >";
+            end
+        end
+        if arg["TYPE_KIND"] == "undefined":
+            ret += "CppTest::UnknownTypeMaker";
+        elif arg["TYPE_KIND"] == "type":
+            ret += arg["TYPE"];
+        elif arg["TYPE_KIND"] == "array":
+            ret += "CppTest::ArrayMarker< "  + createTemplate(arg["ELEMENT_TYPE"]) + ", " + str(arg["SIZE"]) + " >";
+        elif arg["TYPE_KIND"] == "ptr_to_member":
+            ret += "CppTest::PtrToMemberMarker< "  + createTemplate(arg["PTR"]) + ", " + createTemplate(arg["MEMBER"]) + " >";
+        elif arg["TYPE_KIND"] == "routine":
+            ret += "CppTest::RoutineMarker< " + createTemplateArgs(arg["ROUTINE_DATA"]) + " >";
+        elif arg["TYPE_KIND"] == "pointer_reference_value":
+            ret += "CppTest::PointerReferenceAdapter";
+        elif arg["TYPE_KIND"] == "enum_value":
+            ret += "CppTest::ValueAdapter<long, (long)" + str(arg["VALUE"]) + " > ";
+        else:
+            ret += "CppTest::ValueAdapter< " +  arg["TYPE"] + ", " + str(arg["VALUE"]) + " > ";
+        end    
+        ret += e;
+    end
+    if arg["IS_PACK"]:
+        ret += "...";
+    end
+    return ret;
+end    
+
+def createTemplateArgs(args):
+    ret = "";
+    sep = "";
+    for arg in args:
+        ret += sep;
+        ret += createTemplate(arg);
+        sep = ", ";
+    end
+    if ret == "":
+        # not a template
+        ret = "void";
+    end
+    return ret;
+end    
+
+def createTypeInstanceId(templateId, scopeInstanceId, args):
+    return str(templateId) + ", " + str(scopeInstanceId) + ", " + createTemplateArgs(args);
+end
+
+def createFunctionInstanceId(baseFuncDefId, scopeInstanceId, args):
+    return str(baseFuncDefId) + ", " + str(scopeInstanceId) + ", CppTest::FunctionMarker<" + createTemplateArgs(args) + " > ";
+end
+
+\$

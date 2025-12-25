@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つ関数を定義する識別子は一意でなければならない [MISRAC2012-RULE_5_8-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つ関数を定義する識別子は一意でなければならない [MISRAC2012-RULE_5_8-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「スコープにかかわらず、静的記憶域期間を持つ識別子は、プロジェクトのすべての
+ソース ファイルで再利用するべきではありません。これには、外部リンケージを持つ
+オブジェクトおよび関数、静的記憶域クラス指定子を持つオブジェクトおよび関数が
+含まれます。」
+[AUTOSAR A2-10-5]
+
+このルールは、外部リンケージを持つ関数の名前が関数名またはその他の識別子名と
+して再利用されている場合に違反をレポートします。
+ルールは、2 つの関数が同じシグネチャを持ち、両方とも定義である場合にだけ
+重複と判断します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一で完全にリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「このように識別子名の一意性を強制すると、混乱を防ぐのに役立ちます。」
+[MISRA C++ 2012]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次の例は、テスト スコープに 'test1.cpp' と 'test2.cpp' だけが
+含まれているものとします。
+
+// test1.cpp
+
+int getCounter() { return 1; }               // 違反
+
+int foo;                                     // 違反
+
+char getC(void);                             // 違反
+
+// test2.cpp
+
+int getCounter() { return 1; }               // 違反
+
+void foo()                                   // 違反
+{
+}
+
+class getC                                   // 違反
+{
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+識別子を一意にします。
+
+テスト スコープに 'test.h'、'test1.cpp' と 'test2.cpp' だけが含まれている場合、
+次の例に違反はレポートされません。
+
+// test.h
+
+int getCounter() { return 1; }               // OK
+
+// test1.cpp
+
+#include "test.h"
+
+int getCounter1() { return 1; }              // OK
+
+int foo;                                     // OK
+
+char getC(void);                             // OK
+
+// test2.cpp
+
+#include "test.h"
+
+int getCounter2() { return 1; }              // OK
+
+void fooFunction()                           // OK
+{
+}
+
+class chair                                  // OK
+{
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-5. An identifier name of a function with static storage duration or a
+   non-member object with external or internal linkage should not be reused
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-5
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.8
+
+</PRE>
+</BODY>
+</HTML>

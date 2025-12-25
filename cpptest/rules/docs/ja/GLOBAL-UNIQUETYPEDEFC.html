@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typedef 名は一意の識別子でなければならない [GLOBAL-UNIQUETYPEDEFC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typedef 名は一意の識別子でなければならない [GLOBAL-UNIQUETYPEDEFC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「typedef 名はすべての名前空間および翻訳単位で一意でなければなりません。
+同じ typedef 名の複数の宣言は、ヘッダー ファイルで型宣言がなされ、複数の
+ソース ファイルにそのヘッダー ファイルがインクルードされる場合にだけ
+許されます。」
+[MISRA C:2012]
+
+このルールは、typedef の名前が重複している、または他の識別子 (他の typedef を
+含む)として再利用されている場合に違反をレポートします。
+
+このルールは、すべての名前空間で typedef 名が一意であるかどうかをチェックするため、
+C のコードに対して使用することを推奨します。C++ のコードでは、識別子の修飾子を
+考慮する GLOBAL-UNIQUETYPEDEF ルールを使用することを推奨します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一で完全にリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「typedef 名は typedef に関連付けられた構造体、共用体、列挙タグの名前として
+使用できます。」
+[MISRA C:2012]
+
+typedef struct S                            /* OK */
+{
+  int mbr1;
+  int mbr2;
+} S;                                        /* OK */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは以下の識別子をチェックしません。
+- マクロ
+- ネストされたブロック内で宣言された関数
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.c' および 'test2.c' だけが含まれている
+
+/* test1.c */
+typedef int INT1;                           /* 違反 */
+typedef short INT2;                         /* 違反 */
+
+void foo1() {
+    typedef int TYPE;                       /* 違反 */
+}
+
+/* test2.c */
+typedef int INT1;                           /* 違反 */
+
+void foo2() {
+    typedef int INT2;                       /* 違反 */
+    float TYPE;                             /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test.h'、'test1.c' および 'test2.c' だけが含まれている
+
+/* test.h */
+typedef int INT1;                           /* OK */
+
+/* test1.c */
+#include "test.h"
+
+typedef short INT2;                         /* OK */
+
+void foo1() {
+    typedef int TYPE;                       /* OK */
+}
+
+/* test2.c */
+#include "test.h"
+
+void foo2() {
+    typedef int FOOINT2;                    /* OK */
+    float f;                                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.6
+
+</PRE>
+</BODY>
+</HTML>

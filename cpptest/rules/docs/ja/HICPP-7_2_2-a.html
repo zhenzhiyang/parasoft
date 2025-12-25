@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+列挙型の列挙子は、何も初期化しないか、最初の 1 つだけを初期化するか、すべてを初期化する [HICPP-7_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+列挙型の列挙子は、何も初期化しないか、最初の 1 つだけを初期化するか、すべてを初期化する [HICPP-7_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+列挙型の一部の列挙子を明示的に初期化し、残りをコンパイラに初期化させると、
+誤りが起きやすくなります。たとえば、保守の際に暗黙的に初期化される列挙子を
+導入し、それが明示的に初期化される既存の列挙子と同じ値だった場合、エラーが
+起こる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+列挙型を使用して配列のサイズおよびインデックスを定義する場合、
+他の列挙子をすべて定義した後に、追加の列挙子を定義することが推奨されます。
+この場合、最初の要素と最後の要素、配列のサイズを表す 3 つの追加の列挙子を定義
+することが許容されます。
+
+#include &lt;cstdint&gt;
+// ok
+enum Team : int32_t {
+  Anna,
+  Bob,
+  Joe,
+  John,
+  Sandra,
+  Tim,
+  Team_First = Anna,
+  Team_Last = Tim,
+  Team_Size
+};
+int32_t performance[Team_Size];
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+列挙型が常に適切な値に初期化されます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+enum E : int32_t {
+    RED,
+    ORANGE = 2, // 違反
+    YELLOW
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+// OK
+enum E : int32_t { RED = 1, ORANGE = 2, YELLOW = 3 };
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.2.2. Initialize none, the first only or all enumerators in an enumeration
+
+</PRE>
+</BODY>
+</HTML>

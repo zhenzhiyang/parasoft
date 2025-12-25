@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标准库函数 'memcmp' 不能用于比较以 null 结尾的字符串 [MISRA2012-RULE-21_14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标准库函数 'memcmp' 不能用于比较以 null 结尾的字符串 [MISRA2012-RULE-21_14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测标准库函数'memcmp'被用于
+与null结尾的字符串做比较
+以下形式为“null结尾的字符串”：
+- 字符串字面量
+- char 类型数组，且包含null
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3.0
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+“如果 memcmp 被用于比较两个字符串，并且这两个
+字符串长度不等，即使他们在逻辑上是相同的（如：
+在null之前完全相同）比较的结果也是有差异的 ，
+这是由于null之后的字符也将作为字符串的一部分
+作为比较，虽然这些并不是字符串的一部分”
+[MISRA C:2012 Amendment 1 Rule 21.14]
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+运用该规则可以帮助避免由于异常参数传入 
+memcmp 函数导致的运行时错误。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+extern char buffer1[ 12 ];
+extern char buffer2[ 12 ];
+
+void f1 ( void )
+{
+    ( void ) strcpy ( buffer1, "abc" );
+    ( void ) strcpy ( buffer2, "abc" );
+    if ( memcmp ( buffer1, buffer2, sizeof ( buffer1 ) ) != 0 )        // VIOLATION
+    {}
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+使用 "strncmp" 函数代替 memcmp
+
+#include &lt;string.h&gt;
+
+extern char buffer1[ 12 ];
+extern char buffer2[ 12 ];
+
+void f1 ( void )
+{
+    ( void ) strcpy ( buffer1, "abc" );
+    ( void ) strcpy ( buffer2, "abc" );
+    if ( strncmp  ( buffer1, buffer2, sizeof ( buffer1 ) ) != 0 )        // NO VIOLATION
+    {}
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.14
+
+</PRE>
+</BODY>
+</HTML>

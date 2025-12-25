@@ -1,0 +1,81 @@
+$
+###############################################################################
+if GENERATE_MOVE_OPERATIONS:
+###############################################################################
+\$
+public:
+$
+
+for rout in SPECIAL_ROUTINE_DECLS:
+    ID = rout["ID"];
+    ARG_QUALIFIERS = rout["ARG_QUALIFIERS"];
+    METHOD_QUALIFIERS = rout["METHOD_QUALIFIERS"];
+    RVAL = rout["RVAL"];
+
+    decl = "";    
+    if has_key(rout, "DEFAULT_CTOR"):
+        decl = CLASS_NAME + "()";
+    elif has_key(rout, "COPY_CTOR"):
+        decl = CLASS_NAME + "(" + ARG_QUALIFIERS + CLASS_NAME + RVAL + "&)";
+    elif has_key(rout, "ASSIGN_OP"):
+        decl = CLASS_NAME + "& operator=(" + ARG_QUALIFIERS + CLASS_NAME + RVAL + "&)";
+    elif has_key(rout, "DESTRUCTOR"):
+        decl = "~" + CLASS_NAME + "()";
+    end
+\$
+$if has_key(rout, "DEF_IGNORED"):\$
+#ifndef CPPTEST_UNDEFINED_$ID$
+    __declspec(dllimport) $decl$;
+#else
+    $decl$ = default;
+#endif
+$else:\$
+    $decl$ = default;
+$end\$
+$end\$
+$if GENERATE_DEFAULT_CTOR_DECL:\$
+    $CLASS_NAME$() = default;
+$end\$
+$if GENERATE_DEFAULT_COPY_CTOR_DECL:\$
+    $CLASS_NAME$(const $CLASS_NAME$&) = default;
+$end\$
+$
+###############################################################################
+else:
+###############################################################################
+\$
+public:
+$
+
+for rout in SPECIAL_ROUTINE_DECLS:
+    ID = rout["ID"];
+    ARG_QUALIFIERS = rout["ARG_QUALIFIERS"];
+    METHOD_QUALIFIERS = rout["METHOD_QUALIFIERS"];
+    RVAL = rout["RVAL"];\$
+$if has_key(rout, "NEEDED"):\$
+#ifndef CPPTEST_UNDEFINED_$ID$
+$end
+    if has_key(rout, "DEFAULT_CTOR"):\$
+    __declspec(dllimport) $CLASS_NAME$();
+$   elif has_key(rout, "COPY_CTOR"):\$
+$if DEFAULT_NEEDED:\$
+#ifndef CPPTEST_UNDEFINED_$DEFAULT_ID$
+$end\$
+    __declspec(dllimport) $CLASS_NAME$($ARG_QUALIFIERS$$CLASS_NAME$$RVAL$&);
+$if DEFAULT_NEEDED:\$
+#endif
+$end\$
+$   elif has_key(rout, "ASSIGN_OP"):\$
+    __declspec(dllimport) $CLASS_NAME$& operator=($ARG_QUALIFIERS$$CLASS_NAME$$RVAL$&);
+$   elif has_key(rout, "DESTRUCTOR"):\$
+    __declspec(dllimport) ~$CLASS_NAME$();
+$   end\$
+$if has_key(rout, "NEEDED"):\$
+#endif
+$end\$
+$end\$
+$
+###############################################################################
+end
+###############################################################################
+\$

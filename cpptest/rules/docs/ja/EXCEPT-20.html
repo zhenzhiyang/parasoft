@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::exception' を継承するクラスに明示的に宣言されたコピー コンストラクターは、例外をスローしない仕様を持たなければならない [EXCEPT-20]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::exception' を継承するクラスに明示的に宣言されたコピー コンストラクターは、例外をスローしない仕様を持たなければならない [EXCEPT-20]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例外をスローすると、例外オブジェクトと呼ばれる一時オブジェクトが
+コピー初期化されます。一時オブジェクトは lvalue であり、該当する
+ハンドラーで宣言された変数を初期化するのに使用されます。」[ISO/IEC 14882-2014]
+
+「例外としてスローされるオブジェクトのコピー コンストラクターは、暗黙的に定義された
+コピー コンストラクターも含めて、noexcept として宣言されなければなりません。」
+[CERT-ERR60-CPP]
+
+このルールは、'std::exception' クラスを継承するクラスに、例外をスローする可能性がある
+コピー コンストラクターが明示的に宣言されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+「例外オブジェクトのコピー コンストラクターがコピー初期化中に例外をスローした場合、
+std::terminate() が呼び出され、未定義の動作を引き起こす可能性があります。」
+[CERT-ERR60-CPP]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+
+class E1 : public std::exception {
+public:
+    E1(const E1&amp; rhs);                                     // 違反
+};
+
+class E2 : public std::exception {
+public:
+    E1(const E1&amp; rhs) throw(int);                          // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;exception&gt;
+#include &lt;string&gt;
+
+class E : public std::exception {
+public:
+    E(const E &amp; _e) noexcept;                              // OK (C++11)
+};
+
+class E2 : public std::exception {
+public:
+    E2(const E2 &amp; _e) throw();                             // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   ERR60-CPP. Exception objects must be nothrow copy constructible
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR60-CPP.+Exception+objects+must+be+nothrow+copy+constructible</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   15.1 Throwing an exception
+
+</PRE>
+</BODY>
+</HTML>

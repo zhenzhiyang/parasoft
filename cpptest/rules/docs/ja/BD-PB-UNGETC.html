@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ファイル位置インジケーターがゼロのストリームに ungetc 関数を使用してはならない [BD-PB-UNGETC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ファイル位置インジケーターがゼロのストリームに ungetc 関数を使用してはならない [BD-PB-UNGETC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「呼び出し前のファイル位置インジケーターがゼロであるバイナリ ストリームに ungetc
+関数を使用するのは、非推奨の機能です。」
+[ISO/IEC 9899:2017]
+
+「非推奨の言語機能を使用してはいけません。」
+[MISRA C:2012 Amendment 3]
+
+このルールは、新しく開いたファイルまたはファイル位置インジケーターが 0 に
+設定されているストリームが ungetc 関数呼び出しのパラメーターとして使用されて
+いる場合に違反をレポートします。
+
+ルールは以下の関数の違反をレポートします。
+    int ungetc( int ch, FILE *stream );
+    wint_t ungetwc( wint_t ch, FILE *stream );
+
+(位置を 0 に設定して) ストリームを開く関数のリスト
+    FILE *fopen( const char *filename, const char *mode );
+    errno_t fopen_s( FILE *restrict *restrict streamptr,
+                 const char *restrict filename,
+                 const char *restrict mode );
+    FILE *freopen( const char *filename, const char *mode, FILE *stream );
+    errno_t freopen_s( FILE *restrict *restrict newstreamptr,
+                   const char *restrict filename, const char *restrict mode,
+                   FILE *restrict stream );
+
+ストリームの位置を 0 に設定する関数のリスト
+    void rewind( FILE *stream );
+    
+パラメーターによっては、fseek 関数はストリーム位置を 0 (オフセット パラメーター値
+が 0 で起点パラメーターが SEEK_SET の場合) またはその他の値に設定する可能性があり
+ます。
+    int fseek( FILE *stream, long offset, int origin );
+
+位置 0 のストリームの取得と ungetc 関数呼び出しの間に何らかの関数が呼び出されている
+場合 (ストリーム位置を変更しない関数の呼び出しを除く)、違反はレポートされません。
+
+ストリーム位置を変更しない関数のリスト
+    long ftell( FILE *stream );
+    void clearerr( FILE *stream );
+    int feof( FILE *stream );
+    int ferror( FILE *stream );
+    int fgetpos( FILE *stream, fpos_t *pos );
+    int fwide( FILE *stream, int mode );
+    void setbuf( FILE *stream, char *buffer );
+    int setvbuf( FILE * stream, char * buffer, int mode, size_t size );
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2022.2
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次の違反コードでは、rewind 関数によって位置がゼロに設定されたばかりのストリームに
+対して ungetc 関数を呼び出しています。
+
+#include &lt;stdio.h&gt;
+
+static void example(FILE *stream)
+{
+    FILE *fp;
+    fp = fopen("file.txt", "r");
+    int c = fgetc(fp);
+    rewind(fp);
+    ungetc('a', fp); // 違反- 位置が 0 に設定されている
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+ファイル位置インジケーターがゼロのストリームに対して ungetc 関数を呼び出さない
+ようにします。
+
+#include &lt;stdio.h&gt;
+
+static void repair(FILE *stream)
+{
+    FILE *fp;
+    fp = fopen("file.txt", "r");
+    int c = fgetc(fp);
+    ungetc('a', fp); // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.3 Section 8 - Rules, 2.3.2 Rule 1.5
+
+ISO/IEC 9899:2017 Programming languages -- C
+7.31 Future library directions
+7.31.11 Input/output &lt;stdio.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

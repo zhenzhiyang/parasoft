@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Q_PROPERTY のゲッターおよびセッターが存在し、型が一致しなければならない [QT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Q_PROPERTY のゲッターおよびセッターが存在し、型が一致しなければならない [QT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+Q_PROPERTY のゲッターおよびセッターが存在し、型が一致しなければなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+Q_PROPERTY マクロは、Qt メタ タイプ システムにプロパティを
+取得または設定する方法を指示します。プロパティには型、名前、
+セッターおよびゲッター メソッドがあります。ゲッターは、プロパティの
+型を返し、引数はありません。セッターには、プロパティの型か型への定数
+参照の引数が 1 つだけあります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // 違反 (戻り値の型が間違っている。
+                                 // また引数は 1 つしか許可されない)
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    void id();                        // 戻り値の型が間違っている。
+    void setId(MyEnum, int);          // また引数は 1 つしか許可されない
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject       // OK
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式文は、一時オブジェクトのコンストラクターの明示的な呼び出しだけを含むべきではない [AUTOSAR-A6_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式文は、一時オブジェクトのコンストラクターの明示的な呼び出しだけを含むべきではない [AUTOSAR-A6_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C++ には無名の変数はありません。実際には、式全体の終わりに
+破壊される一時オブジェクトが作成されるだけです。」[AUTOSAR A6-2-2]
+
+このルールは、一時オブジェクトのコンストラクターの呼び出しだけを含む
+式文を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ローカル変数ではなく一時オブジェクトを作成することから発生するコードの
+欠陥を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B {
+public:
+    B();
+    B(int);
+};
+
+void f1(int i) {
+    B();          // 違反
+    B(1);         // 違反
+    B{};          // 違反
+    B{i};         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+式を変数宣言に変更します。
+
+class B {
+public:
+    B();
+    B(int);
+};
+
+void f1(int i) {
+    B b1;            // OK
+    B b2(1);         // OK
+    B b3{};          // OK
+    B b4{i};         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-2-2 Expression statements shall not be explicit calls to constructors
+   of temporary objects only.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.2.1 An explicit type conversion shall not be an expression statement
+
+</PRE>
+</BODY>
+</HTML>

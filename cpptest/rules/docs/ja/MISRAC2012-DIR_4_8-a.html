@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+構造体または共用体を指すポインターが翻訳単位内で 1 回も間接参照されない場合、オブジェクトの実装を隠すべきである [MISRAC2012-DIR_4_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+構造体または共用体を指すポインターが翻訳単位内で 1 回も間接参照されない場合、オブジェクトの実装を隠すべきである [MISRAC2012-DIR_4_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「実装の詳細を隠すと、ポインターによって間接参照できるが、内容には
+アクセスできない不透明型になります。不完全型へのポインターを使用して
+オブジェクトの実装を隠すべきです」[MISRA C:2012]
+
+このルールは、構造体または共用体の実装が翻訳単位内に必要では
+ない場合に違反をレポートします。構造体がヘッダーに定義されている
+場合、ある翻訳単位では構造体の実装が必要だが、別の翻訳単位では
+必要がない可能性があり、ユーザーがコードをリファクタリングする際に
+注意しなければなりません。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、C 言語に対してだけ有効です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「構造体または共用体を指すポインターが間接参照されていない場合、
+オブジェクトの実装の詳細は必要ではないため、意図しない変更から
+内部の実装を保護するべきです」 [MISRA C:2012]
+
+
+ルールが導入されたバージョン
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* test.h */
+struct S                  // 違反 - 構造体 S の実装は、翻訳単位
+                          // test1.c には必要ない
+{
+    int i;
+};
+
+void foo1(struct S* s);
+void foo2(struct S* s);
+
+struct S* get();
+void use(struct S* p);
+
+/* test1.c */
+#include "test.h"
+
+void foo2(struct S* s)
+{
+    foo1(s);
+}
+
+/* test2.c */
+#include "test.h"
+
+void foo1(struct S* s)
+{
+    int i = s-&gt;i;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* test1.h */
+struct S;                  // OK
+
+void foo1(struct S* s);
+void foo2(struct S* s);
+
+/* test2.h */
+struct S                   // OK - 構造体 S の実装は、翻訳単位
+                           // 'test2.c' にだけ必要
+{
+    int i;
+};
+
+
+/* test1.c */
+#include "test1.h"
+
+void foo2(struct S* s)
+{
+    foo1(s);
+}
+
+/* test2.c */
+#include "test1.h"
+#include "test2.h"
+
+void foo1(struct S* s)
+{
+    int i = s-&gt;i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.8
+
+2. SEI CERT C Coding Standard
+   DCL12-C. Implement abstract data types using opaque types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL12-C.+Implement+abstract+data+types+using+opaque+types">https://wiki.sei.cmu.edu/confluence/display/c/DCL12-C.+Implement+abstract+data+types+using+opaque+types</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对那些没有指向数组或数组元素地址的指针进行指针运算 [MISRA2004-17_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对那些没有指向数组或数组元素地址的指针进行指针运算 [MISRA2004-17_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指针运算应当只应用与指向数组或数组元素地址的指针。
+不指向指向数组或数组元素的整数指针的加法和减法
+（包括加一和减一操作）会导致不确定的行为。"
+该规则报告违规当同时满足以下条件：
+- 指针类型的变量被用作算术表达式（加法，减法，增量，递减）的操作数
+- 当前函数中的变量不分配或最后赋值之前,算术表达式不是来自于一个"数组表达式"
+一个 "数组表达式" 是下面这样的一个表达式或者变量
+- 含有数组类型 (例如 int[]), 或者 
+- 获取数组或者数组元素地址的表达式，或者
+- 被提前赋值到一个 "数组表达式" 
+参见: PB-51
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则限制：
+- 如果复杂的表达式含有数组类型表达式，则它可能会被误认为是"数组表达式"。
+  导致一个有效的违规可能不能被报告出来。
+- 在检查最后的认为时，控制流 ('if' 等) 不被纳入考虑范围，而只有行号。
+- 成员 (a-&gt;b, a.b ) 处的违规不被报告。
+- "数组表达式"的递归检查限制在 10 以内
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提升代码的可读性并且减少代码混乱。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* example of incorrect code */
+void func(int* ptr1, int a[5]){
+    int i;
+    int* ptr2 = 0;
+    int* ptr3 = &amp;i;
+
+    ptr1++;          /* 违规 - ptr1 可能是指向任何*/
+    ptr1 = ptr2 + 1; /* 违规 - ptr2是一个null指针 */
+    ptr3++;          /* 违规 - ptr3指向非数组类型变量*/   
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* example of correct code */
+void func(int* ptr3, int a[5]){
+    int* ptr1 = &amp;a;
+    int* ptr2 = &amp;a[3];
+
+    ptr1++;          /* OK - ptr1 指向一个数组 */
+    ptr3 = ptr2 + 1; /* OK - ptr2 指向一个数组元素 */
+    ptr3++;          /* OK - ptr3 指向一个数组元素 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 17
+
+</PRE>
+</BODY>
+</HTML>

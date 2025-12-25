@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 'std::atexit()' 或 'std::at_quick_exit()' 注册函数的执行不应异常退出 [PB-44]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 'std::atexit()' 或 'std::at_quick_exit()' 注册函数的执行不应异常退出 [PB-44]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在某些情况下，必须放弃异常处理，以
+获得更细微的错误处理技术。这些情况是:
+. . .
+ - 当执行一个注册为'std::atexit'或
+   'std::at_quick_exit'的函数时，
+   通过异常退出
+. . .
+在这种情况下，会调用'std::terminate()'。”
+ [ISO/IEC 14882:2011]
+
+“调用terminate()之前调用堆栈是否解
+包是实现定义的，因此任何自动对象的析
+构函数都可能执行，也可能不执行。”
+[MISRA C++:2008]
+
+当一个函数注册为'atexit()'或'at_quick_exit()'
+的退出处理程序时，该规则将检测到
+其中一个包含以下内容的函数：
+  - 不在“try”块上下文中的“throw”语句
+  - 对一个函数的调用，该函数可能抛出不属
+    于“try”块上下文的异常。
+
+参见： EXCEPT-01, EXCEPT-07, EXCEPT-08, EXCEPT-13, EXCEPT-14
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止异常的进程终止。
+“允许应用程序异常终止会导致资源不能
+被释放、关闭等等。它经常是拒绝服务攻
+击的载体。”[CERT-ERR50-CPP]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+class Exception{ };
+// The 'fnExit1' function can throw an exception
+void fnExit1 ()
+{
+    throw Exception();
+}
+
+void f1 ()
+{
+    atexit (fnExit1);  // Violation
+}
+
+void canThrowException();
+// The 'fnExit2' function can throw an exception
+void fnExit2 ()
+{
+	canThrowException();
+}
+
+void f2 ()
+{
+    atexit (fnExit2);  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+class Exception{ };
+// The 'fnExit1' function can not throw an exception
+void fnExit1 ()
+{
+    try {
+        throw Exception();
+    } catch (Exception e) {
+
+    }
+}
+
+void f1 ()
+{
+    atexit (fnExit1);  // OK
+}
+
+void canNotThrowException() throw();
+// The 'fnExit2' function can not throw an exception
+void fnExit2 ()
+{
+    canNotThrowException();
+}
+
+void f2 ()
+{
+    atexit (fnExit2);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-2. Program shall not be abruptly terminated. In particular, an
+   implicit or explicit invocation of std::abort(), std::quick_exit(),
+   std::_Exit(), std::terminate() shall not be done
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-5-3
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   15.5.1 The std::terminate() function
+
+5. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+   
+6. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002400: The application must restrict the ability to launch Denial of Service (DoS) attacks against itself or other information systems
+
+</PRE>
+</BODY>
+</HTML>

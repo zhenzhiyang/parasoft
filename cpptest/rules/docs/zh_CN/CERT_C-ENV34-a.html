@@ -1,0 +1,171 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+某些标准库函数返回的指针不应该在随后调用相同或相关函数中使用 [CERT_C-ENV34-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+某些标准库函数返回的指针不应该在随后调用相同或相关函数中使用 [CERT_C-ENV34-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检测下列标准库函数返回的指针，
+在之后的语句中被用于同一个函数
+
+"标准库函数 asctime、ctime、gmtime、
+localtime、localeconv、getenv、setlocale
+以及 strerror返回一个指向标准库中的对象
+的指针，这些函数的实现运行使用静态缓冲区
+来存储这些对象，第二次调用相同的函数将修
+改缓冲区数据。通过程序保存的指针访问这些
+数据，可能在第二次调用之前发生不可预知的
+变化
+[MISRA C:2012 Amendment 1 Rule 21.20]
+
+&lt;time.h&gt;
+    char* asctime (const struct tm* timeptr)
+    char* ctime (const time_t* timer)
+    struct tm* gmtime (const time_t* timer)
+    struct tm* localtime (const time_t* timer)
+    
+&lt;locale.h&gt;
+    struct lconv* localeconv ()
+    char* setlocale (int category, const char* locale)
+    
+&lt;stdlib.h&gt;
+    char* getenv (const char* name)
+    
+&lt;string.h&gt;
+    char* strerror (int errnum)
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+上述所有函数的返回值可以在第二次调用相同函数时被改变
+另外:
+- "asctime" 的返回值可以被第二次调用的 "ctime" 改变 (反之亦然)。
+- "gmtime" 的返回值可以被第二次调用的 "localtime" 改变 (反之亦然)。
+- "localeconv" 的返回值可以被第二次调用的 "setlocale" 改变 (反之亦然)。
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+在第一次调用之后再次调用相同的函数会改变返回值指针指
+向的值，再次调用之后依赖这些返回值可能导致不可预知的
+结果
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循此规则有助于避免由于多次调用相同函数导致的值改变，
+从而避免不正确的应用程序行为
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+
+void example() {
+    // 保存 locale
+    char *savelocale = setlocale(LC_NUMERIC, 0);
+    setlocale(LC_NUMERIC, "");
+    // ...
+    // 恢复之前的 locale 设置
+    setlocale(LC_NUMERIC, savelocale); // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+复制保存的 locale。
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+
+void repair() {
+    // 保存 locale
+    char *savelocale = setlocale(LC_NUMERIC, 0);
+    char savelocalecopy[128];
+    strcpy(savelocalecopy, savelocale);
+    setlocale(LC_NUMERIC, "");
+    // ...
+    // restore previous locale setting
+    setlocale(LC_NUMERIC, savelocalecopy); // 没有违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.20
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 25.5.3 The pointer returned by the C++ Standard Library functions asctime, ctime, gmtime, localtime, localeconv, getenv, setlocale or strerror must not be used following a subsequent call to the same function
+
+SEI CERT C Coding Standard
+ENV34-C. Do not store pointers returned by certain functions
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV34-C.+Do+not+store+pointers+returned+by+certain+functions">https://wiki.sei.cmu.edu/confluence/display/c/ENV34-C.+Do+not+store+pointers+returned+by+certain+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

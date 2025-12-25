@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基底クラスのコンストラクターで、初期化されていない非静的メンバー変数を使用してはならない [JSF-071_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基底クラスのコンストラクターで、初期化されていない非静的メンバー変数を使用してはならない [JSF-071_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コンストラクターの初期化リストで、基底クラスのコンストラクターに非静的データ
+メンバーを渡してはいけません。なぜなら、その時点でメンバー変数はまだ初期化
+されていないからです。
+
+"this" オブジェクトのメンバー変数だけがチェックされます (基底クラスのメンバーは
+チェックされません)。
+
+C++ 言語規格は初期化の順序を次のように規定しています。
+  1. 仮想基底クラスの初期化
+  2. 直接的な基底クラスの初期化
+  3. 非静的データ メンバーの初期化
+  4. コンストラクター本体の実行
+
+このルールは、直接的な基底クラスまたは仮想基底クラスのコンストラクター
+(上記のステップ 1 および 2 で実行される) のコンストラクター初期化リストで
+メンバー変数 (上記のステップ 3 で実行される) を使用している場合に違反を
+レポートします。変数の値またはアドレスが使用されたときに違反がレポート
+されます。
+
+関連ルール
+INIT-13、INIT-13_b、INIT-13_c
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 基底クラスのメンバー変数に対しては、たとえ初期化されていない場合でも
+   違反はレポートされません。
+
+2. 技術的な制約のため、特定のコンパイラ オプションが指定されている場合、または一部の
+   コンパイラでは、クラスのスコープで初期化される const メンバーに対しては違反がレポート
+   されない場合があります。
+   例:
+    struct B {
+      B ( int );
+    };
+    struct S : public B {
+      const int x = 1;
+      S () :
+        B ( x )    // 違反はレポートされない
+      {
+      }
+    };
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+初期化されていない値が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct Base {
+    Base ( int );
+    Base ( int* );
+};
+struct Derived : public Base {
+    Derived ( char );
+    Derived ( short );
+    Derived ( int );
+    int m;
+};
+Derived::Derived (char) :
+    Base ( this-&gt;m )    // 違反
+{
+}
+Derived::Derived ( short ) :
+    m(0),
+    Base ( m )          // 違反
+{
+}
+Derived::Derived ( int ) :
+    Base ( &amp;m )         // 違反
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct Base {
+    Base ( int );
+    int y;
+};
+struct Derived : public Base {
+    Derived ( char );
+    Derived ( Derived *d );
+    Derived ( short );
+    int m;
+};
+Derived::Derived ( char ) :
+    Base ( sizeof m )   // OK - "sizeof" のオペランド
+{
+}
+Derived::Derived ( Derived *d ) :
+    Base ( d-&gt;m )       // OK - 指定されていないオブジェクトのメンバー
+{                       // ("this" のメンバーではない)
+}
+Derived::Derived ( short ) :
+    Base ( y )          // OK - "this" のメンバーではない
+{
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2003 Programming languages -- C++
+   12.6.2 Initializing bases and members, point 5
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+</PRE>
+</BODY>
+</HTML>

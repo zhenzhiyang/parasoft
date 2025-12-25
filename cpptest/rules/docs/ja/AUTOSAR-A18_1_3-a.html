@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::auto_ptr ではなく、できるだけ std::unique_ptr を使用する [AUTOSAR-A18_1_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::auto_ptr ではなく、できるだけ std::unique_ptr を使用する [AUTOSAR-A18_1_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+auto_ptr は、C++11 で非推奨になり、C++17 で完全に削除されました。auto_ptr の
+コピー コンストラクターおよび代入演算子は、実際には、格納されたポインターをコピーしません。
+ただポインターを転送し、前の auto_ptr オブジェクトを空にするだけです。
+これは、任意の時点で 1 つだけの auto_ptr オブジェクトがポインターを所有できるように、
+厳密な所有権を実現するための方法でした。これは、コピー セマンティクスが必要な場合には、
+auto_ptr を使用すべきではないことを意味していました。
+
+unique_ptr は、新しい、auto_ptr のより安全な改良版です。unique_ptr は、
+raw ポインターのコンテナーであり、unique_pt はこれを所有すると言います。
+unique_ptr は内容のポインターのコピーを明示的に禁止しますが、move 関数を
+使用してポインターの所有権を別の unique_ptr に転送できます。A unique_ptr は、
+コピー コンストラクターと代入演算子が明示的に削除されているため、コピーできません。
+
+単独所有者のスマート ポインター クラスが必要な場合、auto_ptr ではなく
+unique_ptr を使用するべきです。
+
+このルールは、auto_ptr が使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+  1. unique_ptr にカスタム デリーターを割り当てると、オブジェクトが破壊される
+    ときに標準の delete を呼び出すのではなく、特定の動作を実行するよう指定できます。
+  2. unique_ptr ではコピー代入演算子を使用できません。所有権は本当の意味で単一であり、
+     安全です。
+  3. unique_ptr は STL コンテナーで使用できます。
+  4. unique_ptr を shared_ptr に変換するのは簡単です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class A{};
+class B : public A
+{
+public:
+    std::auto_ptr&lt;A&gt;* foo()                             // 違反
+    {
+        return 0;
+    }
+};
+
+using auto_ptr_a = std::auto_ptr&lt;A&gt;****;                // 違反
+
+void foo(std::auto_ptr&lt;B&gt; p)                            // 違反
+{
+    auto_ptr_a a;
+
+    std::auto_ptr&lt;A&gt; b;                                 // 違反
+    b = *(p.get()-&gt;foo());
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class A{};
+class B : public A
+{
+public:
+    std::unique_ptr&lt;A&gt;* foo()                             // OK
+    {
+        return 0;
+    }
+};
+
+using auto_ptr_a = std::unique_ptr&lt;A&gt;****;                // OK
+
+void foo(std::unique_ptr&lt;B&gt; p)                            // OK
+{
+    auto_ptr_a a;
+
+    std::unique_ptr&lt;A&gt; b;                                 // OK
+    b = std::move(p);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-1-3. The std::auto_ptr type shall not be used
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: "Smart Pointers.",
+   Item 18: "Use std::unique_ptr for exclusive-ownership resource management."
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.10 auto_ptr
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.10 auto_ptr
+
+</PRE>
+</BODY>
+</HTML>

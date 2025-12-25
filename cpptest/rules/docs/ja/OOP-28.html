@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+継承階層をダウンキャストしてはいけない [OOP-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+継承階層をダウンキャストしてはいけない [OOP-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ダウンキャストをなくす方法は数多くあります。最も良い方法は、その
+ようなキャストを仮想関数の呼び出しで置き換えることです。そして、
+真に適用しないあらゆるクラスに対して、仮想関数を no-op にすること
+です。2 番目の方法は、「ポインタの宣言型」と「そこに実際にあること
+が分かっているポインタ型」との間に曖昧さがないように、型付けを厳しく
+することです。どのような方法であれ、ダウンキャストをなくす作業は
+有益な作業です。なぜなら、ダウンキャストは厄介でエラーを引き起こし
+やすく、コードの理解、拡張、保守を難しくするからです。
+
+関連ルール
+OOP-29, OOP-35, OOP-49, OOP-50, OOP-52
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、dynamic_cast 演算子を使ってダウンキャストする
+ことを許可します。ポインタに対して dynamic_cast を使用すると、
+キャストが試みられます。dynamic_cast が成功の場合 (つまり
+ポインタの動的な型が、キャストされようとしている型と一致する場合) 
+新しい型の有効なポインタが返されます。dynamic_cast が失敗
+の場合、null ポインタが返されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不正なキャストを防ぎ、抽象化レイヤーが無視されないようにします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    int foo( ) const;
+};
+
+class D : public B
+{
+public:
+    int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    D const *d = (D*) &amp;b;  // 違反	
+    d-&gt;foo();
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const = 0;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use1(B const &amp; b){
+    b.foo();               // OK - 仮想関数が使用されている
+}
+
+void use2(B const &amp; b){
+    D const* d = dynamic_cast&lt;D const*&gt; (&amp;b); // OK - dynamic_cast が許可される
+    d-&gt;foo();               
+}
+
+int main( )
+{
+    D d;
+    use1(d);
+    use2(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+   『Effective C++ 第 2 版 プログラムとデザインを改良するための 55 項目』
+   2005 年 株式会社ピアソン・エデュケーション     章: 「継承とオブジェクト指向設計」 39 項
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

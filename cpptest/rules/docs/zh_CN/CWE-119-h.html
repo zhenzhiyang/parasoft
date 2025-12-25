@@ -1,0 +1,200 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免来自受污染数据的缓冲区读取溢出 [CWE-119-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免来自受污染数据的缓冲区读取溢出 [CWE-119-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查可能在读取时超出缓冲区范围的情况.
+
+具体来说, 如果从缓冲区读取来的自污染函数(如用户输入), 
+可以返回恶意数据的值, 但没有没有检查、确保非负(适用于
+签署类型)和不大于缓冲区的大小就传递给函数，则报告违规.
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+可能的缓冲区溢出属于非常严重的安全问题.
+如果应用程序具有此类漏洞，则可以利用它来执行任意代码，
+从而使开发人员能够完全控制应用程序.
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认为哪些数据源是
+受污染数据源。可以指定以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和来自 MFC 的 CFile)
+   * 低级输入 (Windows API, POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点函数的参数
+   * 网络
+   * 套接字
+
+“验证方法” 参数允许您指定可以验证受污染数据的方法。
+该规则假设，如果调用某个验证方法，则参数、目标对象
+和返回值都是良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁用，则规则
+     不认为该方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明方法的类
+     型的完全限定名。您可以对任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中配置的信
+     息将应用于在给定类的子类中定义的具有指定名称的方法。
+     请注意，这适用于实例和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将清除调
+     用它的对象。
+- "返回已验证数据" - 如果启用，该方法将清除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。列出由
+     逗号分隔从1开始的参数索引，或使用 '*' 指定所有已清
+     除的方法参数。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经验证
+的违规。如果启用，数据流分析不会检查是否可以从函数的开
+始处到达冲突的路径。在复杂的情况下，当限制分析深度使数
+据流分析无法完成违反验证过程时，启用该参数可能很有用，
+但它可能导致报告误报。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+参见 安全相关性 部分。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int src[100];
+int dest[100];
+
+void example()
+{
+  int size;
+  scanf("%d", &amp;size);
+  memcpy(dest, src, size); // VIOLATION ("size" is an arbitrary value possibly &lt; 0 or &gt; 100)
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+下面的代码不会触发违规:
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int src[100];
+int dest[100];
+
+void example_r()
+{
+  int size;
+  scanf("%d", &amp;size);
+  if (size &gt;= 0 &amp;&amp; size &lt;= 100) {
+    memcpy(dest, src, size); // NO VIOLATION
+  }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-1 Inputs from independent components shall be validated
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-125: Out-of-bounds Read
+<A HREF="http://cwe.mitre.org/data/definitions/125.html">http://cwe.mitre.org/data/definitions/125.html</A>
+
+CWE-131: Incorrect Calculation of Buffer Size
+<A HREF="http://cwe.mitre.org/data/definitions/131.html">http://cwe.mitre.org/data/definitions/131.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+SEI CERT C Coding Standard
+EXP39-C. Do not access a variable through a pointer of an incompatible type
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>
+
+SEI CERT C Coding Standard
+INT04-C. Enforce limits on integer values originating from tainted sources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT04-C.+Enforce+limits+on+integer+values+originating+from+tainted+sources">https://wiki.sei.cmu.edu/confluence/display/c/INT04-C.+Enforce+limits+on+integer+values+originating+from+tainted+sources</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

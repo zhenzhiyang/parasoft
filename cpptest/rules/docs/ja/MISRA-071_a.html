@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数にはプロトタイプ宣言がなければならず、プロトタイプは関数定義と関数呼び出しの両方から見えなければならない [MISRA-071_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数にはプロトタイプ宣言がなければならず、プロトタイプは関数定義と関数呼び出しの両方から見えなければならない [MISRA-071_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数は、プロトタイプ宣言を持たなければならず、プロトタイプは
+関数定義と関数呼び出しの両方から見えなければなりません。」
+[MISRA C:2004 Rule 8.1]
+
+このルールは、関数の定義または呼び出しの前にプロトタイプ (すべての
+パラメーターの型を明示的に宣言するか、関数にパラメーターがない場合は
+明示的に void を使用する関数宣言) が宣言されなければならないことを
+要求します。
+
+このルールは C 言語にだけ有効です。
+
+
+関連ルール
+MISRA2004-8_2_b, MISRA2004-8_3_b, MISRA2004-16_4, MISRA2004-16_5,
+MISRA2004-16_6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「外部関数の関数プロトタイプを実装するためには、ヘッダー ファイルで関数を
+宣言し (つまり関数プロトタイプを与え)、そしてそのプロトタイプを必要とする
+すべてのコード ファイルでヘッダー ファイルをインクルードすることを推奨
+します。」 [MISRA C:2004 Rule 8.1]
+
+「プロジェクトの外で定義されている関数の呼び出しについては、ルールは
+プロトタイプが事前に宣言されているかをチェックしません。そのため、
+解析のスコープによって、同じファイルに対してレポートされる違反のセットは
+異なる場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プロトタイプを使用する場合、関数の定義と呼び出しの整合性をコンパイラがチェック
+することができます。プロトタイプを使用しない場合、関数呼び出しにおいてある種の
+エラーを発見するコンパイラの機能が無効になります (たとえば、関数本体からの引数
+の数の不一致、呼び出しと定義の間での引数の型の不一致)。関数インターフェイスは、
+無視できない問題の原因であることが示されてきました。したがって、このルールは
+非常に重要であると見なされます。」 [MISRA C:2004 Rule 8.1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* file.c */
+
+void foo2();                      /* プロトタイプではない */
+void foo3(x, y);                  /* プロトタイプではない */
+
+void funCall(void);
+void funCall(void)
+{
+    foo1();    /* 違反 - プロトタイプのない呼び出し */
+    foo2();    /* 違反 - プロトタイプのない呼び出し */
+    foo3(1,2); /* 違反 - プロトタイプのない呼び出し */
+    foo4();    /* 違反 - 関数呼び出しの後に宣言されたプロトタイプ */
+}
+
+/* プロトタイプのない定義*/
+void foo1(void) {}                /* 違反 */
+void foo2() {}                    /* 違反 */
+void foo3(x, y) int x; int y; {}  /* 違反 */
+
+/* 関数定義の後に宣言されたプロトタイプ */
+void foo4(void) { }               /* 違反 */
+void foo4(void);
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* file.h */
+
+void foo1(void);         /* プロトタイプが追加された */
+void foo2(void);         /* 'void' が追加された */
+void foo3(int x, int y); /* 明示的な型が追加された */
+void foo4(void);         /*  プロトタイプがヘッダーに移動した */
+
+/* file.c */
+#include "file.h"
+
+void funCall(void);
+void funCall(void)
+{
+    foo1();      /* OK */
+    foo2();      /* OK */
+    foo3(1,2);   /* OK */
+    foo4();      /* OK */
+}
+
+void foo1(void) {}                /* OK */
+void foo2() {}                    /* OK */
+void foo3(x, y) int x; int y; {}  /* OK */
+void foo4(void) { }               /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines - Rule 71
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8, Rule 8.1
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

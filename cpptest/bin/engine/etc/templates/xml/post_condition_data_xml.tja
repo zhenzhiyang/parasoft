@@ -1,0 +1,35 @@
+$$if MEM_BUFFER_POST_CONDITION_SIZE != "":
+      size = MEM_BUFFER_POST_CONDITION_SIZE;
+  else:    
+      size = "sizeof($POINTED_TYPE_FIRST_PART$$POINTED_TYPE_SECOND_PART$)";
+  end    
+\$$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_MEM_BUFFER("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_MEM_BUFFER("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_MEM_BUFFER("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_MEM_BUFFER("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_DATA_SOURCES == "TRUE":\$$
+<step id="AssertionStep"><type>CPPTEST_ASSERT_MEM_BUFFER_EQUAL</type><P1>CPPTEST_DS_GET_CSTR("A#M($$size$$)#$$VAR_NAME$$")</P1><P2>$$VAR_NAME$$</P2><P3>$$size$$</P3></step>
+$$  elif USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$$     if EXPECTED_VALUE == "ACTUAL":\$$
+$$       if TYPENAME != "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_MEM_BUFFER("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$       else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_MEM_BUFFER("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $$VAR_NAME$$ ), $$size$$);]]></code></step>
+$$       end\$$
+$$     else:\$$
+<step id="AssertionStep"><type>CPPTEST_ASSERT_MEM_BUFFER_EQUAL</type><P1>$$EXPECTED_VALUE$$</P1><P2>$$VAR_NAME$$</P2><P3>$$size$$</P3></step>
+$$     end\$$
+$$  else:\$$
+<step id="AssertionStep"><type>CPPTEST_ASSERT_MEM_BUFFER_EQUAL</type><P1>""</P1><P2>$$VAR_NAME$$</P2><P3>$$size$$</P3></step>
+$$  end\$$
+$$end\$$

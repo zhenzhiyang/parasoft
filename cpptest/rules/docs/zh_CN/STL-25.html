@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果你传递一个已排序的值域给某个算法，而同时该值域进行一个比较函数操作时，应确保这个比较函数传递的值域是跟用于排序的值域是相同的 [STL-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果你传递一个已排序的值域给某个算法，而同时该值域进行一个比较函数操作时，应确保这个比较函数传递的值域是跟用于排序的值域是相同的 [STL-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"有一些算法可以工作在已排序的或未排序的值域范围，
+但是当其操作在已排序的范围上时更加有用。下面是
+需要操作的数据为已经进行排序的算法列表:
+- binary_search, lower_bound, upper_bound, equal_range,
+- set_union, set_intersection, set_difference, set_symmetric_difference, 
+- merge, inplace_merge
+- includes
+
+由于 STL 允许你在排序的时候指定使用的比较函数，
+不同的值域范围可能按照不同的方式排序。所以有这么
+多不同的排序方式，关键在于您提供 STL 与其处理的
+相关信息一致的排序。 如果您传递一个排序后的值域
+范围给一个也需要比较函数的算法，请确保您传递的
+比较函数与您用于排序范围那样具有相同的行为。"
+[Effective STL]
+
+如果一个算法工作在同默认排序方式不同的已排序的数据上，
+并且不使用比较函数，这条规则报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这十一个需要已排序值域范围的算法的原因是为了
+能够比原本提供更高的效率。只要您记得要传递
+给它们已排序好的值域范围，并且只要您确认此算法
+使用的比较函数和用于排序的算法是一致的，
+那么你就会非常方便的进行无障碍搜索，设置和合并操作，
+再加上您会发现 unique 和 unique_copy 算法消除了所有的
+重复值，因为您可以很确定的说是希望达到这样的目的。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    vector&lt;int&gt; v;
+    sort(v.begin(), v.end(), greater&lt;int&gt;());
+    bool a3exists = binary_search(v.begin(),v.end(),3);           // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    vector&lt;int&gt; v;
+    sort(v.begin(), v.end(), greater&lt;int&gt;());
+    bool a3exists = binary_search(v.begin(),v.end(),3, greater&lt;int&gt;()); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+Standard Template Library", Chapter 5, item 34
+
+</PRE>
+</BODY>
+</HTML>

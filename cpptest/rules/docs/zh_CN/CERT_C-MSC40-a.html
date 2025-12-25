@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+带有外部链接的函数的内联定义不应包含静态对象的定义和使用 [CERT_C-MSC40-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+带有外部链接的函数的内联定义不应包含静态对象的定义和使用 [CERT_C-MSC40-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"具有外部链接的函数的内联定义不应包含
+具有静态或线程存储期的可修改对象的定义，
+也不应包含对具有内部链接的标识符的引用。"
+[ISO/IEC 9899:2011]
+
+"如果一个函数有一个外部和内联的定义，
+实现可以自由选择调用哪个定义
+(函数的两个不同调用可以调用不同的定义，
+一个是外部定义，另一个是内联定义)。
+因此，当这些定义引用具有静态或线程存储期的内部链接对象
+或可变对象时，就会出现问题。"[CERT-MSC40-C]
+
+当带有外部链接的内联函数包含以下内容时，此规则检测到:
+- 一个具有静态存储期的可修改对象的定义
+- 对带有内部链接的标识符的引用
+
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助您防止未指定的行为。
+
+"内联定义提供了外部定义的替代方法，
+译者可以使用其实现对同一翻译单元中的函数的任何调用。
+对于函数的调用是使用内联定义还是外部定义
+都是未指定的。" [ISO/IEC 9899:2011]
+
+"由于内联定义不同于相应的外部定义，
+也不同于其他转换单元中的任何其他对应的内联定义，
+所以所有具有静态存储期对应的对象在每个定义中
+也都是不同的。" [ISO/IEC 9899:2011]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+static int si = 3;
+
+extern inline int foo(int a) {                 // 违规
+  return a * si;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int i = 3;
+
+extern inline int foo(int a) {                 // OK
+  return a * i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC40-C. Do not violate constraints
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC40-C.+Do+not+violate+constraints">https://wiki.sei.cmu.edu/confluence/display/c/MSC40-C.+Do+not+violate+constraints</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.4 Function specifiers
+
+</PRE>
+</BODY>
+</HTML>

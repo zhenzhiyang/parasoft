@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生クラス オブジェクトの配列を指すポインターを、基底クラスのポインターに変換してはいけない [CERT_CPP-CTR56-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生クラス オブジェクトの配列を指すポインターを、基底クラスのポインターに変換してはいけない [CERT_CPP-CTR56-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+派生クラス オブジェクトの配列を基底クラスのポインターに渡したことがある場合、
+コンパイラはおそらく誤っています。配列中の各オブジェクトが基底クラスのサイズであると
+コンパイラは推測していますが、実際には各オブジェクトは派生クラスのサイズです。派生クラス
+は通常、基底クラスよりも多くのデータ メンバーを持つので、一般的に派生クラスのオブジェクト
+は基底クラスのオブジェクトよりも大きくなります。派生クラスのオブジェクトが基底クラスの
+オブジェクトよりも大きい場合、基底クラスに対するポインター演算は、派生クラス オブジェクト
+の配列にとって誤りになります。
+
+基底クラスのポインターを介して派生クラス オブジェクトの配列を削除しようとする場合、
+別の形で問題が発生します。言語仕様では「基底クラスのポインターを介して派生クラス 
+オブジェクトの配列を削除した結果は定義されていない」と言っていますが、その意味する
+ところは、「そのコードを実行するとほぼ確実に大変な目に合う」ということになります。
+配列操作はほとんど常にポインタ算術をともないます。配列とポリモーフィズムを混合
+させてはいけません。
+
+関連ルール
+
+PB-10
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、直接の変換だけをチェックします。派生クラス オブジェクトの配列
+へのポインターを派生クラス オブジェクトへのポインターに変換した後、基底クラス
+ オブジェクトへのポインターに変換した場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、予想外の定義されていない振る舞いを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();
+    int i;
+};
+
+class B : public A {
+public:
+    B();
+    int i;
+    int j;
+};
+
+void b1(A* a);
+
+void foo1(){
+    A* ap = new B[3];          // 違反
+    B bt[5];
+	
+    ap = bt;                   // 違反
+    ap = static_cast&lt;A*&gt;(bt);  // 違反
+	
+    b1(bt);                    // 違反
+}
+
+void foo2(){
+    B* bp = new B[3];
+    A* ap = bp;          // 違反ではない - 直接の変換ではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+派生クラス オブジェクトの配列を基底クラスのポインターに変換してはいけません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-4. Pointer arithmetic shall not be used with pointers to non-final
+   classes
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 96
+
+3. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Basics", Item 3
+
+4. SEI CERT C++ Coding Standard
+   CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

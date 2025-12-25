@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+できるだけ constexpr を使用して関数を宣言する [CODSTA-MCPP-11_b_cpp11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+できるだけ constexpr を使用して関数を宣言する [CODSTA-MCPP-11_b_cpp11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+constexpr は、コンパイル時に関数の引数がわかっている場合、コンパイル時に
+関数の値を計算できることを示します。このような関数は、コンパイル時定数式として
+使用できます。
+
+このルールは、constexpr 宣言するべき非 constexpr 関数に対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは C++11 規格に基づいており、グローバル関数、メンバー関数、
+コンストラクターに適用されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+constexpr コンストラクター、ゲッター、非メンバー関数の呼び出しによって作成
+および初期化されるオブジェクトは、読み取り専用メモリに配置できるため、
+このルールに従うと、コードの安全性向上に役立ちます。
+また、constexpr 関数は非 constexpr 関数よりも広い範囲で利用できます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは、コンストラクターがすべての非静的メンバーを正しく初期化しているが、
+メンバーの一部が共用体型である場合、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+inline bool isZero(int a){ return a==0; }               // 違反
+
+class Point
+{
+public:
+    constexpr Point(): x(0), y(0){}
+    Point(double xVal = 0, double yVal = 0) noexcept    // 違反
+    : x(xVal), y(yVal){}
+
+    double getX(){ return x;}                           // 違反
+    double getY(){ return y;}                           // 違反
+
+private:
+    double x, y;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+constexpr inline bool isZero(int a){ return a==0; }               // OK
+
+class Point
+{
+public:
+    constexpr Point(): x(0), y(0){}
+    constexpr Point(double xVal = 0, double yVal = 0) noexcept    // OK
+    : x(xVal), y(yVal){}
+
+    constexpr double getX(){ return x;}                           // OK
+    constexpr double getY(){ return y;}                           // OK
+
+private:
+    double x, y;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-2. The constexpr specifier shall be used for values that can be
+   determined at compile time
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   7.1.5 The constexpr specifier
+
+3. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 3: Moving to Modern C++, Item 15: "Use constexpr whenever possible"
+
+</PRE>
+</BODY>
+</HTML>

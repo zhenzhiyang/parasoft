@@ -1,0 +1,218 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将敏感数据传递给写日志文件的函数 [APSC_DV-003235-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将敏感数据传递给写日志文件的函数 [APSC_DV-003235-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"写入日志文件的信息可能具有敏感性,
+并向攻击者提供有价值的指导或公开敏感的用户信息"。
+[CWE-532] 
+
+该规则检测何时将敏感数据写入日志文件。
+必须对规则进行参数化以定义敏感数据并指定日志记录函数; 
+参见参数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+"虽然在开发阶段记录所有信息可能会有所帮助,但重要的
+是在产品出厂前适当设置记录级别,以免敏感的用户数据和
+系统信息意外地暴露给潜在的攻击者"。 [CWE-532] 
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"安全数据处理功能"参数允许您指定可以将敏感数据转换为
+安全值的功能。填写以下列来配置一个函数。
+- '启用' - 启用或禁用保护功能。如果禁用，则规则不认为
+      函数处理的数据是安全的。
+- '完全限定类型名称或命名空间 (通配符)' - 指定声明函数
+      的类型的全限定名称。您可以对任何类型中声明的函数使用 "*"。
+- '函数名(通配符)' - 指定函数名。
+- '子类中的 + 定义' - 如果启用，则当前行中配置的信息
+      将应用于在给定类的子类中定义的具有指定名称的函数。
+      注意,这既适用于实例函数,也适用于非实例函数。
+- '返回安全数据' - 如果启用, 函数保护它的返回值。
+- '安全参数' - 指定函数保护哪些函数参数。列出由逗号
+      分隔的参数的基于1的索引,或使用 "*" 指定所有函数参数
+      都是安全的。
+默认情况下,下面的函数用于保护它处理的数据:
+ - '[Ss]ecure*'
+
+“日志记录函数”参数允许您指定将信息写入日志文件的函数。
+当敏感数据作为参数传递给列出的任意函数时,该规则触发。
+
+填写以下列以配置其他日志功能。
+- '启用' - 启用或禁用日志记录函数。如果禁用,则规则不认为 
+      函数是日志记录函数。
+- '完全限定类型名称或命名空间 (通配符)' - 指定声明函数
+      的类型的全限定名称。您可以对任何类型中声明的函数使用 "*"。
+- '函数名(通配符)' - 指定函数名。
+- "子类中的 + 定义" - 如果启用, 
+      当前行中配置的信息适用于在给定类的子类中定义的具有指定
+      名称的函数。注意,这适用于实例和非实例函数。
+- '登录参数' - 指定应检查哪些函数参数是否敏感。列出以
+      逗号分隔的基于1的参数索引或使用 "*" 指定应检查所有
+      函数参数。
+默认情况下,该规则检查以下函数的参数:
+- "*[Ll]og*" 类型的 "*Log*" 函数
+- "*[Ll]og*" 类型的 "*log*" 函数
+- "*[Ll]og*" 类型的 "*[Ii]nfo*" 函数
+- "*[Ll]og*" 类型的 "*[Ww]arn*" 函数
+- "*[Ll]og*" 类型的 "*[Ee]rror*" 函数
+
+'敏感变量'参数允许您指定规则认为敏感的变量的名称。
+填写以下列以配置敏感变量:
+- '启用' - 启用或禁用敏感变量。如果禁用, 则规则不会认为
+      变量是敏感的。
+- '完全限定变量名或命名空间 (通配符)' - 指定变量的完全
+      限定名。您可以使用 "*" 来指定所有变量都被认为是敏感的。
+默认情况下，以下变量名被认为是敏感的:
+- '*[Pp]assword*'
+- '*[Pp]asswd*'
+ 
+"敏感函数"参数允许您指定规则认为敏感的函数。
+- '启用' - 启用或禁用敏感函数.如果禁用, 规则不认为
+      函数是敏感函数。
+- '完全限定类型名称 (通配符)' - 指定声明函数的类型的
+      完全限定名。您可以对任何类型中声明的函数使用 "*"。
+- '函数名(通配符)' - 指定函数名。
+- '子类中的 + 定义' - 如果启用,当前行中配置的信息适
+      用于在给定类的子类中定义的具有指定名称的函数。请注意,
+      这适用于实例和非实例函数。
+- ''this' 是敏感对象' - 如果启用, 该函数使他调用
+      的对象变为敏感对象。
+- '返回敏感数据' - 如果启用, 函数使其返回的数据变为
+      敏感数据。
+- '敏感参数' - 指定函数使哪些函数参数敏感。列出由逗号
+      分隔的参数的基于1的索引,或使用 "*" 指定所有函数参数
+      都受到影响。
+默认情况下，以下函数被认为是敏感函数:
+- '*[Pp]assword*'
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您防止将敏感数据暴露给潜在的攻击者。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，敏感数据被传递给 'error' 函数,
+该函数将数据写入文件
+
+class Logger {
+public:
+    void error(const char * msg) {}
+};
+
+const char* getPassword();
+
+void test01(Logger log){
+    const char* password = getPassword();
+    log.error(password);            // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以在将数据写入文件之前,通过使用安全数据处理函数 'secure' 保护密码,从而修复代码。
+
+class Logger {
+public:
+    void error(const char * msg) {}
+};
+
+const char* getPassword();
+const char* secure(const char*);
+
+void test01(Logger log){
+    const char* password = getPassword();
+    log.error(secure(password));    // 没有违规
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A04:2021 - Insecure Design
+<A HREF="https://owasp.org/Top10/A04_2021-Insecure_Design/">https://owasp.org/Top10/A04_2021-Insecure_Design/</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+2022 CWE Weaknesses On the Cusp
+CWE-312: Cleartext Storage of Sensitive Information
+<A HREF="https://cwe.mitre.org/data/definitions/312.html">https://cwe.mitre.org/data/definitions/312.html</A>
+
+
+2019 CWE Weaknesses On the Cusp
+CWE-532: Inclusion of Sensitive Information in Log Files
+<A HREF="https://cwe.mitre.org/data/definitions/532.html">https://cwe.mitre.org/data/definitions/532.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001740: The application must only store cryptographic representations of passwords.
+APSC-DV-001750: The application must transmit only cryptographically-protected passwords.
+APSC-DV-001850: The application must not display passwords/PINs as clear text.
+APSC-DV-002440: The application must protect the confidentiality and integrity of transmitted information.
+APSC-DV-002460: The application must maintain the confidentiality and integrity of information during preparation for transmission.
+APSC-DV-002470: The application must maintain the confidentiality and integrity of information during reception.
+APSC-DV-002570: The application must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.
+APSC-DV-003235: The application must not be subject to error handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

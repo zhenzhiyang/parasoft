@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要修改具有临时生命周期的对象 [CODSTA-196]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要修改具有临时生命周期的对象 [CODSTA-196]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"作为结构或联合类型的非lvalue表达式成员的数组，
+除了作为下标运算符的直接后缀表达式操作数外，不
+得作为一个值使用。下标运算符不应该被用来产生一
+个可修改的lvalue。" [MISRA C:2012 Amendment 3]
+
+"具有结构或联合类型的non-lvalue表达式，
+其中结构或联合包含具有数组类型的成员(递归地
+包括所有包含结构和联合的成员)，指的是具有自
+动存储持续时间和临时生命周期的对象。当计算
+表达式时，它的生命周期就开始了，它的初始值
+就是表达式的值。当包含完整表达式或完整声明
+符的求值结束时，它的生命周期结束。任何试图
+修改一个具有临时生命周期的对象都会导致未定
+义的行为。" [ISO/IEC 9899:2011]
+
+本规则可以检测对结构体或联合体对象的数组成员
+的访问，该数组成员具有临时的生命周期，是由于
+函数调用或使用条件、赋值或逗号运算符而创建的，
+但当它被用作不产生可修改的lvalue的下标运算符
+的直接后缀表达式操作数时除外。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义和错误的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    int arr[5];
+};
+struct S retS() {
+    struct S s;
+    return s;
+}
+
+void f1(int i) {
+    struct S s1, s2;
+    int* ptr = retS().arr;              // 违规
+    ptr = (s1 = s2).arr;                // 违规
+    ptr = (i &gt; 0 ? s1 : s2).arr;        // 违规
+    ptr = (s1, s2).arr;                 // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S {
+    int arr[5];
+};
+struct S retS() {
+    struct S s;
+    return s;
+}
+
+void foo(int i) {
+    struct S s1, s2;
+    struct S tmpS = retS();
+    int* ptr = tmpS.arr;                // OK
+    s1 = s2;
+    ptr = s1.arr;                       // OK
+    ptr = (i &gt; 0 ? s1.arr : s2.arr);    // OK
+    tmpS = (s1, s2);
+    ptr = tmpS.arr;                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   EXP35-C. Do not modify objects with temporary lifetime
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP35-C.+Do+not+modify+objects+with+temporary+lifetime">https://wiki.sei.cmu.edu/confluence/display/c/EXP35-C.+Do+not+modify+objects+with+temporary+lifetime</A>
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.16 Rule 18.9
+
+3. ISO/IEC 9899:2011 Programming languages -- C
+   6.2.4 Storage durations of objects
+
+</PRE>
+</BODY>
+</HTML>

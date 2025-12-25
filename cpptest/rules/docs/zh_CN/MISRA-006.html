@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+字符类型值必须是严格定义和记录的 ISO 10646-1 标准的子集 [MISRA-006]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+字符类型值必须是严格定义和记录的 ISO 10646-1 标准的子集 [MISRA-006]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"ISO 10646-1 定义了字符映射成数字的国际标准。所选择的C实现中应该遵守 ISO 10646-1的子集标准, 并且所选子集应该成档。"
+
+用户需要在他们的项目中定义和生成ISO 10646-1 的子集文档。
+
+该规则检查字符常量和字符串常量。不允许用户使用的字符将会被报告违规。用户在python方法 ‘check’ 中定义允许/禁止的字符值。
+
+默认情况下，规则允许字符值的范围为从0x0000 到 0xFFFF。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"文件记录是用来提高开发人员的意识字符集，
+防止产生因使用不兼容的字符集导致的问题。".
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+该规则正确检查的字符UTF-8编码下值范围是从0x0000 到 0xFFFF。
+
+该规则不检查转移字符,虽然0x3C是禁用的,但下面的例子将不会报告违规:
+ '\x3C'; // OK - 转义字符不检查
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 该示例显示了如何定义允许和不允许的字符集。
+ *
+ * 为简单起见，我们将假定客户要使用的字符限制
+ * 符合 ISO 10646-1的子集: 
+ *    'Basic Latin' (0x20-0x7E), 'Latin-1 Supplement' (0xA0-0xFF) 
+ * and 不要使用字符来自于 0x3C-0x40 范围内(&lt;, =, &gt;, ?, @).
+ * 
+ * 要达成这个 Python 方法'check' 需要在以下内容作出修改：
+ * 方法:
+ * 
+ *  # 列表包含允许的值
+ *  allowedRanges = [[0x20, 0x7E], [0xA0, 0xFF]]
+ * 
+ *  # 列表包含不允许的值
+ *  disallowedRanges = [[0x3C, 0x40]]
+ *  # ...
+ * 
+ * 该规则按次方法修改后对以下代码报告违规：
+ */
+void foo(){
+    '?';        // 违规- '?' (0x3F) is in disallowed range
+    "ę";        // 违规- 'ę' (0x119 "latin small letter e with ogonek")
+                // is not in allowed range
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+仅限于定义和记录字符类型的唯一值
+ ISO 10646-1 的子集是被允许的。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 006
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.4 Environment, AV Rule 10
+
+</PRE>
+</BODY>
+</HTML>

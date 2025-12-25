@@ -1,0 +1,270 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+始终关闭事务 [BD-MISC-TRANS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+始终关闭事务 [BD-MISC-TRANS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测交易发生在已经关闭、释放的资源上
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+该规则在使用之前必须配置，配置
+'交易启示函数'以及'交易终止函数'
+
+下述选项可以配置函数详情：
+
+* '启用' 选项可以临时的禁用一些函数
+
+* '完整的类型名或命名空间' 选项可以输入
+  函数声明完整的类型名称或命名空间可以
+  使用通配符 '*' 来表示该函数在任意的类
+  型或命名空间中，或者是全局函数
+
+* '函数名称' 即为函数名
+
+* '+ 在子类中定义' 用来表明该函数定义在
+  该类或者是其子类中
+  注意这些函数可以是实例化的也可以是未实例化的
+
+* ''this' 指针对象作为交易对象' 选项用
+  于指定该函数交易在this指针上。如，调用
+  transaction-&gt;open() 交易就开始了，必须
+  在适当的位置关闭交易
+
+* '返回交易对象' 选项用于指定返回交易对象的函数
+
+* '交易参数' 填入数值用于指定交易对象，该数值
+  对应函数的参数（1，2，...）如：如果填入2，该
+  函数的第二个参数为交易对象
+  可以使用通配符 '*' 表明所有的参数为交易对象
+
+在本帮助页面的'帮助'部分，提供了如何一步一步
+完成配置的示例
+
+设置应用程序交易终函数及违规报告：
+
+"假定第三方函数可能存储交易对象" 
+选项允许您指定第三方函数来指定交
+易对象
+
+"不报告未关闭的交易" 选项指定当
+应用程序终止而交易未关闭是否报
+告违规。如果勾选，未关闭的交易
+将不会在应用程序终止时报告违规。
+通常建议关闭交易，因此该选项默
+认禁用
+
+“报告未经验证的违规”选项可以报告更多的违规
+信息，但是这将可能产生一些误报。该模式下数
+据流分析不检测违规路径的始末是否可以达到。
+在一些复杂情况下，受限的检测深度可能阻止分
+析进程，该情况下需要启用该选项。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+未关闭的交易可能导致未定义或不可预知的行为
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example#1(C 风格的配置):
+配置如下规则选项：
+- 交易起始函数:
+
+	'Enabled' = true
+	'Fully-qualified type name or namespace (wildcard)' = *
+	'Function name (wildcard)' = start
+	'+ definitions in subclasses' = false
+	''this' object is a transaction object' = false
+	'Returns transaction object' =  true
+	'Transaction parameters' = 
+
+- 交易终止函数:
+
+	'Enabled' = true
+	'Fully qualified type name or namespace (wildcard)' = *
+	'Function name (wildcard)' = terminate
+	'+ definitions in subclasses' = false
+	''this' object is a transaction object' = false
+	'Transaction parameters' = 1
+	
+该规则配置如上，在下述示例代码
+中将报告一个违规
+
+void* start();
+
+void terminate(void* a);
+
+static void notClosedTransaction() {
+    void* transaction;
+    transaction = start();
+} // 违规
+
+
+Example#2(C++ 风格选项):
+配置如下规则选项：
+- 交易起始函数:
+
+	'Enabled' = true
+	'Fully qualified type name or namespace (wildcard)' = mySpace::MyTransaction
+	'Function name (wildcard)' = start
+	'+ definitions in subclasses' = false
+	''this' object is a transaction object' = true
+	'Returns transaction object' =  false
+	'Transaction parameters' = 
+
+- 交易终止函数:
+
+	'Enabled' = true
+	'Fully qualified type name or namespace (wildcard)' = mySpace::MyTransaction
+	'Function name (wildcard)' = terminate
+	'+ definitions in subclasses' = false
+	''this' object is a transaction object' = true
+	'Transaction parameters' = 
+
+	'Enabled' = true
+	'Fully qualified type name or namespace (wildcard)' = mySpace::MyTransaction
+	'Function name (wildcard)' = terminateTransaction
+	'+ definitions in subclasses' = false
+	''this' object is a transaction object' = false
+	'Transaction parameters' = 1
+
+下述示例代码：
+
+namespace mySpace {
+    class MyTransaction
+    {
+        public:
+            void start();
+            void terminate();
+            static void terminateTransaction(MyTransaction* p)
+            {
+            };
+    };
+}
+
+static void transactionUse()
+{
+    mySpace::MyTransaction* t = new mySpace::MyTransaction();
+    t-&gt;start();
+} // 't' is not terminated
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+For Example#1:
+通过添加一个终止函数调用修复
+该代码，不会报告违规
+
+void* start();
+
+void terminate(void* a);
+
+static void notClosedTransaction() {
+    void* transaction;
+    transaction = start();
+    terminate(transaction);
+} // 没有违规
+
+
+For  Example#2:
+通过添加一个终止函数调用修复
+该代码，不会报告违规
+
+namespace mySpace {
+    class MyTransaction
+    {
+        public:
+            void start();
+            void terminate();
+            static void terminateTransaction(MyTransaction* p)
+            {
+            };
+    };
+}
+
+static void transactionUse()
+{
+    mySpace::MyTransaction* t = new mySpace::MyTransaction();
+    t-&gt;start();
+    t-&gt;terminate(); // mySpace::MyTransaction::terminateTransaction(t); may be used as well
+}
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数マクロを定義してはならない [PREPROC-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数マクロを定義してはならない [PREPROC-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+多くの場合、関数マクロを関数に置き換えることが可能です。
+関数は関数マクロより利点が多くあります。たとえば、関数のパラメーターや
+戻り値型は型チェックが行われます。
+
+このルールは、次のセクションで説明する例外を除き、関数マクロを
+違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+関数マクロを関数に置き換えることが不可能な場合もあります。
+そのため、ルールは識別子に __LINE__、__FILE__ 、__func__  が
+含まれる場合、または #、## 演算子が含まれる場合は、関数マクロを
+許容します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エラーを防ぎ、コードの保守性を向上させるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define SUM(A,B) ((A)+(B))     // 違反
+
+void foo( int x, int y ) {
+    /* ... */
+    SUM( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int sum( int a, int b ) {      // OK
+    return (a + b);
+}
+
+void foo( int x, int y ) {
+    /* ... */
+    sum( x, y );
+    /* ... */
+}
+
+#define NAME( name ) int name = #name        // OK - 例外
+
+#define LOGGING( msg ) log( __func__, msg ); // OK - 例外
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.0.2 Function-like macros shall not be defined
+
+</PRE>
+</BODY>
+</HTML>

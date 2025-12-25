@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止可导致非资源性对象数据被外部修改的成员函数返回 [GJB8114-CPP-R_2_7_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止可导致非资源性对象数据被外部修改的成员函数返回 [GJB8114-CPP-R_2_7_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+禁止可导致非资源性对象数据被外部修改的成员函数返回。
+"通过执行与成员函数界面结合，该实现保留更
+多对如何修改对象声明的控制，并有助于在不影响调
+用端的情况来维护类.
+返回一个类数据句柄可以允许客户端在不使用任何接口情况下，
+对对象的声明做变更."
+此规则会在受公共成员函数返回非常量引用 
+或指向私有/受保护的类数据的指针时报违规.
+参见: CODSTA-CPP-06, CODSTA-CPP-77, OOP-12
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+类数据句柄是指:
+- 指向成员变量/成员函数的引用
+- 指向成员变量/成员函数的指针
+- 指向在构造函数分配或在析构函数释放的数据的指针/引用
+静态变量不列为类数据.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则改善封装，并避免数据不在类设计者预期的方式下进行 
+的数据变更.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+GJB8114-CPP-R_2_7_3
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+class A
+{
+public:
+    A(int n_, int *b_);
+    A(const A &amp;ca);
+    A(void);
+    ~A(void);
+
+    int get_n(void);
+private:
+    int n;
+    int *b;
+};
+A::A(int n_, int *b_)
+{
+    n = n_;
+    b = new int[n];
+    for(int i=0; i&lt;n; i++)
+    {
+        b[i] = b_[i];
+    }
+}
+A::A(const A &amp;ca)
+{
+    n = ca.n;
+    b = new int[n];
+    for(int i=0; i&lt;n; i++)
+    {
+        b[i] = ca.b[i];
+    }
+}
+
+A::A(void) : b(new int[0]), n(1)
+{
+    b[0] = 0;
+}
+A::~A(void)
+{
+    delete[] b;
+    b = NULL;
+}
+int A::get_n(void)              //遵循 1
+{
+    return n;
+}
+int main(void)
+{
+    int b[2] = {1, 2};
+    A a(2, b);
+    int n = a.get_n();
+    //......
+    return (0);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   章节: "Classes and Functions: Implementation", 第 30 项
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   章节: "Classes and Functions: Implementation", 第 29 项
+
+3. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., 第 5 章节, 第 28 项
+
+4. Herb Sutter, Andrei Alexandrescu, "C++ 编码规范," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   章节: "Class Design and Inheritance", 第 42 条规则
+
+5. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.8 Member Function Return Types - Rule 29
+
+6. MISRA C++:2008 C++语言在关键系统中的使用指南
+   第 6 章节, 第 9 部分, 第 9-3-2 规则
+
+7. GJB8114 6.7.1.3 准则R-2-7-3
+
+</PRE>
+</BODY>
+</HTML>

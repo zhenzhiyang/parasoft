@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド固有のストレージをスレッドで作成するべきではない [MISRAC2012-RULE_22_20-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド固有のストレージをスレッドで作成するべきではない [MISRAC2012-RULE_22_20-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、スレッド固有のストレージ ポインターがスレッドの内部で
+作成されている場合に違反をレポートします。
+
+認識されるスレッド作成関数の一覧は、BD-TRS-THRTHR ルールを参照してください。
+
+このルールは、スレッド固有のストレージ ポインターを作成する以下の関数を
+認識します。
+
+&lt;threads.h&gt; (C Standard Library)
+    int tss_create( tss_t* tss_key, tss_dtor_t destructor )
+    
+&lt;pthread.h&gt; (POSIX)
+    int pthread_key_create(pthread_key_t *key, void (*destructor)(void*));
+
+&lt;processthreadsapi.h&gt; (Windows)
+    DWORD TlsAlloc();
+
+それ自体がスレッドのエントリ ポイントである関数から、これらの関数が (直接または間接に) 
+呼び出されている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+
+スレッド固有のストレージ ポインターをスレッド内部で作成すると、未定義の動作を
+引き起こす可能性があります。スレッド固有のストレージ ポインターの作成が完了する
+前にアクセスされる可能性があります。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不確定な状態のスレッド固有のストレージ ポインターにスレッドがアクセスしないようにする
+のに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static pthread_key_t key;
+
+void *thread(void *ptr)
+{
+    pthread_key_create(&amp;key, NULL); // 違反
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    pthread_t thread1;
+    pthread_create(&amp;thread1, NULL, &amp;thread, NULL);              
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+作成されたスレッドの外でスレッド固有のストレージ ポインターを作成します。
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static pthread_key_t key;
+
+void *thread(void *ptr)
+{
+    
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    pthread_t thread1;
+    pthread_key_create(&amp;key, NULL); // 違反ではない
+    pthread_create(&amp;thread1, NULL, &amp;thread, NULL);              
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.20
+
+</PRE>
+</BODY>
+</HTML>

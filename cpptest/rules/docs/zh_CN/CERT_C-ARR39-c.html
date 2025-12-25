@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要拿整型和指针做加减运算 [CERT_C-ARR39-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要拿整型和指针做加减运算 [CERT_C-ARR39-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+向指针添加或从指针中减去按比例缩放的整数值，
+会自动将数值的大小缩放到被引用对象的类型的大小。
+这可能产生指向无效内存块的指针。
+
+当使用了sizeof()运算符的表达式与除字符之外的指针或者数组类型相加或相减时，
+该规则会报告，以下情况除外：
+- A + sizeof(B) / sizeof(C) 习惯用法，其中B是一个数组，类型A, B和C是相同的类型。
+-sizeof是一个分隔符的表达式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您避免使用指向无效内存块的指针。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int buf[10];
+void func(void)
+{
+    int *buf_ptr = buf;
+
+    if((buf + sizeof(buf)) &gt; buf_ptr){                      /* 违规 */
+    	buf_ptr += sizeof(buf);                             /* 违规 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int buf[10];
+void func(void)
+{
+    int *buf_ptr = buf;
+
+    if((buf + sizeof(buf)/sizeof(buf[0])) &gt; buf_ptr){       /* OK */
+    	buf_ptr += sizeof(buf)/sizeof(buf[0]);              /* OK */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ARR39-C. Do not add or subtract a scaled integer to a pointer
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer">https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer</A>
+
+</PRE>
+</BODY>
+</HTML>

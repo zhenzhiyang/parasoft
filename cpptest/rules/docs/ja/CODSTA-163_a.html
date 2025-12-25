@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式の値をより小さい実質的な型を持つオブジェクトに代入してはならない [CODSTA-163_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式の値をより小さい実質的な型を持つオブジェクトに代入してはならない [CODSTA-163_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語では、プログラマにかなりの自由が許されており、異なる算術型の間で
+代入を自動的に行うことができます。しかし、暗黙的な変換を使用すると、意図しない結果
+につながり、値、符号、精度の損失の可能性があります。MISRA の本質的な型モデルが
+強制するような、より厳密な型付けを使用すると、このような問題が発生する確率を
+減らすことができます。」[MISRA C:2012 Rule 10.3]
+
+このルールは、式の値がより小さい実質的な型を持つオブジェクトに代入されている
+場合に違反をレポートします。式が別の実質的な型のカテゴリに変換されている
+場合は違反をレポートしません (そのようなケースは CODSTA-163 ルールによって
+レポートされます)。
+
+「実質的な型」という用語は、MISRA C:2012 規約で定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「このルールは、次の演算を対象とします。
+- いずれかの代入演算子による代入
+- 関数に引数を渡す場合で、引数がパラメーターへの代入のようにコピーされるとき
+- 関数から式を返す場合で、結果が関数の戻り値の型を持つオブジェクトへの代入のように
+  コピーされるとき
+-  C99 の複合リテラルを含むオブジェクトのすべてまたは一部を初期化するための式の使用で、
+   代入のように式がコピーされる場合
+- switch 文の case ラベルでの定数式から制御式の拡張された型への変換」
+[MISRA C:2012 Rule 10.3, Appendix J]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意図しない結果およびデータの損失を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void short_int(unsigned int i){ };
+
+signed char foo(int i)
+{
+    signed char sch = 128;      /* 違反 */
+    sch = i;                    /* 違反 */
+    short_int(1ULL);            /* 違反 */
+    switch(sch)
+    {
+        case 1000:  ;           /* 違反 */
+        case 2L:  ;             /* 違反 */
+    }
+    return i;                   /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+void short_int(unsigned int i){ };
+
+signed char foo(int i)
+{
+    signed short sch = 128;     /* OK */
+    sch = (signed char)i;       /* OK */
+    short_int(1U);              /* OK */
+    switch(sch)
+    {
+        case 1000:  ;           /* OK */
+    }
+    return (signed char)i;      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.3
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.8 Rule 10.3
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

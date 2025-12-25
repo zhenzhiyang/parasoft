@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将变量赋值给它自己 [OPT-35]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将变量赋值给它自己 [OPT-35]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+变量赋值给自己是不必要的，并且这可能是一个逻辑错误的标志。
+
+这可能是由拼写错误的标识符名字（打字错误）引起的。
+或者也许是用户打算使用相同名称但不同的范围变量赋值
+给一个不同的变量？这可能引起逻辑错误，并且代码应该被修改。
+
+这可能是错误遗留下来的不必要的/死代码，例如在代码重构
+或者清除后。在这种情况下，代码可以被删除。
+
+一个仔细的代码审查是必要的，以检测程序员的
+意图已经如何来修改代码
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不会对如下所示的复杂表达式报告违规：
+- 成员数组的元素
+    s.ma[1] = s.ma[1];         // 不报违规
+    ps-&gt;ma[1] = ps-&gt;ma[1];     // 不报违规
+- 不同方式表现的对象
+    ps1-&gt;ms.mv = (*ps1).ms.mv; // 不报违规
+    (&amp;s1)-&gt;ms.mv = s1.ms.mv;   // 不报违规
+    *p = p[0];                 // 不报违规
+    a[2] = a[1+1];             // 不报违规
+    a[1] = *(a+1);             // 不报违规
+- 解引用表达式
+    *(p+1) = *(p+1);           // 不报违规
+    
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则发现可能的逻辑错误(bugs)，这些错误可能
+需要修改代码或者删除掉不需要代码以提高代码
+的清晰度。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S1{
+    int ms;
+};
+struct S2{
+    int ms;
+};
+int x;
+void foo1(S1* ps1, S2* ps2){ 
+    // 代码应该仔细审查
+    ps1-&gt;ms = ps1-&gt;ms;  // 违规- 这看起来像一个错字
+    x = x;              // 违规- 这看起来像死代码
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S1{
+    int ms;
+};
+struct S2{
+    int ms;
+};
+int x;
+void foo1(S1* ps1, S2* ps2){
+    // 在审查期间发现的第一个赋值是不正确的
+    // 并且第二个是不需要的
+    ps1-&gt;ms = ps2-&gt;ms;  // OK
+    // 删除不必要的赋值
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

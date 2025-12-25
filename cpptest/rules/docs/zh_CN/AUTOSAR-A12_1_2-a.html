@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+构造函数中的 NSDMI 和非静态成员的初始化不能在同一类型中使用 [AUTOSAR-A12_1_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+构造函数中的 NSDMI 和非静态成员的初始化不能在同一类型中使用 [AUTOSAR-A12_1_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"自2011年 C++ 语言标准以来，允许使用 NSDMI 
+初始化非静态成员，同时在类的主体中使用 NSDMI 
+('非静态数据成员初始化')。如果任何成员被 NSDMI 
+初始化或用构造函数来初始化，那么所有其他的成员
+都应该以同样的方式来初始化，以避免可能混淆实际
+使用的值。"[AUTOSAR A12-1-2]
+
+此规则可以检测类中的非静态成员变量是否同时使用
+构造函数和 NSDMI 进行初始化。
+此规则假定一个变量在构造函数中被初始化，当:
+- 它在构造函数初始化列表中被初始化，或
+- 它被分配到构造函数的主体内或从构造函数调用的
+  函数内（两层嵌套函数调用被检查）。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则可以帮助你避免可能出现的混乱，即哪些值
+实际上是用来初始化类中的非静态成员的。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A                        // 违规
+{
+public:
+    A(): a_(1) {}
+private:
+    int a_;
+    int b_ = 2;
+};
+
+class B                        // 违规
+{
+public:
+    B(int x): a_(x) {}
+private:
+    int a_;
+    int b_ = 2;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A                        // OK
+{
+public:
+    A() {}
+private:
+    int a_ = 1;
+    int b_ = 2;
+};
+
+class B                        // OK
+{
+public:
+    B(int x): a_(x), b_(2) {}
+private:
+    int a_;
+    int b_;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-2. Both NSDMI and a non-static member initializer in a constructor
+   shall not be used in the same type
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typeid 演算子のオペランドに副作用を持つ式が含まれていてはならない [HICPP-5_1_6-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typeid 演算子のオペランドに副作用を持つ式が含まれていてはならない [HICPP-5_1_6-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「typeid 演算子のオペランドは、ポリモーフィックな型への参照を返す関数の呼び出し
+である場合にだけ評価されます。
+typeid 演算子に副作用を与えると、特別な状況でだけ副作用が発生するため、
+コードの保守がより困難になります。」[AUTOSAR A5-3-1]
+
+「volatile lvalue によって指定されたオブジェクトへのアクセス、オブジェクトの変更、
+ライブラリ I/O 関数の呼び出し、またはこれらの演算を行う関数の呼び出しは、すべて
+副作用であり、実行環境の状態の変化です。」[ISO/IEC 14882:1998]
+
+このルールは、以下のいずれかの演算が typeid 演算子のオペランドとして使用されている場合に
+違反をレポートします。
+- 代入
+- インクリメント
+- デクリメント
+- new
+- delete
+- throw
+
+関連ルール
+CODSTA-CPP-104_b、MISRA2004-12_3、MISRA2004-12_4_a
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、typeid 演算子のオペランドがインクリメント演算子です。
+
+#include &lt;typeinfo&gt;
+
+void f1() {
+    int var;
+    typeid(var++);     // 違反
+    typeid(var += 5);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+先にインクリメントした変数を typeid 演算子のオペランドとして使用します。
+
+#include &lt;typeinfo&gt;
+
+void f1() {
+    int var;
+    var++;
+    typeid(var);      // OK
+    var += 5;
+    typeid(var);      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-3-1. Evaluation of the operand to the typeid operator shall not contain
+   side effects.
+
+2. High Integrity C++ Coding Standard
+   5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+   sizeof, typeid or a function passed to condition variable::wait
+
+3. SEI CERT C++ Coding Standard
+   EXP52-CPP. Do not rely on side effects in unevaluated operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

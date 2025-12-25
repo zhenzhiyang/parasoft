@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パラメータとしてユーザ入力をメソッドに渡してはいけない [OWASP2019-API8-j]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パラメータとしてユーザ入力をメソッドに渡してはいけない [OWASP2019-API8-j]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+パラメータとしてユーザ入力をメソッドに渡してはいけません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+アプリケーションでユーザ入力をそのまま使用すると、バッファ オーバーフローや 
+SQL インジェクション攻撃を許す恐れがあります。
+ユーザ入力をアプリケーションによって処理する前に検証しなければなりません。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+using namespace std;
+void function( int param );
+void foo( int param ) {
+	int var1;
+	int var2=0;
+
+	cin &gt;&gt; var1;
+	function( var1 );		// 違反
+	scanf( "%d", &amp;var2 );
+	function( var2 );		// 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+using namespace std;
+void function( int param );
+void foo( ) {
+	int var1 = 0;
+	int var2 = 0;
+
+	cin &gt;&gt; var1;
+	// var1 をパラメータとする関数の呼び出し以外の var1 の操作を行うコード
+	scanf( "%d", &amp;var2 );
+	// var2 をパラメータとする関数の呼び出し以外の var2 の操作を行うコード
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. David A. Wheeler, Programming Secure Applications for Unix-like Systems (pdf), 
+   <A HREF="http://www.dwheeler.com/secure-programs">http://www.dwheeler.com/secure-programs</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. OWASP API Security Top 10-2019
+   API8-Injection
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要调用 'stdlib.h' 或 'cstdlib' 库中参数不为 '0'（空指针）的 'system()' 函数 [CERT_C-ENV33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要调用 'stdlib.h' 或 'cstdlib' 库中参数不为 '0'（空指针）的 'system()' 函数 [CERT_C-ENV33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“C标准system() 函数通过调用一个实现定义的命令处理程序来执行指定的命令
+(如UNIX的shell或在Microsoft Windows下的CMD.EXE。
+使用system()函数可以导致可开发的漏洞，
+在最坏的情况下，允许执行任意系统命令。” [CERT-ENV33-C]
+
+此规则检测何时调用来自标准库的“system（）”函数。
+
+
+例外:
+
+“可以使用空指针参数调用system（）来确定系统是否存在命令处理器。”[CERT-ENV33-C]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您减少应用程序漏洞数量，
+并防止未定义和实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void f1( char* cmd)
+{
+    system(cmd);                /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void f1( char* cmd, char *input)
+{
+    char *const args[3] = {"any_exe", input, NULL};
+    char **env = NULL;
+    execve( cmd, args, env);    /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ENV33-C. Do not call system()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177</A>
+
+</PRE>
+</BODY>
+</HTML>

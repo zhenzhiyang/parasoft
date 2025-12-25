@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部識別子は区別できなければならない [CODSTA-178]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部識別子は区別できなければならない [CODSTA-178]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「このルールは、異なる外部識別子を処理系の制限内で区別
+できることを要求します。」
+
+区別できるかどうかの定義は、実装や C 言語のバージョンによって異なります。
+- C90 では、最低限、外部識別子の最初の 6 文字で区別できることが要求されていますが、
+   大文字/小文字を区別する必要はありません。
+- C99 では、最低限、外部識別子の最初の 31 文字で区別できることが要求されており、
+   各ユニバーサル文字または相当する拡張ソース文字が 6 文字から 10 文字を
+   占めている必要があります。
+
+実際のところ、多くの処理系はより大きい限界値を採用しています。たとえば、C90 でも
+外部識別子の大文字/小文字が区別され、少なくとも最初の 31 文字で区別されること
+が一般的です。」[MISRA C:2012 Rule 5.1]
+
+このルールは、異なる識別子名の最初の 31 文字が同じである場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「長い識別子はコードの可読性を妨げます。多くの自動コード生成システムは長い識別子を
+生成しますが、識別子の長さをこの制限未満に抑えることは意味があります。」
+[MISRA C:2012 Rule 5.1]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+外部識別子を区別できるようにすると、未定義の振る舞いを避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int ID1_global_identifier_number_01_1;
+int ID1_global_identifier_number_01_2;               /* 違反 */
+
+extern void ID2_global_identifier_number_01_1();
+extern void ID2_global_identifier_number_01_2();     /* 違反 */
+
+void ID2_global_identifier_number_01_2()             /* 違反 */
+{
+    extern int ID3_global_identifier_number_01_1;
+}
+int ID3_global_identifier_number_01_2;               /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 外部識別子は最初の 31 文字で区別できなければならない */ 
+int ID1_global_identifier_number_01;
+int ID1_global_identifier_number_02;                   /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.1
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+每一个 vector 和 string 在被传递给 C 函数之前，应该对它们是否为空做一个检查 [STL-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+每一个 vector 和 string 在被传递给 C 函数之前，应该对它们是否为空做一个检查 [STL-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"(...) 不过，障碍依然存在，并且最常见的一种情况是遗留的
+C 语言 API 数据交互在数组和 char* 指针上而不是 vector 和
+字符串对象。这些 API 将会存在很长一段时间， 所以如果我们
+打算有效地使用 STL那么我们必须和它们和平共处。 幸运地是，这很容易。
+如果您有一个向量 vector v 并且您需要有一个指向 v 中数据的指针
+可以作为一个数组来查看，简单地使用 &amp;v[0]。唯一的症结点是如果 v 为空。
+如果是这样的话， v.size() 为零， 并且 &amp;v[0] 试图去产生一个指针指向
+不存在的东西。"
+规则强制检查是否 vector/string 为空在其被传递给 C
+函数之前。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止不确定的结果。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// file.h
+#include &lt;stddef.h&gt;
+void doSomething( const int* pInts, size_t numlnts ) {
+    /*...*/
+}
+
+// file.cpp
+#include &lt;vector&gt;
+extern "C" {
+    #include "file.h"
+}
+
+using namespace std;
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    doSomething( &amp;v[ 0 ], v.size( ) ); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// file.h
+#include &lt;stddef.h&gt;
+void doSomething( const int* pInts, size_t numlnts ) {
+    /*...*/
+}
+
+// file.cpp
+#include &lt;vector&gt;
+extern "C" {
+    #include "file.h"
+}
+
+using namespace std;
+
+void foo( ) {
+    vector&lt;int&gt; v;
+
+    if (!v.empty( )) {
+        doSomething( &amp;v[ 0 ], v.size( ) ); // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 2, item 16
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ユーザー定義のコピー代入演算子およびムーブ代入演算子は、ユーザー定義の例外をスローしないスワップ関数を使用するべきである [HICPP-12_5_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ユーザー定義のコピー代入演算子およびムーブ代入演算子は、ユーザー定義の例外をスローしないスワップ関数を使用するべきである [HICPP-12_5_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「コピー代入演算子およびムーブ代入演算子で例外をスローしないスワップ演算
+を使用すると、強い例外の安全性を達成するのに役立ちます。また、自身への代入を
+チェックする必要がないので、代入の演算が簡素化されます。」
+[AUTOSAR A12-8-2]
+
+このルールは、コピー代入演算子またはムーブ代入演算子がユーザー定義の
+例外をスローしないスワップ関数を使用していない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、'swap' という名前を持つ関数または名前の一部に 'swap' という文字列を
+含む関数をスワップ関数とみなします (大文字/小文字は区別されません)。
+'swap' 関数の処理は評価されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と C++ 標準ライブラリとの一貫性を改善します。
+また、例外がスローされないことの保証を強化します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+
+class B
+{
+public:
+    B&amp; operator=(const B&amp; oth) &amp;       // 違反
+    {
+        if (this != &amp;oth)
+        {
+            ptr1 = new std::int32_t(*oth.ptr1);
+            ptr2 = new std::int32_t(
+                    *oth.ptr2); // ここで例外がスローされ、結果として
+                                // ptr1 のメモリ リークが発生する 
+        }
+        return *this;
+    }
+    B&amp; operator=(B&amp;&amp; oth) &amp; noexcept   // 違反
+    {
+        if (this != &amp;oth)
+        {
+            ptr1 = std::move(oth.ptr1);
+            ptr2 = std::move(oth.ptr2);
+            oth.ptr1 = nullptr;
+            oth.ptr2 = nullptr;
+        }
+        return *this;
+    }
+private:
+    std::int32_t* ptr1;
+    std::int32_t* ptr2;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+
+class B
+{
+public:
+    B(const B&amp; oth) {}
+    B&amp; operator=(const B&amp; oth) &amp;       // OK
+    {
+        B tmp(oth);
+        Swap(*this, tmp);
+        return *this;
+    }
+    B&amp; operator=(B&amp;&amp; oth) &amp; noexcept   // OK
+    {
+        B tmp(std::move(oth));
+        Swap(*this, tmp);
+        return *this;
+    }
+    static void Swap(B&amp; lhs, B&amp; rhs) noexcept
+    {
+        std::swap(lhs.ptr1, rhs.ptr1);
+        std::swap(lhs.ptr2, rhs.ptr2);
+    }
+private:
+    std::int32_t* ptr1;
+    std::int32_t* ptr2;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-2: User-defined copy and move assignment operators should use
+   user-defined no-throw swap function.
+
+2. High Integrity C++ Coding Standard
+   12.5.6 Use an atomic, non-throwing swap operation to implement the
+   copy and move assignment operators
+
+</PRE>
+</BODY>
+</HTML>

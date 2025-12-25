@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての列挙値をテストする場合を除いて、switch 文の最初または最後のラベルは 'default' ラベルであるべき [CODSTA-61_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての列挙値をテストする場合を除いて、switch 文の最初または最後のラベルは 'default' ラベルであるべき [CODSTA-61_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+すべての switch 文で 'default' ラベルを使用するのは防御的プログラミングの
+プラクティスであり、その他のすべてのケースが選択されなかった場合の
+シナリオをプログラマーが確実に考慮するようにできます。switch 文の最初
+または最後のラベルとして 'default' ラベルを追加すると、コードのレビューが
+容易になります。
+
+このルールは、'switch' 文に 'default' ラベルが含まれない、または 'default'
+ラベルが switch 文の最初または最後のラベルではない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+switch 文の条件に、固定された基底型を持たないスコープなしの列挙型の式が
+含まれ、そのすべての列挙子が case ラベルのインデックスとして使用されている
+場合、'dfault' ラベルは必要ありません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Colours { RED, BLUE, GREEN } colour;
+
+void f1(int i)
+{
+    switch( i )              // 違反
+    {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            break;
+    }
+
+    switch( colour )         // 違反
+    {
+        case RED:
+            break;
+        case GREEN:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Colours { RED, BLUE, GREEN } colour;
+
+void foo(int i)
+{
+    switch( i )              // OK
+    {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            break;
+        default:
+            // 適切なコメント
+            break;
+    }
+
+    switch( colour )         // OK - 例外
+    {
+        case RED:
+            break;
+        case BLUE:
+            break;
+        case GREEN:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.4.2 The structure of a switch statement shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

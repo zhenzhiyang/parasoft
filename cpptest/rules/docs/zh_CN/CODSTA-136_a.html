@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用标识符 va_list、va_arg、va_start、va_end、va_copy [CODSTA-136_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用标识符 va_list、va_arg、va_start、va_end、va_copy [CODSTA-136_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标准头文件 &lt;stdarg.h&gt; 不应被 #include 包含, 
+并且不应使用指定由 &lt;stdarg.h&gt; 提供的功能。
+
+标准列出了很多关于 &lt;stdarg.h&gt; 功能的未定义的行为
+许多实例， 包括:
+- va_end 没有在一个使用了 va_start 的函数结尾使用;
+- va_arg 在相同的 va_list 上被使用于不同的函数中;
+- 一个参数的类型不兼容指定 va_arg 的类型"
+[MISRA C:2012 Rule 17.1 with Amendment 3]
+
+这条规则在名为 va_list、va_arg、va_start、va_end 或 
+va_copy 的标识符上报告违规。这条规则不检查是否这些标识
+符是来自 stdarg.h 头文件的宏，所以即使 &lt;stdarg.h&gt; 没有
+被包含或这些标识符由用户定义都将会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则是专门针对 C99 标准，对于符合 C90 标准
+请使用 CODSTA-136_b 规则。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int i, ...){
+  va_list ap;          /* 违规 */
+  
+  va_start(ap, i);     /* 违规 */
+  
+  va_arg(ap, int);     /* 违规 */
+  
+  va_end(ap);          /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用标识符 va_list、va_arg、va_start、va_end 和 va_copy。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   7.8 Variable arguments &lt;stdarg.h&gt;
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   7.15 Variable arguments &lt;stdarg.h&gt;
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.10.1 The features of &lt;cstdarg&gt; shall not be used
+
+4. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   3 Consequential Amendments
+   3.1.2 Consistency of terminology regarding header file inclusion
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.1
+
+</PRE>
+</BODY>
+</HTML>

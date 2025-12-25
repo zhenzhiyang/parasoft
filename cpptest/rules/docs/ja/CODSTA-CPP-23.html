@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+グローバル関数を参照する場合は常に :: 演算子を使用する [CODSTA-CPP-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+グローバル関数を参照する場合は常に :: 演算子を使用する [CODSTA-CPP-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+
+グローバル名前空間のスコープで宣言されるグローバル関数は、スコープ解決
+演算子 :: を使って呼び出すべきです。:: を使用すると、グローバル名前空間
+で宣言された関数は、たとえその識別子が隠されても、参照することができます。
+
+:: 演算子を使用せずにグローバル関数を使用している場合、このルールは
+違反を検出します。グローバル スコープまたは名前なし名前空間で検出される
+関数がグローバル関数と見なされます。
+
+
+関連ルール
+CODSTA-CPP-84
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性と保守性が向上します。
+:: 演算子を使用すると、どの関数が使用されているかを
+特定しやすくなります
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(){}
+
+void bar(){
+    foo();            // 違反
+}
+
+namespace {
+    void foo1(){}
+  
+    class A {
+    public:
+        //....
+        void bar1(){
+            foo1();   // 違反
+        }
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(){}
+
+void bar(){
+    ::foo();           // OK - グローバル関数を呼び出している
+}
+
+namespace {
+    void foo1(){}
+  
+    class A {
+    public:
+        void foo1(){ } // メンバー関数がグローバル関数を隠す
+        //....
+      
+        void bar1(){
+            ::foo1();  // OK - グローバル関数がまだ呼び出されている
+        }
+    };
+}
+
+namespace N {
+    void foo2(){}
+    
+    void bar2(){
+    	foo2();        // OK - 名前付き名前空間のグローバル関数が呼び出されている
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

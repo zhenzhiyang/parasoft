@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数ポインターを使用してはならない [CODSTA-88]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数ポインターを使用してはならない [CODSTA-88]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ポインターの使用は制限しなければなりません。関数ポインターを使用してはいけません。
+熟練したプログラマでさえ、ポインターを誤って使用しがちです。ポインターは、
+プログラム内のデータ フローの追跡や分析を困難にします。特にツールを使用した
+静的解析を行なう場合に、追跡や分析が困難です。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、静的解析ツールによるコードの解析を容易にします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef void (*FP)();
+extern FP x[];             /* 違反 - 変数 x */
+void foo1(FP * y) {        /* 違反 - パラメーター x */
+    int (*z)(void) = 0;    /* 違反 - 変数 z */
+    foo1(y);               /* OK - 使用は無視される */
+}
+void foo2(FP) {}    /* OK - 無名のパラメーターは無視される */
+void foo3(FP p);    /* OK - 関数宣言は無視される */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+関数へのポインターを宣言しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 9
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

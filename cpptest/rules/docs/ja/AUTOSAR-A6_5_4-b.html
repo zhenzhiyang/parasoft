@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for ループのインクリメント式は、1 つのループ パラメータを次の値に変更する以外の処理を行ってはならない [AUTOSAR-A6_5_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for ループのインクリメント式は、1 つのループ パラメータを次の値に変更する以外の処理を行ってはならない [AUTOSAR-A6_5_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+for ループのインクリメント式は、1 つのループ パラメータを次の値に変更する
+以外の処理を行ってはなりません。
+
+このルールは、以下の場合に違反をレポートします。
+- for ループのインクリメント式に 2 つ以上の代入がある。
+または
+- インクリメント式に変数の変更以外の目的で使用されている式がある
+
+関連ルール
+CODSTA-49、CODSTA-52、MISRA2004-13_5
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+for ループを空のインクリメント式とともに使用することは推奨されません。
+詳細については CODSTA-49 ルールを参照してください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo_int();
+
+void foo1(int* ptr)
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2 ; var1 &gt; 0; var1--, var2 = 3){}        // 違反- インクリメント式で
+                                                        // 2 つ以上の変数が変更されている
+    
+    for(int i = 0, j = 2; i &lt; 10, j &lt; 20; i++, j++){}   // 違反- インクリメント式で
+                                                        // 2 つ以上の変数が変更されている
+    
+    for(int i = 0; i &lt; 10; i = *ptr++){}                // 違反- インクリメント式で
+                                                        // 2 つ以上の変数が変更されている
+    
+    for(var2 = var1; var2 &gt; 0; var2 + 1){}              // 違反- インクリメント式で
+                                                        // 変数が変更されていない
+	
+    for(var1 = 0; var1 &lt; 10; var1++, foo_int() ){}      // 違反 - 関数の呼び出しは
+                                                        // 変数の変更の原因となる場合がある 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo_int();
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2 ; var1 &gt; 0; var1--){}                 // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 -= 1){}              // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 = var1 - 1){}        // OK
+    
+    for(var1 = 2 ; var1 &gt; 0;){}                        // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 = foo_int()){}       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-4. For-init-statement and expression should not perform actions other
+   than loop-counter initialization and modification
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 199
+
+</PRE>
+</BODY>
+</HTML>

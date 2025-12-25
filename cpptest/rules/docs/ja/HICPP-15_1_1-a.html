@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::exception のインスタンスだけを例外として使用する [HICPP-15_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::exception のインスタンスだけを例外として使用する [HICPP-15_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例外は、エラー処理が実行可能になるポイントまでコール スタックをさかのぼって
+情報を渡します。クラス型のオブジェクトがスローされた場合、クラス型自体が
+例外の理由を文書化する役割を果たします。std::exception を継承する型だけを
+スローするべきです。」[HIC++ v4.0, Rule 15.1.1]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ std::exception を継承する例外を使用することで、従うのが容易な標準化された
+コントラクトを提供します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int foo();
+void bar() {
+    try {
+        if (0 == foo()) {
+            throw - 1; // 違反: std::exception を基にしていない例外
+        }
+    } catch (int32_t e) // 違反: std::exception を基にしていない例外
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int foo();
+void bar() {
+    try {
+        if (0 == foo()) {
+            throw std::runtime_error("unexpected condition"); // OK
+        }
+    } catch (const std::exception &amp;e) // OK
+    {
+        std::cerr &lt;&lt; e.what();
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-1-1. Only instances of types derived from std::exception shall be
+   thrown
+
+2. High Integrity C++ Coding Standard
+   15.1.1. Only use instances of std::exception for exceptions
+
+</PRE>
+</BODY>
+</HTML>

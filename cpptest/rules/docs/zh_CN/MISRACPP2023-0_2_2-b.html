@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在虚函数中不应有未使用的命名参数 [MISRACPP2023-0_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在虚函数中不应有未使用的命名参数 [MISRACPP2023-0_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"未使用的命名参数通常是设计更改的结果，可能导致参数列表不匹配。"
+ [AUTOSAR A0-1-5]
+
+因此，建议你从虚拟函数中删除未使用的参数或将其保留为未命名。
+
+此规则检测当虚拟成员函数的命名参数从未在该函数体内使用的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不报告 lambda 表达式捕获的参数。 它假设 lambda 使用捕获
+的每个参数。规则不报告包含汇编代码的模板函数的参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你提高代码可读性并提高代码效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    virtual int f1(int x, int y) = 0;
+    virtual int f2(int x, int y) = 0;
+};
+
+class C2 : public C1 {
+public:
+    virtual int f1(int x, int y) {  // 违规
+        return x;
+    }
+    virtual int f2(int x, int y) {  // 违规
+        return y;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，删除未使用的参数或跳过未使用参数的名称。
+
+class C1 {
+public:
+    virtual int f1(int x) = 0;
+    virtual int f2(int x, int y) = 0;
+};
+
+class C2 : public C1 {
+public:
+    virtual int f1(int x) {               // 好的
+        return x;
+    }
+    virtual int f2(int /* x */, int y) {  // 好的
+        return y;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A0-1-5. There shall be no unused named parameters in the set of parameters
+   for a virtual function and all the functions that override it.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.2.2 A named function parameter shall be used at least once
+
+</PRE>
+</BODY>
+</HTML>

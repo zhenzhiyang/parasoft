@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+変数の初期化には、等号なしの {} 括弧による初期化を使用する必要がある [AUTOSAR-A8_5_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+変数の初期化には、等号なしの {} 括弧による初期化を使用する必要がある [AUTOSAR-A8_5_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「{} 括弧を使用した初期化は、他の形式の初期化より単純であいまいさが
+少なくなります。また、数値のナローイング変換が起こらず、C++ の
+いらだたしいパースの影響を受けないので、より安全です。
+初期化で等号を使用すると、実際には代入は起こらないのに、代入が行われる
+という誤解を招きます。int のようなビルトイン型では、違いは単に理論上の
+ものですが、ユーザー定義型については、異なる関数呼び出しが関わるため、
+代入と初期化を明示的に区別するのが重要です。」 [AUTOSAR A8-5-2]
+
+このルールは、以下のケースを違反としてレポートします。
+- 変数が括弧付き初期化子なしで初期化されている
+- 変数が括弧付き初期化子を使用して初期化されているが、括弧の前に等号が
+  ある。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「クラスが std::initializer_list 引数を取るコンストラクターと、
+ std::initializer_list コンストラクター優先のため無視されるコンストラクターの
+両方を宣言している場合、() 括弧を使用するコンストラクターを呼び出しても、
+ルールの違反にはなりません。」 [AUTOSAR A8-5-2]
+
+#include &lt;initializer_list&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+    S1(std::initializer_list&lt;int&gt; list) : m1(1){}
+};
+
+void f1() {
+    S1 s1(10);     // OK - 例外
+}
+
+このルールは、'auto' または 'decltype(auto)' 指定子を付けて
+宣言された変数にたいして違反をレポートしません。なぜなら、
+'auto' 型の変数の初期化子を括弧で囲むと、型推測の結果が
+開発者を混乱させる可能性があるからです。
+(see AUTOSAR A8-5-3).
+
+void f1()
+{
+    auto c1 = [](int x){return x + 2;};    // OK - 例外
+    decltype(auto) c2 = c1;                // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+数値のナローイング変換を防ぐのに役立ちます。
+また、コードの明確性を向上させ、あいまいさを避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+#include &lt;vector&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+};
+
+void f1() {
+    int i1 = 10;                   // 違反
+    S1 s1(10);                     // 違反
+    std::vector&lt;int&gt; v = {1,2,3};  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前に等号を付けない {} 初期化子を使用して変数を初期化します。
+
+#include &lt;initializer_list&gt;
+#include &lt;vector&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+};
+
+void f1() {
+    int i1 {10};                 // OK
+    S1 s1 {10};                  // OK
+    std::vector&lt;int&gt; v {1,2,3};  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-5-2 A Braced-initialization {}, without equals sign,
+   shall be used for variable initialization.
+
+</PRE>
+</BODY>
+</HTML>

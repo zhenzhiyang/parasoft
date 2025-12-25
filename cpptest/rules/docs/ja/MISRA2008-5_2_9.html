@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタ型を整数型にキャストするべきではない [MISRA2008-5_2_9]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタ型を整数型にキャストするべきではない [MISRA2008-5_2_9]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ポインターを整数に変換する場合、必要な整数のサイズは実装定義です。
+ポインターと整数型の間のキャストは、できる限り避けるべきですが、メモリ マップ
+レジスターやその他のハードウェア固有の機能に対応する場合には、避けられない場合も
+あります。」 [MISRA C++:2008]
+
+ルールは、ポインター型の式が明示的に整数型にキャストされている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、UINT_PTR、INT_PTR、uintptr_t、intptr_t はポインターを格納できる
+整数型であるとみなし、ポインターからこれらの型へのキャストを許容します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+処理系定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1(int *pint) {
+    int32_t si = (int32_t)pint;       // 違反
+    uint32_t ui = (uint32_t)pint;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1(int *pint) {
+    intptr_t si = (intptr_t)pint;     // OK
+    uintptr_t ui = (uintptr_t)pint;   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.3 Type Conversions - Port. Rec. 7
+
+2. AUTOSAR C++14 Coding Guidelines
+   M5-2-9. A cast shall not convert a pointer type to an integral type
+
+3. <A HREF="http://www.codeproject.com/system/64BitOSAndPortingIssues.asp">http://www.codeproject.com/system/64BitOSAndPortingIssues.asp</A>
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-9
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.8 An object pointer type shall not be cast to an integral type other than std::uintptr_t or std::intptr_t
+
+7. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.7 A cast should not convert a pointer type to an integral type
+
+8. Misra Guidelines rule 45
+
+9. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11, Rule 11.3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,177 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在系统之间传输数据时使用正确的字节顺序 [CERT_C-POS39-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在系统之间传输数据时使用正确的字节顺序 [CERT_C-POS39-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在不同的系统中运用不同的字节序，小端
+字节序（低位优先）以及大端字节序（高位
+优先）”。在不同的系统中转换数据的时候，
+程序需要首先关注字节序然后再转换
+函数 htonl(), htons(), ntohl(),和 ntohs()
+用于转换网络字节序（大端）和本地字节序
+[SEI CERT C 编码标准]
+
+该规则检测数据转换而未使用标准函数
+(htonl(), htons(), ntohl(), 或 ntohs()。
+下列情况将报告一个违规：
+- 未在调用发送函数之前调用 htonl() 或 htons() 函数
+- 接收函数通过缓冲区读取数据而未调用 ntohl() 或 ntohs() 函数
+
+该规则申请的缓冲区为uint16_t 和 uint32_t 类型
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+“ ntohs()、ntohl()、htons()和htonl()不是 C 标准的一部分，
+因此不能保证可移植到非 POSIX 系统中”。
+[SEI CERT C 编码标准]
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+在解释数据之前，如果不注意反转字节顺序，
+可能会导致程序异常或程序故障，例如打印错误的结果。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+如果启用了“如果要在循环中转换至少一个元素，请考虑要转
+换的数组的所有元素”参数，该规则假定，如果循环中转
+换了数组的至少一个元素，则转换数组的所有元素。
+启用此参数后，如果仅在循环中转换数组元素的子集，
+则规则可能不会报告正确的违规行为。请参见示例部
+分中的 test2 函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+运用该规则避免不正确的字节序。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+ssize_t recv(int sockfd, void *buf, size_t len, int flags);
+
+void test(int sock)
+{
+	uint32_t num;
+	if (recv(sock, (void*) &amp;num, sizeof(uint32_t), 0) &lt; (int) sizeof(uint32_t)) {
+		/* Handle error */
+	}
+	printf("We received %u from the network!\n", (unsigned int) num);// VIOLATION
+}
+
+如果禁用了“如果要在循环中转换至少一个元素，
+请考虑要转换的数组的所有元素”参数，则会触
+发违规。这是一个相关示例。
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+ssize_t send(int sockfd, const void *buf, size_t len, int flags);
+
+void test2(int sock, uint16_t buf[], int x)
+{
+	if(x &gt; 0) {
+		for (int i = 0; i &lt; x; i++) {
+			buf[i] = htons(buf[i]);
+		}
+		send(sock, (const SOCKET_BUF_TYPE *)buf, sizeof(buf), 0);	// VIOLATION with parameter disabled
+	}	 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复代码，请使用 ntohl (网络字节顺序转化成主机序列 long) 函数:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+size_t recv(int sockfd, void *buf, size_t len, int flags);
+
+/* #include &lt;arpa/inet.h&gt; */
+uint32_t ntohl(uint32_t netlong);
+
+void test(int sock)
+{
+	uint32_t num;
+	if (recv(sock, (void*) &amp;num, sizeof(uint32_t), 0) &lt; (int) sizeof(uint32_t)) {
+		/* Handle error */
+	}
+	num = ntohl(num);
+	printf("We received %u from the network!\n", (unsigned int) num);// VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+SEI CERT C Coding Standard
+POS39-C. Use the correct byte ordering when transferring data between systems
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS39-C.+Use+the+correct+byte+ordering+when+transferring+data+between+systems">https://wiki.sei.cmu.edu/confluence/display/c/POS39-C.+Use+the+correct+byte+ordering+when+transferring+data+between+systems</A>
+
+</PRE>
+</BODY>
+</HTML>

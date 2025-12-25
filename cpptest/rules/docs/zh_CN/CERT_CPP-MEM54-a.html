@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要传递存储容量不足或者没有对正在构造的对象进行适当的对齐以配置 'new' 的指针 [CERT_CPP-MEM54-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要传递存储容量不足或者没有对正在构造的对象进行适当的对齐以配置 'new' 的指针 [CERT_CPP-MEM54-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当定位函数返回 null 以外的值时,它必须是指向已保留对象空间存储块的指针。假设
+存储块被适当地对齐并且具有所请求的大小。如果对象是数组,则创建对象的地址不一定
+与块的地址相同。"[ISO/IEC 14882-2014]
+
+"不要将未正确对齐的指针传递给新构造的对象。这样做会导致对象在未对齐的位置构造,
+从而导致未定义的行为。不要将缺少存储容量的指针传递给正在构造的对象,包括数组所
+需的开销。这样做可能导致在正在构造的对象的边界之外的内存初始化,从而导致未定义
+的行为。" [CERT-CPP-MEM54]
+
+当配置参数传递给定位函数 (配置 'new') 时,此规则检测以下之一:
+- 存储容量不足的地址
+- 存储容量不足或没有适当对齐的数组
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义的行为,包括缓冲区溢出和异常终止。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+short shortVar;
+int *ip = ::new (&amp;shortVar) int;          // 违规 如果 sizeof(short) &lt; sizeof(int)
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+int intVar;
+int *ip = ::new (&amp;intVar) int;            // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-10. Placement new shall be used only with properly aligned pointers
+   to sufficient storage capacity
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   5.3.4 New
+
+3. SEI CERT C++ Coding Standard
+   MEM54-CPP. Provide placement new with properly aligned pointers to sufficient storage capacity
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity</A>
+
+</PRE>
+</BODY>
+</HTML>

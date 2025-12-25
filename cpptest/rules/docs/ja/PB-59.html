@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列配列の初期化にカンマがない [PB-59]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列配列の初期化にカンマがない [PB-59]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+隣接するナロー文字列リテラルは連結され、隣接するワイド文字列リテラルも
+連結されます。2 つの隣接する文字列が配列の初期化で使用され、カンマで区切られて
+いない場合、2 つの文字列は連結されます。これは、プログラマの意図した処理ではない
+可能性があります。
+
+このルールは、配列の初期化に連結される 2 つの文字列が含まれており、
+配列が char 型へのポインターである場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+少なくとも 1 つの連結される文字列がマクロとして定義されている場合は、
+違反はレポートされません。
+
+#define STR1 "str1"
+#define STR2 "str2"
+
+const char* arr[] = {
+    "str1"                     /* 違反ではない */
+    STR1,
+    STR2                       /* 違反ではない */
+    "str2"
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意図しない振る舞いを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+const char* days_of_week[] = {
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday"                    /* 違反 - カンマがない */
+    "Friday",
+    "Saturday",
+    "Sunday"
+};
+
+const char* digits[] = {
+    "0", "1", "2", "3", "4" "5", "6", "7", "8", "9" /* 違反-  "4" と
+                                                      "5" の間にカンマがない */
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const char* days_of_week[] = {
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",                   /* OK */
+    "Friday",
+    "Saturday",
+    "Sunday"
+};
+
+const char* digits[] = {
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" /* OK */
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

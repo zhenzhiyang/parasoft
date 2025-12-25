@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列または STL コンテナーでは、なるべく raw ポインター メンバーではなくスマート ポインター メンバーを使用する [CODSTA-MCPP-16_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列または STL コンテナーでは、なるべく raw ポインター メンバーではなくスマート ポインター メンバーを使用する [CODSTA-MCPP-16_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+動的に割り当てられたポインターを含む配列または STL コンテナーを破壊する際は、
+ポインターを削除することが重要です。さもなければ、メモリやリソースのリークが
+発生します。この場合、配列または STL コンテナー (list|forward_list|array|vector|
+stack|deque|queue) の要素として、raw ポインターではなくスマート ポインターを
+使用するべきです。
+
+このルールは、コレクション要素の少なくとも 1 つがクラスのデストラクターまたは
+デストラクターから直接呼び出される関数で削除されているメンバー配列またはポインターの
+コンテナーに対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+
+スマート ポインターを使用すると、メモリの解放が自動化され、大部分のメモリ リーク
+を防ぐことができます。
+
+また、このルールに従うと、unique_ptr オブジェクトにポインター自体以外の余計な
+データ メンバーを追加する必要がないため、コードを単純化するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class A1 {
+public:
+    ~A1() {
+        for(std::vector&lt;int*&gt;::iterator it = v1.begin(); it != v1.end(); ++it) {
+            delete *it;
+        }
+    }
+private:
+    std::vector&lt;int*&gt; v1;       // 違反
+};
+
+class A2 {
+public:
+	void doDelete();
+	~A2() {
+		doDelete();
+	}
+private:
+    std::vector&lt;char*&gt; v1;      // 違反
+};
+
+void A2::doDelete() {
+    for(char* ptr : v1) {
+        delete ptr;
+    }
+}
+
+class A3 {
+public:
+    ~A3() {
+        for(int i = 0; i &lt; 5; i++) {
+            delete arr[i];
+        }
+    }
+private:
+    int* arr[5];                // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+class A1
+{
+public:
+    ~A1() {}
+private:
+    std::vector&lt;std::unique_ptr&lt;int&gt;&gt; v1;   // OK
+};
+
+class A2
+{
+public:
+    ~A2() {}
+private:
+    std::vector&lt;std::unique_ptr&lt;char&gt;&gt; v1;  // OK
+};
+
+class A3
+{
+public:
+    ~A3() {}
+private:
+    std::unique_ptr&lt;int&gt; arr[5];            // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: Smart Pointers, Item 21: "Prefer std::make_unique and
+   std::make_shared to direct use of new"
+
+</PRE>
+</BODY>
+</HTML>

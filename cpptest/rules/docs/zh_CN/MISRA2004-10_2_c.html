@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免隐式的窄字段到宽字段浮点型数据转换 [MISRA2004-10_2_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免隐式的窄字段到宽字段浮点型数据转换 [MISRA2004-10_2_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在下列情况下，浮点型表达式的值不应隐式转换为不同的类型:
+- 不是转换为宽字段浮点型，或者
+- 表达式不复杂|，或者
+- 表达式不是函数的参数，或者
+- 表达式时返回表达式 "
+
+如果从窄字段到宽字段发生了转换，并且该转换表达式是复杂的，函数参数或返回表达式，
+本规则将报告违规。
+
+从宽字段到窄字段浮点型数据的转换可使用规则 MISRA2004-10_2_b 检查。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"'complex expression'一词的定义是指任何不是:
+-常数表达式
+- 左值(即对象)
+-函数的返回值"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+"通过遵照所有的运算以统一类型执行的原则，可避免程序的冲突"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void getDouble(double d);
+
+double foo1( ) {
+    double d1, d2;
+    float f1, f2;
+
+    d1 = f1 + f2 + d2;  // 违规
+    getDouble(f1);      // 违规
+    return 10.0f;       // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void getDouble(double d);
+
+double foo1( ) {
+    double d1, d2;
+    float f1, f2;
+
+    d1 = f1 + (f2 + d2);   // OK
+    getDouble((double)f1); // OK
+    return 10.0;           // OK
+}
+
+// 正确代码示例
+float retFloat();
+void foo2(){
+    double d1, d2;
+    float f1, f2;
+    float* pf;
+    
+    d1 = d2 + f1 + f2;   // OK
+    d1 = *pf;            // OK
+    d1 = retFloat();     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. SEI CERT C Coding Standard
+   FLP03-C. Detect and handle floating-point errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

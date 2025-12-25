@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能使用联合体访问大数据结构的子部分 [MISRA-110]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能使用联合体访问大数据结构的子部分 [MISRA-110]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+联合体(Unions)不得使用于访问大数据结构的子部分。
+
+在 C 语言中访问大数据结构的子部分的一个机制
+(例如，单个位的 I/O 端口) 是使用 unions 覆盖一个数据结构
+在另外一个数据结构上。
+例如， 一个包含位域的结构可能会覆盖
+上一个整数。
+这不是一个安全的机制来实现预期的目标，因为它
+假设了太多如何存储不同的数据类型的方式。
+
+当一个 union 有一些位域的成员变量，或是
+当 union 包括了其他本身有包括位域的数据结构， 或是
+当 union 有了一个成员变量的字符类型的数组的维数
+是某种类型的 sizeof 时会触发此规则 （见示例）。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef union {  /* 违规 */
+    struct {
+        unsigned int en      :1;
+        unsigned int dly     :1;
+        unsigned int tm_en   :1;
+        unsigned int dta_inv :1;
+        unsigned int clk_inv :1;
+    } _bitfield; 
+    unsigned long _int;
+} REG_PTR;
+
+union A { /* 违规 */
+    int field;
+    int firstTwoBits :2;
+};
+
+typedef int* TYPE;
+
+union B { /* 违规 */
+    TYPE t;
+    char bytes[sizeof(TYPE)];
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用联合体(union)结构。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Origin: Misra Guidelines - Rule 110
+
+</PRE>
+</BODY>
+</HTML>

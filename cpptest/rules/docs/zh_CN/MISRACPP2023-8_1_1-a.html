@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非瞬态 lambda 不应隐式捕获 [MISRACPP2023-8_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非瞬态 lambda 不应隐式捕获 [MISRACPP2023-8_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当非瞬态 lambda 使用隐式捕获的 'this' 表达式时，此规则会进行报告。
+
+"当使用隐式捕获（捕获列表中包含 = 或 &amp;）的 lambda 尝试捕获一个类
+的成员变量时，实际上捕获的是 this 指针。这种行为可能会出乎意料，
+如果在对象的生命周期结束后调用 lambda，可能会导致未定义的行为。
+瞬态 lambda 不会出现该问题。"
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"在下列情况下，lambda 是瞬态的:
+* 直接调用;
+* 传递给一个不存储它的函数。
+
+在下列情况下，函数不存储 lambda
+* 函数在与 lambda 相同的翻译单元中定义;
+* 只有在将 lambda 作为参数传递时，才复制或移动该 lambda;
+* 函数只调用 lambda 和/或将 lambda 传递给另一个函数，而另一个函数不存储 lambda"。
+[MISRA C++:2023]
+
+"此规则适用于按值捕获和按引用捕获"。
+[MISRA C++:2023]
+
+"注: 从 C++20 开始，已弃用通过 [=] 进行隐式捕获"。
+[MISRA C++:2023]
+
+
+例外
+
+* 此规则不报告默认的捕获; 只在实际使用捕获的成员变量或实际调
+  用成员方法并捕获 'this' 指针时报告。
+* 此规则不适用于未实例化模板中的 lambda。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果在对象的生命周期结束后调用 lambda，此规则有助于避免未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+  int field;
+  void f() {
+    auto l = [&amp;]()                 // 违规 - 'field' 被隐式捕获
+        { return field; };
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S {
+  int field;
+  void f() {
+    auto l = [this]()              // OK
+        { return field; };
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.1.1 A non-transient lambda shall not implicitly capture this
+
+</PRE>
+</BODY>
+</HTML>

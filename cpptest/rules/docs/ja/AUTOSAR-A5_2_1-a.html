@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的キャストを使用しない [AUTOSAR-A5_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的キャストを使用しない [AUTOSAR-A5_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「キャストをしたいと思うときには、間違った方向に進んでいるのかも
+しれないと疑ってみましょう。特に、dynamic_cast を使いたいときには、
+さらに注意してください。」
+「いずれにせよ、キャストを使うコードは疑ってかかるべきですし、
+さらに、効率が重要な箇所で dynamic_cast を使うコードは特によく
+考えるべきです。」
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、dynamic_cast の使用を禁じます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「多くの実装で dynamic_cast は非常に遅くなるということを指摘して
+おきましょう。たとえば、よくある実装の 1 つでは、クラス名を文字列と
+して比較しています。そのような実装で、もし、「4 回単一継承を繰り返して
+できたクラス」のオブジェクトに対して dynamic_cast を使えば、クラス名を
+比較するために最低 4 回 strcmp (文字列を比較する関数) を呼び出すことになる
+わけです。」
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+using namespace std;
+
+class Window {
+    virtual void onResize( );
+};
+
+class SpecialWindow : public Window {
+public:
+    virtual void onResize( );
+    void blink( );
+};
+
+void foo( )
+{
+    typedef vector&lt;std::tr1::shared_ptr&lt;Window&gt; &gt; VPW;
+    VPW winPtrs;
+
+    for (VPW::iterator iter = winPtrs.begin( ); iter != winPtrs.end( ); ++iter)
+    {
+        if (SpecialWindow *psw = 
+                dynamic_cast&lt;SpecialWindow*&gt;( iter-&gt;get( ) ))      // 違反
+        psw-&gt;blink( );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+using namespace std;
+
+class Window {
+    virtual void onResize( );
+};
+
+class SpecialWindow : public Window {
+public:
+    virtual void onResize( );
+    void blink( );
+};
+
+void foo( ) {
+    typedef std::vector&lt;std::tr1::shared_ptr&lt;SpecialWindow&gt; &gt; VPSW;
+    VPSW winPtrs;
+    for (VPSW::iterator iter = 
+             winPtrs.begin( ); iter != winPtrs.end( );++iter)
+        (*iter)-&gt;blink( );                                                // OK 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-2-1. dynamic_cast should not be used
+
+2. スコット・メイヤーズ 著  小林健一郎 訳
+ 『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+ 2006 年 株式会社ピアソン・エデュケーション  第 5 章 27 項
+
+</PRE>
+</BODY>
+</HTML>

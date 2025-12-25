@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确定义退出处理程序 [AUTOSAR-A15_5_3-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确定义退出处理程序 [AUTOSAR-A15_5_3-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检测当作为退出处理程序注册的函数不能正常返回的情况。
+
+函数可以通过调用 atexit() 或 at_quick_exit() 函数
+来注册为退出处理程序。
+
+"两个具体的问题包括对退出函数的嵌套调用，以及通过调用 longjmp
+导致终止退出处理程序的调用。对退出函数的嵌套调用是未定义的行为。
+如果对 longjmp() 函数的调用会终止对使用 atexit() 注册的
+函数的调用，那么行为就是未定义的。"
+[ENV32-C. All exit handlers must return normally]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"退出处理程序必须通过返回来终止。对于所有退出处理程序来说，
+允许执行清理操作是非常重要的，并且可能是安全的。"
+[ENV32-C. All exit handlers must return normally]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则帮助您避免未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个触发违规的例子:
+ 
+#include &lt;stdlib.h&gt;
+
+void exit1() {
+    extern int some_condition;
+    if (some_condition) {
+        /* ... More cleanup code ... */
+        exit(0); // VIOLATION
+    }
+    return;
+}
+
+int main(void) {
+    if (atexit(exit1) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void exit1() {
+    extern int some_condition;
+    if (some_condition) {
+        /* ... More cleanup code ... */
+    }
+    return;
+}
+
+int main(void) {
+    if (atexit(exit1) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2008 Guidelines for the use of the C+ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-5-3 The std::terminate() function shall not be called implicitly
+
+SEI CERT C Coding Standard
+ENV32-C. All exit handlers must return normally
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV32-C.+All+exit+handlers+must+return+normally">https://wiki.sei.cmu.edu/confluence/display/c/ENV32-C.+All+exit+handlers+must+return+normally</A>
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

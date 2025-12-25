@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+lambda 不应是 typeid 的操作数 [AUTOSAR-A5_1_7-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+lambda 不应是 typeid 的操作数 [AUTOSAR-A5_1_7-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"每个 lambda 表达式都有一个不同的惟一基础类型，因此该类型
+不能用作 decltype 或 typeid 的参数。"
+[AUTOSAR A5-1-7]
+
+该规则检测当 lambda 类型的表达式用作 'typeid' 操作符的操作数。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您获得不可预测的结果，并遵守一些编码标准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，lambda 用作 typeid 的操作数。
+
+#include &lt;typeinfo&gt;
+
+void foo() {
+    auto lmdb = []() -&gt; int { return 0; };
+    typeid(lmdb);                              // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要将 lambda 作为 typeid 的操作数来传递。
+
+#include &lt;functional&gt;
+
+void foo() {
+    std::function&lt;int()&gt; f = []() { return 0; };
+    typeid(f);                                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-7. A lambda shall not be an operand to decltype or typeid
+
+</PRE>
+</BODY>
+</HTML>

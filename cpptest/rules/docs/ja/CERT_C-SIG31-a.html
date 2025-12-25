@@ -1,0 +1,245 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シグナル ハンドラーを適切に定義する [CERT_C-SIG31-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シグナル ハンドラーを適切に定義する [CERT_C-SIG31-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、シグナル ハンドラーとして登録された関数を解析し、以下の場合に違反をレポートします。
+
+ * シグナル ハンドラーが非同期シグナルセーフではない関数を呼び出している
+ * シグナル ハンドラーがアトミック型ではない共有オブジェクトにアクセスしている
+
+関数は、以下のどちらかの場合に非同期シグナルセーフであるとみなされます。
+ * 規格で要求されている (「パラメーター」セクションを参照)
+ * 非同期シグナルセーフ関数だけを呼び出しており、共有オブジェクトにアクセスしていない
+
+ルールは、シグナル ハンドラーから非同期シグナルセーフではない関数が呼び出されている場合に違反をレポートします。
+
+ルールとして、シグナル ハンドラーでは共有データにアクセスするべきではなりません。
+「このルールの 2 つの例外 (C Standard, 5.1.2.3, paragraph 5) として、ロックフリーのアトミック オブジェクト
+および volatile sig_atomic_t 型の変数の読み取りおよび書き込みは許されます。
+その他のオブジェクト型にシグナル ハンドラーからアクセスした場合、動作は未定義です。」
+[SEI CERT C Coding Standard SIG31-C. Do not access shared objects in signal handlers]
+
+このルールは、アトミック型ではない共有オブジェクトへのアクセスに対して違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「シグナル ハンドラーから共有オブジェクトへのアクセスまたは変更は、競合状態を招くおそれがあり、
+結果としてデータが矛盾する状態のまま残される可能性があります。」
+[SEI CERT C Coding Standard SIG31-C. Do not access shared objects in signal handlers]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[POSIX 標準の非同期シグナルセーフ関数を考慮する] パラメーターを使用すると、ルールが考慮する Posix 標準
+を指定できます。標準のバージョンの違いによって、非同期シグナルフリーが要求される関数は追加されたり削除され
+たりしています。または、[厳密] オプションを選択することもできます。
+「厳密に準拠するプログラムでは、シグナル ハンドラーから呼び出すことができるのは、C の標準ライブラリ関数 
+abort()、_Exit()、quick_exit()、signal() だけです。」
+[SIG30-C. Call only asynchronous-safe functions within signal handlers]
+
+利用可能なオプションは以下のとおりです。
+- なし
+- 厳密
+- POSIX.1-2001
+- POSIX.1-2003
+- POSIX.1-2004
+- POSIX.1-2008
+- POSIX.1-2013
+- POSIX.1-2016(default)
+
+各規格で要求されるシグナル非同期フリー関数のリストの詳細については、「関連資料」を参照してください。
+
+[その他の非同期シグナル セーフ関数] パラメーターを使用すると、シグナル非同期フリーとみなすべきサードパーティ製
+関数を追加で定義できます。ルールは、ここで指定された関数がシグナル ハンドラーから呼び出されている場合、違反をレポート
+しません。
+
+以下は関数のさまざまな特徴を指定するためのパラメーターです。
+
+* [有効] パラメーターを使用すると、定義された関数は解析対象から一時的に除外されます。
+
+* [完全修飾型名または名前空間 (ワイルドカード)] 列には、関数が宣言されている型または名前空間の
+  完全修飾名を入力します。すべての型または名前空間で宣言されている関数、または型および名前空間の外で
+  宣言されているグローバル関数を指定するには、'*' を使用します。
+
+* [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+* [+サブクラスの定義] 現在のエントリの設定が、指定されたクラスのサブ
+  クラスで定義された指定された名前の関数にも適用されるかどうかを指定します。
+  インスタンス関数および非インスタンス関数の両方に適用されることに注意してください。 
+
+[シグナル ハンドラーから signal() 関数が呼び出されている場合に違反をレポートする] パラメーターを使用すると、
+ハンドラーから signal() 関数が呼び出されている場合の違反のレポートを有効化できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を避けるのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ 
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+enum {
+    MAXLINE = 1024
+};
+char *info = NULL;
+
+void log_message(void) {
+    fputs(info, stderr);
+}
+
+void handler(int signum) {
+    log_message(); // 違反 - 非同期シグナルセーフではない "log_message" を呼び出している
+    free(info); // 違反 x2 - 非同期シグナルセーフではない "free" を呼び出し、"info" にアクセスしている
+    info = NULL; // 違反 - "info" にアクセスしている
+}
+
+int main(void) {
+    if (signal(SIGINT, handler) == SIG_ERR) {
+        /* エラー処理 */
+    }
+    info = (char *) malloc(MAXLINE);
+    if (info == NULL) {
+        /* エラー処理 */
+    }
+    while (1) {
+        /* メイン ループ プログラム コード */
+        log_message();
+        /* その他のプログラム コード */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+enum {
+    MAXLINE = 1024
+};
+volatile sig_atomic_t eflag = 0;
+char *info = NULL;
+
+void log_message(void) {
+    fputs(info, stderr);
+}
+
+void handler(int signum) {
+    eflag = 1; // 違反ではない - "eflag" は "volatile sig_atomic_t" 型
+}
+
+int main(void) {
+    if (signal(SIGINT, handler) == SIG_ERR) {
+        /* エラー処理 */
+    }
+    info = (char *) malloc(MAXLINE);
+    if (info == NULL) {
+        /* エラー処理 */
+    }
+    while (!eflag) {
+        /* メイン ループ プログラム コード */
+        log_message();
+        /* その他のプログラム コード */
+    }
+    log_message();
+    free(info);
+    info = NULL;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+SIG30-C. Call only asynchronous-safe functions within signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG30-C.+Call+only+asynchronous-safe+functions+within+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG30-C.+Call+only+asynchronous-safe+functions+within+signal+handlers</A>
+
+SEI CERT C Coding Standard
+SIG31-C. Do not access shared objects in signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG31-C.+Do+not+access+shared+objects+in+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG31-C.+Do+not+access+shared+objects+in+signal+handlers</A>
+
+SEI CERT C Coding Standard
+SIG34-C. Do not call signal() from within interruptible signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG34-C.+Do+not+call+signal%28%29+from+within+interruptible+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG34-C.+Do+not+call+signal%28%29+from+within+interruptible+signal+handlers</A>
+
+SEI CERT C++ Coding Standard
+MSC54-CPP. A signal handler must be a plain old function
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC54-CPP.+A+signal+handler+must+be+a+plain+old+function">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC54-CPP.+A+signal+handler+must+be+a+plain+old+function</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+Linux Programmer's Manual
+signal-safety - async-signal-safe functions
+<A HREF="http://man7.org/linux/man-pages/man7/signal-safety.7.html">http://man7.org/linux/man-pages/man7/signal-safety.7.html</A>
+
+</PRE>
+</BODY>
+</HTML>

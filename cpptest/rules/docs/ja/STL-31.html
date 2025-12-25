@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+STL のコンポーネントに関数を渡す場合、ptr_fun、mem_fun、または mem_fun_ref を使用しなければならない [STL-31]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+STL のコンポーネントに関数を渡す場合、ptr_fun、mem_fun、または mem_fun_ref を使用しなければならない [STL-31]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ptr_fun をいつ使い、いつ使わないか混乱する場合は、STL のコンポーネントに
+関数を渡すとき、常に使用しよう。
+STL コンポーネントにメンバ関数を渡すときは常に mem_fun と mem_fun_ref を
+使わなければならない。mem_fun と mem_fun_ref は、typedef を追加するだけで
+なく (必要かどうかは場合によって異なる)、呼び出し構文をメンバ関数に通常
+使われる構文から STL で使われる構文に変換するためである。メンバ関数
+ポインタを渡すときに mem_fun と mem_fun_ref を使わないと、コードは
+コンパイルされない。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「mem_fun と mem_fun_ref が作成するオブジェクトにより、STL の
+コンポーネントで、すべての関数を単一の構文で呼び出すことができる
+だけではない。ptr_fun が作成するオブジェクトのように、重要な typedef
+も提供される。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget {
+};
+
+int test(Widget&amp; x) { return 0; };
+
+void myFunction() 
+{
+    vector&lt;Widget&gt; WidgetVector;
+    for_each(WidgetVector.begin(),WidgetVector.end(), test);    // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget {
+};
+
+int test(Widget&amp; x) { return 0; };
+
+void myFunction() 
+{
+    vector&lt;Widget&gt; WidgetVector;
+    for_each(WidgetVector.begin(), WidgetVector.end(), ptr_fun(test));  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 6 章  第 41 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

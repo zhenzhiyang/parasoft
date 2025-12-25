@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+3 階層以上のポインター間接参照を使用するべきではない [MISRA-102]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+3 階層以上のポインター間接参照を使用するべきではない [MISRA-102]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「3 階層以上の間接参照を使用すると、コードの動作を理解するのが
+非常に難しくなるため、避けるべきです。」
+[MISRA-C:1998]
+
+このルールは、オブジェクト、関数、typedef の宣言で 3 階層以上の
+ポインター間接参照が使用されている場合に違反をレポートします。
+関数パラメーターの配列型は、配列の最初の要素を指すポインターに変換される
+ため、ポインターとして認識されます。
+
+関連ルール
+CODSTA-05、CODSTA-89、CODSTA-94、CODSTA-95
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性を改善します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* ルールに違反したコードの例 */
+
+typedef int*** PPINT;  /* 違反 */
+
+void foo1(){
+    int*** a;  /* 違反 */
+    PPINT b;   /* 違反 */
+}
+
+int*** foo2(); /* 違反 */
+
+void foo3(
+    const char*** p1,     /* 違反 */
+    const char** p2[],    /* 違反 */
+    const char* p3[2][2]  /* 違反 */
+    );
+
+const char*** v1;     /* 違反 */
+char*** v2[10];       /* 違反 */
+
+void (***fp)(); /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* ルールに準拠したコードの例 */
+
+typedef int** PPINT;  /* OK */
+
+void foo1() {
+    int** a;   /* OK */
+    PPINT b;   /* OK */
+}
+
+int** foo2();  /* OK */
+
+void foo3(
+    const char** p1,     /* OK */
+    const char* p2[],    /* OK */
+    const char p3[2][2]  /* OK */
+    );
+
+const char** v1;     /* OK */
+char** v2[10];       /* OK */
+int v3[2][2][2];     /* OK */
+
+void (**fp)(); /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 170
+
+2. Origin: Misra Guidelines - Rule 102
+
+</PRE>
+</BODY>
+</HTML>

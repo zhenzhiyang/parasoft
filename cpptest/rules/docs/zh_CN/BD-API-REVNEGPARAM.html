@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在传递为非负性参数后不要检查是否为非负值 [BD-API-REVNEGPARAM]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在传递为非负性参数后不要检查是否为非负值 [BD-API-REVNEGPARAM]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测函数调用，该函数期望
+一个非负参数，在检测是否为非负
+值之前使用
+
+该规则检测下列函数调用：
+    int close(int non_neg)
+    ssize_t read(int non_neg_1, void*, size_t non_neg_2)
+    ssize_t write(int non_neg_1, const void*, size_t non_neg_2)
+    ssize_t pread(int non_neg_1, void*, size_t non_neg_2, off_t)
+    ssize_t pwrite(int non_neg_1, const void*, size_t non_neg_2, off_t)
+    void* calloc(size_t non_neg_1, size_t non_neg_2)
+    void* malloc(size_t non_neg)
+    void* realloc(void*, size_t non_neg)
+    void* aligned_alloc(size_t non_neg_1, size_t non_neg_2)
+    void* memcpy(void*, const void*, size_t non_neg)
+    void* memmove(void*, const void*, size_t non_neg)
+    char* strncpy(char*, const char*, size_t non_neg)
+    char* strncat(char*, const char*, size_t non_neg)
+    int memcmp(const void*, const void*, size_t non_neg)
+    int strncmp(const char*, const char*, size_t non_neg)
+    size_t strxfrm(char*, const char*, size_t non_neg)
+    void* memchr(void*, int, size_t non_neg)
+    void* memset(void*, int, size_t non_neg)
+    char* strerror(int non_neg)
+    int setvbuf(FILE*, char*, int, size_t non_neg)
+    int snprintf(char*, size_t non_neg, const char*, ...)
+    char* fgets(char*, int non_neg, FILE*)
+    size_t fread(void*, size_t non_neg_1, size_t non_neg_2, FILE*)
+    size_t fwrite(const void*, size_t non_neg_1, size_t non_neg_2, FILE*)
+    int fseek(FILE*, long int non_neg, int)(当最后一个参数设置为  SEEK_SET(0 assumed))
+    int vsnprintf(char*, size_t non_neg, const char*, va_list)
+
+参见 BD-API-NEGPARAM
+
+
+安全相关
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“报告未经验证的违规”选项可以报告更多的违规
+信息，但是这将可能产生一些误报。该模式下数
+据流分析不检测违规路径的始末是否可以达到。
+在一些复杂情况下，受限的检测深度可能阻止分
+析进程，该情况下需要启用该选项。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免由于负值参数的传递导致的API异常，
+从而导致运行时错误（如：一个负值导致的位溢
+出转化为大的正值）   
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+void example_1(int size)
+{
+    void* ptr = malloc(size);
+    
+    if (size &lt; 0) { // VIOLATION
+        // ..
+    }
+}
+
+void example_2(const char* str, char* dest, int size)
+{
+    memcpy(dest, str, size);
+    
+    if (size &gt;= 0) { // VIOLATION
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+void repair_1(int size)
+{
+    if (size &gt; 0) {
+        void* ptr = malloc(size);
+    }
+    
+    if (size &lt; 0) { // OK
+        // ..
+    }
+}
+
+void repair_2(const char* str, char* dest, int size)
+{
+    if (size &gt;= 0) { // OK
+        memcpy(dest, str, size);
+    
+        // ...
+    }
+}
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应在指向 void 的指针和算术类型之间执行隐式转换 [CWE-704-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应在指向 void 的指针和算术类型之间执行隐式转换 [CWE-704-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"将整数转换为指向空的指针可能会导致
+指针未正确分配，造成意外的运行状况. 
+将指向空的指针转换为整数可能产生在选定
+整数类型中无法表述的值，造成意外的运行状况
+在任意非整数运算类型和指向空的指针
+之间的转换是不明确的." [MISRA C:2012 Rule 11.6]
+
+如果指向空的指针和运算类型直接的隐性传递被使用，
+则该规则报告违规
+
+在以下情况中，指针的隐性转换被检测出来：
+- 赋值表达式
+- 初始化(仅简单变量或数组)
+-将参数传递给函数调用
+- 从函数返回值
+
+"该类型字符，有符号整数类型和无符号整数类型以及 
+枚举类型被共同成为整数类型整数和浮点类型
+被共同成为运算类型." [ISO/IEC 9899:1999]
+
+参见: CODSTA-129_a
+
+
+例外:
+
+"一个含0值得整数常量表达式可能会传递给指向空的指针"
+[MISRA C:2012 Rule 11.6]
+如果一个有0值得整数常量表达式被转换
+为指向空类型的指针，则不会报告违规.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止意外的运行状况
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* Examples of incorrect code: */
+
+void* getVoid ( void );
+void f1 ( short );
+void f2 ( void* );
+enum E { E1, E2 } e;
+
+char foo1 ( void* vptr )
+{
+  signed int si = vptr; /* Violation */
+  f1 ( vptr );          /* Violation */
+  return getVoid ( );   /* Violation */
+}
+
+void* foo2 ( unsigned int ui )
+{
+  void* vptr = 0x001;   /* Violation */
+  f2 ( ui );            /* Violation */
+  return e;             /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of code not reported by the rule: */
+
+typedef void* VOID_PTR;
+
+VOID_PTR foo ( int* int_p )
+{
+  /* Exception: null pointer: */
+  void* vptr = 0;               /* OK */
+
+  /* Not reported: conversions not involving arithmetic types */
+  int_p = vptr;                 /* OK */
+
+  /* Not reported: explicit conversions (casts) */
+  return ( VOID_PTR ) 1;        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.6
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.4 Cast operators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

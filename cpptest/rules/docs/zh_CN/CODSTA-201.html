@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不以本机方式处理结构化文本数据 [CODSTA-201]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不以本机方式处理结构化文本数据 [CODSTA-201]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+使用原始文本创建和修改XML和HTML文档很容易出错.
+相反, 建议使用已经存在的库, 因为它让您可以使用
+安全检查.
+
+规则检查包含 XML 或 HTML标签的字符串被用于如下情形:
+
+- 用作字符串库中定义的并置运算符 (+,+=) 的参数
+- 作为参数传递给以下函数之一并从一个字符串库
+  调用:
+  find(), rfind(), find_first_of(), find_last_of(), find_first_not_of(),
+  find_last_not_of(), compare(), replace(), append(), copy(), insert()
+  memcmp(), memcpy(), memmove(), strcat(), strncat(), strchr(), strcmp(),
+  strncmp(), strcoll(), strcpy(), strncpy(), strpbrk(), strstr(), strtok(),
+  strxfrm()
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这个规则假设字符串常量包含一个XML或HTML标记,
+它包含一个左尖括号, 后跟一个字母、斜杠(/)或否定运算符(!), 
+并且不包含XML/HTML标准不支持的特殊符号的组合.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助您提高代码质量, 并防止与文本格式相关的
+攻击.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+此规则不检查 XML/HTML 数据结构是否正确，因此当字符串包含规则旨在检测的模式不是 XML/HTML 语言的元素时，它可能会报告误报。
+
+#include &lt;string&gt;
+
+void foo(std::string&amp; cstr) {
+    // Violation is reported even if a string is not a XML/HTML tag
+    int pos = cstr.find("compare a&lt;b");  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+
+void foo(std::string&amp; cstr) {
+    int pos = cstr.find("&lt;node key=\"value\"&gt; ");  // Violation
+    cstr.append("&lt;/node&gt;");                        // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+使用现存的库来处理 XML 或 HTML.
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002390: XML-based applications must mitigate DoS attacks by using XML filters, parser options, or gateways
+
+</PRE>
+</BODY>
+</HTML>

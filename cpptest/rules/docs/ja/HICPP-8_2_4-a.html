@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::unique_ptr を const 参照で渡さない [HICPP-8_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::unique_ptr を const 参照で渡さない [HICPP-8_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+std::unique_ptr を const 参照で渡しても、潜在的なポインターの型は定数データを
+指すようにはならないため、多くの場合は誤解を招きやすくなります。代わりに、
+std::unique_ptr オブジェクト型を非 const 参照または値で渡すべきです。
+
+このルールは、std::unique_ptr が const 参照で渡されている場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードをより明確にし、潜在的な未定義の動作を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+const std::unique_ptr&amp; パラメーターを渡すと、const std::unique_ptr 自体を変更
+することが不可能になります (つまり、再割り当てやリセットができません)。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+void foo(const std::unique_ptr&lt;int32_t&gt; &amp;p_impl_detail); // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+void foo(std::unique_ptr&lt;int32_t&gt; &amp;p_impl_detail); // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12. A std::unique_ptr shall be passed to a function as: (1) a copy to
+   express the function assumes ownership (2) an lvalue reference to express
+   that the function replaces the managed object
+
+2. High Integrity C++ Coding Standard
+   8.2.4. Do not pass std::unique ptr by const reference
+
+</PRE>
+</BODY>
+</HTML>

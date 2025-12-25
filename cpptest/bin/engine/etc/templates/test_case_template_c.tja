@@ -1,0 +1,342 @@
+$
+funcName = FUNCTION_CALL_NAME;
+if IS_SPECIALIZED || IS_TEMPL_INSTANCE:
+    funcName += FUNC_TMPL_ARGS;
+end;
+
+def printParams(ARGS, IS_METHOD, IS_CTOR, IS_XML):
+    global VAR_NAME_PREFIX;
+
+    argsCount = len(ARGS);
+
+    if (argsCount > 0 || (IS_CTOR == 0)):
+        if IS_XML == 0: 
+            print "(",;
+        end
+        argsLeft = argsCount;
+        for arg in ARGS:
+            argsLeft = argsLeft - 1;
+            if IS_METHOD && argsCount == argsLeft + 1:
+                # First argument is 'this' parameter
+                continue;
+            else:
+                name = VAR_NAME_PREFIX + quote(arg["NAME"]);
+            end
+            print name,;
+            if argsLeft > 0:
+                print ", ",;
+            end
+        end
+        if IS_XML == 0:
+            print ")",;
+        end
+    end
+end 
+
+def printAssertXML(indent, post, forGlobals, hideInWizard, propKey, kind, msg_prefix, input_suffix):
+    if post["TYPE_SIG"] != "PTR":\$
+#        <Input name="$kind$_$post["ID"]$$input_suffix$" type="string" userName="$post["TYPE_FIRST_PART_XML"]$ $post["VALUE_XML"]$ $post["TYPE_SECOND_PART_XML"]$" >
+#            <Source location="tja://types/$${TYPE_DIR:$post["TYPE_UNIQUE_ID_XML"]$}/pc">
+#                <Argument name="VAR_NAME" value="$quote(post["VALUE_XML"])$"/>
+#                <Argument name="INDENT" value="    $indent$"/>
+#                <Argument name="KIND" value="$kind$" />
+#                <Argument name="MSG_PREFIX" value="$msg_prefix$" />
+#            </Source>
+#            <Properties>
+#                <Property key="NOT_REQUIRED" value="ANY" />
+#                <Property key="FORCE_EARLY_INIT" />
+#                <Property key="$propKey$"/>
+$if forGlobals == 1:\$
+#                <Property key="INITIALIZE_GLOBAL_VARIABLES"/>
+$end\$
+$if hideInWizard == 1:\$
+#                <Property key="HIDE_IN_WIZARD"/>
+$end\$
+#            </Properties>
+#        </Input>
+$
+    end
+end
+
+def printStreamXML(indent, propKey, kind, name, hideInWizard, msg_prefix):\$
+#        <Input name="$kind$_$name$" type="string" userName="$name$" >
+#            <Source location="tja://outstream/pc">
+#                <Argument name="VAR_NAME" value="$name$"/>
+#                <Argument name="STREAM_VAR" value="_$name$StreamRedirect"/>
+#                <Argument name="INDENT" value="    $indent$"/>
+#                <Argument name="KIND" value="$kind$" />
+#                <Argument name="MSG_PREFIX" value="$msg_prefix$" />
+#            </Source>
+#            <Properties>
+#                <Property key="NOT_REQUIRED" value="ANY" />
+#                <Property key="NOT_REQUIRED_PREFFERED" />
+#                <Property key="STREAM_REDIRECTION"/>
+#                <Property key="$propKey$"/>
+$if hideInWizard == 1:\$
+#                <Property key="HIDE_IN_WIZARD"/>
+$end\$
+#            </Properties>
+#        </Input>
+$
+end
+
+\$
+$$
+#<Template name="Test case for: $quote(FUNCTION_DECL)$">
+#    <Properties>
+#        <Property key="testCaseNameHint" value="$TESTCASE_NAME_HINT$" />
+#        <Property key="testedFunctionAccess" value="$TESTED_FUNCTION_ACCESS$" />
+#        <Property key="testedFunctionFullName" value="$quote(FUNCTION_DECL)$" />
+#        <Property key="testedFunctionLocation" value="$TESTED_FUNCTION_LOCATION$" />
+#    </Properties>
+#    <Inputs>
+#        <Input name="TEST_CASE_NAME" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseNameProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="TEST_SUITE_NAME" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestSuiteNameProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="INITIALIZE_GLOBAL_VARIABLES" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.InitializeGlobalVariablesProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="GENERATE_POST_ASSERTIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DumpAutoAssertsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="GENERATE_POST_CONDITIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DumpPostConditionsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="GENERATE_PREPOST_REPORTS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DumpPrePostReportsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+$for arg in ARGS:\$
+#        <Input name="ARG$arg["NUM"]$_INIT" type="string" userName="$arg["TYPE_FIRST_PART_XML"]$ $arg["NAME"]$ $arg["TYPE_SECOND_PART_XML"]$" >
+#            <Source location="tja://types/$${TYPE_DIR:$arg["TYPE_UNIQUE_ID_XML"]$}/init">
+#                <Argument name="VAR_NAME" value="$VAR_NAME_PREFIX$$quote(arg["NAME"])$"/>
+#                <Argument name="INDENT" value="    "/>
+#            </Source>
+#            <Properties>
+#                <Property key="IN_ARG_DATA" />
+$    if has_key(arg, "ARG_PATH"):\$
+#                <Property key="ARG_PATH" value="$arg["ARG_PATH"]$" />
+$    end\$
+#            </Properties>
+#        </Input>
+$end\$
+$for glb in GLOBALS:\$
+#        <Input name="GLOBAL$glb["NUM"]$_MODIFIER" type="string" userName="$glb["TYPE_FIRST_PART_XML"]$ $glb["NAME_XML"]$ $glb["TYPE_SECOND_PART_XML"]$">
+#            <Source location="tja://types/$${TYPE_DIR:$glb["TYPE_UNIQUE_ID_XML"]$}/modf">
+#                <Argument name="VAR_NAME" value="$quote(glb["NAME_XML"])$"/>
+#                <Argument name="INDENT" value="        "/>
+#            </Source>
+#            <Properties>
+#                <Property key="INITIALIZE_GLOBAL_VARIABLES"/>
+#                <Property key="NOT_REQUIRED" value="LEAVE NOT INITIALIZED" />
+#                <Property key="IN_EXT_DEP_DATA"/>
+#                <Property key="ARG_PATH" value="$glb["ARG_PATH"]$" />
+#            </Properties> 
+#        </Input>
+$end\$
+$
+ for post in POST_CONDITIONS["OUTCOME"]:
+    printAssertXML("    ", post, 0, 1, "OUTCOME_DATA", "PREPOST_REPORT", "Output: ", "");
+    printAssertXML("    ", post, 0, 1, "OUTCOME_DATA", "POST_COND", "", "");
+    printAssertXML("    ", post, 0, 0, "OUTCOME_DATA", "POST_ASSERT", "", "");
+ end
+ for post in POST_CONDITIONS["ARG"]:
+    printAssertXML("    ", post, 0, 1, "OUT_ARG_DATA", "PREPOST_REPORT", "Output: ", "");
+    printAssertXML("    ", post, 0, 1, "OUT_ARG_DATA", "POST_COND", "", "");
+    printAssertXML("    ", post, 0, 0, "OUT_ARG_DATA", "POST_ASSERT", "", "");
+ end
+ for post in POST_CONDITIONS["PREARG"]:
+    printAssertXML("", post, 0, 1, "IN_ARG_DATA", "PREPOST_REPORT", "Input: ", "_PRE");
+ end
+ for post in POST_CONDITIONS["GLOBAL"]:
+    printAssertXML("", post, 1, 1, "IN_EXT_DEP_DATA", "PREPOST_REPORT", "Input: ", "_PRE");
+    printAssertXML("    ", post, 1, 1, "OUT_EXT_DEP_DATA", "PREPOST_REPORT", "Output: ", "");
+    printAssertXML("    ", post, 1, 1, "OUT_EXT_DEP_DATA", "POST_COND", "", "");
+    printAssertXML("    ", post, 1, 0, "OUT_EXT_DEP_DATA", "POST_ASSERT", "", "");
+ end
+
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "POST_COND", "stdout", 1, "");
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "POST_COND", "stderr", 1, "");
+ printStreamXML("", "IN_EXT_DEP_DATA", "PREPOST_REPORT", "stdin", 1, "Input: ");
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "PREPOST_REPORT", "stdout", 1, "Output: ");
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "PREPOST_REPORT", "stderr", 1, "Output: ");
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "POST_ASSERT", "stdout", 0, "");
+ printStreamXML("    ", "OUT_EXT_DEP_DATA", "POST_ASSERT", "stderr", 0, "");
+\$
+#        <Input name="ARG_stdin" type="string" userName="stdin" >
+#            <Source location="tja://istream/value">
+#            </Source>
+#            <Properties>
+#                <Property key="NOT_REQUIRED" value="ACTUAL" />
+#                <Property key="NOT_REQUIRED_PREFFERED" />
+#                <Property key="IN_EXT_DEP_DATA" />
+#                <Property key="STREAM_REDIRECTION"/>
+#            </Properties>
+#        </Input>
+#        <Input name="DUMP_DATA_SOURCE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DataSourceColumnCollector">
+#                <Argument name="ACTION" value="DUMP_PARAMETERS"/>
+#            </Source>
+#            <Properties>
+#                <Property key="___HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#    </Inputs>
+#</Template>
+\$$
+$$
+
+  doStdIn = (ARG_stdin != "");
+
+  doStdOut = 0;
+  if doStdOut == 0 and GENERATE_POST_CONDITIONS == "TRUE":
+    doStdOut = (POST_COND_stdout != "");
+  end;
+  if doStdOut == 0 and GENERATE_POST_ASSERTIONS == "TRUE":
+    doStdOut = (POST_ASSERT_stdout != "");
+  end;
+
+  doStdErr = 0;
+  if doStdErr == 0 and GENERATE_POST_CONDITIONS == "TRUE":
+    doStdErr = (POST_COND_stderr != "");
+  end;
+  if doStdErr == 0 and GENERATE_POST_ASSERTIONS == "TRUE":
+    doStdErr = (POST_ASSERT_stderr != "");
+  end;
+
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/test_case_template_c_xml.tja";\$
+$$else:\$$
+$$   if doStdIn:\$$
+    CppTest_StreamRedirect* _stdinStreamRedirect = CppTest_RedirectStdInput($$ARG_stdin$$);
+$$   end\$$
+$$   if doStdOut:\$$
+    CppTest_StreamRedirect* _stdoutStreamRedirect = CppTest_RedirectStdOutput();
+$$   end\$$
+$$   if doStdErr:\$$
+    CppTest_StreamRedirect* _stderrStreamRedirect = CppTest_RedirectStdError();
+$$   end\$$
+    /* Pre-condition initialization */
+$   for arg in ARGS:\$
+    /* Initializing argument $arg["NUM"]$ ($quote(arg["ORIG_NAME"])$) */ 
+$$ARG$arg["NUM"]$_INIT$$
+$   end
+
+    for glb in GLOBALS:\$
+$$   if GLOBAL$glb["NUM"]$_MODIFIER != "":\$$
+    /* Initializing global variable $quote(glb["ORIG_NAME"])$ */ 
+    {
+$$GLOBAL$glb["NUM"]$_MODIFIER$$
+    }
+$$end\$$
+$   end \$
+$$ if GENERATE_PREPOST_REPORTS == "TRUE": \$$
+    /* Pre-condition report */
+$    for pc in POST_CONDITIONS["PREARG"]:\$
+$$PREPOST_REPORT_$pc["ID"]$_PRE$$$$\$$
+$    end\$
+$    for pc in POST_CONDITIONS["GLOBAL"]:\$
+$$PREPOST_REPORT_$pc["ID"]$_PRE$$$$\$$
+$    end\$
+$$    if doStdIn:\$$
+$$PREPOST_REPORT_stdin$$$$\$$
+$$    end\$$
+$$ end\$$
+    {
+        /* Tested function call */
+        $if FUNCTION_IS_VOID == 0:
+            print quote(RETURN_TYPE_FIRST_PART), " ", RETURN_VAR_NAME, " ", quote(RETURN_TYPE_SECOND_PART), " = ",;
+        end;
+        if IS_METHOD != 0:
+            print VAR_NAME_PREFIX, ARGS[0]["NAME"], ".", quote(funcName),;
+        else:
+            print FUNCTION_SCOPE, quote(funcName),;
+        end;
+        printParams(ARGS, IS_METHOD, 0, 0);
+        $;
+$$   if GENERATE_PREPOST_REPORTS == "TRUE": \$$
+        /* Post-condition report */
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+$$    if doStdOut:\$$
+$$PREPOST_REPORT_stdout$$$$\$$
+$$    end\$$
+$$    if doStdErr:\$$
+$$PREPOST_REPORT_stderr$$$$\$$
+$$    end\$$
+$$   end \$$
+$ if ADD_POST_CONDITIONS: \$
+$$   if GENERATE_POST_CONDITIONS == "TRUE": \$$
+        /* Post-condition check */
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+$$POST_COND_stdout$$$$\$$
+$$POST_COND_stderr$$$$\$$
+$$   end \$$
+$ end \$
+$ if ADD_POST_ASSERTIONS: \$
+$$   if GENERATE_POST_ASSERTIONS == "TRUE": \$$
+        /* Post-condition check */
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+$$POST_ASSERT_stdout$$$$\$$
+$$POST_ASSERT_stderr$$$$\$$
+$$   end \$$
+$   end\$
+    }
+$$end\$$

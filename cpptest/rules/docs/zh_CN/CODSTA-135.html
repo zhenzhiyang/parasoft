@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用从任何类型到指针或者指针到任何类型的类型转换 [CODSTA-135]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用从任何类型到指针或者指针到任何类型的类型转换 [CODSTA-135]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不得使用从任何类型到指针或者指针到任何类型的类型转换。
+这种类型转换可能导致未定义或实现时定义的行为
+(比如内存对齐的某些方面是实现时定义的)。
+此外，如果指针可以代表的值大于要转换的整数类型的值，
+那么把一个指针转换成一个整数类型可以导致损失信息。"
+[联合攻击战斗机, 规则 182]
+
+参见: CODSTA-CPP-09, CODSTA-CPP-34, MISRA2004-11_3, OPT-29, OOP-20
+
+
+例外:
+
+1. "例外 1: 强制转换 void* 为 T* 是允许的。在这种情况下，
+   应该使用 static_cast，但是前提条件是知道这个对象真的
+   是一个 T。 此外，这样的代码应该只出现在低层次的内存
+   管理程序中。" [联合攻击战斗机, 规则 182]
+
+如果从 void* 到 "T*" 使用 static_cast 的转换，这条规则将不会报告一个违规。
+任何这样的强制转换是允许的，规则不检查这个对象是否真的是一个 T。
+
+2. "例外 2: 文字 (例如 硬件地址) 转换为指针。"
+   [联合攻击战斗机, 规则 182]
+
+如果整数字面量转换为一个指针类型规则不会报告违规。
+
+3. 这条规则不会在一个 dynamic_cast 上报告违规。 
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止未定义和实现时定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int* PINT;
+void foo1(int i1, char* cp1) {
+    int* pi1 = (int*)i1;                         // 违规
+    PINT pi2 = reinterpret_cast&lt;PINT&gt;(cp1);      // 违规
+    int i2 = reinterpret_cast&lt;int&gt;(cp1);         // 违规
+    void* vptr = static_cast&lt;void*&gt;(pi1);        // 违规
+}
+
+struct P { virtual ~P(); };
+struct C : public P {};
+void foo2(void* vptr, P* p) {
+    int* p1 = static_cast&lt;int*&gt;(vptr);        // OK - 例外 1
+    int* p2 = reinterpret_cast&lt;int*&gt;(0xA34);  // OK - 例外 2
+    C* c = dynamic_cast&lt;C*&gt;(p);               // OK - 例外 3
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要强制转换任何类型为指针或者从指针转换为任何类型。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 182
+
+</PRE>
+</BODY>
+</HTML>

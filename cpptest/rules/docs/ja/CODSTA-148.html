@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+等価演算子または関係演算子のオペランドとして文字列リテラルを使用しない [CODSTA-148]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+等価演算子または関係演算子のオペランドとして文字列リテラルを使用しない [CODSTA-148]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+等価演算子または関係演算子のオペランドとして文字列リテラルを使用
+した場合、比較されるのは文字列の内容ではなく、文字列の最初の要素の
+アドレスです。そのような比較は、期待される処理ではない可能性があります。
+
+このルールは、等価演算子または関係演算子の片方のオペランドが文字列
+リテラルであり、もう片方のオペランドがポインターまたは配列型である場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+文字列リテラルと null ポインター定数の比較に対しては、違反はレポート
+されません。
+
+#include &lt;stdio.h&gt;
+
+#define CHECK_VALUE(pointer)      \
+    if(pointer != NULL)           \
+      return pointer;             \
+    else                          \
+      return "";
+
+char* foo(char* str) {
+    CHECK_VALUE("string")         // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意図しない結果をもたらすコードを識別するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(char* str) {
+    if(str == "str"){          // 違反
+        //...
+    }
+}
+
+void foo2(char arr[]) {
+    if("str" != arr){          // 違反
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include&lt;string.h&gt;
+
+void foo1(char* str) {
+
+    if(strcmp(str, "str") == 0){          // OK - ライブラリ関数 'strcmp' の使用
+        //...
+    }
+}
+
+void foo2(char arr[]) {    
+    if(strncmp(arr, "str", 4) == 0){      // OK - ライブラリ関数 'strncmp' の使用
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

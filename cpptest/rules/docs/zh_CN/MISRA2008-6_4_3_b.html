@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 语句应该是一个格式规范的 switch 语句 [MISRA2008-6_4_3_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 语句应该是一个格式规范的 switch 语句 [MISRA2008-6_4_3_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"非条件 throw 或 break 语句应终止每个
+非空的 switch 语句。如果开发人员未能
+成功添加 break 语句到 switch 语句的末
+端，则控制流将"落入"以下任何 switch 子句。
+虽然这有时是故意的，但通常是错误的。为了
+确保可以检测到这样的错误，每个 switch 语
+句的最后都应该是 break 语句，或者如果 switch
+语句是一个复合语句，那么复合语句中的最后
+应该是 break 语句。如果 switch 语句为空，
+则存在特别的 case 语句，因为这允许需要相
+同语句的子句组。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止不可预测的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // 违规
+            i = 4;
+            break;
+            i++;
+        case 1 :         // 违规
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+        case 2 :         // 违规
+            {
+                i = 3;
+            }
+        default:         // 违规
+            i = 8;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // OK
+            i = 4;
+            i++;
+            break;
+        case 1 :         // OK
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+            break;
+        case 2 :         // OK
+            {
+                i = 3;
+                break;
+            }
+        case 3 :         // OK - 空 case
+        default:         // OK
+            i = 8;
+            throw;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-4-3. A switch statement shall be a well-formed switch statement
+
+2. AUTOSAR C++14 Coding Guidelines
+   M6-4-5. An unconditional throw or break statement shall terminate every
+   non-empty switch-clause
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-3
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-5
+
+</PRE>
+</BODY>
+</HTML>

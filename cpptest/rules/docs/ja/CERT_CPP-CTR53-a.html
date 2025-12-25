@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+実際には範囲ではないイテレータ範囲を使用してはならない [CERT_CPP-CTR53-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+実際には範囲ではないイテレータ範囲を使用してはならない [CERT_CPP-CTR53-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+実際には範囲ではないイテレータ範囲を使用してはいけません。
+このようなイテレータの使用方法には、主に次の 2 つがあります。
+「1つ目は、2個のイテレータが同じコンテナ内の範囲を示しているが、
+最初のイテレータが2番目のイテレータの前にない場合である。」
+「2つ目の例は、2個のイテレータが異なるコンテナを参照しているときに起こる。」
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+効率を向上させメモリ リークを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void setElem( int elem ) {
+    elem = 1;
+}
+
+void foo( ) {
+    vector&lt;int&gt; coll;
+    vector&lt;int&gt; moll;
+	
+    for_each( coll.begin( ), moll.end( ), setElem );  // 違反    
+    for_each( moll.begin( ), coll.end( ), setElem );  // 違反    
+    for_each( coll.end( ), coll.begin( ), setElem );  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void setElem( int elem ) {
+    elem = 1;
+}
+
+void foo( ) {
+    vector&lt;int&gt; coll;
+    for_each( coll.begin( ), coll.end( ), setElem );  // OK       
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「STL: アルゴリズム」ルール 83
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   CTR53-CPP. Use valid iterator ranges
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges</A>
+
+</PRE>
+</BODY>
+</HTML>

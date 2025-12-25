@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在一元运算符 "&amp;", "*", "+", "-" 及其操作数之间不能有空格 [JSF-063_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在一元运算符 "&amp;", "*", "+", "-" 及其操作数之间不能有空格 [JSF-063_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在一元运算符 "&amp;", "*", "+", "-" 和其操作数之间
+有空格，tab，注释或换行符，该规则会报告一个违规。 
+
+参见: FORMAT-17, FORMAT-18, FORMAT-21, FORMAT-22, FORMAT-46
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则在预处理器程序指令内使用的一元运算符上
+报告违规。
+
+规则不会在 "operator" 构造(声明和显式调用)
+上报告违规，例如:
+int operator + (const A&amp;); // 不会报告违规
+int x = operator+ (a); // 不会报告违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提升了运算符和它们行为的操作数之间
+关系的连续性。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果在同一行中是一元运算符和同这个一元运算符具有相同
+表示的字符，但是又不同的含义(例如 '-' 既用来二元运算符 
+也用于一元运算符)，此规则将报告不正确的违规。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int * foo(int i) {
+    int * p;
+    i = + 10;           // 违规
+    i = -  (10);        // 违规
+                        // 在下一行有违规
+    i = *
+        p;
+    i = i - * p;        // 违规
+    p = &amp;/*comment*/i;  // 违规
+}
+
+#define XXX(a) - a      // OK - 宏上没有违规
+class A;
+int operator + (const A&amp;); // OK - 在 "operator" 结构上没有违规
+void bar(A&amp; a) {
+    int x = operator+ (a); // OK - 在 "operator" 结构上没有违规
+    x = + a;               // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int * foo(int i) {
+    int * p;
+    i = +10;        // OK
+    i = -(10);      // OK
+    i = *p;         // OK
+    i = i - *p;     // OK
+    p = &amp;i;         // OK
+}
+
+#define XXX(a) -a   // OK
+class A;
+int operator+(const A&amp;);   // OK
+void bar(A&amp; a) {
+    int x = operator+(a);  // OK
+    x = +a;                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 6 Style - 6.7 Miscellaneous - Rec. 27
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.9 Style, AV Rule 63
+
+</PRE>
+</BODY>
+</HTML>

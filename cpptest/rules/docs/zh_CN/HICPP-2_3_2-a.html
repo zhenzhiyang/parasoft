@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用注释来删除部分代码 [HICPP-2_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用注释来删除部分代码 [HICPP-2_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+注释的目的是在代码变更时提供编程决策和相关信息. 
+它们并不是用来禁用不使用的代码，这么做会使代码更难于
+阅读和理解. 对不打算编译的代码使用条件编译构造(e.g., 
+#if or #ifdef)并添加注释以解释构造的使用. 
+使用源代码控制系统作为重新引入已被删除的代码的方法.
+
+规则对 // 和 /* ... */ 类型的注释均生效.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高代码的可读性和可维护性.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果注释中包含与代码相似的文本, 可能产生误报. 
+如下示例将会报告违规, 因为注释中包含与函数调
+用相似的文本:
+
+/*
+ * The file contains functions(name1, name2); variables(name1, name2);
+ */
+
+代码和注释之间的相似性可能会使规则不报告
+包含代码的注释的违规.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo() {
+    int x = 5;
+    /*  Section of code     // Violation
+        commented out
+    if (x==0){
+        x++;
+    }
+    */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo() {
+    int x = 5;
+/* Comment without          // OK
+   code within */
+#if 0
+    if (x==0){
+        x++;
+    }
+#endif
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   2.3.2. Do not comment out code
+
+</PRE>
+</BODY>
+</HTML>

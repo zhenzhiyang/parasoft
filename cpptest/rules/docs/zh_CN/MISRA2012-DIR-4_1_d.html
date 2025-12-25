@@ -1,0 +1,202 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免因定义不正确的格式限制而导致缓冲区溢出 [MISRA2012-DIR-4_1_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免因定义不正确的格式限制而导致缓冲区溢出 [MISRA2012-DIR-4_1_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测由于以下原因当向一个缓冲区写入时可能导致的缓存溢出问题：
+ * 针对 scanf 系列函数适用不正确定义的格式说明符，或者
+ * 缓冲区的大小不足以容纳 sprintf 函数生成的字符串。
+当写操作可能导致给定缓冲区溢出时报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+缓存溢出可能导致严重的安全隐患。
+如果应用程序有这种漏洞， 它可以被用来执行
+任意代码，并取得应用程序的完全控制。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“报告未经验证的违规”选项可以报告更多的违规
+信息，但是这将可能产生一些误报。该模式下数
+据流分析不检测违规路径的始末是否可以达到。
+在一些复杂情况下，受限的检测深度可能阻止分
+析进程，该情况下需要启用该选项。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+FILE* file;
+
+void read(char* buff, int buffSize)
+{
+    char formatString[100];
+    char sizeString[100];
+    strcpy(formatString, "%");
+    strcat(formatString, itoa(buffSize, sizeString, 10));
+    strcat(formatString, "s");
+     // Overflow writing to buff (size of 100) using "%101s" format
+    fscanf(file, formatString, buff);
+}
+
+void test()
+{
+    char buffer[100];
+    read(buffer, 101);
+}
+
+void write(char *dest, int id, char *msg)
+{
+    // Overflow writing 11 characters (incl. trailing zero) to dest (size of 10)
+    sprintf(dest, "%d:%s", id, msg);
+}
+
+void test2()
+{
+    char dest[10];
+    write(dest, 100, "sample");
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+若通过read()函数传递 "buffSize" 参数给真实的缓存大小赋值，则不会报告该问题：
+如果传递给 write() 函数的 "dest" 缓冲区的大小增长为能够容纳被写入的字符串，
+将不会报告违规。 
+
+void test()
+{
+    char buffer[100];
+    read(buffer, 100);
+}
+
+void test2()
+{
+    char dest[11];
+    write(dest, 100, "sample");
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+<A HREF="http://cwe.mitre.org/data/definitions/120.html">http://cwe.mitre.org/data/definitions/120.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+SEI CERT C Coding Standard
+ARR38-C. Guarantee that library functions do not form invalid pointers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers">https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

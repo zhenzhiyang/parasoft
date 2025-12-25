@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+从宏中展开的泛型选择应该只评估一次它的参数 [MISRA2012-RULE-23_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+从宏中展开的泛型选择应该只评估一次它的参数 [MISRA2012-RULE-23_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果泛型选择的控制表达式是从宏参数展开的，则
+还应将其扩展到宏主体中的其他位置，以便在整个展
+开的宏主体中恰好计算一次。计算表达式的次数不应
+取决于选择的关联，并且对于泛型选择中的所有关联
+都应保持一致。" [MISRA C:2012 Amendment 3]
+
+此规则检测泛型选择的控制表达式中使用的宏参数在
+每个泛型关联中恰好出现一次，或者在宏主体中的泛
+型选定内容之外恰好出现一次的情况。
+
+此规则还会报告当泛型选择的控制表达式中使用多个
+宏参数时的情况。
+
+
+例外:
+
+"如果泛型选择的所有结果表达式都是常量表达式，
+并且宏从不将参数展开到控制表达式之外，则不会违
+反此规则。" [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"泛型选择的控制表达式从不求值。它仅用于其类型，
+并且通常必须重复才能以某种方式与结果值组合。
+如果指定的表达式在语法上包含副作用，则不会应用
+该效果。如果泛型选择是（通常情况下）宏扩展的结
+果，该扩展使用宏的参数之一来选择类型，则对调用
+代码隐藏这种非求值。" [MISRA C:2012 Amendment 3]
+
+此规则可帮助您提高代码的可读性并防止意外行为。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果在宏定义中使用嵌套泛型选择，则此规则
+会报告误报违规，例如：
+
+#define M4(X, Y) (_Generic((Y)       /* Violation reported */ \
+  , float: Y                                                  \
+  , double: (_Generic((X), int: Y, default: Y) (X) ) /* OK */ \
+  , default: Y) (4))
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// Violation
+#define M1(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(0))
+
+// Violation
+#define M2(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(X)) + X
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// OK
+#define M1(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(X))
+
+// OK
+#define M2(X) _Generic((X)    \
+    , float: id1              \
+    , double: id2             \
+    , default: id3)(X)
+
+// OK - exception
+#define M3(X) _Generic((X)    \
+    , float: 0                \
+    , double: 1               \
+    , default: 2)
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.7
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仅在无符号操作数上使用按位运算符 [CERT_C-INT13-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仅在无符号操作数上使用按位运算符 [CERT_C-INT13-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"位操作符只能用于无符号的整数操作数，因为有符号的整数上的位操作的结果是由实现定义的。
+位操作符包括补码操作符 ~，位移操作符 &gt;&gt; 和 &lt;&lt;，按位 AND 运算符 &amp;，按位排除 OR 运算符 ^，
+按位包含 OR 运算符以及复合赋值运算符 &gt;&gt;=, &lt;&lt;=, &amp;=, ^= 和 |="。[CERT C-INT13]
+
+该规则用于检测位操作符的操作数是否不具有无符号整数类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则只对 C 语言代码启用。
+
+
+例外:
+
+1. "当作为位标志使用时，可以接受使用预处理器宏或枚举常量
+    作为 &amp; 和 | 运算符的参数，即使该值没有显式声明为无符号。" [CERT C-INT13]
+    该规则假定位标志是：
+    - 含有左移运算符的表达式，其形式如下： 
+      '1 &lt;&lt; 非负整数常量'，或
+    -操作数为位标志的按位运算符,或
+    -由位标志初始化的枚举常量
+    例如：
+    enum BitFlags {
+        EB1 = 1 &lt;&lt; 1 | 1 &lt;&lt; 2,  // EB1 是位标志
+        EB2 = 1 &lt;&lt; 1 &amp; 1 &lt;&lt; 2,  // EB2 是位标志
+    };
+
+2. "如果移位运算符的右侧操作数在编译时是已知的且是正的，
+    则可以用有符号的类型来表示该值。" [CERT C-INT13]
+
+   当右移运算符的右侧操作数是有符号类型的整数常量表达式时，该规则不触发。
+   此类情况在 BD-PB-BADSHIFT 规则中检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助您防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1( void )
+{
+    int32_t ss1;
+
+    ss1 = ss1 &amp; 10;    // 违规
+    ss1 = ss1 &lt;&lt; 10;   // 违规
+    ss1 = ~ss1;        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1( void )
+{
+    uint32_t us1;
+
+    us1 = us1 &amp; 10u;    // OK
+    us1 = us1 &lt;&lt; 10u;   // OK
+    us1 = ~us1;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT13-C. Use bitwise operators only on unsigned operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT13-C.+Use+bitwise+operators+only+on+unsigned+operands">https://wiki.sei.cmu.edu/confluence/display/c/INT13-C.+Use+bitwise+operators+only+on+unsigned+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

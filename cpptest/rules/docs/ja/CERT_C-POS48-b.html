@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+獲得されていないロックを解放しない [CERT_C-POS48-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+獲得されていないロックを解放しない [CERT_C-POS48-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、ロックが解放されているが、そのロックが同じメソッド内で獲得された
+ものではない場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+関数内で獲得したものではないロックを解放するよう設計された関数もあり、また
+ロックとロック解除を個別のラッパー関数が行う場合もあります。ラッパーがロックまたは
+ロック解除関数として定義されているテスト コンフィギュレーションで独自のマルチスレッド
+API が定義されていないかぎり、このようなラッパー関数にも違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+別のスレッドのロックを解除してしまうのを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+void example(int a) {
+    for (int i = 0; i &lt; a; i++) {
+        pthread_mutex_lock(mutex);
+        // ...
+        pthread_mutex_unlock(mutex);
+    }
+    pthread_mutex_unlock(mutex); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+void example(int a) {
+    for (int i = 0; i &lt; a; i++) {
+        pthread_mutex_lock(mutex);
+        // ...
+        pthread_mutex_unlock(mutex);
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.17
+
+SEI CERT C Coding Standard
+POS48-C. Do not unlock or destroy another POSIX thread's mutex
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex">https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex</A>
+
+</PRE>
+</BODY>
+</HTML>

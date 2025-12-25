@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数指针的使用必须加以&amp;明确说明 [GJB8114-R_1_3_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数指针的使用必须加以&amp;明确说明 [GJB8114-R_1_3_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个函数的标示符通过隐式转换到一个函数指针。
+在明确的上下文中这可能会带来格式良好的程序，
+但是同时可能和开发者的预期结果向违背。"
+
+
+预期：
+
+"使用引用或者指定来传递函数给一个引用对象
+的操作在这条规则下并不是违规。"
+该规则不会对以下来自于C++标准库，使用‘std’命名空间来定义的
+函数标示符表达式进行违规判定：
+boolalpha, noboolalpha, dec, hex, oct, endl, ends, fixed, scientific, flush,
+internal, left, right, noshowbase, showbase, noshowpoint, showpoint, noshowpos,
+showpos, noskipws, skipws, nounitbuf, nouppercase, uppercase, unitbuf, ws
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果开发者使用‘if（f）’的写法其真正意图并不明确
+无法判定其实想测试函数地址是NULL或者是调用
+函数f() ，这会导致括号在无意识中被遗漏。
+&amp;操作符号的使用会解决这样的含糊定义。"
+
+
+起始于：
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+extern void f ( void );
+
+void foo()
+{
+    if ( 0 == f )      // 违规
+    {
+        // ...
+    }
+}
+
+Example 2:
+#include &lt;stdlib.h&gt;
+int fun(int para1, int para2); int main(void)
+{
+int a = 2, b = 1, c = 0; if(NULL == fun)
+{
+       return(-1);
+    }
+else {
+       int(*p)(int, int) = fun;
+c = p(a, b); }
+return (0); }
+int fun(int para1, int para2) {
+    return (para1 - para2);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+extern int f ( void );
+
+void foo()
+{
+    if ( 0 == &amp;f )    // OK
+    {
+        // ...
+    }
+
+    if ( 0 == f() )   // OK
+    {
+        // ...
+    }
+}
+
+Example 2:
+#include &lt;stdlib.h&gt;
+int fun(int para1, int para2); 
+
+int main(void)
+{
+	int a = 2, b = 1, c = 0; 
+	if(NULL == &amp;fun)	//遵循 1
+	{
+       		return(-1);
+	}
+	else {
+		int(*p)(int, int) = &amp;fun; //遵循 2
+		c = p(a, b); 
+	}
+	return (0); 
+}
+int fun(int para1, int para2)
+{
+return (para1 - para2); 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 C语言在关键系统中的使用指南
+   第六章，第16节
+
+2. 起源： Misra Guidelines - 规则 85
+
+3. MISRA-C:2008 C语言在关键系统中的使用指南
+   第六章, 第8节, 规则8-4-4
+
+4. GJB8114 5.3.1.2 准则 R-1-3-2
+
+</PRE>
+</BODY>
+</HTML>

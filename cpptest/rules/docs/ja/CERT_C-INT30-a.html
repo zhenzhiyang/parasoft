@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数の算術演算によるラップアラウンドを避ける [CERT_C-INT30-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数の算術演算によるラップアラウンドを避ける [CERT_C-INT30-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+整数のオーバーフローは、整数値が関連付けられた表現で格納するには大きすぎる値に
+インクリメントされた場合に発生します。符号なし整数でオーバーフローが発生すると、
+値は非常に小さい数にラップされる場合があります。
+例: UINT_MAX + 1
+
+同様に、整数値が関連付けられた表現で格納するには小さすぎる値にデクリメントされた場合に
+アンダーフローが発生します。符号なし整数でアンダーフローが発生すると、値は非常に大きい
+値にラップされる場合があります。
+例: UINT_MIN - 1
+
+ラップが発生することを予期している状況では、このような処理が意図した振る舞い
+である場合もありますが、ラップが予期しないものである場合は、重大な問題が発生する
+可能性があります。
+
+このルールは、符号なし整数の算術演算でオーバーフローまたはアンダーフローが発生する場合に
+違反をレポートします。
+
+関連ルール
+BD-PB-INTUB
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+整数オーバーフローは、バッファー オーバーフローを引き起こし、任意のコードを
+実行するために利用される可能性があります。通常、このような状況は、プログラムの
+暗黙的なセキュリティ ポリシーの範囲を逸脱しています。
+
+以下のような注意を要する領域で結果が使用されている場合、予期しない整数オーバーフローは
+非常に危険である可能性があります。
+- 配列のインデックス指定を含むポインター算術の整数オペランド
+- 可変長配列の宣言での代入式
+- 配列オブジェクト要素の添字指定を表す角括弧 [] の前の後置式または角括弧 [] 内の式
+- size_t または rsize_t 型の関数引数 (メモリ割り当て関数の引数など)
+- ループ条件
+- セキュリティ上重要なコード
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[オーバーフローに違反をレポートする] - このオプションがオンの場合、オーバーフローが
+発生する場合、つまり、算術演算の結果が型の上限値より大きい場合に違反をレポートします。
+このオプションは、デフォルトでオンです。
+
+[アンダーフローに違反をレポートする] - このオプションがオンの場合、アンダーフローが
+発生する場合、つまり、算術演算の結果がゼロより小さい場合に違反をレポートします。
+このオプションは、デフォルトでオンです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+予期しない動作を防ぐのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void example() {
+    unsigned char c = 255;
+    c += 1; // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+より広い型を使用するか、算術演算の前に範囲を検証します。
+void repair() {
+    unsigned char c = 255;
+    if (c &lt; 255) {
+        c += 1; // 違反ではない
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-190: Integer Overflow or Wraparound
+<A HREF="http://cwe.mitre.org/data/definitions/190.html">http://cwe.mitre.org/data/definitions/190.html</A>
+
+CWE-191: Integer Underflow (Wrap or Wraparound)
+<A HREF="http://cwe.mitre.org/data/definitions/191.html">http://cwe.mitre.org/data/definitions/191.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+ 
+SEI CERT C Coding Standard
+INT08-C. Verify that all integer values are in range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range">https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range</A>
+
+SEI CERT C Coding Standard
+INT30-C. Ensure that unsigned integer operations do not wrap
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap">https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap</A>
+
+High Integrity C++ Coding Standard
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+AUTOSAR C++14 Coding Guidelines
+Rule A4-7-1 An integer expression shall not lead to data loss
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

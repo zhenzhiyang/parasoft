@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在编写 new 函数时应该固守常规 [MRM-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在编写 new 函数时应该固守常规 [MRM-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当你写操作符new时，这条规则用来检查代码以确保你的使用和默认的操作符new 
+一致。"在实际当中，这意味着获得了正确的返回值，当可用内存不足时调用了 
+错误处理函数，并且在当没有内存时记录请求。 
+
+比较奇怪的是，C++test要求操作符new返回一个合法的指针，即使是只有0个byte 
+的申请时。在这种情况下，可以用下面的伪代码来表示0个byte的操作符new的申请：
+
+void * operator new(std::size_t size) throw(std::bad_alloc)
+{ // your operator new might
+  using namespace std; // take additional params
+
+  if (size == 0) { // handle 0-byte requests
+     size = 1;     // by treating them as
+  }                // 1-byte requests
+
+/* ... */
+}
+
+比如在一个类里面使用操作符new，这个函数的行为就会变成对象的大小- 
+不是太大就是太小。由于继承性的原因，可能出现这样的情况：在一个基类 
+里面的操作符new会被一个继承类来调用分配内存：
+
+class Base {
+ public:
+    static void * operator new(std::size_t size) throw(std::bad_alloc);
+ ...
+};
+
+class Derived: public Base // Derived doesn't declare
+{ ... }; // operator new
+
+Derived *p = new Derived; // calls Base::operator new!
+
+如果基类的操作符new不是设计成这样的话--而且很有肯能就是这样的情况-- 
+最好的针对这种情况的处理方式就是不要使用"wrong"的大小来用操作符 
+new申请内存, 如下面的代码：
+void * Base::operator new(std::size_t size) throw(std::bad_alloc)
+{
+   if (size != sizeof(Base))       // if size is "wrong,"
+      return ::operator new(size); // have standard operator
+                                   // new handle the request
+   ... 
+}
+参考: MRM-12
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当你在使用new时不遵守传统的写法时，你可能会让看你代码的人对 
+操作符new和delete产生疑惑。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+class A {
+public:
+    A( );
+    void* operator new(size_t size) {           // Violation
+        // missing ifs checking proper memory allocation
+        return (int *)(new int);
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+class A {
+public:
+    A( );
+    void* operator new(size_t size) {           // OK
+        if (size !=sizeof(A) ) {
+            return ::operator new(size);
+        }
+
+        if (size==0) { 
+            size=1; 
+        }
+
+        return (int *)(new int);
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 8, Item 51
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 8
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+数字序列分隔符 ' 只能与相应的数值类型匹配使用 [CODSTA-MCPP-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+数字序列分隔符 ' 只能与相应的数值类型匹配使用 [CODSTA-MCPP-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"由于 C++ 14 语言标准，它允许(可选地)用分隔符 ' 分隔数字序列中的任意两个数字。
+但是，为了满足开发人员的期望，整数和浮点数序列中分隔符的使用应该统一:
+-对于十进制值，分隔符可以每3位放置一次
+-对于十六进制值，分隔符可以每2位放置一次
+-对于二进制值，分隔符可以每4位放置一次"
+[AUTOSAR A13-6-1]
+
+该规则检测当一个数字序列包含至少一个分隔符 ' ，并满足以下条件之一时:
+- 数字序列分隔符 ' 不是每3位从右(整数值)或从 '.' (浮点值)开始的十进制数值放置
+- 数字序列分隔符 ' 不是每2位从右(整数值)或从 '.' (浮点值)开始的十六进制值放置
+- 数字序列分隔符 ' 不是每4位从数字序列右侧开始的二进制值数值放置
+- 数字序列分隔符 ' 用于八进制值
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设指数中的数字序列总是十进制值。
+    double d1 = 0x10'FF.AA'BBp-1000;     // 违规 - 指数数列 1000 中每3位没有分隔符 '
+    double d2 = 0x10'FF.AA'BBp-1'000;    // OK
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您提高数字常量的可读性和可理解性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+short s = 0b1'01'01'01'01'00;             // 违规
+int i = 100'00;                           // 违规
+long l = 1000'000;                        // 违规
+double pi = 3.1'415;                      // 违规
+int octal = 01'234'567;                   // 违规
+long hex = 0xFF'FFF'FFF;                  // 违规
+double dhex = 0xab'c.d'efp0;              // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+short s = 0b101'0101'0100;                // OK
+int i = 10'000;                           // OK
+long l = 1'000'000;                       // OK
+double pi = 3.141'5;                      // OK
+double d = 100'003.141'5;                 // OK
+int octal = 01234567;                     // OK
+long hex = 0xFF'FF'FF'FF;                 // OK
+double dhex = 0xa'bc.de'fp0;              // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-6-1. Digit sequences separators ' shall only be used as follows: (1)
+   for decimal, every 3 digits, (2) for hexadecimal, every 2 digits, (3) for
+   binary, every 4 digits
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つの try-catch 文または関数 try ブロックに派生クラスおよびそのすべてまたは一部の基底クラスのハンドラがある場合、最後に派生されたクラスから基底クラスへの順でハンドラを記述する [MISRACPP2023-0_0_1-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つの try-catch 文または関数 try ブロックに派生クラスおよびそのすべてまたは一部の基底クラスのハンドラがある場合、最後に派生されたクラスから基底クラスへの順でハンドラを記述する [MISRACPP2023-0_0_1-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例外の型がハンドラの型と一致するかどうかをテストするとき、派生クラスの例外は
+基底クラスのハンドラと一致します。基底クラスのハンドラが派生クラスのハンドラより
+前にある場合、基底クラスのハンドラが使用されます。派生クラスのハンドラは
+到達できないコードとなり、実行されません。」[MISRA C++:2008]
+
+このルールは、単一の try-catch 文または関数 try ブロックで基底クラスの
+ハンドラが派生クラスのハンドラより前に使用されている場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+到達できないコードが記述されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B { };
+class D : public B { };
+
+void foo()
+{
+    try
+    {
+        // ...
+    }
+    catch ( B &amp;b )
+    {
+        // ...
+    }
+    catch ( D &amp;d )     // 違反
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B { };
+class D : public B { };
+
+void foo()
+{
+    try
+    {
+        // ...
+    }
+    catch ( D &amp;d )     // OK - 派生クラスが基底クラスより前にキャッチされる
+    {
+        // ...
+    }
+    catch ( B &amp;b )     // OK - 基底クラスが派生クラスの後にキャッチされる
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-6. Where multiple handlers are provided in a single try-catch
+   statement or function-try-block for a derived class and some or all of its
+   bases, the handlers shall be ordered most-derived to base class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-6
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.0.1 A function shall not contain unreachable statements
+
+5. OWASP API Security Top 10-2019
+   API7-Security Misconfiguration
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md</A>
+
+6. OWASP Top 10 2017
+   A6-Security Misconfiguration
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html</A>
+
+7. OWASP Top 10-2021
+   A05:2021 – Security Misconfiguration
+   <A HREF="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/">https://owasp.org/Top10/A05_2021-Security_Misconfiguration/</A>
+
+8. SEI CERT C++ Coding Standard
+   ERR54-CPP. Catch handlers should order their parameter types from most
+   derived to least derived
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR54-CPP.+Catch+handlers+should+order+their+parameter+types+from+most+derived+to+least+derived">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR54-CPP.+Catch+handlers+should+order+their+parameter+types+from+most+derived+to+least+derived</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用户自定义的构造函数必须初始化动态分配的类对象 [INIT-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用户自定义的构造函数必须初始化动态分配的类对象 [INIT-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检查是否提供用户自定义构造函数来决定 
+动态分配的类对象是否已正确初始化. 如果你在类里未写 
+任何一个构造函数, 则编译器会为用户生成一个默 
+认的公共构造函数. 
+这条规则检查你未定义任何一个构造函数.
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+只有静态成员或没有成员的类会被省略而不被 
+这条规则报告.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果遵循这条规则, 你可以明确地使类初始化和 
+避免编译器不正确的初始化成员, 尤其是那些指 
+针成员.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B
+{
+    public:
+        static int s;
+        int b;
+        int a;
+};
+B* foo(B* b)
+{
+    B* a=new B(); // 违规
+    return new B(); // 违规
+}
+
+int main() 
+{
+    foo(new B()); // 违规
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+    public:
+        A(){}
+        static int w;
+        int b;
+        int a;
+};
+
+A* foo2()
+{
+    A* a=new A(); // OK
+    return new A(); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

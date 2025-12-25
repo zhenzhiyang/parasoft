@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ブール型からの変換があってはならない [CODSTA-CPP-211]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ブール型からの変換があってはならない [CODSTA-CPP-211]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、暗黙的または明示的な変換によってブール型が
+他の型に変換されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは両方のオペランドがブール型である等価演算子に対しては違反をレポート
+しません。
+
+以下の形式をとるクラス T への明示的なキャストは、T にブール型のパラメーターを
+持つコンストラクターがある場合は許容されます。
+* T { bool },
+* T ( bool ),
+* static_cast&lt; T &gt;( bool ),
+* ( T )bool
+
+ブール型の値を長さ 1 のビットフィールドに代入することは許容されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エラーの可能性や混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+bool b1 = true;
+bool b2 = false;
+
+void f()
+{
+    if (b1 &amp; b2) {}       // 違反 - b1 および b2 が int に変換されている
+    if (b1 &lt; true) {}    // 違反 - b1 および 'true' が int に変換されている
+    static_cast&lt;int&gt;(b1); // 違反 - b1 が int に変換されている
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A
+{
+  explicit A( bool );
+};
+
+bool b1 = true;
+bool b2 = false;
+
+void f()
+{
+    if (b1 &amp;&amp; b2) {}      // OK - 変換されない
+    if (b1 != true) {}    // OK - 等価演算子 
+    static_cast&lt;A&gt;(b1);   // OK - 変換コンストラクターの呼び出し
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.1 There shall be no conversion from type bool
+
+</PRE>
+</BODY>
+</HTML>

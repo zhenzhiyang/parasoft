@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用户定义的复制和移动赋值运算符应使用用户定义的无抛出交换函数 [HICPP-12_5_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用户定义的复制和移动赋值运算符应使用用户定义的无抛出交换函数 [HICPP-12_5_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在复制和移动赋值运算符中使用无抛出交换运算有助于实现强大的异常安全性。每个赋值运算
+符也被简化了,因为它不需要自己检查赋值."[AUTOSAR A12-8-2]
+
+当复制或移动赋值运算符时,若未使用用户定义的无抛出交换函数,此规则将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这个规则假设交换函数是一个名称为'swap'的函数,或者是一个名称中包含'swap'子字符串
+的函数(忽略大小写).此规则不计算'swap'函数的值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则提高了代码的可读性和与C++标准库的一致性。它还提升了无抛出的保证。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+
+class B
+{
+public:
+    B&amp; operator=(const B&amp; oth) &amp;       // 违规
+    {
+        if (this != &amp;oth)
+        {
+            ptr1 = new std::int32_t(*oth.ptr1);
+            ptr2 = new std::int32_t(
+                    *oth.ptr2); // 这里抛出的异常会导致
+                                // ptr1的内存泄漏
+        }
+        return *this;
+    }
+    B&amp; operator=(B&amp;&amp; oth) &amp; noexcept   // 违规
+    {
+        if (this != &amp;oth)
+        {
+            ptr1 = std::move(oth.ptr1);
+            ptr2 = std::move(oth.ptr2);
+            oth.ptr1 = nullptr;
+            oth.ptr2 = nullptr;
+        }
+        return *this;
+    }
+private:
+    std::int32_t* ptr1;
+    std::int32_t* ptr2;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+
+class B
+{
+public:
+    B(const B&amp; oth) {}
+    B&amp; operator=(const B&amp; oth) &amp;       // OK
+    {
+        B tmp(oth);
+        Swap(*this, tmp);
+        return *this;
+    }
+    B&amp; operator=(B&amp;&amp; oth) &amp; noexcept   // OK
+    {
+        B tmp(std::move(oth));
+        Swap(*this, tmp);
+        return *this;
+    }
+    static void Swap(B&amp; lhs, B&amp; rhs) noexcept
+    {
+        std::swap(lhs.ptr1, rhs.ptr1);
+        std::swap(lhs.ptr2, rhs.ptr2);
+    }
+private:
+    std::int32_t* ptr1;
+    std::int32_t* ptr2;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-2: User-defined copy and move assignment operators should use
+   user-defined no-throw swap function.
+
+2. High Integrity C++ Coding Standard
+   12.5.6 Use an atomic, non-throwing swap operation to implement the
+   copy and move assignment operators
+
+</PRE>
+</BODY>
+</HTML>

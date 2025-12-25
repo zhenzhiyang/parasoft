@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+线程专有存储不应该由线程创建 [MISRAC2012-RULE_22_20-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+线程专有存储不应该由线程创建 [MISRAC2012-RULE_22_20-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则可以检测到在线程内创建线程专有存储指针的情况。
+
+关于识别的创建线程的函数列表，参见规则 BD-TRS-THRTHR。
+
+本规则识别以下线程专有存储指针的创建函数:
+
+&lt;threads.h&gt; (C Standard Library)
+    int tss_create( tss_t* tss_key, tss_dtor_t destructor )
+    
+&lt;pthread.h&gt; (POSIX)
+    int pthread_key_create(pthread_key_t *key, void (*destructor)(void*));
+
+&lt;processthreadsapi.h&gt; (Windows)
+    DWORD TlsAlloc();
+
+如这些函数中任何一个从线程入口点函数被调用（直接或间接），
+则该规则将报告违规行为。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+在一个线程内创建一个线程专有存储指针会导致 未定义行为。
+它可能会导致线程专有存储指针在创建之前就被访问。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可以帮助你防止线程以不确定的状态访问线程专有存储指针。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static pthread_key_t key;
+
+void *thread(void *ptr)
+{
+    pthread_key_create(&amp;key, NULL); // 违规
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    pthread_t thread1;
+    pthread_create(&amp;thread1, NULL, &amp;thread, NULL);              
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复代码，应在创建的线程之外创建线程专有存储指针。
+
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static pthread_key_t key;
+
+void *thread(void *ptr)
+{
+    
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    pthread_t thread1;
+    pthread_key_create(&amp;key, NULL); // 未违规
+    pthread_create(&amp;thread1, NULL, &amp;thread, NULL);              
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.20
+
+</PRE>
+</BODY>
+</HTML>

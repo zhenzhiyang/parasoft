@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数の翻訳単位で使用される型、オブジェクト、関数は 1 つのファイルでだけ宣言されなければならない [AUTOSAR-M3_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数の翻訳単位で使用される型、オブジェクト、関数は 1 つのファイルでだけ宣言されなければならない [AUTOSAR-M3_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、外部リンケージがある型、オブジェクト、または関数が
+複数の翻訳単位に複数の「宣言」を持つ場合に違反をレポートします。
+
+「『宣言』とは、翻訳単位に最初に名前を導入することです。その後のすべての
+『宣言』は (ISO/IEC 14882:2003 3.2(1) にあるとおり) 『再宣言』です。『定義』は
+常に『宣言』または『再宣言』ですが、ISO/IEC 14882:2003 3.2(2) で説明される
+特徴を持っています。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+ルールは、型の前方宣言に対しては違反を検出しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「型、オブジェクト、または関数の宣言を 1 つだけにすると、コンパイラは
+同じエンティティの互換性がない型を検出できます。通常、これは外部識別子を
+『ヘッダー ファイル』で宣言し、識別子を定義または使用するファイルにヘッダー
+ファイルをインクルードすることを意味します。」[MISRA C++:2008 Rule 3-2-3]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test1.cpp */
+int a = 10;            /* 違反 */
+int f1(int i) {        /* 違反 */
+    return i * 3;
+}
+
+/* test2.cpp */
+extern int a;          /* 違反 */
+extern int f1(int i);  /* 違反 */
+
+int use1() {
+    return a + f1(5);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test2.h'、'test1.cpp' および 'test2.cpp' だけが
+含まれている
+
+/* test2.h */
+extern int a;           /* OK */
+extern int f1(int i);   /* OK */
+
+/* test1.cpp */         /* OK */
+#include " test2.h"
+int use1() {
+    return a + f1(5);
+}
+
+/* test2.cpp */         /* OK */
+#include " test2.h"
+int a = 10;             /* OK */
+int f1(int i) {         /* OK */
+    return i * 3;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+   
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 3-2-3
+
+2. AUTOSAR C++14 Coding Guidelines 
+   M3-2-3. A type, object or function that is used in multiple translation units
+   shall be declared in one and only one file
+
+3. High Integrity C++ Coding Standard
+   7.4.3. Ensure that an object or a function used from multiple translation
+   units is declared in a single header file
+
+</PRE>
+</BODY>
+</HTML>

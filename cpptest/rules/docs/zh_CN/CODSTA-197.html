@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要指定用字符串文本初始化的字符数组的大小 [CODSTA-197]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要指定用字符串文本初始化的字符数组的大小 [CODSTA-197]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"字符类型数组可以由字符串文字或UTF-8字符串文字
+初始化，也可以选择用大括号括起来. 字符串字面值
+的连续字节(如果有空间或数组大小未知，则包括终止
+null字符)初始化数组的元素" [ISO/IEC 9899:2011]
+
+"如果字符串用作以空字节结尾的字节字符串，
+那么数组只有一个字符太少，不足以容纳字符
+串，因为它不包含终止null字符. 这样一个
+字符序列的效用有限，如果将它当做一个
+以null结尾的字节字符串，那么就有可能
+导致漏洞." [CERT-STR11-C]
+
+"更好的方法是不指定用字符串文本
+初始化的字符串的大小，因为编译器
+将自动为整个字符串文本分配足够的
+空间，包括终止null字符。" [CERT-STR11-C]
+
+规则检查用字符串文本初始化的字符数组被
+显式指定维度声明的情况.
+
+
+例外:
+
+规则不会检查字符数组被一个大括号里的
+一系列分离的字符数组初始化的情况.
+
+char s[3] = { 'a', 'b', 'c' };
+
+当非常量字符数组大于初始化数组的字符串
+字面量时，该规则不会触发.
+
+char buffer[10] = "abc";         // OK
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则使代码易于维护.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define SIZE 4
+const char s[SIZE] = "abc";       // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+const char s[] = "abc";           // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR11-C. Do not specify the bound of a character array initialized with a
+   string literal
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR11-C.+Do+not+specify+the+bound+of+a+character+array+initialized+with+a+string+literal">https://wiki.sei.cmu.edu/confluence/display/c/STR11-C.+Do+not+specify+the+bound+of+a+character+array+initialized+with+a+string+literal</A>
+
+</PRE>
+</BODY>
+</HTML>

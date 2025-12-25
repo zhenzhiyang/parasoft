@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对变量进行移位运算禁止超出变量长度 [GJB8114-R_1_6_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对变量进行移位运算禁止超出变量长度 [GJB8114-R_1_6_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“例如，左移或右移运算符的左操作数是一个
+16位整数， 那么移位数必须是一个 
+0~15之间的数字常量。
+
+现在有很多方法可以遵循此规则，最简单的办法
+就是保证右操作数是常量（它的值可以通过静态分析来
+检查）。对于无符号整型必须保证操作数是 
+非负数，此时只要检查上限值就可以（使用运行时检测
+或通过代码检查）。否则上限值和下限值都必须被检查。”
+此规则规定数据类型大小：字符型8bit，短整型16bit，
+整型32bit，长整型64bit。
+ 
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高了代码的可读性和易理解性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+void foo( uint16_t p ) 
+{
+   uint8_t u8a;
+
+   u8a = (uint8_t) (u8a &lt;&lt; 9); /* 违规 */
+   u8a = (uint8_t) (u8a &lt;&lt; p); /* 违规 */
+}
+
+Example 2:
+int main(void) 
+{ 
+    unsigned int x, y, z; 
+    x = 0x00000001; 
+    y = x &lt;&lt; 33;             //违背1 
+    x = 0x80000000; 
+    z = x &gt;&gt; 33;             //违背2 
+    return (0); 
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+void foo( uint16_t p )
+{
+   uint8_t u8a;
+   uint16_t u16a;
+ 
+   u16a = (uint16_t) ((uint16_t) u8a &lt;&lt; 9); /* OK */
+
+   if (p &gt;= 0 &amp;&amp; p &lt;= 8) {
+     u8a = (uint8_t) (u8a &lt;&lt; p); /* OK - p range checked */
+   }
+
+   u8a = (uint8_t) (u8a &lt;&lt; 4); /* OK - constant value in range */
+}
+
+Example 2:
+int main(void) 
+{ 
+    unsigned int x, y, z; 
+    x = 0x00000001; 
+    y = x &lt;&lt; 1;              //遵循1 
+    x = 0x80000000; 
+    z = x &gt;&gt; 1;              //遵循2 
+    return (0); 
+} 
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  MISRA-C:2004 C语言在关键系统中的使用指南，
+     第6章，第12节
+
+2. 联合攻击战斗机，飞行器，C++编码规范，
+    第4.21章，飞行器第164条规则
+
+3. MISRA-C++:2008 C++语言在关键系统中的使用指南，
+    第6章，第5节，第5-8-1条规则 
+
+4. GJB8114 5.6.1.6 准则 R-1-6-6
+
+</PRE>
+</BODY>
+</HTML>

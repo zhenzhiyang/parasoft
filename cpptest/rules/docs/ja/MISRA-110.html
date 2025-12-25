@@ -1,0 +1,76 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+より大きなデータ型の一部分にアクセスするために共用体を使用してはいけない [MISRA-110]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+より大きなデータ型の一部分にアクセスするために共用体を使用してはいけない [MISRA-110]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、より大きなデータ型の一部分にアクセスするために共用体を使用しているコードを検
+出します。 より大きなデータ型の一部分 ( 例：I/O ポートの個々のビット) にアクセスするための C
+言語のメカニズムの 1 つに、共用体を使って 1 つのデータ構造を別のデータ構造にオーバーレイする方
+法があります 。 例えば、ビット フィールドを持つ構造は整数にオーバーレイされることがありま
+す。 これは、目的を達成するためには安全なメカニズムではありません。なぜなら、異なるデータ型
+の格納方法を推測しすぎているからです。 このルールがトリガされるのは、共用体がビット フィール
+ド メンバ変数を持つとき、共用体が他のデータ構造を持ち、このほかのデータ構造自体がビット
+フィールドを持っているとき、および共用体が char 型配列のメンバ変数を持ち、配列の次元が何ら
+かの型の sizeof である場合です ( 下記を参照)。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの損失を防止します。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+typedef union { /* 違反 */
+    struct {
+        unsigned int en :1;
+        unsigned int dly :1;
+        unsigned int tm_en :1;
+        unsigned int dta_inv :1;
+        unsigned int clk_inv :1;
+    } _bitfield;
+    unsigned long _int;
+} REG_PTR;
+
+union A { /* 違反 */
+    int field;
+    int firstTwoBits :2;
+};
+
+typedef int* TYPE;
+
+union B { /* 違反 */
+    TYPE t;
+    char bytes[sizeof(TYPE)];
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+共用体を使用しないようにします。
+
+</PRE>
+</BODY>
+</HTML>

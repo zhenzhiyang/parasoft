@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应只将有 1 个或 2 个语句的函数考虑为内联函数的候选函数 [OPT-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应只将有 1 个或 2 个语句的函数考虑为内联函数的候选函数 [OPT-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"前端内联器将仅内联那些可以转换
+为表达式的函数。因此，仅返回表达
+式的函数、直接代码函数（可以转换
+为逗号表达式）或具有 if 语句的函
+数可以转换为 '?:' 表达式的函数将
+被视为内联的候选对象。前端内联程
+序无法内联更复杂的语句（例如，包
+含循环的函数）。" [JOINT STRIKE FIGHTER]
+
+此规则检测包含两个以上语句（以分号结尾的指令）
+或'while'，'do-while'或'for'循环或'goto' 
+语句的内联函数的定义。
+
+参见: CODSTA-CPP-32, OPT-23
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不会检查模板成员函数
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"内联复杂函数可能导致大量代码膨胀，
+并使调试工作复杂化。"  [JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在以下示例中，'f1' 和 'f2' 内联函数包含两个以上的语句。
+
+inline int f1 (int p) {   // Violation
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+class A {
+public:
+    int f2 (int p) {      // Violation
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，请不要在类说明之外声明 'f1' 函数 'inline' 并定义 'f2' 函数。
+
+int f1 (int p) {           // OK
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+class A {
+public:
+    int f2 (int p);       // OK
+};
+
+int A::f2 (int p) {       // OK
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+// Examples of correct code
+
+class A1 {
+public:
+// The 'f3' function has only 2 statements, so it is intended to be inline.
+    int f3 (int p) {      // OK
+        int i1;
+        p = p + 1;        // statement
+        return p + i1;    // statement
+    }
+// The 'f4' function has only 2 statements, so it is intended to be inline.
+    int f4 (int p) {      // OK
+        if(p &gt; 0){
+            return 1;
+        } else {
+            return p;
+        }
+    }
+};
+
+template &lt;typename T&gt;
+class AT {
+public:
+    int f1 (int p) {      // OK - a template function can be inline
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 121
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

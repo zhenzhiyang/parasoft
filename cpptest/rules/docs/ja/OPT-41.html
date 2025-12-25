@@ -1,0 +1,173 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ファイルは、そのファイルをコンパイルするのに必要な宣言および定義を含むヘッダーだけを直接的にインクルードするべきである [OPT-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ファイルは、そのファイルをコンパイルするのに必要な宣言および定義を含むヘッダーだけを直接的にインクルードするべきである [OPT-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ヘッダー (インクルード) ファイルは、そのヘッダーを正常にコンパイルするために
+必要なヘッダー ファイルだけをインクルードするべきです。関連する .cpp
+ファイルでだけ使用するファイルは、.h ファイルではなく .cpp ファイルに
+置くべきです。」
+[JOINT STRIKE FIGHTER]
+
+このルールは、ファイルに直接インクルードされているヘッダーに、そのファイルを
+コンパイルするのに必要な宣言および定義が含まれていない場合に違反を
+レポートします。
+
+ルールは、直接インクルードされているヘッダーの宣言名と、現在のファイルで
+使用されている識別子名を比較します。インクルードされているヘッダーに、現在の
+ファイルの識別子と一致する宣言が含まれていない場合、重複する #include
+ディレクティブを削除するか、置換することを検討してください。
+
+重要: ファイルを変更する前に、インクルードを削除または置換しても安全であり、
+予期しないプログラムの動作の原因にならないことを確認してください。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、現在のテスト スコープ内で使用されているヘッダーのインクルード
+だけを検出します。とくに、外部ライブラリのヘッダーのインクルードは
+レポートされません。
+  #include &lt;stdlib.h&gt;  // 違反ではない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ヘッダー ファイルの #include 文は、ファイルの依存関係を定義します。
+依存関係が少ないほど結合が緩く、したがってヘッダー ファイルを
+変更しなければならない場合に波及する影響が小さいことを意味します。」
+[JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、以下の場合、重複の可能性があるヘッダーを検出できません。
+- ヘッダーにグローバル演算子関数の宣言が含まれている
+- ヘッダーに前方宣言を持つクラスの定義が含まれている
+- 現在のファイルで使用されている識別子を含む同じ名前の別のヘッダーが存在する
+- ヘッダーに現在のファイルにある別の識別子と同じ名前の宣言が含まれる
+- ヘッダーの名前が #include ディレクティブで使用されている名前と異なる
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file1.h
+struct S1
+{
+    int m1;
+};
+
+// file2.h
+struct S2
+{
+    int m2;
+};
+
+// file3.h
+#include "file2.h"  // 違反
+struct S3
+{
+    int m3;
+};
+
+// file.cpp
+#include "file1.h"  // 違反
+#include "file3.h"  // 違反
+void f1() {
+    S2 s2;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// file1.h
+struct S1
+{
+    int m1;
+};
+
+// file2.h
+struct S2
+{
+    int m2;
+};
+
+// file3.h
+// #include "file2.h" が削除された
+struct S3
+{
+    int m3;
+};
+
+// file.cpp
+// #include "file1.h" が削除された
+#include "file2.h"  // OK
+void f1() {
+    S2 s2;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A16-2-2. There shall be no unused include directives
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE C++ CODING STANDARDS
+   Chapter 4.7 Header Files, AV Rule 37
+
+</PRE>
+</BODY>
+</HTML>

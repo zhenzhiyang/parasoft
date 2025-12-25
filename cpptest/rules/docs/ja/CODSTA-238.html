@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;cstring&gt; の C++ 標準ライブラリ関数 'memcpy'、'memmove' および 'memcmp' を使用するべきではない [CODSTA-238]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;cstring&gt; の C++ 標準ライブラリ関数 'memcpy'、'memmove' および 'memcmp' を使用するべきではない [CODSTA-238]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「「比較して交換」処理のために 'memcpy' および 'memcmp' を使用すると、
+基底型にパディング ビットやトラップ ビット、または同じ値の代替表現がある場合、
+operator== による値の等価比較が失敗する可能性があります。」 [ISO/IEC 14882:2017]
+
+重なっている可能性があるか、トリビアルコピー可能ではないメモリ ブロックを
+指すポインター引数を使用して 'memmove' および 'memcpy' 関数を使用すると、
+結果は未定義の動作である可能性があります。
+
+このルールは、(外部ライブラリまたはユーザーによってローカルに) extern C 
+リンケージを指定して定義されている 'memmove'、'memcpy' または 'memcmp' という
+名前の関数が使用されている (呼び出されているまたはアドレスが取得されている)
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+void foo(char* dest, char* src) {
+    memcpy(dest, src, 8);              // 違反
+    memmove(dest, src, 8);             // 違反
+    memcmp(dest, src, 8);              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'memcpy'、'memmove' および 'memcmp' 関数を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   32.6.1 Operations on atomic types
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 24.5.2 The C++ Standard Library functions memcpy, memmove and memcmp from &lt;cstring&gt; shall not be used
+
+</PRE>
+</BODY>
+</HTML>

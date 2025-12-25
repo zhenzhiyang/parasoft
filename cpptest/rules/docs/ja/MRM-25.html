@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new で生成したオブジェクトをスマートポインタに渡すのは、独立したステートメントで行う [MRM-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new で生成したオブジェクトをスマートポインタに渡すのは、独立したステートメントで行う [MRM-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「new で生成したオブジェクトをスマートポインタに渡すのは、
+独立したステートメントで行うようにしよう」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+例外がスローされたときに、わかりにくいリソース リークが
+発生するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;boost/shared_ptr.hpp&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+class Widget {
+public:
+    Widget( ){}
+    ~Widget( ){}
+    void f( void );
+    int priority( void );
+    void processWidget( std::tr1::shared_ptr&lt;Widget&gt;pw, int priority );
+};
+
+void Widget::f( void ) {
+    processWidget(
+        std::tr1::shared_ptr&lt;Widget&gt;( new Widget ), priority( ) ); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;boost/shared_ptr.hpp&gt;
+#include &lt;boost/tr1/memory.hpp&gt;
+
+class Widget {
+public:
+    Widget( ){}
+    ~Widget( ){}
+    void f( void );
+    int priority( void );
+    void processWidget( std::tr1::shared_ptr&lt;Widget&gt;pw, int priority );
+};
+
+void Widget::f( void ) {
+    std::tr1::shared_ptr &lt;Widget&gt; pw( new Widget );
+    processWidget( pw,priority( ) );                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+関連資料
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 3 章 17 項
+
+</PRE>
+</BODY>
+</HTML>

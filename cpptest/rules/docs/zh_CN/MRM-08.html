@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对含有构造函数的对象调用 malloc/realloc [MRM-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对含有构造函数的对象调用 malloc/realloc [MRM-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+禁止对含有构造函数的对象调用 malloc/realloc。
+参见：MRM-06，MRM-09，MRM-10，MRM-11，MRM-30
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则确保所有的成员变量都经过初始化。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+class A {
+public:
+    A( );
+};
+
+void foo( ) {
+    A* a = (A*) malloc( sizeof( A ) );  // 违规
+    a    = (A*) malloc( sizeof( A ) );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+class A {
+public:
+    A( );
+};
+
+void foo( ) {
+    A* a = new A( );    // OK
+    a    = new A( );    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. SEI CERT C++ Coding Standard
+   MEM53-CPP. Explicitly construct and destruct objects when manually managing
+   object lifetime
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM53-CPP.+Explicitly+construct+and+destruct+objects+when+manually+managing+object+lifetime">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM53-CPP.+Explicitly+construct+and+destruct+objects+when+manually+managing+object+lifetime</A>
+
+</PRE>
+</BODY>
+</HTML>

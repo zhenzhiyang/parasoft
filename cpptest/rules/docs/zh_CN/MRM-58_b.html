@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+内存分配函数的结果应该立即被转换为指向被分配类型的指针 [MRM-58_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+内存分配函数的结果应该立即被转换为指向被分配类型的指针 [MRM-58_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"将 'malloc()' 的结果转换为合适的指针类型，可以
+使编译器捕获到之后无意的指针转换。当分配单个对象
+时，'合适的指针类型' 是指向传递给 'malloc()' 的
+sizeof 表达式中类型参数的指针。"[CERT-MEM02-C]
+
+此规则可以检测到当调用标准 C 语言内存分配函数
+（malloc、calloc、realloc 或 align_alloc）
+的结果被转换为一个类型，而不是作为函数参数中
+使用的 'sizeof' 表达式的操作数的指针类型的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止不正确的内存分配。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar()
+{
+    int *p = (int*)malloc(sizeof(char));           // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void bar ()
+{
+    int *p = (int*)malloc(sizeof(int));            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MEM02-C. Immediately cast the result of a memory allocation function call
+   into a pointer to the allocated type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type">https://wiki.sei.cmu.edu/confluence/display/c/MEM02-C.+Immediately+cast+the+result+of+a+memory+allocation+function+call+into+a+pointer+to+the+allocated+type</A>
+
+</PRE>
+</BODY>
+</HTML>

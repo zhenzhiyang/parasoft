@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应该使用相关的操作符 &lt;, &gt;, &gt;=, &lt;= 比较指针和 NULL [CODSTA-147]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应该使用相关的操作符 &lt;, &gt;, &gt;=, &lt;= 比较指针和 NULL [CODSTA-147]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果使用关系运算符比较不指向相同的集合或联合体
+(也不是相同的数组对象)的指针，
+那么行为是未定义的。" [ISO/IEC 9899:1999]
+
+使用关系操作符(&lt;, &lt;=, &gt;, &gt;=)比较一个指针
+和 null 指针常量在 C 语言中是未定义的行为，
+并且在 C++ 语言中可能会导致不正确的行为。
+指针的值是一个不能为负值的地址或者是一个没有
+指向任何对象的 null 指针常量。一个空指针常量是一个
+计算结果为零的整型常数表达式，或转换为类型 'void*' 的值。
+
+等号运算符 (==, !=) 应该被用来检查是否一个指针值
+是 null 指针常量。
+
+如果一个关系运算符的一个操作数是一个指针类型，
+另一个是直接使用一个常量值 '0' 或者前面使用一个强制转换。
+那么规则将报告违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循这条规则防止未定义的和不正确的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo() {
+    int* ptr;
+    
+    if(ptr &gt; 0){         // 违规
+        //...
+    }
+    
+    if(ptr &lt; (int*)0){   // 违规
+        //...
+    }
+    
+    if(NULL &gt;= ptr){     // 违规
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo() {
+    int* ptr;
+    
+    if(ptr != 0){         // OK
+        //...
+    }
+    
+    if(ptr == (void*)0){  // OK
+        //...
+    }
+    
+    if(NULL == ptr){      // OK
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.8 Relational operators
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.8 Relational operators
+
+</PRE>
+</BODY>
+</HTML>

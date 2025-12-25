@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有的循环必须有一个固定的上限或下限 [CODSTA-83]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有的循环必须有一个固定的上限或下限 [CODSTA-83]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"没有递归并且有上限的循环可以防止失控的代码。
+当然这条规则不适用于功能本身需要一直循环的
+代码 （例如，一个进程调度程序）。" 
+"支持规则的一种方法是为具有一个迭代变量数字的
+所有循环添加显式的上限值（例如，遍历链表的代码）。
+当超过上限时应该要触发一个断言失败，
+并且包含这个失败断言的函数返回一个错误。"
+这条规则如果碰到如下情况将报告违规：
+- 虽不是无限循环但不包含关系表达式条件
+  'variable &lt; FB',  'variable &lt;= FB', 'FB &gt; variable',
+  'FB &gt;= variable' 这里的 FB 是常量或 const 类型的变量或参数。
+- 循环包含恰当的上限值但不包含用于判断
+  条件变量的递增 'variable++', '++variable',
+  'variable += PV', 'variable = variable + PV', 'variable = PV + variable' 
+- 循环包含恰当的下限值但不包含用于判断
+  条件变量的递减 'variable--', '--variable',
+  'variable -= PV', 'variable = variable - PV'
+  这里 PV 为:
+  - 大于 0 的一个常量,
+  - 具有已知初始化大于 0 的 const 变量,
+  - 无符号型的参数/变量/表达式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止编写死循环。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int p){
+    int i = 0;
+    while(i == 5){  // 违规 - 条件中没有关系表达式
+        i = i + 2;
+    }  
+
+    while(i &lt; p){   // 违规 - 变量不是与常量比较
+        i++;
+    }      
+    
+    while(i &lt; 7){   // 违规 - 循环中无变量的递增
+        // ...
+    }
+     
+    for(i = 10; i &lt;= 7; i--){ // 违规 - 循环中无递减
+    }
+
+    while(i &gt; 7){   // 违规 - 循环中无递减
+        // ...
+    }
+     
+    for(i = 10; i &gt;= 7; i++){ // 违规 - 循环中无递增
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(const int p){
+    int i = 0;
+    while(i &lt; 5){             // OK
+        i = i + 2;
+    }  
+
+    while(i &lt; p){             // OK  
+        i++;
+    }    
+
+    while(i &lt; 7){             // OK
+        i++;
+    }
+     
+    for(i = 10; i &lt;= 7; i++){ // OK
+    }
+
+    while(i &gt; 7){             // OK
+        --i;
+    }
+     
+    for(i = 10; i &gt;= 7; i--){ // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免未使用的值 [MISRAC2012-RULE_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免未使用的值 [MISRAC2012-RULE_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测当局部变量或函数参数赋值后，由于以下原因该值不会被读取的情况:
+- 变量未使用，即没有后续使用该变量的可能路径，或
+- 值被覆盖，即变量在被读取之前总是被赋予一个新值
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+此规则不会报告以下违规:
+- 原始类型的 const 变量的声明
+- volatile 变量
+
+如果根本没有使用函数参数，则此规则不会进行报告。
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"这个不足可能表明程序中存在错误或存在未删除的已弃用变量，并且表明质量差。
+这可能导致进一步的错误和不足的引入。" [CWE-563]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"报告变量声明" 参数组允许您指定规则在变量声明方面的行为方式。
+- 如果启用了 "报告变量声明" 参数，则规则检查变量声明。禁用此参数后，不会报告
+  变量声明的违规行为。该参数默认启用。
+- 如果启用了 "包括未使用的未初始化原始值和指针" 参数，在声明未分配任何显式值
+  的原始类型和指针类型变量时会触发此规则，但前提是这些变量未在任何可访问路径
+  上被使用。该参数默认启用。
+  注意: 使用该参数需要启用 "报告变量声明" 参数。
+- 如果启用了 "包括原始值的被覆盖值" 参数，在声明原始类型的变量时会触发此规则，
+  但前提是用于初始化这些变量的值后续再未被使用过，因为它们在所有使用路径上均
+  被覆盖。该参数默认禁用。
+  注意: 使用该参数需要启用 "报告变量声明" 参数。
+
+"报告函数参数" 参数组允许您指定规则在函数参数方面的行为方式。
+- 如果启用了 "报告函数参数" 参数，则规则检查函数参数。该参数默认启用。
+- 如果启用了 "包括被覆盖的初始值"参数，当方法参数存在未使用 (被覆盖) 的初始值
+  时会触发此规则。该参数默认启用。
+  注意: 使用该参数需要启用 "报告函数参数" 参数。
+
+如果启用了 "当 null 值被分配给一个指针时进行报告" 参数，当 null 被分配给一个指针
+时会触发此规则。该参数默认禁用。
+
+如果启用了 "至少有一个路径未使用变量值时进行报告" 参数，当存在一个或多个路径
+从未使用 non-volatile 变量的值时会触发此规则。该参数默认禁用。
+
+参见
+BD-PB-POVR
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于避免未使用的值，以提高代码质量和安全性。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里是触发违规的示例代码:
+
+extern int fun1();
+extern int fun2();
+
+int fun(int a)
+{
+    int b;
+    if (a &gt; 0) {
+        b = fun1(); // 违规
+    }
+    b = fun2();
+    return b;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+extern int fun1();
+extern int fun2();
+
+int fun(int a)
+{
+    /* 当 fun1 不产生任何副作用时 */
+    return fun2();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+CWE-563: Assignment to Variable without Use ('Unused Variable')
+<A HREF="http://cwe.mitre.org/data/definitions/563.html">http://cwe.mitre.org/data/definitions/563.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-1-6
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 2.2
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.1.1 A value should not be unnecessarily written to a local object
+
+SEI CERT C Coding Standard
+DCL22-C. Use volatile for data that cannot be cached
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL22-C.+Use+volatile+for+data+that+cannot+be+cached">https://wiki.sei.cmu.edu/confluence/display/c/DCL22-C.+Use+volatile+for+data+that+cannot+be+cached</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A0-1-1 A project shall not contain instances of non-volatile variables being given values that are not subsequently used
+
+</PRE>
+</BODY>
+</HTML>

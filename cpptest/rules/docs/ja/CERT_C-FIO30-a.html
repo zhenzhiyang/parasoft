@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+printf/wprintf 関数を文字列定数以外の引数 1 個だけで使用しないようにする [CERT_C-FIO30-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+printf/wprintf 関数を文字列定数以外の引数 1 個だけで使用しないようにする [CERT_C-FIO30-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「信頼されていないユーザーからのフィルターされていないデータを書式パラメーター
+として使用してはいけません。このガイドラインに従わないと、多くの場合、書式
+文字列の脆弱性につながります。」[Secure Programming HOWTO]
+「書式文字列は、常に定数文字列であるべきです。国際化を目的とした文字列の
+検索を実現するために関数の呼び出しが含まれる可能性はあります。」
+[Secure Programming HOWTO]
+
+このルールは、printf/wprintf 関数が文字列定数以外の引数 1 つだけで
+呼び出されている場合に違反を検出します。
+
+関連ルール
+BD-SECURITY-TDCONSOLE
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、printf/wprintf 関数に渡される引数が信頼されていないソースからの
+ものかどうかはチェックしません。したがって、引数に含まれるデータが
+安全であっても違反がレポートされる可能性があります。
+
+#include &lt;stdio.h&gt;
+void f1() {
+    char* msg = "message";
+    printf(msg);           /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、書式文字列を使用したセキュリティ攻撃を防ぎます。
+
+「攻撃者は、外部的に制御される書式文字列を変更することができます。
+これはバッファー オーバーフロー、サービス拒否、あるいはデータの
+表示の問題につながる可能性があります。」[CWE-134]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;wchar.h&gt;
+#include &lt;stdio.h&gt;
+
+wchar_t f1(void);
+int main(int argc, char** argv) {
+    wchar_t msg_t = f1();
+    printf(argv[1]);           /* 違反 */
+    wprintf(&amp;msg_t);           /* 違反 */
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;wchar.h&gt;
+#include &lt;stdio.h&gt;
+
+wchar_t f1(void);
+int main(int argc, char** argv) {
+    wchar_t msg_t = f1();
+    printf("%s", argv[1]);    /* OK */
+    wprintf(L"%s", &amp;msg_t);   /* OK */
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. "Secure Programming HOWTO", David A. Wheeler
+   9.4. Control Data Formatting (Format Strings)
+
+2. AUTOSAR C++14 Coding Guidelines
+   A27-0-1. Inputs from independent components shall be validated
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. SEI CERT C Coding Standard
+   FIO30-C. Exclude user input from format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings</A>
+
+</PRE>
+</BODY>
+</HTML>

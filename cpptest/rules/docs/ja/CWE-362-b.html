@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ファイル アクセス時の競合状態を避ける [CWE-362-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ファイル アクセス時の競合状態を避ける [CWE-362-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「1 つのファイル名またはパス名に対して 2 つまたはそれ以上のファイル操作を行うプログラムは、
+2 つのファイル操作の間に競合ウィンドウを発生させます。この競合ウィンドウは、2 つの操作の両方で
+ファイル名またはパス名は同じリソースを指しているという仮定から生じます。攻撃者がファイルを変更、
+削除、または別のファイルと置換できる場合、この仮定はあてはまりません。」
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+このルールは、同じファイルが複数回開かれており、競合状態につながる可能性がある場合に違反をレポートします。
+ 
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「攻撃者は、fopen() ... またはその他のオープン関数への 2 つの呼び出しの間の競合ウィンドウを悪用し...
+既存のファイルを上書きすることができます。」
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、未定義の動作を避け、ハッカーがファイルにアクセスするのを防ぐのに役立ちます
+(「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "r");
+    if (NULL != f) {
+        /* ファイルが存在する、エラー処理 */
+    } else {
+        if (fclose(f) == EOF) {
+            /* エラー処理 */
+        }
+        f = fopen(file, "w");    // 違反
+        if (NULL == f) {
+            /* エラー処理 */
+        }  
+        /* Write to file */
+        if (fclose(f) == EOF) {
+            /* エラー処理 */
+        }
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "wx");
+    if (NULL == f) {
+        /* エラー処理 */
+    }
+    /* Write to file */
+    if (fclose(f) == EOF) {
+        /* エラー処理 */
+    }    
+}    // エラーではない
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+FIO24-C. Do not open a file that is already open
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open">https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open</A>
+
+SEI CERT C Coding Standard
+FIO45-C. Avoid TOCTOU race conditions while accessing files
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files">https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

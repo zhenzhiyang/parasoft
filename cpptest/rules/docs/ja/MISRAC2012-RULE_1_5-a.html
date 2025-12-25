@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+static 記憶域クラス指定子は、内部結合を持つオブジェクト並びに関数の定義および宣言に対して用いなければならない [MISRAC2012-RULE_1_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+static 記憶域クラス指定子は、内部結合を持つオブジェクト並びに関数の定義および宣言に対して用いなければならない [MISRAC2012-RULE_1_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C 規格は「記憶域クラス指定子 extern を使って識別子が宣言され、宣言されたときの
+スコープが、識別子の前の宣言が見えるスコープであった場合、その識別子の結合は
+前の宣言の結合と同じである」と規定します。
+
+たとえば、関数がまず static として宣言されてから、extern を使って定義されるか、
+あるいは指定子を使わずに定義される場合、結合は内部結合になります。定義だけを見た
+人間が外部結合を期待する可能性があるため、このような指定子の使い方はコードを分かり
+にくくすることがあります。
+
+内部結合を持つすべてのオブジェクトと関数に記憶域クラス指定子 static を適用する
+ことは良いプラクティスです。
+
+関連ルール: CODSTA-81
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下に対しては、違反がレポートされません。
+- C++ コード内の const 変数の定義
+- 内部リンケージを持つブロック スコープ内のオブジェクトおよび関数宣言
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトと関数の結合を誤って解釈するリスクを低減します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int x = 0;
+extern int x;        /* 違反 */
+
+static int foo1();
+extern int foo1();   /* 違反 */
+
+static void foo2();
+void foo2() {}       /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+static int x = 0;
+static int x;          /* OK */
+
+extern int y;
+int y = 0;             /* OK */
+
+static int foo1();
+static int foo1();     /* OK */
+
+static void foo2();
+static void foo2() {}  /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8, Rule .11
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.8
+
+3. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.2 Rule 1.5
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 138
+
+5. ISO/IEC 9899:1990 Programming languages -- C
+   6.1.2.2 Linkages of identifiers
+
+6. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.2 Linkages of identifiers
+
+7. Programming languages -- C ISO/IEC 9899:2011
+   6.11 Future language directions
+   6.11.2 Linkages of identifiers
+
+</PRE>
+</BODY>
+</HTML>

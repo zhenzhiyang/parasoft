@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトが単一の関数内だけでアクセスされている場合は、そのオブジェクトをブロック スコープで定義しなければならない [MISRA2004-8_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトが単一の関数内だけでアクセスされている場合は、そのオブジェクトをブロック スコープで定義しなければならない [MISRA2004-8_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ブロック スコープでオブジェクトを宣言すると、オブジェクトへの意図しない
+アクセスの可能性を低減し、オブジェクトが他の場所からアクセスされるべきでは
+ないという意図を明確にできます。
+関数の中でオブジェクトを一番外側のブロックで宣言するか、一番内側のブロックで
+宣言するかは、主にスタイルの問題です。」[MISRA C:2012 Rule 8.9 with Amendment 4]
+
+このルールは、内部リンケージを持つグローバル変数が翻訳単位の
+単一の関数内でだけ使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、ヘッダー ファイルに宣言された POD 型の const 変数には
+適用されません。
+このルールは、まったく使用されていない変数を検出しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+const または constrexpr 変数がテンプレート引数として使用されている場合、
+このルールは違反を誤検出する可能性があります。
+
+template &lt;int C&gt; class AT { };
+
+static constexpr int LOC1 = 10U;  // 誤検出
+
+void f1()
+{
+    int x1 = LOC1;
+}
+
+void f2()
+{
+    AT&lt;LOC1&gt; var1;
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int max = 10;        // 違反
+void foo( ) {
+    while(max &gt;= 0) {
+        max--;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( ) {
+    int max = 10;           // OK
+    while(max &gt;= 0) {
+        max--;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 136
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.9
+
+3. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 3.1.5 Rule 8.9
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+データをファイルに書き込む関数に構造体へのポインターを渡すべきではない [PORT-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+データをファイルに書き込む関数に構造体へのポインターを渡すべきではない [PORT-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+構造体をファイルに書き込むと、他のプラットフォームでは基本型のサイズや表現が
+異なったり、データ構造のパディングや整列などの実装固有の違いがあることで、
+誤って読み込まれる可能性があります。
+
+このルールは、ファイルへのデータ書き込みを行う次のライブラリ関数への
+引数として構造体へのポインターが渡されている場合に違反をレポートします。
+fwrite(), write(), WriteFile(), WriteFileEx()
+
+関連ルール
+SECURITY-46
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データ リークを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct S {
+    int   a;
+    char  b;
+};
+
+void f1() {
+    FILE *f = fopen("file.txt", "w");
+    struct S s = {0};
+
+    fwrite(&amp;s, 1, 1, f);                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct S {
+    int   a;
+    char  b;
+};
+
+void f1() {
+    FILE *f = fopen("file.txt", "w");
+    struct S s = {0};
+
+    fwrite(&amp;s.a, 1, 1, f);             /* OK */
+    fwrite(&amp;s.b, 1, 1, f);             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

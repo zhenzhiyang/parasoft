@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+浮動小数点式は、等価または非等価のテストをしてはならない [HICPP-5_7_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+浮動小数点式は、等価または非等価のテストをしてはならない [HICPP-5_7_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+浮動小数点式は、等価または非等価のテストをしてはなりません。
+浮動小数点数の比較を決定的にするために推奨される方法は、比較演算子を実装する
+ライブラリを作成することです。ライブラリは浮動小数点数の粒度 (FLT_EPSILON) と
+比較される数値の大きさを考慮に入れる必要があります。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、同様に問題があり、Misra 標準が禁止している間接的な等価または
+非等価のテストを検出しません。
+
+
+if ( ( x &lt;= y ) &amp;&amp; ( x &gt;= y ) )
+{
+  /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+浮動小数点型の特質により、等価比較が真と評価されると期待される場合でも、
+そのように評価されないことが多くあります。このように実行する前に比較結果の
+予測がつかないのに加え、実装により結果が異なる可能性もあります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo() {
+    float x, y;
+
+    if (x == y);      // 違反
+    if (x == 0.0f);   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( float epsilon ) {
+    float x, y;
+
+    if (x - epsilon &lt;= y &amp;&amp; y &lt;= x + epsilon);  // OK
+    if (-epsilon &lt;= x &amp;&amp; x &lt;= epsilon);         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-2-2. Floating-point expressions shall not be directly or indirectly
+   tested for equality or inequality
+
+2. High Integrity C++ Coding Standard
+   5.7.1. Do not write code that expects floating point calculations to yield
+   exact results
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 202
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-2-2
+
+5. Misra Guidelines - Rule 50
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 13
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+7. SEI CERT C Coding Standard
+   FLP00-C. Understand the limitations of floating-point numbers
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP00-C.+Understand+the+limitations+of+floating-point+numbers">https://wiki.sei.cmu.edu/confluence/display/c/FLP00-C.+Understand+the+limitations+of+floating-point+numbers</A>
+
+8. SEI CERT C Coding Standard
+   FLP02-C. Avoid using floating-point numbers when precise computation is
+   needed
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP02-C.+Avoid+using+floating-point+numbers+when+precise+computation+is+needed">https://wiki.sei.cmu.edu/confluence/display/c/FLP02-C.+Avoid+using+floating-point+numbers+when+precise+computation+is+needed</A>
+
+</PRE>
+</BODY>
+</HTML>

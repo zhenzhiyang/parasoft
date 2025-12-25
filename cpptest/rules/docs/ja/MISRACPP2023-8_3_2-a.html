@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビルトイン単項演算子 + を使用するべきではない [MISRACPP2023-8_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビルトイン単項演算子 + を使用するべきではない [MISRACPP2023-8_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「単項演算子 + のオペランドは算術型、スコープなしの列挙型、または
+ポインター型である必要があり、結果は引数の値です。整数または列挙型の
+オペランドに対して整数拡張が行われます。結果の型は拡張されたオペランドの
+型です。」[ISO/IEC 14882:2011]
+
+このルールは、ビルトインの単項演算子 + を検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、可読性を改善し、バグを発生させやすいコードを防ぐのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo()
+{
+  short i = 0;
+  auto sum = +i;                                // 違反
+  for (i = 0; i &lt; 10; i++)
+  {
+    sum =+ i;                                   // 違反
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo()
+{
+  short i = 0;
+  auto sum = i;                                 // OK
+  for (i = 0; i &lt; 10; i++)
+  {
+    sum += i;                                   // OK
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.3.2 The built-in unary + operator should not be used
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   5.3.1 Unary operators
+
+</PRE>
+</BODY>
+</HTML>

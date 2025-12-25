@@ -1,0 +1,198 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+重载的二元运算符应该用相应的复合赋值运算符来实现 [MISRA2008-5_17_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+重载的二元运算符应该用相应的复合赋值运算符来实现 [MISRA2008-5_17_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当操作符重载时，它们之间的交互作用能满足开发者的
+期望是非常重要的." [MISRA C++:2008 Rule 5-17-1]
+
+In the following example:
+  void f ( A a1, A a2 )
+  {
+      A x;
+      x = a1 + a2;
+      a1 += a2;
+      if ( x == a1 ){  }
+  }
+the condition of an 'if' statement ( x == a1 ) should be true for any type 'A'
+as it is guaranteed for built-in types.
+
+如果对于一个二进制算术运算符，存在相应的复合赋值运算符,
+那么这个操作符的标准形式应该通过复合赋值运算来实现.
+这样可以在等价的运算符中确保更好的语义.
+
+该规则检测二进制算术运算符不直接使用它对应的
+复合赋值运算符的情况. 只有当两个操作符重载，
+并且具有相同的返回和参数类型 (忽略引用、
+typedef和cv限定符)时才报告违规.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查如下重载运算符:
+- + and +=;
+- - and -=;
+- * and *=;
+- / and /=;
+- % and %=;
+- &amp;(bitand) and &amp;=(and_eq);
+- |(bitor) and |=(or_eq);
+- ^(xor) and ^=(xor_eq);
+- &lt;&lt; and &lt;&lt;=;
+- &gt;&gt; and &gt;&gt;=.
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助避免可能的错误，并允许保留重载
+二元运算符之间的语义等价性
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int value1;
+    int value2;
+
+public:
+    A &amp; operator+= ( A const &amp; rhs );
+    A const operator+ ( A const &amp; rhs );
+};
+
+A &amp; A::operator+= ( A const &amp; rhs )
+{
+    this-&gt;value1 += rhs.value1;
+    this-&gt;value2 += rhs.value2;
+    return *this;
+}
+
+A const A::operator+ ( A const &amp; rhs )              // Violation
+{
+    A res;
+    res.value1 = this-&gt;value1 += rhs.value1;
+    // 'value2' is not used
+    return res;
+}
+
+class B
+{
+public:
+    int value1;
+};
+
+B &amp; operator -= ( B &amp; lhs, B const &amp; rhs );
+B &amp; operator += ( B &amp; lhs, B const &amp; rhs );
+B const operator - ( B &amp; lhs, B const &amp; rhs )      // Violation
+{
+    lhs += rhs;  // incorrect operator is used
+    return lhs;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int value1;
+    int value2;
+
+public:
+    A &amp; operator+= ( A const &amp; rhs );
+    A const operator+ ( A const &amp; rhs );
+};
+
+A &amp; A::operator+= ( A const &amp; rhs )
+{
+    this-&gt;value1 += rhs.value1;
+    this-&gt;value2 += rhs.value2;
+    return *this;
+}
+
+A const A::operator+ ( A const &amp; rhs )               // OK
+{
+    *this+=rhs;
+    return *this;
+}
+
+class B
+{
+public:
+    int value1;
+};
+
+B &amp; operator -= ( B &amp; lhs, B const &amp; rhs );
+B &amp; operator += ( B &amp; lhs, B const &amp; rhs );
+B const operator - ( B &amp; lhs, B const &amp; rhs )        // OK
+{
+    lhs -= rhs;  // incorrect operator is used
+    return lhs;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-17-1. The semantic equivalence between a binary operator and its
+   assignment operator form shall be preserved
+
+2. High Integrity C++ Coding Standard
+   13.2.5. Implement a minimal set of operators and use them to implement all
+   other related operators
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6.5.17: Assignment operators, Rule 5-17-1
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+赋值运算符应赋值所有数据成员 [INIT-11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+赋值运算符应赋值所有数据成员 [INIT-11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个类可以包含多个数据成员，以及存在于一个继承层次
+结构中。因此，赋值运算符必须赋值所有成员，包括那些在
+基类中的成员。"
+如果赋值运算符不赋值所有数据成员，规则将报告
+一个违规。规则 MRM-43 检查数据基类。
+来自一个类的数据可以直接在赋值运算符体内部
+或从在赋值运算符调用的函数体内部被赋值
+(检查三层函数嵌套的调用)。
+参见: MRM-41, MRM-43
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则假设那些成员变量透过传递其非常量指针到外部函数 
+来初始化.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"确保在赋值下的数据成员妥善处理。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C&amp; operator=(const C&amp;);
+private:
+    int mem_a;
+    int mem_b;
+    int mem_c;
+    int mem_d;
+};
+
+C&amp; C::operator=(const C&amp;) // 违规 - mem_a, mem_b, mem_c, mem_d - 没有被赋值
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C&amp; operator=(const C&amp;);
+    void init();
+    void init2();
+    void getPtr(int *);
+private:
+    int mem_a;  // 在运算符 operator= 体内被赋值
+    int mem_b;  // 从 operator= 调用的函数 'init' 内被赋值
+    int mem_c;  // 从 'init' 调用的函数 'init2' 内被赋值
+    int mem_d;  // 它是传递给一个外部函数的非常量指针。
+};
+
+void C::init()
+{
+    mem_b = 2;
+    init2();
+}
+
+void C::init2()
+{
+    mem_c = 2;
+}
+
+C&amp; C::operator=(const C&amp;) // OK - 所有的成员都被赋值了
+{
+    mem_a = 1;
+    init();
+    getPtr(&amp;mem_d);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 83
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 16
+
+3. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 12
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

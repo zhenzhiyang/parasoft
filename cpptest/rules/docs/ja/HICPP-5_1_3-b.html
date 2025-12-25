@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+論理演算子 &amp;&amp; または|| のオペランドは一次式でなければならない [HICPP-5_1_3-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+論理演算子 &amp;&amp; または|| のオペランドは一次式でなければならない [HICPP-5_1_3-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+『一次式』は ISO 9899:1990 [2] のセクション 6.3.1 で定義されています。
+本質的に一次式は単一の識別子、定数、または括弧で囲まれた式です。
+このルールは、オペランドが単一の識別子または定数でない場合、
+括弧を付けることを義務付けます。
+式が一連の &amp;&amp; だけ、または || だけで構成される場合、余分な括弧は必要ありません。
+
+関連ルール
+MISRA2004-12_1_e、CODSTA-90
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と、振る舞いがプログラマの
+意図したとおりであることを保証するための両方の意味で、括弧は重要です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo( int x, int y, int z )
+{
+    if ( x || y &amp;&amp; z );         // 違反
+    if ( x &amp;&amp; !y );             // 違反
+    if ( foo( x, y, z ) &amp;&amp; x ); // 違反
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo( int x, int y, int z )
+{
+    if ( x || ( y &amp;&amp; z ) );         // OK
+    if ( x &amp;&amp; ( !y ) );             // OK
+    if ( ( foo( x, y, z ) ) &amp;&amp; x ); // OK
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.3. Use parentheses in expressions to specify the intent of the
+   expression
+
+2. Misra Guidelines - Rule 34
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

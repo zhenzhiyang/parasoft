@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用初始化器显式指定数组声明中的数组大小 [CERT_C-ARR02-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用初始化器显式指定数组声明中的数组大小 [CERT_C-ARR02-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果初始化了一个未知大小的数组，其大小由具有显式初始化器的最
+大索引元素决定。" [ISO/IEC 9899:1999]
+"虽然编译器可以根据数组的初始化列表计算数组的大小，但是
+显式地指定数组的大小提供了额外的检查，确保数组的大小是
+正确的. 它还允许编译器在数组的大小小于初始化时所暗指的大小时发出
+警告." [CERT-ARR02-C]
+
+该规则检查使用显式聚合初始化器初始化未知大小数组的情况
+
+参见: CODSTA-197
+
+
+例外:
+
+当数组由字符串文本初始化时，该规则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则检测不正确的数组大小。如果显式指定了数组
+的大小，并且初始化器的数量超过了要初始化的
+元素的数量，那么一些编译器就会发出警告或错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int T_ARR[];
+
+int arr1[] = {1,2,3,4};                     /* 违规 */
+int arr2[][2] = {0};                        /* 违规 */
+
+void f1() {
+    unsigned char arr3[] = {1,2,3,4};       /* 违规 */
+    T_ARR arr4 = {1,2,3};                   /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int T_ARR[3];
+
+int arr1[4] = {1,2,3,4};                    /* OK */
+int arr2[4][2] = {0};                       /* OK */
+
+enum { SIZE = 4 };
+void f1() {
+    unsigned char arr3[SIZE] = {1,2,3,4};   /* OK */
+    T_ARR arr4 = {1,2,3};                   /* OK */
+}
+
+const char str[] = "string";                /* OK - 例外 */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ARR02-C. Explicitly specify array bounds, even if implicitly defined by an
+   initializer
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR02-C.+Explicitly+specify+array+bounds%2C+even+if+implicitly+defined+by+an+initializer">https://wiki.sei.cmu.edu/confluence/display/c/ARR02-C.+Explicitly+specify+array+bounds%2C+even+if+implicitly+defined+by+an+initializer</A>
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.8 Initialization
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   8.5.1 Aggregates
+
+</PRE>
+</BODY>
+</HTML>

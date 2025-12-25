@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+goto 文は同じ関数ボディ内の後の部分に宣言されたラベルにジャンプしなければならない [MISRACPP2023-9_6_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+goto 文は同じ関数ボディ内の後の部分に宣言されたラベルにジャンプしなければならない [MISRACPP2023-9_6_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「goto 文を無制限に使用すると、プログラムの理解と解析が極端に困難になる可能性があり、
+また C++ の場合は未定義の振る舞いにつながる場合もあります。
+
+しかし多くの場合、goto 文を全面的に禁止すると、フローを正しく制御するためにフラグ
+を導入する必要がありますが、それらのフラグが goto 文よりもわかりにくくなる可能性も
+あります。
+
+このため、goto の使用が開発者の期待に反する意味にならない場合は、限定的に
+goto を使用することができます。'前に戻る' ジャンプは禁じられています。そのような
+ジャンプはコア言語に備わっている適切に定義された反復文を使用せずに繰り返しを実現する
+ために使用される場合があります。」
+
+goto の位置よりも前で宣言されたラベルにジャンプするために goto を
+使用している場合、このルールは違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「goto の使用を制限して '前に戻る' ジャンプを禁止することで、言語が提供する反復文が
+使用されている場合にだけ反復が起こるようにすることができます。コードの見た目の
+複雑さを最小現にするのに役立ちます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int j)
+{
+    L1:
+    ++j;
+    goto L1; // 違反 - 前へ戻るジャンプ
+    ++j;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int j)
+{
+    ++j;
+    goto L1; // OK -   後へ進むジャンプ
+    ++j;
+    L1:
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-6-2. The goto statement shall jump to a label declared later in the same
+   function body
+
+2. High Integrity C++ Coding Standard
+   6.3.1. Ensure that the label(s) for a jump statement or a switch condition
+   appear later, in the same or an enclosing block
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-6-2
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.6.3 The goto statement shall jump to a label declared later in the function body
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 15.2
+
+</PRE>
+</BODY>
+</HTML>

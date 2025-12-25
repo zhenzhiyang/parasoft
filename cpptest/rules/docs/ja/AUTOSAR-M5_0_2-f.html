@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式中における C 言語の演算子優先順位規則への依存は、極力制限すべきである [AUTOSAR-M5_0_2-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式中における C 言語の演算子優先順位規則への依存は、極力制限すべきである [AUTOSAR-M5_0_2-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「デフォルトの演算子の優先順位を変更するためだけでなく、演算子の優先順位を
+強調するためにも括弧を使用します。C の演算子の優先順位ルールは複雑で誤りを
+犯しやすいが、このような対策を採ることで誤りを避けることができ、コードを
+読みやすくできます。ただし、過剰に括弧を追加して、コードを混乱させ読みにく
+くしてはなりません。」
+
+括弧のネストが深すぎると翻訳の制限を超える場合があります。しかし、そのような
+場合は、いずれにしても式が複雑すぎる可能性が高いため分割すべきです。
+このルールは、ネストされた括弧の数をチェックし、ネストのレベルが 10 を
+超える場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+括弧のネストのレベルは 10 に設定されていますが、変更可能です。ネストのレベルを
+変更する場合は、ルールの Collector A の Count 式を "$$ &gt; 9" から "$$ &gt; N" に
+変更します。N は任意のしきい値です。合わせてルールのメッセージも変更します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( )
+{
+   int a, b,c,d;
+   a=(((((((((((b+1)+1)+c)*d)/2)+1)*b)+c)*d)+8)/(b+d))+3; // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( )
+{
+    int a, b,c,d;
+    int h;
+    h = (((((((((b+1)+1)+c)*d)/2)+1)*b)+c)*d)+8;   // OK
+    a =(h*(b+d))+3;                                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-2. Limited dependence should be placed on C++ operator precedence
+   rules in expressions
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+4. Origin: Misra Guidelines - Rule 47
+
+</PRE>
+</BODY>
+</HTML>

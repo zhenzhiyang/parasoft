@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'switch' 文に 'case' および 'default' 以外のラベルが含まれるべきではない [MISRACPP2023-9_4_2-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'switch' 文に 'case' および 'default' 以外のラベルが含まれるべきではない [MISRACPP2023-9_4_2-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'switch' 文の本文の直下には、ラベル グループが含まれます。
+'case' または 'default' 以外のラベルが使用されるとまぎらわしく、
+明確化されていない制御フローが導入される可能性があります。
+
+このルールは、'switch' ラベル グループに 'case' または 'default' 以外の
+ラベルがある場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+サンプル コード
+
+void f(int i)
+{
+    switch (i)
+    {
+    LABEL1:               // 違反
+        break;
+    case 0:
+        LABEL2:           // 違反
+        break;
+    default:
+    LABEL3:               // 違反
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void f(int i)
+{
+    switch (i)
+    {
+    case 0:
+        {
+            LABEL1:      // OK
+            break;
+        }
+    case 1:
+        if(i &gt; 0)
+        {
+            LABEL2:      // OK
+            i = i + 2;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.4.2 The structure of a switch statement shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

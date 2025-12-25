@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+終了ハンドラーを適切に定義する [AUTOSAR-A15_5_3-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+終了ハンドラーを適切に定義する [AUTOSAR-A15_5_3-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、終了ハンドラーとして登録された関数が正常に return していない場合に
+違反をレポートします。
+
+atexit() または at_quick_exit() 関数を呼び出すことで、終了ハンドラーとして関数を登録することができます。
+
+「2 つの固有の問題には、終了関数へのネストされた呼び出しの問題と、longjmp を呼び出して終了ハンドラー
+の呼び出しを終了することの問題が含まれます。終了関数へのネストされた呼び出しは未定義の動作です．．．
+longjmp() 関数の呼び出しよって atexit() を使用して登録された関数への呼び出しが終了する場合、
+動作は未定義です。」
+[ENV32-C. All exit handlers must return normally]
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「終了ハンドラーは return によって終了しなければなりません。すべての終了ハンドラーがそれぞれの
+クリーンアップ アクションを実行できることが重要であり、安全性を左右する可能性があります。」
+[ENV32-C. All exit handlers must return normally]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を避けるのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ 
+#include &lt;stdlib.h&gt;
+
+void exit1() {
+    extern int some_condition;
+    if (some_condition) {
+        /* ... クリーンアップ コード ... */
+        exit(0); // 違反
+    }
+    return;
+}
+
+int main(void) {
+    if (atexit(exit1) != 0) {
+        /* エラー処理 */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void exit1() {
+    extern int some_condition;
+    if (some_condition) {
+        /* ... クリーンアップ コード ... */
+    }
+    return;
+}
+
+int main(void) {
+    if (atexit(exit1) != 0) {
+        /* エラー処理 */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2008 Guidelines for the use of the C+ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+AUTOSAR C++14 Coding Guidelines
+Rule A15-5-3 The std::terminate() function shall not be called implicitly
+
+SEI CERT C Coding Standard
+ENV32-C. All exit handlers must return normally
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV32-C.+All+exit+handlers+must+return+normally">https://wiki.sei.cmu.edu/confluence/display/c/ENV32-C.+All+exit+handlers+must+return+normally</A>
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

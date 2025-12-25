@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アルゴリズムにソート済み範囲と共に比較関数も渡す場合、範囲のソートに使った関数と同じように動作する比較関数を渡す必要がある [STL-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アルゴリズムにソート済み範囲と共に比較関数も渡す場合、範囲のソートに使った関数と同じように動作する比較関数を渡す必要がある [STL-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「一部のアルゴリズムは、ソートされた範囲でもソートされていない範囲でも動作しますが、
+ソートされた範囲に適用する場合に最も有効です。対象がソートされていることを要求する
+アルゴリズムには、以下のものがあります。
+- binary_search、lower_bound、upper_bound、equal_range
+- set_union、set_intersection、set_difference、set_symmetric_difference
+- merge、inplace_merge
+- includes
+
+STL では、ソートに使用する比較関数も指定できるため、異なる範囲は
+異なる方法でソートされる場合があります。ソートには多くの方法があるため、
+処理するソートに関する情報を首尾一貫して指定する必要があります。
+比較関数も受け取るアルゴリズムにソート済み範囲を渡す場合、範囲をソート
+するのに使った関数と同じように動作する比較関数を渡す必要があります。」
+[Effective STL]
+
+このルールは、デフォルトとは異なる方法でソートされたデータを処理する
+アルゴリズムが、比較関数を使用していない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「ソート済み範囲を必要とする 11 個のアルゴリズムは、効率を高めるために
+ソート済み範囲を必要とする。ソート済み範囲を渡すことを忘れない限り、
+また、ソートに使った比較関数とアルゴリズムで使う比較関数が変わらない
+限り、探索、集合、およびマージの操作を問題なく行うことができる。
+さらに unique と unique_copy は当然ながら、「すべての」重複値を
+削除する。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    vector&lt;int&gt; v;
+    sort(v.begin(), v.end(), greater&lt;int&gt;());
+    bool a3exists = binary_search(v.begin(),v.end(),3);                 // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    vector&lt;int&gt; v;
+    sort(v.begin(), v.end(), greater&lt;int&gt;());
+    bool a3exists = binary_search(v.begin(),v.end(),3, greater&lt;int&gt;()); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 34 項
+
+</PRE>
+</BODY>
+</HTML>

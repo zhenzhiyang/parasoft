@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应该使用被指定为由 &lt;threads.h&gt; 头文件提供的功能 [CODSTA-211]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应该使用被指定为由 &lt;threads.h&gt; 头文件提供的功能 [CODSTA-211]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C标准的更新引入了新的语言特性。
+下列语言特性不得使用:
+(...)
+- _Thread_local 存储类说明符和被指定为由&lt;threads.h&gt;提供的功能"
+[MISRA C:2012 Amendment 2]
+
+当下列代码被使用时，此规则检测这些情况:
+- &lt;threads.h&gt; 头文件
+- &lt;threads.h&gt; 头文件中定义的类型、宏、函数和类型定义(typedef)。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用该规则限制的语言特性，可能有一些未定义的、未指明的或实现定义的行为。
+此外，这些特性可能显示出良好的定义行为,但却不满足开发人员的期望。" 
+[MISRA C:2012 Amendment 2]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;                                       // 违规
+
+thread_local int i;                                        // 违规
+static cnd_t condition;                                    // 违规
+
+void foo(mtx_t arg)                                        // 违规
+{
+  if (thrd_success != mtx_lock(&amp;arg)) {                    // 违规
+    // 处理错误
+  }
+  if (thrd_success != cnd_wait(&amp;condition, &amp;arg)) {        // 违规
+    // 处理错误
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 &lt;threads.h&gt; 头文件或使用在该文件中定义的函数、类型、宏和类型定义(typedef)。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.3 Rule 1.4
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.1 Storage-class specifiers
+
+</PRE>
+</BODY>
+</HTML>

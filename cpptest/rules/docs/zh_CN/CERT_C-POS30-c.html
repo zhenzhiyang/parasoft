@@ -1,0 +1,200 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在期望有空终止的字符串的函数中使用可能没有空终止的字符串 [CERT_C-POS30-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在期望有空终止的字符串的函数中使用可能没有空终止的字符串 [CERT_C-POS30-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通常，字符串表示为包含以下内容的内存区域
+数据以NULL字符终止。较旧的字符串处理方法
+依靠此NULL字符确定字符串的长度。如果有缓冲
+不包含NULL终止符的参数传递给以下函数之一，
+该函数将读取缓冲区的末尾。" [CWE-170]
+
+如果此规则检测到以下情况，则报告违规:
+* 缓冲区是由已知无法创建的函数创建的
+ 空终止的缓冲区（例如 'readlink', 'read', 'fread'), 和
+* 缓冲区已传递给已知以空值结尾的函数
+  缓冲区 (例如 'strlen', 'strcpy', 'rename'), 和
+* 在这两个调用之间未使用缓冲区，和
+* 缓冲区未被空字符初始化 '\0'
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 如果该规则检测到缓冲区可能在调用中被修改或检查，则不报告违规:
+
+   void doSth(char*);
+   void foo1(const char* path, char* buf, int n) {
+      readlink(path, buf, n);           // 未报告
+      doSth(buf);                       // 检测到使用
+      strlen(buf);         
+   }
+
+2. 如果缓冲区是一个复杂表达式，则该规则不报告
+   如果使用表达式的任何部分，则违反:
+
+   struct S {
+      char buf1[10];
+      char buf2[10];
+   };
+   void doSth(char*);
+   void foo2(const char* path, struct S* sptr, int n) {
+      readlink(path, sptr-&gt;buf1, n); // 未报告
+      doSth(sptr-&gt;buf2);    // 检测到使用 "sptr" - 其也是
+      strlen(sptr-&gt;buf1);   // "sptr-&gt;buf1" 表达式的部分
+   }
+
+3. 控制流被忽略，该规则仅比较行或者列号:
+
+   void foo3(const char* path, char* buf, int n, int i) {
+      if (i) {
+         readlink(path, buf, n); // 报告违规
+      } else {
+         strlen(buf);  // strlen(buf) 在 readlink(..., buf, ...) 后被调用
+                       // 并且 'buf' 在调用中未被使用
+      }
+   }
+
+4. 该规则仅支持相同的缓冲区表达式:
+
+   void foo4(const char* path, char* buf, int n) {  
+      readlink(path, buf + 10, n); // 未报告 - 不同表达式
+      strlen(buf + 5 + 5); // "buf+5+5" 与 "buf+10" 不同
+   }
+
+5. .如果缓冲区和函数期望空终止的字符串用作一个表达式的一部分，则可能不会报告违规:
+
+   void doSth(size_t, char*);
+   char* foo5(const char* path, char* buf, int n) {
+      readlink(path, buf, n);  // 未报告
+      doSth(strlen(buf), buf); // 'buf' 和 'strlen(buf)' 在
+                               // 同一表达式中被使用
+
+      readlink(path, buf, n);  // 未报告 
+      return strlen(buf) + buf;// 'buf' 和 'strlen(buf)' 在
+                               // 同一表达式中被使用
+   }
+
+6. 该规则假定，当整个缓冲区由空字符'\0'初始化，并且缓冲区的大小
+由'readlink'（或类似）函数调用中的表达式'sizeof(buf) - 1'决定时，
+本地缓冲区就会被正确终止。
+
+   void foo6(const char *path) {
+      char buf[10] = {'\0'};   // initialized by '\0'
+      int length;
+      readlink(path, buf, sizeof(buf) - 1);  // 未报告
+      //...
+      length = strlen(buf);  // 'buf' 正确地以 null 结尾
+   }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果字符串中省略了空字符，则大多数字符串复制功能
+会读取数据，直到找到空字符为止，甚至超出了预期的范围
+字符串的边界。这可能:
+ -由于分段错误而导致崩溃
+ -使敏感的相邻内存被复制并发送给外部人
+ -将副本写入固定大小时触发缓冲区溢出
+   缓冲区" [CWE-170]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1(const char *path) {
+    char buf[10];
+    size_t bufsize = 100;
+    int length;
+  
+    readlink(path, buf, bufsize); // 违规 - 缓冲区不能
+                                  // 以null字符结尾 
+    //...
+    length = strlen(buf);         // 不确定 'buf' 是否包含
+                                  // 期望的 null 终止符
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1(const char *path) {
+    char buf[10];
+    size_t bufsize = 100;
+    int length;
+    int len;
+
+    if(len = readlink(path, buf, sizeof(buf) - 1) != -1) {            // OK 
+        buf[len] = '\0';
+    } else {
+        // 错误
+    }
+  
+    length = strlen(buf); // 'buf' 包含null终止符
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-170: Improper Null Termination
+   cwe.mitre.org/data/definitions/170.html
+
+2. SEI CERT C Coding Standard
+   POS30-C. Use the readlink() function properly
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly">https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要从基本布尔类型转换或转换为基本布尔类型 [CODSTA-165_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要从基本布尔类型转换或转换为基本布尔类型 [CODSTA-165_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"引入显式强制转换可能是出于合法的功能性原因.
+然而，某些情况下显示转换的考虑是不合适的:
+-在C99中, 对_Bool 赋值和转换的结果总是 0 或 1.
+  但是在其他情况下转换到
+   essentially Boolean类型的结果并非如此;
+- 从 essentially Boolean 到其他类型的转换可能是
+  没有意义的" [MISRA C:2012 Rule 10.5]
+
+规则检查下列情形: 
+- 从 Boolean以外的其他基本类型表达式显式转换
+  到Boolean类型
+- 从Boolean 类型的表达式显式转换到
+  其他基本类型
+ 
+术语 "essential type"由 MISRA C:2012 标准定义, 
+同时工具也提供额外的识别 "essentially Boolean" 
+类型的方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定 "essentially Boolean" 类型定义为下列
+之一:
+  - C99 标准库 'stdbool'中定义的_Bool  类型
+  - 关系运算符，逻辑运算符和等式运算符的结果
+  - 以 'bool' 作为命名开始的枚举类型(不区分大小写)
+    或包含'bool'（不区分大小写）并且包含两个以上的枚举常量
+  - 以'bool'开头的命名定义为 (不区分大小写)
+    或包含'bool'（不区分大小写）:
+    -- 字符类型明确指定为有符号或无符号类型
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+有 "essentially Boolean" 类型的枚举常量 定义在
+"essentially Boolean" 类型。
+
+值为 '0' 和 '1' 的整型常量被认为是
+"essentially Boolean" 类型。
+
+
+例外:
+
+"一个整数常量表达式，其值为0或1的任何一个符号都可以
+转换到一个类型中，该类型基本上被定义为布尔型。这允许
+非C99的布尔模型的实现。" [MISRA C:2012 Rule 10.5]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止混淆，避免不必要的显示转换。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum {false, true} bool;    /* 基本布尔类型 */
+typedef enum { e1, e2  }   etype;   /* 基本枚举类型 */
+
+void foo()
+{
+    bool            b;
+    etype           e;
+    char            ch;
+    unsigned int    ui;
+    double          d;
+
+    (bool)2;        /* 违规 - "signed constant"   to "boolean" */
+    (bool)ch;       /* 违规 - "character"         to "boolean" */
+    (bool)e;        /* 违规 - "enum"              to "boolean" */
+    (bool)ui;       /* 违规 - "unsigned"          to "boolean" */
+    (bool)d;        /* 违规 - "floating"          to "boolean" */
+    (int)b;         /* 违规 - "boolean"           to "signed" */
+    (float)false;   /* 违规 - "boolean constant"  to "floating" */
+    (char)b;        /* 违规 - "boolean"           to "character" */
+    (etype)b;       /* 违规 - "boolean"           to "enum" */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 规则不会报告违规的代码示例 */
+typedef enum {false, true} bool;    /* 基本布尔类型 */
+
+void foo()
+{
+    bool            b;
+
+    (bool)1;        /* OK - 例外 */
+    (bool)0;        /* OK - 例外 */
+    (bool)true;     /* OK - "boolean constant" to "boolean" */
+    (int)1;         /* OK - "signed constant"  to "signed" */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.5
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.10 Rule 10.5
+
+</PRE>
+</BODY>
+</HTML>

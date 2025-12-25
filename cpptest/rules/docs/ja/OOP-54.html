@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーライドされたメソッドまたは隠されたメソッドのアクセシビリティを引き上げてはならない [OOP-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーライドされたメソッドまたは隠されたメソッドのアクセシビリティを引き上げてはならない [OOP-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+オーバーライドされたメソッドまたは隠されたメソッドのアクセシビリティを
+引き上げると、本来メソッドに意図されたより大きなアクセスを許すことになります。
+
+このルールは、以下の場合に違反をレポートします。
+- 基底クラスの private メソッドが派生クラスの public または protected メソッドで
+オーバーライドまたは隠されている。
+- 基底クラスの protected メソッドが派生クラスの public メソッドでオーバーライド
+または隠されている。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+基底クラスのメソッドと派生クラスのメソッドが同じシグニチャを持つ場合、
+基底クラスのメソッドは派生クラスのメソッドによって隠されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+カプセル化を推進し、制限されたメソッドへの許可されないアクセスを防ぐのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+protected:
+    virtual void f1();
+    void f2(){ }
+private:
+    void f3();
+};
+
+class Derived : public Base {
+public:
+    virtual void f1();          // 違反
+    using Base::f2;             // 違反
+protected:
+    void f3();                  // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+protected:
+    virtual void f1();
+    void f2(){ }
+private:
+    void f3();
+};
+
+class Derived : public Base {
+protected:
+    virtual void f1();          // OK
+    using Base::f2;             // OK
+private:
+    void f3();                  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

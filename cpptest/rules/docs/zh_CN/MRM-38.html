@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+为动态分配内存的类声明拷贝构造函数 [MRM-38]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+为动态分配内存的类声明拷贝构造函数 [MRM-38]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+本规则检测使用 'new' 分配数据成员或 'delete' 释放数据成员的类是否
+显式定义了拷贝构造函数。
+参见：CODSTA-CPP-19, MRM-05, MRM-37, MRM-40, MRM-48, MRM-49,
+OOP-27, OOP-30, OOP-34
+
+
+例外：
+
+本规则不会报告基类中有拷贝构造函数的情况，因为这种情况会阻止在这个类中
+使用隐式声明的拷贝构造函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"推荐声明拷贝构造函数是为了避免对象初始化时使用相同类型的对象而导致的
+不可预知情况。如果某个对象管理堆中的对象的分配以及释放（管理对象含有一个
+指向该类的构造函数创建的对象的指针），那么拷贝操作将仅对指针的值进行。
+这会导致对同一对象（在堆中的）调用两次析构函数，可能会造成运行时错误"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class MyClass{ // Violation
+public:
+    MyClass();
+    ~MyClass(){ delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass() {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class MyClass{ // OK
+public:
+    MyClass();
+    MyClass(MyClass&amp;);
+    ~MyClass(){ delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass() {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.5 Constructors and Destructors - Rule 25
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Constructors,
+   Destructors, and Assignment Operators", Item 11
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 53
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

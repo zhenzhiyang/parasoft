@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new の戻り値をチェックする [MRM-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new の戻り値をチェックする [MRM-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「 'new' 演算子は、メモリ割り当て要求を満たすことができない場合、 
+例外をスローします。ずっと以前は、 'new' 演算子は null ポインターを
+返していました。一部の古いコンパイラはいまだにそのように動作します。」
+[Scott Meyers, Effective C++: Third Edition, Item 49]
+
+このルールは、new の戻り値をチェックしていない場合に警告をレポートします。
+
+ルールは、次のいずれかを要求します。
+- try-catch ブロックの内側で直接 new 演算子を使用する。
+  (演算子 new を含む関数の呼び出しだけが try-catch ブロックの内側にある
+   場合は、依然として違反がレポートされます)
+- 演算子 new を使用した代入または初期化の直後に、代入されたポインターを
+  if 条件内でチェックする。条件内の制御文に非間接参照ポインターが含まれている
+  場合、ポインターがチェックされていると見なします (実際にはチェックされていなくても)。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+new の結果が直接的に関数呼び出しまたは return 文に渡されている場合、
+違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリがアロケートされていないときに null ポインタにアクセスすることを防止できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define NULL 0
+class Exception {};
+
+struct A {
+    int* mA;
+};
+
+int foo()
+{
+    char *pc = new char;  // 違反 - 演算子 'new' がチェックされていない
+    A* ap;
+    ap = new A();         // 違反 - ポインターが直接的にチェックされていない
+    ap-&gt;mA = new int;     // 違反 - ポインターが直接的にチェックされていない
+    if(ap == NULL){
+        return 0;
+    }
+    if(ap-&gt;mA == NULL){
+        return 0;
+    }
+    return 1;
+}
+
+void use() {
+    try {
+        foo();            // foo で使用されている new を foo 関数で直接的に
+                          // チェックするべきである
+    } catch (Exception e) {
+      
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define NULL 0
+class Exception {};
+int use(int* p);
+
+struct A {
+    int* mA;
+};
+
+int foo()
+{
+    try {
+        char *pc = new char;  // OK - 'try-catch' ブロック内で使用されている
+    } catch (Exception e) {
+      
+    }
+    
+    A* ap;
+    ap = new A();             // OK - 代入後に直接的にポインターがチェックされている
+    if(ap == NULL){
+        return 0;
+    }
+    
+    ap-&gt;mA = new int;         // OK - ポインターが 'if' 条件で使用されている
+    if(use(ap-&gt;mA) &lt; 10){
+        return 0;
+    }
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 8 章 49 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 7
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. SEI CERT C++ Coding Standard
+   MEM52-CPP. Detect and handle memory allocation errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

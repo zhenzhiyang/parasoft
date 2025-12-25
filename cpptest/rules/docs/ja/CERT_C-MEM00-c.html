@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+割り当てたメモリが後に他の場所で解放されることを期待してはならない [CERT_C-MEM00-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+割り当てたメモリが後に他の場所で解放されることを期待してはならない [CERT_C-MEM00-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+new 演算子を使用してデータ メンバーにリソースを割り当てるクラスには、必ず
+デストラクターを定義して、それらのリソースを解放するべきです。
+このルールは、new 演算子を使用してメモリを割り当て、そのアドレスを非ローカル
+ポインター変数に代入しているクラスに、明示的に定義されたデストラクターがない
+場合に違反をレポートします。
+
+関連ルール
+MRM-19, MRM-18
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+すべての割り当てられたメモリが適切にクリーンナップされることを確実にします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // 違反
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+private:
+    int* var;
+public:
+    A( ) {
+        var = new int( );   // OK
+    }
+    ~A( ) {
+        delete var;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 58
+
+2. SEI CERT C Coding Standard
+   MEM00-C. Allocate and free memory in the same module, at the same level of
+   abstraction
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

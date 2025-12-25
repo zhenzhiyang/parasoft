@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+リソース管理にオブジェクトを使用する [MRM-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+リソース管理にオブジェクトを使用する [MRM-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「createInvestment が生成するオブジェクトを確実に破棄するには、
+そのオブジェクトを別のオブジェクト内に置き、そのデストラクタで
+自動的に破棄するようにすればよいのです。そうすることによって、
+制御が f を抜けるとき、リソースは確かに解放されるようになります。
+これがこの項で紹介する考え方の半分です。つまり、リソースを
+オブジェクトの中に置くことで、C++ の自動的なデストラクタの呼び出し
+を利用し、それによりリソースを確実に解放することができるというわけです。」
+「実際、リソースを管理するためにオブジェクトを使うという考え方や仕組みは、
+しばしば、「リソースの確保が初期化」(Resource Acquisition Is Initialization、RAII) と
+呼ばれるくらいです。これは、リソースの確保と同じステートメントでリソース管理
+オブジェクトを初期化することがとても多いからです。ときには、初期化ではなく、
+代入によってリソースをリソース管理オブジェクトに渡すこともあります。しかし、
+いずれにしても、確保したリソースは、ただちにリソース管理オブジェクトに渡す
+のです。」
+
+関連ルール
+MRM-21
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+リソース リークを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;boost/tr1/memory.hpp&gt;
+using namespace std;
+using namespace tr1;
+
+class Investment {};
+
+Investment* createInvestment()
+{
+    Investment * ptr = new Investment();
+    return ptr;
+};
+
+void myFunction()
+{
+   Investment *pInv = createInvestment();                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;boost/tr1/memory.hpp&gt;
+using namespace std;
+using namespace tr1;
+
+class Investment {};
+
+Investment* createInvestment()
+{
+    Investment * ptr = new Investment();
+    return ptr;
+};
+
+void myFunction()
+{
+   std::auto_ptr&lt;Investment&gt; pInv(createInvestment());      // OK
+   std::shared_ptr&lt;Investment&gt; pInv2(createInvestment());   // OK
+} 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 3 章 13 項
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数应该有函数原型并且该原型应该对函数定义和调用可见 [MISRA-071_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数应该有函数原型并且该原型应该对函数定义和调用可见 [MISRA-071_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"函数应该有原型声明，并且原型声明应该对函数定义和调用可见。" [MISRA C:2004 Rule 8.1]
+
+本规则要求函数原型必须在函数定义的前面声明。
+
+
+本规则仅对 C 代码有效。
+
+参见: MISRA-071_b, MISRA2004-8_2_b, MISRA2004-8_3_b, MISRA2004-16_4,
+          MISRA2004-16_5, MISRA2004-16_6,
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"外部函数的原型实现推荐方法是在头文件中声明函数(i.e. 给出函数原型)，
+然后在需要这个原型的所有源文件中包含该头文件。"[MISRA C:2004 Rule 8.1]
+
+对于在项目外部定义的函数的调用，该规则不检查原型是否先前已声明。 因此，针对同一文件报告的违规集可能会有所不同，具体取决于分析范围。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用原型可使编译器检查函数的定义和调用的一致性。没有原型，编译器无法检测函数调用的固定错误(e.g. 函数体的参数个数不同，调用和定义见参数类型的不匹配)。
+函数接口问题已经被证明是相当多问题的根本原因，因此本规则被认为是非常重要的。" [MISRA C:2004 Rule 8.1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* file.c */
+
+void foo2();                      /* 非原型 */
+void foo3(x, y);                  /* 非原型 */
+
+void funCall(void);
+void funCall(void)
+{
+    foo1();    /* 违规 - 没有原型调用 */
+    foo2();    /* 违规 - 没有原型调用 */
+    foo3(1,2); /* 违规 - 没有原型调用 */
+    foo4();    /* 违规 - 原型声明在函数调用后 */
+}
+
+/* 没有原型的定义 */
+void foo1(void) {}                /* 违规 */
+void foo2() {}                    /* 违规 */
+void foo3(x, y) int x; int y; {}  /* 违规 */
+
+/* 函数定义后声明函数原型 */
+void foo4(void) { }               /* 违规 */
+void foo4(void);
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* file.h */
+
+void foo1(void);         /* 添加原型 */
+void foo2(void);         /* 添加'void' */
+void foo3(int x, int y); /* 添加显式类型 */
+void foo4(void);         /* 原型移到开头 */
+
+/* file.c */
+#include "file.h"
+
+void funCall(void);
+void funCall(void)
+{
+    foo1();      /* OK */
+    foo2();      /* OK */
+    foo3(1,2);   /* OK */
+    foo4();      /* OK */
+}
+
+void foo1(void) {}                /* OK */
+void foo2() {}                    /* OK */
+void foo3(x, y) int x; int y; {}  /* OK */
+void foo4(void) { }               /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 71
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8, Rule 8.1
+
+</PRE>
+</BODY>
+</HTML>

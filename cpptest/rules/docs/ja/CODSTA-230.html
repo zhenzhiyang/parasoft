@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインターをより厳密にアライメントされたポインター型にキャストしない [CODSTA-230]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインターをより厳密にアライメントされたポインター型にキャストしない [CODSTA-230]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトまたは不完全な型へのポインターは、別のオブジェクトまたは
+不完全な型へのポインターに変換される場合があります。結果のポインターの
+アライメントが参照される型に対して適切でない場合、動作は未定義です。」
+[ISO/IEC 9899:2011]
+
+このルールは、オブジェクト型へのポインターが、より厳密にアライメント
+されている可能性があるオブジェクト型へのポインターにキャストされている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+以下のキャストは許容されます。
+- 'void' 型へのポインターから、または 'void' 型へのポインターへのキャスト
+- 'char' 型へのポインターへのキャスト
+- 互換性のある型へのポインター間のキャスト
+- 互換性のある型の 'signed' へのポインターと 'unsigned' へのポインター間のキャスト
+- 互換性のある型の修飾子があるものへのポインターとないものへのポインター間のキャスト
+上記のケースはより厳密にアライメントされた型への変換を引き起こさないと
+みなされます。
+
+オブジェクトのアドレスがポインター型にキャストされる場合、
+'alignas' 属性が考慮されます。
+例:
+
+void func() {
+    alignas(int) char c = 'x';
+    int *ip = (int *)&amp;c;        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「アライメントが誤っているポインターを逆参照すると、プログラムが
+異常終了する可能性があります。アーキテクチャによっては、型の
+アライメント要件が異なっている場合、値の逆参照を行わず、ただキャスト
+するだけでも情報の損失につながる可能性があります。」
+[CERT-EXP36-C]
+
+このルールは、未定義および処理系定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void func()
+{
+    char c = 'x';
+    int *ip = (int *)&amp;c;        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void func()
+{
+    char c = 'x';
+    int i = c;
+    int *ip = &amp;i;               // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   EXP36-C. Do not cast pointers into more strictly aligned pointer types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP36-C.+Do+not+cast+pointers+into+more+strictly+aligned+pointer+types">https://wiki.sei.cmu.edu/confluence/display/c/EXP36-C.+Do+not+cast+pointers+into+more+strictly+aligned+pointer+types</A>
+
+2. ISO/IEC 9899:2011
+   6.3.2.3, "Pointers"
+
+</PRE>
+</BODY>
+</HTML>

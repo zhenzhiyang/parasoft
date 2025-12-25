@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 POD 型はクラスとして定義するべきである [OOP-55]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 POD 型はクラスとして定義するべきである [OOP-55]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「非 POD 型は、クラス オブジェクトとして定義されるべきです。なぜなら、
+クラス指定子は、型がデフォルトですべてのメンバーに対して private アクセス制御を
+提供することを強制するからです。これは、開発者の期待に一致します。なぜなら、
+クラスはインバリアント、インターフェイスを持ち、カスタム定義されたコンストラクター
+を提供できると期待されるからです。」[AUTOSAR A11-0-1]
+
+このルールは、非 POD 構造体および共用体型を違反としてレポートします。
+関連ルール
+OOP-48
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+非 POD 型とは、以下の条件の少なくとも 1 つ以上を
+満たす型です。
+- クラス (クラスは常に POD ではありません)
+- 以下の構造体/共用体
+  + ユーザーが宣言したコンストラクターを持つ
+  + private または protected の静的でないデータ メンバーを持つ
+  + 基底クラスを持つ
+  + 仮想関数を持つ
+  + 非 POD 型 (または非 POD 型の配列) の静的でないメンバーを持つ
+  + 型参照がある静的でないメンバーを持つ
+  + ユーザーが宣言したコピー代入演算子を持つ
+  + ユーザーが宣言したデストラクターを持つ
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、コードの理解を容易にするのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S1 {                              // 違反
+private:
+    int i;
+};
+
+struct S2 {                              // 違反
+    S2();
+    int k;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {                               // OK
+    int i;
+};
+
+class C {                                // OK
+public:
+    C();
+private:
+    int k;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A11-0-1. A non-POD type should be defined as class
+
+</PRE>
+</BODY>
+</HTML>

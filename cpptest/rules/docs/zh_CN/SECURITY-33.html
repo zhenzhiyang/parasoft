@@ -1,0 +1,83 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止使用那些不能正确处理非空结束的字符串的函数 [SECURITY-33]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止使用那些不能正确处理非空结束的字符串的函数 [SECURITY-33]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果字符串不被终止，或者以某种方式使用空终止符，
+则strlen()函数可以与问题关联起来。
+使用strlen()可以很容易地导致一个接一个的错误，
+因为复制一个字符串长度strlen(buf)
+实际上需要复制strlen(buf)+ 1字符(包括空终止符)。
+由此产生的未终止字符串会导致诸如strlen()等
+函数在它们上运行时出现的问题。
+
+如果使用以下函数，则报告违反规则:
+strlen, lstrlen, _tcslen, _mbslen, and wcslen.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免使用可能导致缓冲区溢出和安全问题的函数。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void foo()
+{
+    char buffer[61] = "string example";
+    unsigned int len;
+    len = strlen(buffer);               // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 strlen, lstrlen, _tcslen, _mbslen, 和wcslen函数.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/852-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/852-BSI.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

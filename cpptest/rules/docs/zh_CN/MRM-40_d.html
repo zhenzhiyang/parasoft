@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+复制构造函数和复制赋值运算符都应该为具有非平凡析构函数的类声明 [MRM-40_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+复制构造函数和复制赋值运算符都应该为具有非平凡析构函数的类声明 [MRM-40_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果您定义了一个非平凡的析构函数，那么您可能也应该有一个复制构造函数和复制赋值运算符。
+
+“如果必须编写一个重要的析构函数，通常是因为您需要手动释放对象持有的资源。
+如果是这样，很可能这些资源需要仔细复制，然后您需要注意对象复制和分配的方式，或完全禁用复制”[1]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+此规则仅检查析构函数是否非空。它不会检查您是否真的在那里释放了一些资源。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循此规则可防止内存管理问题。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A /* Violation - missing copy constructor and copy assignment operator */
+{
+    int *p;
+    ~A() {
+        delete p;
+    }
+};
+
+class B /* Violation - missing copy assignment operator */
+{
+    void doSth();
+    ~B() {
+        doSth();
+    }
+    B(const B&amp;) {}
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A /* OK - copy constructor and copy assignment operator are declared */
+{
+    int *p;
+    ~A() {
+        delete p;
+    }
+    A(const A&amp;) {}
+    A&amp; operator=(const A&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   MEM51-CPP. Properly deallocate dynamically allocated resources
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources</A>
+
+4. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+5. Programming languages -- C++ ISO/IEC 14882:2011
+   D.3 Implicit declaration of copy functions
+
+6. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.3 Implicit declaration of copy functions
+
+</PRE>
+</BODY>
+</HTML>

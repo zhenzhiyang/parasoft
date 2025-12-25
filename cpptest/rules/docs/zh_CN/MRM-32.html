@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免隐藏全局new运算符 [MRM-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免隐藏全局new运算符 [MRM-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+本规则能检测出全局new运算符被其它new运算符隐藏的情况。
+通过在类中声明一个名为“operator new”的函数，你在无意中
+已经阻断了对“new”运算符的“正常”形式的访问。
+参见：MRM-14
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果你隐藏了全局new运算符，那么你也使得正常的new运算符
+的功能对于你的代码维护人员不可用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void ErrorHandler() {};
+class A {        // Violation
+public:
+    void* operator new(size_t size, void (*pehf)()) {
+        return new int[size];
+    }
+    void operator delete(void *A) {
+        delete A;
+    }
+};
+
+template&lt;class T&gt; class D {    // Violation
+public:
+    void* operator new(size_t size, T (*pehf)()) {
+        return new int[size];
+    }
+    void operator delete(void *d) {
+        delete d;
+    }
+};
+
+void foo() {
+    D&lt;void&gt; *a = new (ErrorHandler) D&lt;void&gt;;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void ErrorHandler() {};
+class B {        // OK
+public:
+    void* operator new(size_t size, void (*pehf)()) {
+        return new int[size];
+    }
+    void* operator new(size_t size) {
+        return new int[size];
+    }
+    void operator delete(void *A) {
+        delete A;
+    }
+};
+
+class C {        // OK
+public:
+    void* operator new(size_t size, void (*pehf)()) {
+        return new int[size];
+    }
+    void* operator new(size_t size, int aa=0) {
+        return new int[size];
+    }
+    void operator delete(void *A) {
+        delete A;
+    }
+};
+
+template&lt;class T&gt; class E {	// OK
+public:
+    void* operator new(size_t size, T (*pehf)()) {
+        return new int[size];
+    }
+    void* operator new(size_t size) {
+        return new int[size];
+    }
+    void operator delete(void *e) {
+        delete e;
+    }
+};
+
+template&lt;class T&gt; class F {	// OK
+public:
+    void* operator new(size_t size, T (*pehf)()) {
+        return new int[size];
+    }
+    void* operator new(size_t size, int aa=0) {
+        return new int[size];
+    }
+    void operator delete(void *f) {
+        delete f;
+    }
+};
+
+void foo() {
+    E&lt;void&gt; *a = new (ErrorHandler) E&lt;void&gt;;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 9
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

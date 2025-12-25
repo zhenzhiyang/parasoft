@@ -1,0 +1,202 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+null 終端された文字列を期待する関数での null 終端されていない可能性がある文字列の使用 [CERT_C-POS30-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+null 終端された文字列を期待する関数での null 終端されていない可能性がある文字列の使用 [CERT_C-POS30-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「伝統的に、文字列は末尾に NULL 文字を持つデータを格納したメモリ領域として
+表現されます。古い文字列操作メソッドは、この NULL 文字を使用して文字列の長さを
+判断していることがよくあります。そのような関数に渡されたバッファーに NULL 終端
+文字がない場合、関数はバッファーの終端を超えて読み取りを行います」 [CWE-170]
+
+このルールは、以下のすべての条件を満たすコードを検出した場合、違反をレポートします。
+*  null終端されていないバッファーを生成することが知られている関数 (readlink、
+   read、fread など) によってバッファーが作成されている。
+* null終端されたバッファーを期待することが知られている関数 (strlen、strcpy、
+   rename など) にバッファーが渡されている。
+* 2 つの関数の呼び出しの間にバッファーが使用されていない。
+* バッファーが null 文字 '\0' を使用して初期化されていない。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールは、呼び出しの間にバッファーが変更またはチェックされている場合、
+    違反をレポートしません。
+
+   void doSth(char*);
+   void foo1(const char* path, char* buf, int n) {
+      readlink(path, buf, n);           // 違反はレポートされない
+      doSth(buf);                       // 使用を検出
+      strlen(buf);         
+   }
+
+2. バッファーが複合式である場合、式の一部が使用されていれば、ルールは
+    違反をレポートしません。
+
+   struct S {
+      char buf1[10];
+      char buf2[10];
+   };
+   void doSth(char*);
+   void foo2(const char* path, struct S* sptr, int n) {
+      readlink(path, sptr-&gt;buf1, n); // 違反はレポートされない
+      doSth(sptr-&gt;buf2);    // "sptr" の使用を検出 - これは
+      strlen(sptr-&gt;buf1);   // "sptr-&gt;buf1" 式の一部としても使用されている
+   }
+
+3. 制御フローは無視されます。行/カラム番号だけが比較されます。
+
+   void foo3(const char* path, char* buf, int n, int i) {
+      if (i) {
+         readlink(path, buf, n); // 違反がレポートされる
+      } else {
+         strlen(buf);  // strlen(buf) は readlink(..., buf, ...) の後に呼び出されており、
+                       // 'buf' は呼び出しの間で使用されていない
+      }
+   }
+
+4. ルールはまったく同一の式だけをサポートします。
+
+   void foo4(const char* path, char* buf, int n) {  
+      readlink(path, buf + 10, n); // 違反はレポートされない - 式が異なる
+      strlen(buf + 5 + 5); // "buf+5+5" は "buf+10" と異なる
+   }
+
+5. バッファーおよび  null終端された文字列を期待する関数が 1 つの式の一部として
+    使用されている場合、違反がレポートされない可能性があります。
+
+   void doSth(size_t, char*);
+   char* foo5(const char* path, char* buf, int n) {
+      readlink(path, buf, n);  //違反はレポートされない 
+      doSth(strlen(buf), buf); // 'buf' および 'strlen(buf)' は同じ式の中で
+                               // 使用されている
+
+      readlink(path, buf, n);  // 違反はレポートされない 
+      return strlen(buf) + buf;// 'buf' および 'strlen(buf)' は同じ式の中で
+                               // 使用されている
+   }
+
+6. ルールは、ローカル バッファー全体が null 文字 '\0' で初期化されており、
+'readlink' 関数 (または類似の関数) の呼び出しで 'sizeof(buf) - 1' という
+式によってバッファーのサイズを判断している場合、ローカルバッファーが
+適切に null 終端されているとみなします。 
+
+   void foo6(const char *path) {
+      char buf[10] = {'\0'};   // '\0' で初期化されている
+      int length;
+      readlink(path, buf, sizeof(buf) - 1);  // 違反ではない
+      //...
+      length = strlen(buf);  // 'buf' は適切に null 終端されている
+   }
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「文字列に null 文字がない場合、多くの文字列コピー関数は、文字列の本来の境界外で
+あっても、null 文字が検出されるまでデータを読み取ります。そのために以下の問題が
+発生する可能性があります。
+ - セグメンテーション違反のためにクラッシュする
+ - 隣接するメモリの機密データがコピーされ、外部に送信される
+ - コピーが固定サイズのバッファーに書き込まれたときにバッファー オーバーフローが
+   発生する」 [CWE-170]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1(const char *path) {
+    char buf[10];
+    size_t bufsize = 100;
+    int length;
+  
+    readlink(path, buf, bufsize); // 違反 - バッファーは null 文字で
+                                  // 終わっていない可能性がある
+    //...
+    length = strlen(buf);         // 'buf' に期待される null 終端文字が
+                                  // あるかどうかは確実ではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1(const char *path) {
+    char buf[10];
+    size_t bufsize = 100;
+    int length;
+    int len;
+
+    if(len = readlink(path, buf, sizeof(buf) - 1) != -1) {            // OK 
+        buf[len] = '\0';
+    } else {
+        // エラー
+    }
+  
+    length = strlen(buf); // 'buf' には null 終端文字がある
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-170: Improper Null Termination
+   cwe.mitre.org/data/definitions/170.html
+
+2. SEI CERT C Coding Standard
+   POS30-C. Use the readlink() function properly
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly">https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用有效的引用、指针和迭代器来引用一个 basic_string 的元素 [BD-CO-STRMOD]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用有效的引用、指针和迭代器来引用一个 basic_string 的元素 [BD-CO-STRMOD]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检查当使用了指向 basic_string 容器元素
+的无效引用、指针和迭代器时的情况。
+
+"std::basic_string 模板类具有不同寻常的失效语义。
+C++ 标准 . . . 声明如下的内容:
+	'指向一个 basic_string 序列的元素的引用、指针
+	和迭代器可能会因如下方式使用此 basic_string
+	对象而失效:
+		* 作为任何标准库函数的参数，引用非 const
+		basic_string 作为参数。
+		* 调用非 const 成员函数，除了操作符[],
+		at, front, back,begin, rbegin,
+		end, 和 rend。'
+不要使用无效的引用、指针或迭代器，因为这样做会导致未定义的行为。"
+[SEI CERT C++ Coding Standard, STR52-CPP.]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+参数 "报告未验证的违规" 可能报告更多违规，但是也可能导致
+更多的误报。在这种模式下，数据流分析将不会检查是否能从函数
+的开始到达违规的路径。在一些复杂的情况下，受限的分析深度可
+能会阻止数据流分析完成违规验证程序。如果发生这种情况，则只
+能在打开此参数情况下找到违规。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则帮助您避免未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+
+#include &lt;string&gt;
+
+void f(const std::string &amp;input) {
+    std::string email;
+
+    // Copy input into email converting ";" to " "
+    std::string::iterator loc = email.begin();
+    for (auto i = input.begin(), e = input.end(); i != e; ++i, ++loc) {	// VIOLATION
+        email.insert(loc, *i != ';' ? *i : ' ');
+    }
+}
+
+这条规则在 'email' 对象上调用 'insert' 方法时触发违规，
+因为它使 'loc' 迭代器失效。
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+应该更新 'loc' 迭代器，使得永远不会访问无效的迭代器。
+
+#include &lt;string&gt;
+
+void f(const std::string &amp;input) {
+    std::string email;
+
+    // Copy input into email converting ";" to " "
+    std::string::iterator loc = email.begin();
+    for (auto i = input.begin(), e = input.end(); i != e; ++i, ++loc) {
+        loc = email.insert(loc, *i != ';' ? *i : ' ');
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+SEI CERT C++ Coding Standard
+STR52-CPP. Use valid references, pointers, and iterators to reference elements of a basic_string
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR52-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+basic_string">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR52-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+basic_string</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A23-0-2 Elements of a container shall only be accessed via valid references, iterators, and pointers
+
+</PRE>
+</BODY>
+</HTML>

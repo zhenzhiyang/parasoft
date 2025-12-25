@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンストラクタでオブジェクトが特定の順序で初期化されると想定してはならない [INIT-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンストラクタでオブジェクトが特定の順序で初期化されると想定してはならない [INIT-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+クラスのメンバーは、初期化リストに出現する順序ではなく、宣言された順序で
+初期化されます。
+メンバー変数の初期化子で別のメンバー変数を使用すると、まだ初期化されていない
+可能性があります。
+
+このルールは、コンストラクターの初期化リストで、メンバー変数を使用して
+他のメンバー変数を初期化している場合に違反をレポートします。
+関連ルール
+INIT-10
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+sizeof で使用されている変数は除外されます。sizeof は変数の値ではなく、
+型を使用するため、変数が初期化されているかどうかは問題になりません。
+変数のアドレスの取得は許可されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードがより安全で読みやすくなります。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class X {
+public:
+    X( int y );
+private:
+    int i;
+    int j;
+};
+
+inline X::X( int y ) : i( y ), j( y ) {}    // OK
+
+
+関連資料
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.6 Order of Execution - Port. Rec. 14
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+class X {
+public:
+    X( int y );
+private:
+    int i;
+    int j;
+};
+
+inline X::X( int y ) : j( y ), i( j ) {}    // 違反
+
+
+
+</PRE>
+</BODY>
+</HTML>

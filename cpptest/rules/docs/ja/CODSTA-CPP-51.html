@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ソース ファイルで inline キーワードを定義してはならない [CODSTA-CPP-51]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ソース ファイルで inline キーワードを定義してはならない [CODSTA-CPP-51]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+ソース ファイルで inline キーワードを定義してはなりません。インライン関数は、
+それを使用するすべての翻訳単位で完全に同じでなければなりません。
+そのため、inline キーワードはヘッダーまたは .i ファイルでだけ定義すべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+静的なインライン関数や、無名の名前空間に定義されたインライン関数は許容されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+プログラムが予期しない振る舞いをするのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+inline int foo( ) {     // 違反
+    return 10;
+}
+
+class LocalClass {
+public:
+    int bar( ) {        // 違反
+        return 20;
+    }
+};
+
+int test( ) {
+    LocalClass lc;
+    return foo() + lc.bar();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+static inline int foo( ) {  // OK
+    return 10;
+}
+
+namespace {
+    class LocalClass {
+    public:
+        int bar( ) {        // OK
+            return 20;
+        }
+    };
+}
+
+int test( ) {
+    LocalClass lc;
+    return foo() + lc.bar();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Stroustroup C++ Programming Language 3rd Edition. 9.2, p199.
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

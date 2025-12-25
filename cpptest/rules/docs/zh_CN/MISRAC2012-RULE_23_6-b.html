@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+枚举类型不应与泛型选择中的整数类型混合 [MISRAC2012-RULE_23_6-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+枚举类型不应与泛型选择中的整数类型混合 [MISRAC2012-RULE_23_6-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"由于枚举类型与其实现定义的基础类型兼容，
+因此无法通过 _Generic 将其与基础类型区分
+开来（尽管可以区分不同的枚举类型，因为这
+种兼容性不是传递的）。尝试同时列出两者将
+违反约束。因此，使用枚举类型作为列出基础
+类型的泛型选择的控制表达式（反之亦然）始
+终是违规的。" [MISRA C:2012 Amendment 3]
+
+"每个枚举类型应与 char、有符号整数类型或
+无符号的整数类型兼容。类型的选择是实现定
+义的，但应能够表示枚举的所有成员的值。"
+[ISO/IEC 9899:2011]
+
+此在以下情况进行检测:
+- 泛型选择的控制表达式具有枚举类型，并且
+在关联列表中使用 char、有符号整数类型或无
+符号整数类型，或者
+- 泛型选择的控制表达式具有 char、有符号整
+数类型或无符号整数类型，并且在关联列表中
+使用枚举类型
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum E {A = 0, B = 1};
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1(int a)
+{
+    int i = _Generic ((a), enum E: 1, default: 2);          // Violation
+    enum E e;
+    i = GENERIC(e);                                         // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+若要修复代码，请不要在控制表达式和泛型选择
+的关联列表中使用枚举类型。
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.6
+
+2. Programming languages -- C ISO/IEC 9899:2011
+   6.7.2.2 Enumeration specifiers
+
+</PRE>
+</BODY>
+</HTML>

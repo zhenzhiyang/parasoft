@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免无用的多余变量 [GJB8114-A_1_8_2_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免无用的多余变量 [GJB8114-A_1_8_2_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+避免无用的多余变量。
+此规则检查是否有任何声明的局部变量未使用
+或没有副作用。
+
+如果一个声明的局部变量在一个函数体内部
+没有被使用，或者只在删除后却不改变函数功能
+的表达式中使用时，此规则将报告一个违规。
+参见: OPT-02
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不在有显式声明的构造函数或析构函数
+type class/struct 的变量上报告违规。
+
+示例1:
+
+class A {
+};
+
+int func(int p) {
+    A a;       // 违规
+    int i = 0; // 违规
+    i = p;
+    i++;
+    return p;
+}
+
+示例2:
+
+void func() {
+    int i = 0;    // 违规
+}
+
+int i = 0;
+class A {
+public:
+    A(){};
+};
+
+class B {
+public:
+    B(){i++;};
+};
+
+void goo() {
+    A a;	// 违规
+    B b;	// OK
+}
+
+修复1:
+
+class A {
+public:
+    A();
+};
+
+int func(int p) {
+    A a;       // OK - implicit call of constructor can cause additional action
+    int i = 0; // OK
+    i = p;
+    i++;
+    return i;
+}
+
+修复2:
+
+void func() { // OK
+}
+
+int i = 0;
+class A {
+public:
+    A(){};
+};
+
+class B {
+public:
+    B(){i++;};
+};
+
+void goo() {  // OK
+    B b;
+}
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+消除未使用的局部变量提高效率和易读性。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+当变量只在 asm （汇编语言）程序块中使用
+和文件是使用gcc来编译的，规则也可能误报。
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 - C++语言在关键系统中的使用指南
+   第 6 章, 第 0 节, 规则 0-1-3
+
+2. GJB8114 5.8.2.2 准则A-1-8-2
+
+</PRE>
+</BODY>
+</HTML>

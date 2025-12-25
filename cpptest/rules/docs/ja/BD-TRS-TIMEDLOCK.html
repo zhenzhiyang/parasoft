@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+タイムアウトをサポートしていない mutex で標準ライブラリ関数 mtx_timedlock() を呼び出すべきではない [BD-TRS-TIMEDLOCK]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+タイムアウトをサポートしていない mutex で標準ライブラリ関数 mtx_timedlock() を呼び出すべきではない [BD-TRS-TIMEDLOCK]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、タイムアウトをサポートしていない mutex 変数で mtx_timedlock() 関数を
+呼び出している場合に違反をレポートします。
+
+このルールは、mtx_t or mtx_t* 型のグローバルな mutex を認識します。
+
+mtx_timedlock() 関数の最初の引数は、タイムアウトをサポートする mutex 変数
+でなければなりません。これを保証するには、mutex の初期化で mtx_timed 値を
+使用する必要があります。そのために、通常は次のように呼び出します。
+
+mtx_init(&amp;mtx, mtx_timed)
+
+または
+
+mtx_init(&amp;mtx, mtx_timed | mtx_recursive)
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+タイムアウトをサポートしてない mutex 変数で mtx_timedlock() 関数を呼び出すのは
+未定義の動作です。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[時間指定ありとなしの両方の mutex 初期化が参照可能な場合に違反をレポートする] 
+パラメーターがオンの場合、時間指定ありの初期化があっても、少なくとも 1 つの
+時間指定なしの mutex 初期化が見つかったとき、違反をレポートします。
+
+このオプションはデフォルトでオンです。
+
+[mutex の初期化を参照できない場合に違反をレポートする] パラメーターがオンの場合、
+初期化を確認できない mutex が mtx_timedlock() 関数で使用されているときに違反を
+レポートします。
+
+このオプションはデフォルトでオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+mtx_t Ra;
+struct timespec *ts;
+
+void init()
+{
+  mtx_init(&amp;Ra, mtx_plain);
+}
+
+void foo()
+{
+  mtx_timedlock(&amp;Ra, ts); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+
+mtx_t Ra;
+struct timespec *ts;
+
+void init()
+{
+  mtx_init(&amp;Ra, mtx_timed);
+}
+
+void foo()
+{
+  mtx_timedlock(&amp;Ra, ts); // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 21.26
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+余数运算符 '%' 的操作数应为无符号的整数类型 [CERT_C-INT10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+余数运算符 '%' 的操作数应为无符号的整数类型 [CERT_C-INT10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在C89中（以及历史上的K&amp;R实现），负操作数的余数运算符的含义是
+由实现定义的。这种行为在C99中被改变了，而在C11中仍然保持着这种
+改变。因为并不是所有的C语言编译器都严格遵循 C 语言，如果程序员
+需要在具有许多不同编译器的广泛平台上运行，就不能依赖 % 运算符的
+行为。" [CERT-INT10-C]
+
+此规则检测余数运算符的操作数是整数类型，而不是无符号类型的情况。
+
+
+例外:
+
+这条规则允许你使用具有正值的整数或枚举常数作为余数运算符的操作数，
+即使其类型不是无符号。
+
+void f1(unsigned int index)
+{
+    unsigned int remainder;
+    remainder = index % 5;      // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"不正确地假设有符号操作数的余数运算符的结果总是正的，会导致越界的
+内存访问和其他有缺陷的逻辑。" [CERT-INT10-C]
+
+此规则可以帮助你避免未定义和实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1(int index, int size)
+{
+    unsigned int remainder;
+    remainder = (index + 1) % size;           // 违规
+    remainder %= size;                        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void f1(unsigned int index, unsigned int size)
+{
+    unsigned int remainder;
+    index = (index + 1) % size;               // OK
+    index %= size;                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT10-C. Do not assume a positive remainder when using the % operator
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152120">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152120</A>
+
+</PRE>
+</BODY>
+</HTML>

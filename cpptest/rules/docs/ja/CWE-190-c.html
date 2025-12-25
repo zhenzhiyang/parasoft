@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果がより広い整数型に代入されている式での整数オーバーフローの可能性を避ける [CWE-190-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果がより広い整数型に代入されている式での整数オーバーフローの可能性を避ける [CWE-190-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「式の評価中に予期しない状態が発生した場合 (結果が数学的に定義されていない、
+または型で表現できる値範囲にない場合)、振る舞いは未定義です。」
+[ISO/IEC 9899:1999]
+
+「演算を含む整数式をより広い整数型に代入する場合、オペランドの 1 つを
+明示的にキャストすることによって、より広い型で整数式を評価するべきです。」
+[CERT C: INT18-C]
+
+整数の乗算、加算、減算、または左シフト演算の結果がより広い
+整数型に変換される場合、予期しない整数オーバーフローが発生する
+可能性があります。
+
+このルールは、乗算、加算、減算、または左シフト演算の結果が、単純な代入文
+または初期化によって、整数型からより広い整数型に暗黙的に変換されている場合、
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1 = i * 1024; // 違反
+    ll1 = i + j;              // 違反
+    ll1 = j - 1024;           // 違反
+    s.ull = i &lt;&lt; 8;           // 違反
+    l = i * 10;               // 違反 sizeof(long) &gt; sizeof(int) の場合だけ
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1 = (long long)i * 1024; // OK
+    ll1 = i + (long long)j;              // OK
+    ll1 = j - 1024LL;                    // OK
+    s.ull = (long long)i &lt;&lt; 8;           // OK
+    l = i * 10;                          // OK sizeof(long) == sizeof(int) の場合だけ
+}
+
+// 違反がレポートされないコードの例
+void foo2(int i, int j) {
+    short s1, s2;
+    long long ll1 = (long long)(i * 1024);  // OK - 明示的なキャスト
+    ll1 = i / j;                            // OK - 除算 
+    i = s1 * s2;                            // OK - 汎整数拡張
+    ll1 = i &gt;&gt; j;                           // OK - 右辺のオペランド 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   5 Expressions
+
+4. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+5. SEI CERT C Coding Standard
+   INT18-C. Evaluate integer expressions in a larger size before comparing or
+   assigning to that size
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size">https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size</A>
+
+6. Origin: Misra Guidelines - Rule 48
+
+</PRE>
+</BODY>
+</HTML>

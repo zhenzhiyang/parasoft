@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+const メンバ関数を複製する代わりに、非 const 関数から const 関数を呼び出す [CODSTA-CPP-44]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+const メンバ関数を複製する代わりに、非 const 関数から const 関数を呼び出す [CODSTA-CPP-44]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「const と非 const なメンバ関数で、本質的に同じ実装をする必要がある
+場合、非 const なメンバ関数内で const なメンバ関数を呼び出し、コードの
+重複を避けることができる。」
+
+関連ルール
+CODSTA-CPP-03、CODSTA-CPP-38、CODSTA-CPP-43、
+MISRA-104、MISRA2004-16_7、OPT-21
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「コンパイル時間、保守管理、コードの膨張、その他の頭痛のタネ」を
+軽減します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;string.h&gt;
+
+using namespace std;
+
+class TextBlock {
+public:
+    const char&amp; operator[]( size_t position ) const  { // OK
+        // do bounds checking
+        // log access data
+        // verify data integrity
+        return text[ position ];
+    }
+    char&amp; operator[]( size_t position ) {            // 違反
+        // do bounds checking 
+        // log access data
+        // verify data integrity
+        return text[ position ];
+    }
+private:
+    string text;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+#include &lt;string.h&gt;
+
+using namespace std;
+class TextBlock {
+public:
+    const char&amp; operator[]( size_t position ) const { // OK
+        // some code
+        return text[ position ];
+    }
+    char&amp; operator[]( size_t position ) {            // OK
+        return const_cast&lt;char&amp;&gt;(
+            static_cast&lt;const TextBlock&amp;&gt;(*this)[ position ] );
+    }
+private:
+    string text;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 1 章 3 項
+
+</PRE>
+</BODY>
+</HTML>

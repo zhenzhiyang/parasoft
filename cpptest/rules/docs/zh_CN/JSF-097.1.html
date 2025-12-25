@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+判等运算符 (== 或 !=)的任何一个操作数都不应该是一个指向虚成员函数的指针 [JSF-097.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+判等运算符 (== 或 !=)的任何一个操作数都不应该是一个指向虚成员函数的指针 [JSF-097.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果判等运算符 (== 或 !=)的任何一个操作数是一个
+指向虚成员函数的指针，这条规则将报告一个违规。
+根据 C++ 标准 5.10(2) 章节所述这样操作的结果是不确定的。:
+
+  "如果两个操作数都为 null, 它们比较相等。
+   否则如果只有一个为 null, 它们比较结果不相等。
+   否则如果任何一个是指向虚成员函数，
+   结果将是不确定的。"
+
+请注意，虽然该标准允许比较指向包含 null 的成员指针，
+该规则报告一个违规 - 这种比较是没有意义的，因为其始终
+是False。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    virtual void foov();
+};
+class B : public A {
+public:
+    virtual void foov();
+};
+typedef void (A::*MFP)();
+int bar(MFP fp){
+    if(fp == A::foov){ // 违规
+        return 1;
+    }
+    if(A::foov == B::foov){ // 违规
+        return 0;
+    }
+    if(0 != &amp;A::foov){ // 违规
+        return 1;
+    }
+    if(A::foov == 0){ // 违规
+        return 0;
+    }
+    if(fp != 0){ // OK - 规则不检查变量
+        return 1;
+    }
+    if(!A::foov) { // OK -  规则检查明确的 "==", "!=" 运算符
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+判等运算符 (== 或 !=)的任何一个操作数都不应该是一个
+指向虚成员函数的指针。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Libraries, AV Rule 97.1
+
+</PRE>
+</BODY>
+</HTML>

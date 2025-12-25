@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用 'char' 缓冲区来存储来自 'std::cin' 的输入 [SECURITY-51]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用 'char' 缓冲区来存储来自 'std::cin' 的输入 [SECURITY-51]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"需要 C 风格字符串的底层缓冲区足够大，以容纳
+字符数据和空终止符。此外，C 风格的字符串暗示
+了内置数组的所有其他缺点。"
+[AUTOSAR-A27-0-4]
+
+'std::string' 应该优于 'char' 来存储 'std::cin'
+的输入。'char' 缓冲区可能没有足够的大小来存
+储输入，并且缺少 'std::string' 的优点(参见优点)。
+
+这个规则分别检测从 'std::cin' 或 'std::wcin'
+读取的输入存储在 'char' 或 'wchar_t' 缓冲区
+中的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用 std::string 提供正确的内存分配、复制、
+逐步扩展和迭代。它的所有权是不言自明的，并
+提供了更具可读性的界面。"
+[AUTOSAR-A27-0-4]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+
+void foo()
+{
+    char name[20];
+    std::cout &lt;&lt; "Enter your name: ";
+    std::cin &gt;&gt; name;                                       // 违规
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+void bar()
+{
+    wchar_t name[20];
+    std::cout &lt;&lt; "Enter your name: ";
+    std::wcin &gt;&gt; name;                                      // 违规
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过将 'std::cin' 和 'std::wcin' 中的
+输入存储在字符串缓冲区中来修复代码。
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void foo()
+{
+    std::string name;
+    std::cout &lt;&lt; "Enter your name: ";
+    std::cin &gt;&gt; name;                                       // OK
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+void bar()
+{
+    std::wstring name;
+    std::cout &lt;&lt; "Enter your name: ";
+    std::wcin &gt;&gt; name;                                      // OK
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A27-0-4. C-style strings shall not be used.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A27-0-2. A C-style string shall guarantee sufficient space for data and the
+   null terminator
+
+3. SEI CERT C++ Coding Standard
+   STR50-CPP. Guarantee that storage for strings has sufficient space for
+   character data and the null terminator
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+</PRE>
+</BODY>
+</HTML>

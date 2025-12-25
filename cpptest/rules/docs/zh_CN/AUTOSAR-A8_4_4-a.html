@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+一个函数的多个输出值应该以结构体或元组的形式返回 [AUTOSAR-A8_4_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+一个函数的多个输出值应该以结构体或元组的形式返回 [AUTOSAR-A8_4_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+您应该以结构体或元组的形式从函数返回多个值,这些值清楚地说明了函数的输出参数.这样做
+还有助于避免在函数调用中将值作为引用传递的混乱.
+
+对于支持返回值优化的编译器,没有与运行结构或元组相关的额外开销.
+
+当检测到非空函数中的输出参数时,此规则将会报告.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这个规则假定:
+ - 输出参数为非常量引用类型的参数,
+ - 参数是通过赋值运算符在函数中赋值的,并且
+ - 指定的函数中没有以任何其他方式使用该参数.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止输出参数的误用,并提高代码的清晰度和可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中,'remainder'输出参数用在了非空函数中.
+
+int divide(int dividend, int divisor, int&amp; remainder) // 违规
+{
+    remainder = dividend % divisor;
+    return dividend / divisor;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+You can fix the code by returning the remainder as part of a tuple instead of
+using the output parameter.
+
+#include &lt;tuple&gt;
+
+std::tuple&lt;int, int&gt; divide(int dividend, int divisor, int remainder) // OK
+{
+    return std::make_tuple(dividend / divisor, dividend % divisor);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-4 Multiple output values from a function should be returned as a struct
+   or tuple.
+
+</PRE>
+</BODY>
+</HTML>

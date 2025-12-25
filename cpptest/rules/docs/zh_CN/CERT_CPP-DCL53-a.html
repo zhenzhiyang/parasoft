@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数声明中的参数名不应该括在括号中 [CERT_CPP-DCL53-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数声明中的参数名不应该括在括号中 [CERT_CPP-DCL53-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"由于函数样式强制转换和声明之间的相似性而产生的歧义 . . . 
+也可以发生在声明的上下文中。 在这种上下文中，需要在
+参数名周围有冗余圆括号的函数声明和以函数样式强制转换
+作为初始化式的对象声明之间进行选择。" [ISO/IEC 14882:2017, 11.2]
+
+这条规则检测函数声明中用圆括号括起来的参数名。  
+
+请参阅: FORMAT-49、PB-79
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当在函数声明中使用类似函数的宏调用时，这条规则可能会触发。  
+
+#define DECL(var) int var
+void f( DECL(i) );                            // 违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+带圆括号括起来的参数名的函数声明类似于对象声明。 
+这条规则有助于提高代码的可读性，并防止将函数声明与对象声明混淆。  
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C(int(i));                                   // 违规
+};
+
+const int one = 1;
+
+void bar()
+{
+  C foo(int(one));                             // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过从声明中删除不必要的括号来修复代码。  
+
+class C
+{
+public:
+  C(int i);                                    // OK
+};
+
+const int one = 1;
+
+void bar()
+{
+  C foo(int one);                              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   11.2 Ambiguity resolution
+
+2. ISO/IEC 14882:2017 Programming languages - C++
+   9.8 Ambiguity resolution
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.1 Block scope declarations shall not be visually ambiguous
+
+4. SEI CERT C++ Coding Standard
+   DCL53-CPP. Do not write syntactically ambiguous declarations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations</A>
+
+</PRE>
+</BODY>
+</HTML>

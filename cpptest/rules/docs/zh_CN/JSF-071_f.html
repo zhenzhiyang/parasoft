@@ -1,0 +1,194 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在基类构造函数中使用基类的可能未初始化的非静态成员变量 [JSF-071_f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在基类构造函数中使用基类的可能未初始化的非静态成员变量 [JSF-071_f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要在构造函数初始化列表中传递基类的非静态数据成员到基类构造函数中，
+因为他们可能还未被初始化。
+
+C++ 标准制定如下的初始化指令：
+  1. 初始化虚拟基类
+  2. 初始化直接基类
+  3. 初始化非静态数据成员
+  4. 执行构造函数体
+
+当你使用如下的成员变量时规则报告违规：
+- 作为虚拟基类构造函数（在第一步中执行）的一部分的虚拟基类（在第一步中
+   初始化），或者or
+- 作为一个直接基类构造函数（在第2步中执行）的一部分的直接基类（在第2步
+中初始化）
+
+不论使用的是变量的值还是地址，都会报告违规
+
+参见： INIT-13, INIT-13_a, INIT-13_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 如果一个类同时被继承为虚拟的和非虚拟的基类，也会报告违规：
+   - 从虚拟基类中传递变量到非虚拟基类
+   - 从非虚拟基类中传递变量到虚拟基类
+   例如：
+      struct A {
+        int a;
+        A ( int );
+        A ( );
+      };
+      struct B : public virtual A {
+        B ( int );
+        B ( );
+      };
+      struct C : public A { };
+      // "A" 同时被继承为虚拟的和非虚拟的基类：
+      struct D : public B, public C {
+        D ( char ) : B ( B::a )    // Violation
+        { }
+        D ( long ) : A ( C::a )    // 违规
+        { }
+      };
+
+2. 如果来自非虚拟基类的成员变量被传递给一个不同的非虚拟基类，即使
+   前者已被初始化，规则会报告违规。同样的情况应用与虚拟基类。例如：
+      struct A {
+        int a;
+      };
+      struct B {
+        B ( int );
+      };
+      struct C : public A, public B {
+        // A is initialized before B
+        C ( ) : B ( a ) { }   // Violation
+      };
+
+3.对于有些编译器或者某些编译选项，可能不会对在类范围内
+初始化的const成员报告违规. 例如：
+    struct B {
+      const int x = 1;
+    };
+    struct V {
+      V ( int );
+    };
+    struct S : public virtual V, public B {
+      S () :
+        V ( x )    // no violation is reported
+      {
+      }
+    };
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止使用未初始化的值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 报告违规的代码示例
+struct A {
+    A ( int );
+    int a;
+};
+struct B {
+    B ( int );
+    int b;
+};
+struct C {
+    C ( int* );
+    int c;
+};
+struct D : public virtual A, public B, public C {
+    D ( char ) :
+      A ( a ),          // Violation
+      B ( this-&gt;c ),    // Violation
+      C ( &amp;b )          // Violation
+    { }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 不会导致违规的代码示例
+struct A {
+    A ( int );
+    int a;
+};
+struct B {
+    B ( int );
+    int b;
+};
+struct C {
+    C ( int* );
+    int c;
+};
+struct D : public virtual A, public B, public C {
+    D ( C *cp ) :
+      //  Not checked - member of nonvirtual base passed to virtual base:
+      A ( b ),              // OK
+      // Operand of sizeof:
+      B ( sizeof a ),       // OK
+      // Member of some unspecified object:
+      C ( &amp;(cp-&gt;c) )        // OK
+    { }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2003 Programming languages -- C++
+   12.6.2 Initializing bases and members, point 5
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+</PRE>
+</BODY>
+</HTML>

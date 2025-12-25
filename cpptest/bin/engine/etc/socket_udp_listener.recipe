@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Collect test results from sockets using UDP communication channel</Name>
+    <TestExecutionModeHint>UnitTesting, ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the Java Runtime Environment (&quot;jre&quot; property)${EOL} - the socket ports for incoming results (&quot;tlog_port&quot; and &quot;clog_port&quot; properties)${EOL}"
+        />
+        
+        <SetProperty key="results_port" value="2567" uiEditable="true" displayName="Socket port for test results" />
+        <SetProperty key="coverage_port" value="2568" uiEditable="true" displayName="Socket port for coverage results" />
+
+        <SetProperty key="jre" value="java" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        
+        <ReadStaticCoverageStep />
+        <SendStaticCoverageStep />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_socket_listeners"
+            label="Running Socket Listeners..."
+            commandLine="${cpptestproperty:jre} -cp &quot;${cpptest:cfg_dir}/../runtime/listeners/socket_listener&quot; SocketListener --channel &quot;${cpptestproperty:results_port}@${cpptest:testware_loc}/cpptest_results.tlog&quot; --channel &quot;${cpptestproperty:coverage_port}@${cpptest:testware_loc}/cpptest_results.clog&quot; --useUDP"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メンバー関数の宣言では virtual、override、final のいずれか 1 つだけを指定するべきである [AUTOSAR-A10_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メンバー関数の宣言では virtual、override、final のいずれか 1 つだけを指定するべきである [AUTOSAR-A10_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「仮想関数の宣言にこれら 3 つの指定子のうち 2 つ以上を指定するのは冗長であり、
+エラーの原因となる可能性があります。」[AUTOSAR A10-3-1]
+
+このルールは、以下の仮想関数の宣言を違反としてレポートします。
+- 次の指定子のうち 2 つ以上が含まれる: virtual、override、final
+- 上記の指定子が 1 つも含まれない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「virtual 指定子は新規仮想関数の宣言でだけ、override 指定子はオーバーライド
+関数の宣言でだけ、final 指定子は最終のオーバーライド関数の宣言でだけ使用する
+ことが推奨されます。」[AUTOSAR A10-3-1]
+
+このルールは、仮想関数の宣言に適切な指定子があるかどうかをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base
+{
+    Base();
+    virtual ~Base();
+    virtual void operator()();
+    virtual void foo1();
+    virtual void foo2();
+};
+
+class Derived : public Base
+{
+    Derived();
+    virtual ~Derived() override;          // 違反
+    virtual void operator()() final;      // 違反
+    virtual void foo1() override final;   // 違反
+    void foo2();                          // 違反
+};
+
+class Derived2 : public Derived
+{
+    Derived2();
+    ~Derived2() override final;           // 違反
+    void foo2();                          // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base
+{
+    Base();
+    virtual ~Base();
+    virtual void operator()();
+    virtual void foo1();
+    virtual void foo2();
+};
+
+class Derived : public Base
+{
+    Derived();
+    ~Derived() override;      // OK
+    void operator()() final;  // OK
+    void foo1() final;        // OK
+    void foo2() override;     // OK
+};
+
+class Derived2 : public Derived
+{
+    Derived2();
+    ~Derived2() final;        // OK
+    void foo2() final;        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-3-1. Virtual function declaration shall contain exactly one of the
+   three specifiers: (1) virtual, (2) override, (3) final.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 13.3.1 User-declared member functions shall use the virtual, override and final specifiers appropriately
+
+</PRE>
+</BODY>
+</HTML>

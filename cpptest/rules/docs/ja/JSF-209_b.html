@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本型の代わりに、サイズおよび符号属性を指定する typedef を使用する [JSF-209_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本型の代わりに、サイズおよび符号属性を指定する typedef を使用する [JSF-209_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「char、int、short、long、float、double 型の符号付きおよび符号なし型の
+基本数値型は使用するべきではありません。代わりに特定長の typedef を
+使用するべきです。」[MISRA C:2004 Rule 6.3]
+
+このルールは、以下の型を直接的に使用している場合に違反をレポートします。
+        float, double, long double
+        float complex, double complex, long double complex
+        short, int, long, long long
+        signed char, unsigned char
+char 型については、明示的に符号付きまたは符号なしとして宣言された char 型
+だけがチェックされます (単なる char はチェックされません)。
+
+関連ルール
+MISRA2004-6_3, CODSTA-155
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下に対しては違反がレポートされません。
+- "main" 関数の戻り値型およびパラメーター
+- "extern" 宣言
+- ビットフィールド
+
+
+メリット
+
+記憶域のサイズが明確になります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+マクロを使用して typedef を宣言している場合、違反が誤検出される場合があります。
+    #define DEFINE_TYPE(name, type, bitsize) typedef type name ## bitsize
+    DEFINE_TYPE(uint, unsigned int, 32); /* 違反が誤検出される */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* サンプル */
+static signed char a;      /* 違反 - typedef がない */
+
+short int foo(             /* 違反 (戻り値型) */
+        short* v_short,    /* 違反 */
+        float&amp; r_float)    /* 違反 */
+{
+    double h;              /* 違反 */
+    const int z = 1;       /* 違反 */
+    return 1;
+}
+
+typedef short int * ptr;          /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+typedef short int s16_t;        
+typedef double float64;         
+typedef const int cs32_t;       
+
+s16_t foo(                      /* OK */
+        s16_t* p_char,          /* OK */
+        float64 r_float)        /* OK */
+{
+    float64 h;                  /* OK */
+    cs32_t z = 1;               /* OK */
+    return 1;
+}
+
+typedef s16_t * ptr;            /* OK */
+
+struct STRUCT {
+        unsigned int i:2;       /* OK (ビットフィールド) */
+};
+char ch;                        /* OK (単なる char) */
+bool b;                         /* OK (boolean 型) */
+extern signed char a;           /* OK (extern) */
+int main(int argc, char *argv[])/* OK ("main" の戻り値型およびパラメーター) */
+{ 
+    return 0;
+} 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.1 Data Abstraction - Port. Rec. 1
+
+2. High Integrity C++ Coding Standard
+   3.5.1. Do not make any assumptions about the internal representation of a
+   value or object
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 209
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+6. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.2 Section 7 - Directives, 2.2.1 Directive 4.6
+
+</PRE>
+</BODY>
+</HTML>

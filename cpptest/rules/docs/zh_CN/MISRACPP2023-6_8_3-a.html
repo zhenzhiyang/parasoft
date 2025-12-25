@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得将具有自动存储期的对象的地址赋值给生命周期更长的对象。 [MISRACPP2023-6_8_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得将具有自动存储期的对象的地址赋值给生命周期更长的对象。 [MISRACPP2023-6_8_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当具有自动存储期的局部变量的地址被分配给具有更长生命周期的指针时，
+此规则将报告该情况。
+
+此规则检查右操作数满足以下情况的赋值运算符:
+* 使用 addressof 运算符 (一元 &amp;) 获取变量地址，
+* 使用 addressof 函数获取变量地址，
+* 使用用户定义的 operator&amp; 获取变量地址，或
+* 数组类型的变量。
+
+在下列情况下，目标指针对象将被认为具有更长的生命周期:
+* 目标指针对象为具有线程或静态存储期的变量，或 
+* 与获取地址的变量相比，目标指针对象为定义在外部作用域的局部变量。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免超出对象生命周期范围访问对象而导致未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int* gp;
+void test(int x)
+{
+    int a[10];
+    int* p;
+    if (x &gt; 0) {
+        int i = 42;
+        p = &amp;i;          // 违规
+    }
+    gp = a;              // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int* gp;
+int a[10];
+void test(int x)
+{
+    int i = 0;
+    int* p;
+    if (x &gt; 0) {
+        i = 42;
+        p = &amp;i;          // OK
+    }
+    gp = a;              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.8.3 An assignment operator shall not assign the address of an object with automatic storage duration to an object with a greater lifetime
+
+</PRE>
+</BODY>
+</HTML>

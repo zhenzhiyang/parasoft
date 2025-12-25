@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过省略号传递的参数应有正确的类型 [CODSTA-CPP-207]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过省略号传递的参数应有正确的类型 [CODSTA-CPP-207]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当通过省略号传递给函数的参数为具有以下特征的
+类类型时，此规则会进行报告:
+* 具有虚拟函数，或
+* 具有非普通复制或移动运算，或
+* 具有非普通析构函数
+
+在特定条件下支持通过省略号传递此类类型的对象，
+并会导致实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果调用是未求值上下文的一部分 (例如在 sizeof 中)，
+则此规则不会进行报告。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免实现定义的行为和可移植性问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    ~C();
+};
+void f(C c, int i, ...);
+
+void g()
+{
+    C c;
+    f(c, 10, c); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    ~C();
+};
+void f(C c, int i, ...);
+
+void g()
+{
+    C c;
+    f(c, 10, &amp;c); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.11 An argument passed via ellipsis shall have an appropriate type
+
+</PRE>
+</BODY>
+</HTML>

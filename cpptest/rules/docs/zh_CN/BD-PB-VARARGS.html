@@ -1,0 +1,207 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确地使用可变参数的宏 [BD-PB-VARARGS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确地使用可变参数的宏 [BD-PB-VARARGS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测变量参数列表是否被错误使用。
+假设下列用法为错误用法：
+- 调用 va_start() 使用错误的第二参数:
+	* 对象名与函数最后一个形参不符
+	* 引用类型对象
+	* 对象的类型被隐式类型转换
+	* 包含有特殊的拷贝构造、移动构造
+	  或析构函数的类对象
+- 调用需要初始化参数的函数，而使用未
+  初始化的 va_list 对象: 
+  va_arg(), va_copy() - 作为第二参数, 
+  va_end(), 库函数 (后文列出).
+- 调用不需要初始化参数的函数，而使用 
+  初始化的 va_list 对象: 
+  va_start(), va_copy() - 作为第一参数
+- 调用 va_end() 失败的结束  va_list 对象
+
+下列库函数使用初始化的 va_list 对象作为参数：
+- void verr(int eval, const char* format, va_list arg)
+- void verrx(int eval, const char* format, va_list arg)
+- int vfprintf(FILE* stream, const char* format, va_list arg)
+- int vfscanf(FILE* stream, const char* format, va_list arg)
+- int vfwprintf(FILE* stream, const wchar_t* format, va_list arg)
+- int vfwscanf (FILE* stream, const wchar_t* format, va_list arg)
+- int vprintf(const char* format, va_list arg)
+- int vscanf(const char* format, va_list arg)
+- int vslogf(int opcode, int severity, const char* format, va_list arg)
+- int vsnprintf(char* s, size_t n, const char* format, va_list arg)
+- int vsprintf(char* s, const char* format, va_list arg)
+- int vsscanf(const char* s, const char* format, va_list arg)
+- int vswprintf(wchar_t* ws, size_t len, const wchar_t* format, va_list arg)
+- int vswscanf(const wchar_t* ws, const wchar_t* format, va_list arg)
+- void vsyslog(int priority, const char* format, va_list arg)
+- void vwarn(const char* format, va_list arg)
+- void vwarnx(const char* format, va_list arg)
+- int vwprintf(const wchar_t* format, va_list arg)
+- int vwscanf(const wchar_t* format, va_list arg)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“积极模式” 促使流分析在任意怀疑问题的
+时候报告违规 —— 即使这样的情况很有可能
+是误报。
+应用这种配置将导致更多的bug被报告，但是
+它也将增加错误警报的数量。
+对于一些编译器（例如，gcc）来说，推荐使
+用这种模式，因为它会发现更多的违规行为。
+如果你在这条规则中得到了误报，那就关闭
+积极模式。默认情况下，它被禁用。
+
+“报告未经验证的违规” 参数可以报告更多的违规，但是
+可能大多数都是误报。该模式下数据流解析不会检测路径
+是否可以从函数开始抵达。在一些复杂情况下，限制性能
+的检测可能导致某些问题无法展示，这时候就需要将该参
+数启用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下列代码将报告一个违规:
+
+#include &lt;stdarg.h&gt;
+
+int return_max(int n_args, ...) {
+    va_list ap;
+    va_start(ap, n_args);
+    if (n_args &lt;= 0) {
+        return 0;
+    }
+    int max = va_arg(ap, int);
+    for (int i = 2; i &lt;= n_args; i++) {
+        int a = va_arg(ap, int);
+        if (a &gt; max)
+            max = a;
+    }
+    va_end(ap);
+    return max;
+} // VIOLATION
+
+在上述示例中，如果 n_arg 小于等于 0, "ap" 对象将不正常退出.
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+int return_max(int n_args, ...) {
+    va_list ap;
+    va_start(ap, n_args);
+    if (n_args &lt;= 0) {
+        va_end(ap);
+        return 0;
+    }
+    int max = va_arg(ap, int);
+    for (int i = 2; i &lt;= n_args; i++) {
+        int a = va_arg(ap, int);
+        if (a &gt; max)
+            max = a;
+    }
+    va_end(ap);
+    return max;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+MSC39-C. Do not call va_arg() on a va_list that has an indeterminate value
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC39-C.+Do+not+call+va_arg%28%29+on+a+va_list+that+has+an+indeterminate+value">https://wiki.sei.cmu.edu/confluence/display/c/MSC39-C.+Do+not+call+va_arg%28%29+on+a+va_list+that+has+an+indeterminate+value</A>
+
+2. SEI CERT C++ Coding Standard
+EXP58-CPP. Pass an object of the correct type to va_start
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP58-CPP.+Pass+an+object+of+the+correct+type+to+va_start">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP58-CPP.+Pass+an+object+of+the+correct+type+to+va_start</A>
+
+</PRE>
+</BODY>
+</HTML>

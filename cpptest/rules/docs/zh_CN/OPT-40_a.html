@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if-else-if 链的两个分支具有相同的代码（预处理之后） [OPT-40_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if-else-if 链的两个分支具有相同的代码（预处理之后） [OPT-40_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个'if-else-if'的几个分支在预处理之后是完全相同的，
+并且重复代码是非平凡的（忽略简单情况），则规则报告相应的违规。
+
+参考: PB-67
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查预处理的代码。由于:
+- 展开为相同代码的宏被认为是相同的。
+- 忽略空格、注释和预处理指令。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果在if-else-if的多个分支中使用了相同的代码，那么它可能是一个
+实现错误或者表明该代码属于代码重构的候选。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_if_else(int x, int y, int z)
+{
+    if(x == 1)                /* 违规-错误代码 */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 1);
+    else
+        x = foo(x, y, z, 3);
+    
+    if(x == 1)                /* 违规- 不必要的重复 */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 1);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_if_else(int x, int y, int z)
+{
+    if(x == 1)                /* OK */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 3);
+    
+    if(x == 2)                /* OK */
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 1);
+    
+    if(x == 1)                /* OK -简单情况不报告 */
+        x = y;
+    else if(x == 2)
+        x = y;
+    else
+        x = y;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

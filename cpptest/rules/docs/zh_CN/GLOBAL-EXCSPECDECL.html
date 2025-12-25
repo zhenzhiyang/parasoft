@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果函数声明时有异常规范，那么所有相同函数的声明 (在其他编译单元中) 都应使用相同的 type-id 集合声明 [GLOBAL-EXCSPECDECL]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果函数声明时有异常规范，那么所有相同函数的声明 (在其他编译单元中) 都应使用相同的 type-id 集合声明 [GLOBAL-EXCSPECDECL]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果函数的声明指定了一个异常，所有的声明，包括定义和显示指定都需要使用相同的
+异常类型。"
+[ISO/IEC 14882:1998 Programming languages ?C++ 15.4 Exception specifications]
+
+该规则会检测带外部链接的函数在声明指定异常后还包含有其他类型的异常指定。
+
+该规则假定 "set of type-ids" 是指用于异常指定中的一系列类型。
+
+该规则会检测 'noexcept' 限定符 ( C++11 版本)，如果一处声明等同于 'noexcept(true)'，
+而另一处声明为'noexcept(false)'的话，将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会识别测试范围的文件中声明。由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果在不同编译单元存在不同观点异常定义将会出现未知行为。"
+[MISRA C++:2008, Rule 15-4-1]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+尽管一些类型不是唯一的，但是该规则不会检查这些相同类型。基于这个原因，下面的一些
+情况不会报告违规 (当在不同编译单元使用了这些声明的时候):
+- cv 限定符类型
+  void f1() throw(const int);       // type-id: int
+  void f1() throw(volatile int);    // type-id: int
+  void f1() throw(int);             // type-id: int
+- 数组和指针
+  void f2() throw(int*);            // type-id: int*
+  void f2() throw(int[]);           // type-id: int*
+  void f2() throw(int[5]);          // type-id: int*
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+void f1() throw(char, int);         /* 违规 */
+void f2() throw(int*);              /* 违规 */
+void f3() throw(double);            /* 违规 */
+
+/* test2.cpp */
+void f1() throw(int);               /* 违规 */
+void f2() throw();                  /* 违规 */
+void f3();                          /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+void f1() throw(char, int);         /* OK */
+void f2() throw(int*);              /* OK */
+void f3();                          /* OK */
+
+/* test2.cpp */
+void f1() throw(int, char);         /* OK */
+void f2() throw(int*);              /* OK */
+void f3();                          /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 15-4-1
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.2 All declarations of a variable or function shall have the same type
+
+3. ISO/IEC 14882:1998 Programming languages � C++
+   15.4 Exception specifications
+
+4. AUTOSAR C++14 Coding Guidelines
+   A15-4-3. The noexcept specification of a function shall either be identical
+   across all translation units, or identical or more restrictive between 
+   a virtual member function and an overrider
+
+</PRE>
+</BODY>
+</HTML>

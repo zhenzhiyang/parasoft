@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+位域应具有合适的类型 [MISRACPP2023-12_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+位域应具有合适的类型 [MISRACPP2023-12_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则在位域具有除以下类型以外的类型时会进行报告:
+* signed 或 unsigned 整型，或
+* 具有固定的 signed 或 unsigned 整型基础类型的枚举，或
+* bool。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则同时检测已命名和未命名的位域。
+
+char 和 wchar_t 类型 (无论其为 signed 或 unsigned 均由实现定义)
+以及仅用于存储字符代码点的 char16_t 和 char32_t 类型，它们都不被
+视为 signed 或 unsigned 整型。
+该规则会报告它们用作位域类型的情况。
+
+如果没有明确指定基础类型，该规则还会报告枚举类型的位域，因为无论
+它们的表示为 signed 或 unsigned，基础类型均由实现定义。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于避免实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Enum1 : unsigned char
+{
+    Value1a,
+    Value1b,
+    Value1c
+};
+
+enum Enum2 : char
+{
+    Value2a,
+    Value2b,
+    Value2c
+};
+
+struct S
+{
+    int a : 2;           // OK
+    signed int b : 2;    // OK
+    int : 2;             // OK
+    char c : 2;          // 违规
+    signed char d : 2;   // OK
+    wchar_t e : 2;       // 违规
+    char32_t f : 2;      // 违规
+    bool g : 1;          // OK
+    Enum1 i : 1;         // OK
+    Enum1 j : 2;         // OK
+    Enum2 k : 1;         // 违规
+    Enum2 l : 2;         // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Enum1 : unsigned char
+{
+    Value1a,
+    Value1b,
+    Value1c
+};
+
+enum Enum2 : unsigned int
+{
+    Value2a,
+    Value2b,
+    Value2c
+};
+
+struct S
+{
+    int a : 2;          // OK
+    signed int b : 2;   // OK
+    int : 2;            // OK
+    signed char c : 2;  // OK
+    signed char d : 2;  // OK
+    bool g : 1;         // OK
+    Enum1 i : 1;        // OK
+    Enum1 j : 2;        // OK
+    Enum2 k : 1;        // OK
+    Enum2 l : 2;        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.2 A bit-field shall have an appropriate type
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+析构函数中禁止存在不是由自身捕获处理的异常 [GJB8114-CPP-R_2_3_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+析构函数中禁止存在不是由自身捕获处理的异常 [GJB8114-CPP-R_2_3_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+析构函数中禁止存在不是由自身捕获处理的异常。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+class Foo {
+public:
+    int a;
+    Foo(void);
+    ~Foo(void);
+};
+Foo::Foo(void)
+{
+    a = 1;
+}
+Foo::~Foo(void)
+{
+    if(1 == a)
+    {
+        throw 0;
+    }                  //违背 1
+}
+int main(void)
+{
+    try {
+        Foo f;
+    } catch (int e) {
+        //......
+    }
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+
+class Foo {
+public:
+    int a;
+    Foo(void);
+    ~Foo(void);
+};
+Foo::Foo(void)
+{
+    a = 1;
+}
+Foo::~Foo(void)
+{
+    try {
+        if(1 == a)
+        {
+            throw 0;
+        }
+    } catch (int e) {      //遵循 1
+        //......
+    }
+}
+
+int main(void)
+{
+    try {
+        Foo f;
+    } catch (int e) {
+        //......
+    }
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. GJB8114 6.3.1.2 准则R-2-3-2
+
+</PRE>
+</BODY>
+</HTML>

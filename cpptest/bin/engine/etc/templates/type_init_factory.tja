@@ -1,0 +1,61 @@
+$$
+#<Template name="$CTOR_DECL_XML$">
+#    <Inputs>
+#        <Input name="UNIQUE_ID" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseUniqueIdProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+$for arg in ARGS:\$
+#        <Input name="ARG$arg["NUM"]$_INIT" type="string" userName="$arg["TYPE_FIRST_PART_XML"]$ $arg["NAME"]$ $arg["TYPE_SECOND_PART_XML"]$">
+#            <Source location="tja://types/$${TYPE_DIR:$arg["TYPE_UNIQUE_ID_XML"]$}/init">
+#                <Argument name="VAR_NAME" value="$VAR_NAME_PREFIX$$quote(arg["NAME"])$_$$UNIQUE_ID$$"/>
+#                <Argument name="INDENT" value="$$INDENT$$    "/>
+#            </Source>
+#        </Input>
+$end\$
+#    </Inputs>
+#    <Properties>
+#       <Property key="USE_FACTORY_METHODS" />
+#    </Properties>
+#</Template>
+\$$
+$
+def printParams(ARGS):
+    global VAR_NAME_PREFIX;
+
+    print "(",;
+    argsLeft = len(ARGS);
+    for arg in ARGS:
+        argsLeft = argsLeft - 1;
+        name = VAR_NAME_PREFIX + quote(arg["NAME"]) + "_$UNIQUE_ID$";
+        if arg["IS_RVALUE_REFERENCE"]:
+            name = "static_cast< " + arg["TYPE_FIRST_PART"] + arg["TYPE_SECOND_PART"] + ">(" + name + ")";
+        end    
+        print name,;
+        if argsLeft > 0:
+            print ", ",;
+        end
+    end
+    print ")",;
+end 
+
+    for arg in ARGS:\$
+$$INDENT$$    /* Initializing factory argument $arg["NUM"]$ ($quote(arg["ORIG_NAME"])$) */ 
+$$ARG$arg["NUM"]$_INIT$$
+$   end
+    
+TYPE_FIRST_PART = quote(TYPE_FIRST_PART);
+TYPE_SECOND_PART = quote(TYPE_SECOND_PART);
+
+if INITIALIZER:
+    print "$INDENT$", TYPE_FIRST_PART, " $VAR_NAME$ ", TYPE_SECOND_PART, " = ", FACTORY_ROUTINE,;
+else:
+    print "$INDENT$", "$VAR_NAME$", " = ", FACTORY_ROUTINE,;
+end
+
+printParams(ARGS);
+print ";",;
+\$

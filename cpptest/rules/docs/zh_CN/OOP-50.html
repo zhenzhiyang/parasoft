@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指向虚拟基类型的指针只能通过 dynamic_cast 的方式转换为指向其衍生类的指针 [OOP-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指向虚拟基类型的指针只能通过 dynamic_cast 的方式转换为指向其衍生类的指针 [OOP-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"由于继承的虚拟性不属于其基类型，
+因此其衍生类对象的规划，通过虚拟基
+类型的指针，在编译时是未知的。"
+"采用除dynamic_cast外的其它方式进
+行从虚拟基类型到衍生类的类型转换会
+引起未定义的行为。"
+请参阅: OOP-29、OOP-49
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能防止未定义行为的发生。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B {
+public:
+    virtual int foo();
+};
+class D: public virtual B {
+public:
+    virtual int foo(){}
+};
+void fun() {
+    D d;
+    B *pB = &amp;d;
+    D *pD = reinterpret_cast&lt;D*&gt;(pB);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B {
+public:
+    virtual int foo();
+};
+class D: public virtual B {
+public:
+    virtual int foo(){}
+};
+void fun() {
+    D d;
+    B *pB = &amp;d;
+    D *pD = dynamic_cast&lt;D*&gt;(pB);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-2-2. A pointer to a virtual base class shall only be cast to a pointer
+   to a derived class by means of dynamic_cast
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 179
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-2
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.1 A virtual base class shall only be cast to a derived class by means of dynamic_cast
+
+</PRE>
+</BODY>
+</HTML>

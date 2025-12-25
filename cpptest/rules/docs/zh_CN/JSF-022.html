@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应该包含标准输入/输出库 stdio.h [JSF-022]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应该包含标准输入/输出库 stdio.h [JSF-022]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标准输入输出流和文件含有大量的不明确的、未定义的以及和它们相关的实现定义
+的行为。假定它们不会正常的使用在嵌入式系统的产品代码中。
+如果stdio.h的任何一个功能在产品代码中使用，则需要了解与该功能相关的问题。"
+
+该规则检查如下的#include标识符：
+    #include &lt;stdio.h&gt;
+    #include &lt;cstdio&gt;
+
+参见: MISRA2004-20_9
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 唯一被认可的使用#include标识符的格式是使用 '&lt; &gt;'分隔符。
+请查看示例部分。
+
+2.该规则对原始源码文件(#include 指示符) 以及预处理输出文件 (#line)进行交叉检查。
+只有当stdio头包含在当前翻译单元中（一个stdio.h的#line或者使用了cstdio文件）
+才会报告一个违规。
+
+如果stdio头被包含在当前的翻译单元中，将会在所有的#include指示符处报告一个违规。
+即使他们只是有条件的被编译。例如：
+   /* header.h: */
+   #include &lt;stdio.h&gt;    /* 报告违规 */
+   /* source.c: */
+   #include "header.h"
+   #if 0
+     /* 在如下的#include标识符里将报告一个违规，因为在现在的编译单元里 
+      * *stdio文件被包含在某处     
+      */
+     #include &lt;stdio.h&gt;  /* 报告违规 */
+   #endif
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防由于大量的不明确的、未定义的以及和标准输入输出流和文件相关的定义
+的实现导致的问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;  /* 违规 */
+#include &lt;cstdio&gt;   /* 违规 */
+
+/* 使用引号作为分隔符的#include标识符不会被检查出来： */
+#include "stdio.h"  /* OK - "stdio.h" not recognized */
+#include "cstdio"   /* OK - "cstdio" not recognized */
+
+/* 使用宏来指定头的#include不会被检查出来： */
+#define HEADER &lt;stdio.h&gt;
+#include HEADER     /* OK - macros not recognized */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用stdio库。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.5 Libraries, AV Rule 22
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+エラー指示子 errno は、用いてはならない [CERT_C-ERR01-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+エラー指示子 errno は、用いてはならない [CERT_C-ERR01-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「errno は、理論上は有効ですが、実際には規格による定義が不十分なC [および C++] 言語の
+機能です。ゼロ以外の値が問題の発生を通知する場合もあれば、そうでない場合もあります。
+結論としては、errno は使用すべきではありません。
+errno の振る舞いが十分に定義されている関数の場合も、errno によるエラーの
+捕捉に頼るよりは、呼び出しの前に入力値をチェックするほうが優れています。」[MISRA-C:2004]
+
+このルールは、errno 識別子が使用されている場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+誤ったエラーがレポートされるのを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+void f1 ( const char * str )
+{
+    errno = 0;             // 違反
+    int i = atoi ( str );
+    if ( 0 != errno )      // 違反
+    {
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+errono の使用を関数引数のチェックに置き換えます。
+
+#include &lt;stdlib.h&gt;
+void f1 ( const char * str )
+{
+    if ( str )             // OK
+    {
+        atoi( str );
+    }
+}}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A17-1-1. Use of the C Standard Library shall be encapsulated and isolated
+
+2. AUTOSAR C++14 Coding Guidelines
+   M19-3-1. The error indicator errno shall not be used
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.5 Libraries, AV Rule 17
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 19, Rule 19-3-1
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 119
+
+7. SEI CERT C Coding Standard
+   ERR01-C. Use ferror() rather than errno to check for FILE stream errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR01-C.+Use+ferror%28%29+rather+than+errno+to+check+for+FILE+stream+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR01-C.+Use+ferror%28%29+rather+than+errno+to+check+for+FILE+stream+errors</A>
+
+8. High Integrity C++ Coding Standard
+   17.2.1. Wrap use of the C Standard Library
+
+</PRE>
+</BODY>
+</HTML>

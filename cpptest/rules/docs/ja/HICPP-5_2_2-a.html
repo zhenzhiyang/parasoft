@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数は、直接的か間接的かにかかわらず、その関数自身を呼び出してはならない [HICPP-5_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数は、直接的か間接的かにかかわらず、その関数自身を呼び出してはならない [HICPP-5_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「再帰には、利用可能なスタック領域を超過する危険性が伴い、深刻なエラーに
+つながる可能性があります。再帰が非常に厳密にコントロールされていないかぎり、
+実行前に最大のスタック使用量を推定するのは不可能です。」
+[MISRA C:2012 Rule 17.2]
+
+関連ルール
+BD-PB-RECFUN
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールはネストされた関数呼び出しを無制限にチェックしますが、
+   関数が別の翻訳単位で定義されている場合、関数の本体はチェック
+   しません。そのため、一部の再帰がレポートされない可能性があります。
+
+   /* test.h */
+   void foo1(void);
+   void foo2(void);
+
+   /* test_1.c */
+   #include "test.h"
+
+   void foo1(){
+      foo2();     /* 違反はレポートされない - 'foo2' は test_2.c に定義されている */
+   } 
+
+   /* test_2.c */
+   #include "test.h"
+
+   void foo2(){
+      foo1();     /* 違反はレポートされない - 'foo1' は test_1.c に定義されている */
+   }
+
+2. ルールは関数ポインターによる呼び出しをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「無限の再帰はスタック オーバーフローにつながる可能性が高く、システムの
+タイミングに影響を与える可能性があります。」
+[MISRA C++:2008 Rule 7-5-4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(){
+    foo1();     /* 違反- 直接的な再帰 */
+}
+
+void foo2();
+void foo3();
+
+void foo2(){
+    foo3();     /* 違反- 間接的な再帰 */
+}
+
+void foo3(){
+    foo2();     /* 違反- 間接的な再帰 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+関数の再帰呼び出しを行わないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A7-5-2. Functions shall not call themselves, either directly or indirectly
+
+2.  High Integrity C++ Coding Standard
+    5.2.2. Ensure that functions do not call themselves, either directly or
+    indirectly
+
+3.  HIS Source Code Metriken, version 1.3.1
+    Metrik "ap_cg_cycle"
+
+4.  ISO/DIS 26262
+    point 8.4.4
+
+5.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.13 Function, AV Rule 119
+
+6.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 7, Rule 7-5-4
+
+7.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 17.2
+
+8.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 16
+
+9.  Origin: Misra Guidelines - Rule 70
+
+10. The Power of Ten - Rules for Developing Safety Critical Code.
+    Rule 1
+
+</PRE>
+</BODY>
+</HTML>

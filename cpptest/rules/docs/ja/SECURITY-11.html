@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+shell メタ文字に影響される可能性があるため安全でない shell 関数は使用しない [SECURITY-11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+shell メタ文字に影響される可能性があるため安全でない shell 関数は使用しない [SECURITY-11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは次の環境関数の使用を検出します。
+popen、system、execlp、execvp、_exec、exec
+「コマンドライン シェルや SQL インタープリタなどの多くのシステムには "メタ文字" があります。
+メタ文字とは、データとして解釈されない次の文字です。 
+  &amp; ; ` ' \ " | * ? ~ &lt; &gt; ^ ( ) [ ] { } $ \n \r  
+これらの文字はコマンドであるか、データとコマンド、またはデータと他のデータを分ける
+区切り文字である可能性があります。プログラムが他のシステムを呼び出しており、
+攻撃者によるメタ文字の挿入を許す場合、通常、攻撃者は完全にプログラムをコントロールできます。 
+
+シェル メタ文字を特に蔓延させるのは、popen() や system() などの
+重要なライブラリ コールがコマンド シェルの呼び出しによって実装されていることです。
+これはつまり、ライブラリ コールもシェル メタ文字の影響を受けることを意味します。
+ 同様に、execlp() および execvp() は、シェルの呼び出しを引き起こす可能性があります。
+ 多くのガイドラインでは、プロセスをスポーンしようとするときに、
+popen()、system()、execlp()、execvp() の使用を完全に避けて、直接 C で execve() を
+使用することを提案しています。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+安全でないシェル関数の使用を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#ifdef __GNUC__
+#include &lt;unistd.h&gt;
+#else
+#include &lt;process.h&gt;
+#endif
+
+void main( void ) {
+    execl( "c:\\command.com", "", "_execl", "", "" );   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+安全ではないシステム関数をプログラムで使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/handle-metacharacters.html">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/handle-metacharacters.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+</PRE>
+</BODY>
+</HTML>

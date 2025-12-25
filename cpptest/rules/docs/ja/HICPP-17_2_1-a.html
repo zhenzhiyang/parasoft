@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C 標準ライブラリの使用をラップする [HICPP-17_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C 標準ライブラリの使用をラップする [HICPP-17_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C++ 標準ライブラリには C11 標準ライブラリが含まれていますが、コードで両方の
+ライブラリを使用した場合のセキュリティや同時実行性に関する問題は明示的に
+規定されていません。C 標準ライブラリを使用する場合、ラッパーを使用して未定義の
+動作およびデータ競合状態が起こらないよう保証するべきです。ルールは、
+C 標準ライブラリがラッパーにカプセル化されていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+すべての C API 呼び出しは、別個のソース ファイルに記述したラッパーで
+カプセル化するべきです。このルールは、ラッパーのソースではなく、他の
+すべてのコードに対して適用し、ラッパーを使用せずに C API を直接呼び出している
+箇所を検出するために使用します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+危険な API の使用をカプセル化し、悪用から保護します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cerrno&gt;
+#include &lt;cstdio&gt;
+
+bool foo() {
+    std ::puts(" hello world "); // 違反
+    return (0 == errno);         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include "CWrappers.h"
+
+bool foo() {
+    Wrapper::puts("Hello world");       // OK - C API を呼び出していない
+    return (0 == Wrapper::lastError()); // OK - errno を使用していない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.2.1. Wrap use of the C Standard Library
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+比較演算子は非メンバー関数でなければならない [AUTOSAR-A13_5_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+比較演算子は非メンバー関数でなければならない [AUTOSAR-A13_5_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「比較演算子に対称的でない動作があると、混乱を招くおそれがあります。
+処理を完全に対称的にするには、比較関数を非メンバー関数として定義する必要が
+あります。なぜなら、メンバー関数の暗黙的なオブジェクト パラメーターは、
+ユーザー定義の変換の適用を許さないからです。」 [AUTOSAR A13-5-5]
+
+ルールはメンバー関数として宣言されている比較演算子を違反としてレポートします。
+
+次の演算子をチェックします: '==', '!=', '&lt;', '&lt;=', '&gt;', '&gt;='
+
+関連ルール
+CODSTA-CPP-107_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性向上とコーディング標準への準拠に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+private:
+  int m;
+public:
+  bool operator ==( C const &amp; rhs ) const                        // 違反
+  {
+    return m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C
+{
+private:
+  int m;
+public:
+  friend bool operator ==(C const &amp; lhs, C const &amp; rhs ) noexcept  // OK
+  {
+    return lhs.m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-5. Comparison operators shall be non-member functions with identical
+   parameter types and noexcept
+
+</PRE>
+</BODY>
+</HTML>

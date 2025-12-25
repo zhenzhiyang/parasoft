@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在块中使用 #define 或 #undef [AUTOSAR-M16_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在块中使用 #define 或 #undef [AUTOSAR-M16_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+尽管在一个代码文件的任何地方放置 #define 或者
+#undef 是合法的，但是把他们放在程序块中是一个误导，
+因为这样意味着给那段程序块一个范围限制，
+但是本意却不是那样的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int* x ) {
+#define CHECKPARAM(p) (p != 0)  // 违规
+    if (CHECKPARAM(x)) {
+  /* ... */
+    }
+#undef CHECKPARAM               // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define CHECKPARAM(p) (p != 0) // OK- 宏在任何块的外面定义
+void foo( int* x ) {
+    if (CHECKPARAM(x)) {
+        /* ... */
+    }
+}
+#undef CHECKPARAM              // OK- 宏在任何块的外面撤销定义
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-2. Macros shall only be #define'd or #undef'd in the global namespace
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19
+
+4. Origin: Misra Guidelines - Rule 91
+
+</PRE>
+</BODY>
+</HTML>

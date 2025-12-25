@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用数组参数调用的函数不应该声明具有指针参数 [CODSTA-142_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用数组参数调用的函数不应该声明具有指针参数 [CODSTA-142_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当数组作为函数参数传递时数组将退化为指针。
+
+这个 "数组衰变" 问题一直以来被认为是一个错误的来源。
+
+例如 sizeof() 将不会返回数组的大小。
+
+如果规则检查到在当前的编译单元中，
+使用具有数组类型的表达式传递给
+指针类型的形式参数这样的方式来调用
+给定的函数时，这条规则将报告违规。
+
+参见: CODSTA-142, CODSTA-CPP-55, CODSTA-CPP-55_b, PB-41, PB-41_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+联合攻击战斗机编码标准要求使用一个特殊的 '数组' 类，
+而不是普通的数组。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止造成当传递数组给一个以指针方式接收它的函数时，
+被认为真的相当于一个数组的印象。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 不遵守规则的代码示例:
+void foo1(int *p);          // 违规(使用数组调用)
+void foo2(int * const &amp; p); // 违规(使用数组调用)
+void bar(int tab1[]) {
+  int tab2[10];
+  foo1(tab1);
+  foo2(tab2);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 不会导致违反这条规则的代码例子:
+void foo0(int *p);        // OK (在当前编译单元没有被调用)
+void foo1(int *p);        // OK (使用指针参数调用)
+// 参数类型没有指针 - 这条规则不会检查:
+void foo2(int (&amp;p)[10]);  // OK (参数类型不是指针)
+void foo3(int p[]);       // OK (参数类型不是指针)
+void bar(int * tab1) {
+  int tab2[10];
+  foo1(tab1);
+  foo2(tab2);
+  foo2(tab2);
+  foo3(tab1);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+</PRE>
+</BODY>
+</HTML>

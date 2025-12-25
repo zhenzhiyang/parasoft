@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+宣言された順にメンバを初期化リストに記述する [JSF-075]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+宣言された順にメンバを初期化リストに記述する [JSF-075]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「クラスのメンバーは、初期化リストに出現する順序ではなく、宣言された順序で
+初期化されます。」
+
+「オブジェクトのメンバーのデストラクタは、常にコンストラクタと逆の順序で呼び出される
+ことを思い出してください。もしメンバーが初期化リストに現れる順序で初期化されるなら、
+正しい順序でデストラクタを呼び出すために、コンパイラは各オブジェクトの
+メンバーが初期化された順序を覚えておかなければならないでしょう。
+
+これはコストの高い提案です。オーバーヘッドを避けるため、任意の型のすべての
+オブジェクトで、作成と破壊の順序は同じであり、初期化リストでのメンバーの順序は
+無視されます。」
+
+「基底クラスのデータ メンバーは、派生クラスのデータ メンバーの前に初期化されます。
+そのため、継承を用いる場合、基底クラスの初期化子をメンバー初期化リストの先頭に
+配置するべきです。多重継承を用いる場合は、基底クラスは継承の順序で初期化されます。
+メンバー初期化リストでの順序は、ここでも無視されます。
+
+関連ルール
+INIT-06、INIT-14、MISRA-030
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未初期化変数の読み取りを防ぎ、コードの可読性と保守性を向上させます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( int x ) : a( x ), b( a ) {}         // 違反
+private:
+    int b;
+    int a;
+};
+
+class B : public A {
+public:
+    B( int );
+private:
+    int a;
+    int b;
+};
+
+B::B( int y ) : a( 5 ), A( a ), b( y ) {}  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( int x ) : b( x ), a( b ) {}           // OK - 'b' は 'a' の前に宣言されている
+private:
+    int b;
+    int a;
+};
+
+class B : public A {
+public:
+    B( int );
+private:
+    int a;
+    int b;
+};
+
+B::B( int y ) : A( 5 ), a( 5 ),  b( y ) {}   // OK - 基底クラスのデータ メンバーは
+                                             //      派生クラスのデータ メンバーより先に
+                                             //      初期化される
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A8-5-1. In an initialization list, the order of initialization shall be
+   following: (1) virtual base classes in depth and left to right order of the
+   inheritance graph, (2) direct base classes in left to right order of
+   inheritance list, (3) non-static data members in the order they were
+   declared in the class definition
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   12.4.4. Write members in an initialization list in the order in which they
+   are declared
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 75
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 13
+
+6. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 1 章 4 項
+
+7. SEI CERT C++ Coding Standard
+   OOP53-CPP. Write constructor member initializers in the canonical order
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP53-CPP.+Write+constructor+member+initializers+in+the+canonical+order">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP53-CPP.+Write+constructor+member+initializers+in+the+canonical+order</A>
+
+</PRE>
+</BODY>
+</HTML>

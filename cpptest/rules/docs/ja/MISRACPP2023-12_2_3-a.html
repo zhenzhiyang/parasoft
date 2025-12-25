@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+signed integer 型の名前付きのビットフィールドは 2 ビット以上の長さでなければならない [MISRACPP2023-12_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+signed integer 型の名前付きのビットフィールドは 2 ビット以上の長さでなければならない [MISRACPP2023-12_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+signed 型の名前付きのビットフィールドが 2 ビットより短い長さで宣言されている場合、
+このルールは違反をレポートします。
+
+ 2 ビットより短いsigned 型の名前付きビット フィールドの場合、1 ビットが符号ビットに使用され、
+値に 0 ビットしか残されないため、意味のある値を保持することができません。
+
+そのようなコードはおそらくエラーです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+名前なしビット フィールドは、値にアクセスすることができないため、このルールの
+違反ではありません。名前なしビット フィールドは、たとえば外部に見えるレイアウトに
+従うためのパディングとして役立ちます。特別なケースとしては、長さがゼロの名前なし
+ビット フィールドは、割り当て単位の境界で、次のビット フィールドのアラインメントを
+指定します。
+
+C/C++ 標準によると、長さがゼロのビット フィールドは名前なしでなければなりません。
+次の型のビット フィールドがチェックされます: 
+char, short int, int, long int, long long int, wchar_t
+なお、符号のない char および wchar_t の名前付きはコンパイラに依存する点に注意してください。 
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+潜在的な落とし穴と誤ったコードを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* "悪い" コードの例: */
+struct Bad
+{
+  int b1 : 1;            /* 違反 - サイズが小さすぎる */
+  signed short b2 : 1;   /* 違反 - サイズが小さすぎる */
+  signed char b3 : 1;    /* 違反 - サイズが小さすぎる */
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* "良い" コードの例: */
+struct Good
+{
+  int b1 : 2;            /* OK - 正しいサイズ */
+
+  int : 0;               /* OK - 名前なし */
+  int : 1;               /* OK - 名前なし */
+  int : 2;               /* OK - 名前なし */
+
+  unsigned int b2 : 2;   /* OK - 名前付きではない */
+  unsigned short b3 : 1; /* OK - 名前付きではない */
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M9-6-4. Named bit-fields with signed integer type shall have a length of
+   more than one bit
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   Section 9.6 Bit-fields
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   Section 6.7.2.1 Structure and union specifiers
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 9, Rule 9-6-4
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.3 A named bit-field with signed integer type shall not have a length of one bit
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 6.2
+
+7. MISRA Guidelines for the use of the C language in vehicle based software
+   Rule 112
+
+8. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6, Rule 6.4
+
+</PRE>
+</BODY>
+</HTML>

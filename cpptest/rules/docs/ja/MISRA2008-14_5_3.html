@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのジェネリック パラメータを持つテンプレート代入演算子がある場合、コピー代入演算子を宣言する [MISRA2008-14_5_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのジェネリック パラメータを持つテンプレート代入演算子がある場合、コピー代入演算子を宣言する [MISRA2008-14_5_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「開発者が持つかもしれない期待に反して、テンプレート代入演算子は
+コンパイラ生成のコピー代入演算子を抑制しません。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+テンプレート型パラメータ T は、関数宣言で T &amp;[opt] という形式 (CV
+修飾が付く場合がある) の場合、ジェネリック パラメータです。 
+ユーザ定義のコピー代入演算子 X::operator= は、クラス X の静的でも
+テンプレートでもないメンバ関数で、次のいずれかの X 型のパラメータを
+1 つだけ受け取ります。
+type X、X&amp;、const X&amp;、volatile X&amp; または const volatile X&amp;
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ディープ コピーを必要とするメンバのコピーの意味が適切でなくなるのを
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A       // 違反
+{
+    public:
+        template &lt;typename T&gt;
+        T &amp; operator= ( T const &amp; rhs )
+        {
+            if ( this != &amp;rhs ) {
+                delete i;
+                i = new int32_t; 
+                *i = *rhs.i;
+            }
+            return *this;
+         }
+    private:
+        int32_t * i;
+};
+void f ( A const &amp; a1, A &amp; a2 )
+{
+    a2 = a1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A     // OK
+{
+    public:
+        A &amp; operator= ( A const &amp; rhs )
+        {
+            i = rhs.i;
+            return *this; 
+        }
+        template &lt;typename T&gt;
+        T &amp; operator= ( T const &amp; rhs )
+        {
+            if ( this != &amp;rhs ) {
+                delete i;
+                i = new int32_t; 
+                *i = *rhs.i;
+            }
+            return *this;
+         }
+    private:
+        int32_t * i;
+};
+void f ( A const &amp; a1, A &amp; a2 )
+{
+    a2 = a1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M14-5-3. A copy assignment operator shall be declared when there is a
+   template assignment operator with a parameter that is a generic parameter
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-5-3
+
+</PRE>
+</BODY>
+</HTML>

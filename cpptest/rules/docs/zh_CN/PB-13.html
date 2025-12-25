@@ -1,0 +1,85 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要释放空指针 [PB-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要释放空指针 [PB-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测你是否释放空指针。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止释放空指针导致非法操作。
+
+
+事例：
+
+class Rhino {
+public:
+    Rhino( );
+    Rhino( char* );
+    Rhino( const char* );
+    operator char*( );
+};
+
+void func()
+{
+    Rhino r;
+    delete( r );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Rhino {
+public:
+    Rhino( );
+    Rhino( char* );
+    Rhino( const char* );
+    operator char*( );
+};
+
+void func()
+{
+    Rhino *r = new Rhino();
+    delete r ;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

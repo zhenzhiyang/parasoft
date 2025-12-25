@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放したメモリを指すパラメーターまたはローカル変数には、必ず新しい値を割り当てる [CERT_C-MEM01-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放したメモリを指すパラメーターまたはローカル変数には、必ず新しい値を割り当てる [CERT_C-MEM01-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「解放したメモリを指すポインタには、必ず新しい値を割り当てる」
+delete 文の後、ただちにすべてのポインタに 0 または有効なアドレスを
+設定しなければなりません。
+このルールは、ローカル変数の delete の直後に変数への代入がない
+場合に違反をレポートします。
+
+関連ルール
+MRM-09、MRM-10、MRM-31
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+delete が関数の最後のステートメントである場合、違反はレポートされません。
+(他の delete および return 文は除く)
+マクロ内の delete 文の前に代入が使用されている場合、MSVC コンパイラでは、
+違反がレポートされない可能性があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+削除されたポインタまたはオブジェクトへの参照にアクセスするのを
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int* p){
+    p = new int;
+    int* q = new int(5);
+    //....
+    delete p;	// 違反 - 削除されたポインタに次の式で値を割り当てなければならない
+    delete q;	// 違反 - 削除されたポインタに次の式で値を割り当てなければならない
+    p = 0;
+    q = new int(10);
+    //...
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int* p){
+    p = new int;
+    int* q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+</PRE>
+</BODY>
+</HTML>

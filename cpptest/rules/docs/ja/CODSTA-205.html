@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列のサイズよりも大きな構造体を指すポインターに配列をキャストしてはならない [CODSTA-205]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列のサイズよりも大きな構造体を指すポインターに配列をキャストしてはならない [CODSTA-205]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+
+明示的キャストを使うと、配列を構造体へのポインターに代入できます。
+ただし、構造体のサイズが配列のサイズよりも大きい場合、構造体の要素に
+アクセスしたとき、割り当てられた範囲外へのメモリ アクセスが発生する
+可能性があります。
+
+このルールは、固定長配列が、配列のサイズよりも大きい構造体への
+ポインターに明示的にキャストされている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+境界外メモリ アクセスを防ぐことにより、未定義の動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、構造体 S へのポインターに、構造体 S のサイズよりも
+小さい配列が代入されています。
+
+struct S
+{
+    int m;
+};
+
+void foo()
+{
+    char tab[2];
+    S* p = (S*)tab;                           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+配列のサイズが構造体 S のサイズ以上であるようにします。
+
+struct S
+{
+    int m;
+};
+
+void foo()
+{
+    char tab[sizeof(S)];
+    S* p = (S*)tab;                           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

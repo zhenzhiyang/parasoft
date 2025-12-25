@@ -1,0 +1,206 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+常に非 void 関数の戻り値をチェックする [MISRA2012-DIR-4_7_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+常に非 void 関数の戻り値をチェックする [MISRA2012-DIR-4_7_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+﻿説明
+このルールは、メソッドの戻り値をチェックしていない場合に違反をレポートします。
+以下のライブラリ メソッドが、戻り値をチェックするべきメソッドとみなされます。
+- void* bsearch(const void* key, const void* base, size_t num, size_t size,
+                 int (*compar)(const void*, const void*))
+- void* calloc(size_t num, size_t size)
+- int fgetc(FILE* stream)
+- char* fgets(char* str, int num, FILE* stream)
+- FILE* fopen(const char* filename, const char* mode)
+- size_t fread(void* ptr, size_t size, size_t count, FILE* stream)
+- void* malloc(size_t size)
+- void* aligned_alloc(size_t alignment, size_t size)
+- (const)void* memchr ((const)void* ptr, int value, size_t num)
+- void* realloc (void* ptr, size_t size)
+- (const)char* strchr((const)char * str, int character)
+- (const)char* strpbrk((const)char* str1, const char* str2)
+- (const)char* strrchr((const)char* str, int character)
+- (const)char* strstr((const)char* str1, const char* str2)
+- char* strtok(char* str, const char* delimiters)
+- (const)wchar_t* wcschr((const)wchar_t* ws, wchar_t wc)
+- (const)wchar_t* wcspbrk((const)wchar_t* wcs1, const wchar_t* wcs2)
+- (const)wchar_t* wcsrchr((const)wchar_t* ws, wchar_t wc)
+- (const)wchar_t* wcsstr((const)wchar_t* wcs1, const wchar_t* wcs2)
+- wchar_t* wcstok(wchar_t* wcs, const wchar_t* delimiters(, wchar_t **ptr))
+- (const)wchar_t* wmemchr((const)wchar_t* ptr, wchar_t wc, size_t num)
+
+以下の処理が戻り値のチェックとみなされます。
+- 戻り値を条件文で使用している (if、switch、while など)
+- 戻り値を &gt;、&lt;, &gt;=、&lt;=、!=、== 演算子を使用した二項式で使用している 
+- 戻り値を検証メソッドにパラメーターとして渡している
+
+以下の処理が戻り値の使用とみなされます。
+- 戻り値を検証メソッド以外のメソッドにパラメーターとして渡している
+- ポインターの間接参照、フィールドへのアクセス、メソッドの呼び出しなど
+
+以下の場合、戻り値がチェックされていないとみなされます。
+- チェックする前に使用されている
+- まったくチェックされていない
+- 使用されていない
+
+このルールは、1 つのメソッドのスコープでだけ動作します。そのため、戻り値をさらに
+戻り値として返している場合、チェック済みとも未チェックともみなされません。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+戻り値がチェックされていない場合、攻撃者は関数を失敗させたり、その他の方法で予期
+しない値を返すよう強制できる場合があります。これにより、プログラマが前提とする
+ソフトウェアの状態が不可能になる場合があります。たとえば、プログラムが関数を
+呼び出して特権を削除しているが、戻り値をチェックして特権が正常に削除されたか
+どうかを確認していない場合に、プログラムがより高い権限で実行され続けるケースなどです。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[ライブラリ関数の解析] : デフォルトのライブラリ関数 (上のリストの関数) の戻り値を
+常にチェックするべきかどうかを指定します。デフォルト値は true です。
+
+[検証関数] : パラメータを使用すると、戻り値をチェックするのに使用する関数を指定できます。
+リストされた関数のいずれかにパラメーターとして値を渡すと、返された値はチェック済みである
+とみなされます。
+
+[チェック対象の値を返すその他の関数] : 戻り値を常にチェックするべき関数を指定します。
+
+[チェック対象ではない値を返すライブラリ関数] : 戻り値を常にチェックする必要がないビルトイン
+関数を指定します。
+たとえば、デフォルトのライブラリ関数の一部を除外するために使用できます。
+
+
+以下は テーブルの列の説明です。これらの列を使用して関数のさまざまな特徴を指定します。
+
+* [有効] : この列を使用すると、定義した関数の一部を一時的に無効化できます。
+
+* [完全修飾型名または名前空間 (ワイルドカード)] : この列には、関数が宣言されている
+型または名前空間の完全修飾名を入力します。
+  すべての型または名前空間で宣言されている関数、または型および名前空間の外で
+  宣言されているグローバル関数を指定するには、'*' を使用します。
+
+* [関数名 (ワイルドカード)] : この列には、関数の名前を指定します。
+
+* [+ サブクラスの定義] : 現在の行の設定が、指定されたクラスのサブ
+  クラスで定義された指定された名前の関数にも適用されるかどうかを指定します。
+  インスタンス関数および非インスタンス関数の両方に適用されることに注意してください。
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メソッドの戻り値をチェックすると、クラッシュやその他の意図しない振る舞いに
+つながる予期しない状態や条件を防ぐことができます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void uncheckedFread(FILE* file, int size, char* buffer)
+{
+    int result = fread(buffer, 1, size, file); // 違反
+    fclose(file);
+}
+
+「fread」の戻り値が 3 番目のパラメーターと異なる場合、読み取りエラーが発生する場合があります。
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void uncheckedFreadOk(FILE* file, int size, char* buffer)
+{
+    int result = fread(buffer, 1, size, file);
+    if (result != size) {
+        fputs("Reading error", stderr);
+        return;
+    }
+    fclose(file);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+ERR33-C. Detect and handle standard library errors
+<A HREF="https://www.securecoding.cert.org/confluence/pages/viewpage.action?pageId=45646019">https://www.securecoding.cert.org/confluence/pages/viewpage.action?pageId=45646019</A>
+
+CWE-252: Unchecked Return Value
+<A HREF="http://cwe.mitre.org/data/definitions/252.html">http://cwe.mitre.org/data/definitions/252.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.7
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在调用字符串格式化函数时，格式字符串中的'%p'格式说明符及其对应的参数之间不应存在不匹配 [PB-49]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在调用字符串格式化函数时，格式字符串中的'%p'格式说明符及其对应的参数之间不应存在不匹配 [PB-49]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+编译器不会检查变量并进函数的变量参数的类型。因此，程序员负责确保它们在默认参数提升后与相应的参数兼容。”[DCL11-C.]
+
+此规则标识字符串参数中包含的格式说明符指定的类型与传递给字符串格式化函数调用的相应参数的类型之间的不匹配。
+
+该规则检测“printf”函数调用，其中与字符串参数中的“%p”格式说明符对应的函数参数不是:
+-指针类型
+-将类型定义为指针类型
+该规则检测“scanf”函数调用时，对应于字符串参数中的“%p”格式说明符的函数参数不是:
+-指向指针类型的指针
+-将指针定义为指针类型
+此规则检查满足以下条件的字符串格式化函数:
+-它们的名称包括“printf”或“scanf”，例如printf()、fprintf()、scanf()、fscanf()(不区分大小写)
+-它们是变进函数，前面省略字符串类型的参数
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+该规则不检查字符串类型参数中的格式说明符数量和可选函数参数的数量是否相等(请参阅PB-50规则来比较这些数字)。
+此规则仅检测不匹配的“%p”格式说明符(请参阅以下规则以检查其他格式说明符类型:PB-45、PB-46、PB-47、PB-48)。
+这个规则假设字符串参数中的以下值是格式说明符:
+% c % d % i, e %, % e, f %, % g, g %, %, %, %, % s, % u %x, %X, %p, %n, %[
+其他值不受支持，在确定函数调用的相应参数时将被忽略。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止异常程序终止或意外信息披露。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    int i;
+    int* ptr;
+    scanf("Value: %p", ptr);    // 违规
+    printf("Value: %p", i);     // 违规
+    scanf("Value: %p", ptr);    // 违规
+    printf("Value: %p", 0);     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过更改格式说明符或参数类型来修复代码。
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    int i;
+    int* ptr;
+    scanf("Value: %p", &amp;ptr);   // OK
+    printf("Value: %d", i);     // OK
+    printf("Value: %p", ptr);   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

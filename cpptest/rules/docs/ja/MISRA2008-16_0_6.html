@@ -1,0 +1,178 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+# または ## のオペランドとして用いられる場合を除き、関数形式マクロの定義では、仮引数のそれぞれのインスタンスを括弧で囲まなければならない [MISRA2008-16_0_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+# または ## のオペランドとして用いられる場合を除き、関数形式マクロの定義では、仮引数のそれぞれのインスタンスを括弧で囲まなければならない [MISRA2008-16_0_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数形式マクロ内では、引数は括弧で囲まなければなりません。
+ルールに従っていない場合、プリプロセッサによってマクロがコードに
+変換されたとき、演算子の優先順位が原因で、期待されるのとは異なる
+結果になる可能性があります。」[MISRA C:2004 Rule 19.10]
+
+関連ルール
+MISRA-096
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+MISRA C:2012 標準は、マクロ パラメーターを展開した結果が括弧で囲まれた
+式になることを要求します。標準は、マクロ呼び出しの時点で括弧を付けることを
+許容します。ルールは、このケースをサポートしません。
+例:
+  #define M1(x) x         // 違反
+  M1( (1+2) )
+  // 'x' パラメーターを展開した結果 "(1+2)" は括弧で囲まれた式であり、
+  //  MISRA C:2012 標準に適合しますが、このルールではサポートされて
+  //  いません。M1 マクロの定義に対して違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+マクロの引数が '.'、'-&gt;'、'::'、'#'、'##' トークンの後または '::'、'##' トークンの
+前で使用されている場合、違反はレポートされません。なぜなら、このような
+場合は、括弧があるとコードをコンパイルできないからです。
+例:
+  #define INIT1(a, member) (a)-&gt;member = 0     // 違反はレポートされない
+  struct S {int mem;};
+  void foo1(struct S* s) {
+    // マクロに括弧を追加するとコードをコンパイルできなくなる
+    INIT1(s, mem); 
+  }
+
+  #define CALL(ns,fn) (ns)::fn()               // 違反はレポートされない
+  namespace N { void fooN(); }
+  void foo2() {
+    // マクロに括弧を追加するとコードをコンパイルできなくなる
+    CALL(N, fooN);
+  }
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「括弧が使用されていない場合、プリプロセッサによってマクロがコードに
+変換されたとき、演算子の優先順位が原因で、期待されるのとは異なる
+結果になる可能性があります。」 [MISRA C:2012 Rule 20.7]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは、「例外」セクションで説明されているケース以外は、すべてのマクロ
+定義のパラメーターに対して違反をレポートします。しかし、パラメーターを
+展開した結果が式でない場合、括弧を使用するとコンパイル エラーが発生する
+可能性があります。
+例:
+
+  #define MTYPE(type, a)  (type *)(a)          // 違反がレポートされる
+  void foo1(short* ps) {
+    int* ptr;
+    // マクロに括弧を追加するとコードをコンパイルできなくなる
+    ptr = MTYPE(int, ps);
+  }
+
+  #define MT(classtype, type) classtype&lt;type&gt;  // 違反がレポートされる
+  class A{};
+  template &lt;class T&gt; class TEMP{};
+  void foo2(){
+    // マクロに括弧を追加するとコードをコンパイルできなくなる
+    MT(TEMP, A) obj;
+  }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define abs(x) ((x &gt;= 0) ? x : -x)          // 違反
+
+void foo(int a, int b){
+    int z = abs(a - b);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define abs(x) (((x) &gt;= 0) ? (x) : -(x))   // OK
+
+void foo(int a, int b){
+    int z = abs(a - b);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-6. In the definition of a function-like macro, each instance of a
+   parameter shall be enclosed in parentheses, unless it is used as the
+   operand of # or ##
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-6
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.3.4 Parentheses shall be used to ensure macro arguments are expanded appropriately
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.7
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.10
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 96
+
+7. SEI CERT C Coding Standard
+   PRE01-C. Use parentheses within macros around parameter names
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE01-C.+Use+parentheses+within+macros+around+parameter+names">https://wiki.sei.cmu.edu/confluence/display/c/PRE01-C.+Use+parentheses+within+macros+around+parameter+names</A>
+
+</PRE>
+</BODY>
+</HTML>

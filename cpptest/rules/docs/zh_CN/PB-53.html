@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在指针和数值类型上重载命名空间函数 [PB-53]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在指针和数值类型上重载命名空间函数 [PB-53]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当带整数形式的函数被带指针类型的函数重载
+则用“0”理据调用此函数
+会导致调用整数类型参数的函数。这种行为
+是开发者预料之外的。如果一个其他数值类型的参数
+被指数类型重载，调用“0”函数则会导致
+解析错误，因为该调用是不明确的
+
+如果可能的话，避免在数值和指针类型上重载
+
+如果空间命名函数在指针/数值类型上重载
+而其他参数拥有相同的类型，则报告违规。
+
+以下类型被视为数值类型：
+- 整数类型: bool, char, wchar_t, short, int, long (有符号和无符号字符型)
+-浮点类型: float, double, long double
+
+此规则只检测命名空间函数。 参见 PB-18 和 PB-52 的检测
+类方法和全局函数的规则
+
+参见： PB-18, PB-52
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则预防了与开发者预期不一致的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+namespace Example {
+
+    void foo1(int);     // Violation
+    void foo1(int*);    // Violation
+
+    void foo2(bool, char*);     // Violation
+    void foo2(bool, float);     // Violation
+
+    void foo3(char*, int);      // OK - other parameters have different types
+    void foo3(float, char);     // OK - other parameters have different types
+
+    void call() {
+        foo1(0);            // foo(int) called
+        // foo2(false, 0);  // ambiguous call
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+没有正确的修复方案。 开发者应审核每个违规，更改任一 
+代码，从而在指针/数值类型上 
+不会重载，或者抑制违规。
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Design and Declaration", Item 25
+
+</PRE>
+</BODY>
+</HTML>

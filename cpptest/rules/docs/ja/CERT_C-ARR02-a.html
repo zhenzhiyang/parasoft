@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+初期化子内の配列宣言に明示的に配列の上限を指定する [CERT_C-ARR02-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+初期化子内の配列宣言に明示的に配列の上限を指定する [CERT_C-ARR02-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「サイズが未定の配列が初期化される場合、そのサイズは明示的な初期化子内の
+最大のインデックスを持つ要素によって決定されます。」[ISO/IEC 9899:1999]
+「コンパイラは初期化リストに基づいて配列のサイズを計算できますが、明示的に
+配列サイズを指定すると、二重チェックが行われ、配列のサイズが正しいことを
+確認できます。また、指定された配列のサイズが初期化によって暗示される
+サイズより小さい場合にコンパイラが警告を発することもできます。」
+[CERT-ARR02-C]
+
+このルールは、サイズが未定の配列を明示的な集約初期化子で初期化している場合に
+違反をレポートします。
+
+関連ルール
+CODSTA-197
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+配列が文字列リテラルによって初期化される場合は違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+配列のサイズが誤っているケースを検出するのに役立ちます。
+配列のサイズが明示的に指定され、初期化子の数が初期化対象
+要素の数よりも多い場合、一部のコンパイラは警告またはエラーを
+発します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int T_ARR[];
+
+int arr1[] = {1,2,3,4};                     /* 違反 */
+int arr2[][2] = {0};                        /* 違反 */
+
+void f1() {
+    unsigned char arr3[] = {1,2,3,4};       /* 違反 */
+    T_ARR arr4 = {1,2,3};                   /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int T_ARR[3];
+
+int arr1[4] = {1,2,3,4};                    /* OK */
+int arr2[4][2] = {0};                       /* OK */
+
+enum { SIZE = 4 };
+void f1() {
+    unsigned char arr3[SIZE] = {1,2,3,4};   /* OK */
+    T_ARR arr4 = {1,2,3};                   /* OK */
+}
+
+const char str[] = "string";                /* OK - 例外*/
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ARR02-C. Explicitly specify array bounds, even if implicitly defined by an
+   initializer
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR02-C.+Explicitly+specify+array+bounds%2C+even+if+implicitly+defined+by+an+initializer">https://wiki.sei.cmu.edu/confluence/display/c/ARR02-C.+Explicitly+specify+array+bounds%2C+even+if+implicitly+defined+by+an+initializer</A>
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.8 Initialization
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   8.5.1 Aggregates
+
+</PRE>
+</BODY>
+</HTML>

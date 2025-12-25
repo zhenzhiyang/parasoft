@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+符号なし整数定数式の評価はラップアラウンドするべきではない [CERT_C-MSC15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+符号なし整数定数式の評価はラップアラウンドするべきではない [CERT_C-MSC15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、定数オペランドによる符号なし算術演算の結果がラップアラウンドに
+つながる場合に違反をレポートします。
+
+「符号なし整数式はオーバーフローせず、モジュール的にラップアラウンド
+します。ラップする定数符号なし整数式はコンパイラによって検出されません。
+符号なし整数型が提供するモジュール的な演算を利用する妥当な理由も
+ありますが、演算子のオペランドが定数の場合にラッピングが起こるときは、
+理由が疑わしく、プログラミング エラーの可能性があります。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+除算 (/) および剰余 (%) 演算はラップアラウンドにつながらないため、
+ルールは加算 (+)、減算 (-)、乗算 (*) 演算をチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+符号なし整数のラップアラウンドを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// 32-bit 整数型を仮定
+void foo()
+{
+    // ラップアラウンドの原因になる例
+    0u - 1u;                // 違反
+    0xFFFFFFFFu + 1;        // 違反
+    0xFFFFFFu * 0xFFFFFFu;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 32-bit 整数型を仮定
+void foo()
+{
+    // ラップアラウンドの原因にならない例
+    10u - 1u;           // OK
+    0xFFFFFFu + 1u;     // OK
+    0xFFFFFFu * 2u;     // OK
+
+    // 評価されない式はレポートされない
+    sizeof(0u - 1u);                // OK - 評価されない
+    (1 == 2) &amp;&amp; (0xFFFFFFFFu + 1);  // OK - 評価されない
+
+    // 加算、減算、乗算以外の演算子は
+    // このルールではチェックされない
+    0x1u &lt;&lt; 64;             // OK - チェックされない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 51
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 203
+
+3. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+4. SEI CERT C Coding Standard
+   MSC14-C. Do not introduce unnecessary platform dependencies
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC14-C.+Do+not+introduce+unnecessary+platform+dependencies">https://wiki.sei.cmu.edu/confluence/display/c/MSC14-C.+Do+not+introduce+unnecessary+platform+dependencies</A>
+
+5. SEI CERT C Coding Standard
+   MSC15-C. Do not depend on undefined behavior
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC15-C.+Do+not+depend+on+undefined+behavior">https://wiki.sei.cmu.edu/confluence/display/c/MSC15-C.+Do+not+depend+on+undefined+behavior</A>
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.20.1 An unsigned arithmetic operation with constant operands should not wrap
+
+</PRE>
+</BODY>
+</HTML>

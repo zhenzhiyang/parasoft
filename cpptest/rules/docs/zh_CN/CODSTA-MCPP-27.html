@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用户定义类型的所有std::hash专门化都应具有noexcept函数调用运算符 [CODSTA-MCPP-27]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用户定义类型的所有std::hash专门化都应具有noexcept函数调用运算符 [CODSTA-MCPP-27]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“某些标准库容器间接使用std :: hash。功能
+调用运算符应定义为noexcept，以防止容器变得简单
+引发异常即可访问。” [AUTOSAR A18-1-6]
+
+该规则检测std :: hash函数调用运算符的任何特殊情况
+这可能会引发异常。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这是标准库要求。有助于防止意外
+使用std :: unordered_map和std :: unordered_set时的异常，以及
+多图和多集变体。
+
+
+版本：
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+struct A { };
+
+// Note to support proper ADL std::hash specializations should be injected
+// into the std namespace.
+namespace std
+{
+    template&lt;&gt;
+    struct hash&lt;A&gt;
+    {
+        std::size_t operator()(const A&amp;) const;  // Violation
+    };
+} // namespace std
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+struct A { };
+
+// Note to support proper ADL std::hash specializations should be injected
+// into the std namespace.
+namespace std
+{
+    template&lt;&gt;
+    struct hash&lt;A&gt;
+    {
+        std::size_t operator()(const A&amp;) const noexcept; // OK
+    };
+} // namespace std
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-1-6. All std::hash specializations for user-defined types shall have a
+   noexcept function call operator
+
+2. C++ Core Guidelines
+   C.89. Make a hash noexcept
+
+</PRE>
+</BODY>
+</HTML>

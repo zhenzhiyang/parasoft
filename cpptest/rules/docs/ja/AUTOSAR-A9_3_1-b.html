@@ -1,0 +1,186 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+protected メンバー関数は private クラス データへの const ではないハンドルを返してはならない [AUTOSAR-A9_3_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+protected メンバー関数は private クラス データへの const ではないハンドルを返してはならない [AUTOSAR-A9_3_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「メンバー関数を持つクラス インターフェイスを実装することで、実装はオブジェクトの
+状態を変更できるかどうかについて、より大きな制御権を保持することができ、
+クライアントに影響を与えずにクラスを維持するのに役立ちます。
+クラス データへのハンドルを返すと、クライアントがインターフェイスを使用せずに
+オブジェクトの状態を変更できるようになります。」
+
+このルールは、protected メンバー関数が、private なクラス データへの const では
+ない参照またはポインターを返している場合、違反をレポートします。
+
+関連ルール
+CODSTA-CPP-06、CODSTA-CPP-77、OOP-36
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+以下のものがクラス データへのハンドルであるとみなされます。
+- メンバー変数/メンバー関数への参照
+- メンバー変数/メンバー関数へのポインター
+- コンストラクターで割り当てられるデータまたはデストラクターで割り当て解除される
+   データへのポインター/参照
+
+静的変数はクラス データとみなされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+カプセル化を推進し、クラスの設計者の意図しない方法でデータが変更されるのを
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // _k の参照先がクラス データになる
+        }
+    protected:
+        int* GetI1()
+        {
+            return &amp;_i; // 違反
+        }
+        int&amp; GetI2()
+        {
+            return _i; // 違反
+        }
+        int * GetI3()
+        {
+            return _k; // 違反
+        }
+    private:
+        int _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        void foo()
+        {
+            *(GetI1()) = 0; // カプセル化が破壊される - private クラス データが変更される可能性がある
+            GetI2() = 0; // カプセル化が破壊される - private クラス データが変更される可能性がある
+            *(GetI3()) = 0; // カプセル化が破壊される - private クラス データが変更される可能性がある
+        }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // _k の参照先がクラス データになる
+        }
+    protected:
+        const int* GetI1()
+        {
+            return &amp;_i; // OK
+        }
+        const int&amp; GetI2()
+        {
+            return _i; // OK
+        }
+        const int * GetI3()
+        {
+            return _k; // OK
+        }
+    private:
+        int _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        void foo()
+        {
+            // *(GetI1()) = 0; // コンパイル不可能 - private クラス データを変更できない
+            // GetI2() = 0; // コンパイル不可能 - private クラス データを変更できない
+            // *(GetI3()) = 0; // コンパイル不可能 - private クラス データを変更できない
+        }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A9-3-1. Member functions shall not return non-const "raw" pointers or
+   references to private or protected data owned by the class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「クラス設計と継承」 ルール 42
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 9, Rule 9-3-2
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 29
+
+6. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 30
+
+7. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 5 章 28 項
+
+</PRE>
+</BODY>
+</HTML>

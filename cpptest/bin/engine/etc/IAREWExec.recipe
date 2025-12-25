@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run tests on IAR C-SPY Simulator (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the target architecture (&quot;arch&quot; property)${EOL} - the hardware debugger driver DLL (&quot;drv_dll&quot; property)${EOL} - the execution backend options (&quot;bkend_opts&quot; property)${EOL} - the flash-loader specification file (&quot;flash_loader&quot; property)${EOL}"
+        />
+        
+        <SetProperty key="arch" value="arm||430||rx" uiEditable="true" displayName="Target architecture" />
+        <SetProperty key="drv_dll" value="${cpptestproperty:arch}sim.dll||${cpptestproperty:arch}sim2.dll" uiEditable="true" displayName="Driver DLL" />
+        <SetProperty key="bkend_opts" value="-B --endian=little --cpu=Cortex-M3 --fpu=None --semihosting -d sim" uiEditable="true" displayName="C-SPY execution backend options" />
+        <SetProperty key="flash_loader" value="" uiEditable="true" displayName="Flash loader specification file" />
+
+        <SetProperty key="tk_dir" value="${EW_DIR}\${cpptestproperty:arch}\bin" />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:flash_loader}" notEquals="">
+
+        <SetProperty key="flash_loader_opts" value="--generate_sim --flash_loader &quot;${cpptestproperty:flash_loader}&quot;" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="false"
+        />
+
+        <PrecompileStep />
+        
+        <AppendIncludedTestCases />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+        
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.out"/>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+       
+        <CustomStep
+            id="exec"
+            label="Executing..."
+            commandLine="cspybat &quot;${cpptestproperty:tk_dir}\${cpptestproperty:arch}proc.dll&quot; &quot;${cpptestproperty:tk_dir}\${cpptestproperty:drv_dll}&quot; &quot;${cpptest:testware_loc}/${project_name}Test.out&quot; --plugin &quot;${cpptestproperty:tk_dir}\${cpptestproperty:arch}bat.dll&quot; ${cpptestproperty:flash_loader_opts} --backend ${cpptestproperty:bkend_opts}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+    
+</FlowRecipeTemplate>

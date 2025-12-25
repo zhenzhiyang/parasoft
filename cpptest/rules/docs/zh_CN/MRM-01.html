@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+由于函数参数的评估顺序尚未定义，禁止在函数参数列表中进行资源分配 [MRM-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+由于函数参数的评估顺序尚未定义，禁止在函数参数列表中进行资源分配 [MRM-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“确保所有的资源均属于其相应的对象。在资源声明的语句中
+显示地进行资源分配（如使用new），该立即将该分配的资源赋予其
+管理对象（如，shared_ptr）；否则，由于函数参数的评估顺序
+未定义，将导致资源泄漏。”
+该规则禁止在函数参数表中进行资源分配。
+参见：MRM-02
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“这样的代码是不安全的。C++标准给予编译器极大的余地来调
+整函数的两个参数中构建的两个语句。在特殊情况下，编译器可以交叉执行两个表达式：
+内存分配（由new运算符调用）
+可以先对这两个对象进行，然后再调用这两者的构造函数。这
+很有可能造成泄漏，因为如果两者之一的构造函数抛出了一个异
+常，则另一个对象的内存将永远不会被释放掉。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;boost/shared_ptr.hpp&gt;
+using boost::shared_ptr;
+
+void Fun2( shared_ptr&lt;int&gt; p1, shared_ptr&lt;int&gt; p2 );
+
+void goo( ) {
+    Fun2( shared_ptr&lt;int&gt;( new int ), shared_ptr&lt;int&gt;( new int ) ); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;boost/shared_ptr.hpp&gt;
+using boost::shared_ptr;
+
+void Fun2( shared_ptr&lt;int&gt; p1, shared_ptr&lt;int&gt; p2 );
+
+void goo( ) {
+    shared_ptr&lt;int&gt; p1( new int );
+    shared_ptr&lt;int&gt; p2( new int );
+    Fun2( p1, p2 );      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Design Style", Rule 13
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   MEM52-CPP. Detect and handle memory allocation errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

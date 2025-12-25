@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピーコンストラクタとコピー代入演算子を private に宣言した基底クラスをつくる [OOP-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピーコンストラクタとコピー代入演算子を private に宣言した基底クラスをつくる [OOP-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「さらに、リンクエラーをコンパイルエラーにすることもできます
+(いつでも、エラーは早くわかる方がよいのです)。そのためには、
+コピーコンストラクタとコピー代入演算子を private に宣言したクラスを
+つくり、それを HomeForSale の基底クラスにするのです。」
+「このように定義した HomeForeSale では、メンバ関数やフレンド関数で
+あっても、コピーを行おうとすると、コンパイラがコピーコンストラクタや
+コピー代入演算子を生成しようとして、そこでエラーになるのです。」
+
+関連ルール
+CODSTA-CPP-02、CODSTA-CPP-19、CODSTA-CPP-21、CODSTA-CPP-24、MRM-04、
+MRM-05、MRM-37、MRM-38、MRM-40、MRM-47、MRM-48、OOP-27、OOP-34
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「コンパイラが生成するコピーコンストラクタとコピー代入演算子は、
+その基底クラスの対応する関数 (同じ関数) を呼び出そうとします。
+しかし、対応する関数を基底クラスで private にしておけば、その
+呼び出しはエラーになるわけです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class HomeForSale {
+    public:
+        HomeForSale();
+    private:
+        HomeForSale(const HomeForSale&amp;);            // 違反
+        HomeForSale&amp; operator=(const HomeForSale&amp;);  // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Uncopyable {
+    protected: 
+        Uncopyable() {} 
+        ~Uncopyable() {} 
+    private:
+        Uncopyable(const Uncopyable&amp;);              // OK
+        Uncopyable&amp; operator=(const Uncopyable&amp;);   // OK
+};
+
+class HomeForSale2 : private Uncopyable { };    
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 2 章 6 項
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 文字ごとの入力には istreambuf_iterator の使用を考える [STL-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 文字ごとの入力には istreambuf_iterator の使用を考える [STL-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「ストリームの文字を 1 つずつ読み込む必要があり、書式付き入力の
+機能は必要なく、ストリームの読み込みにかかる時間が気になる場合は、
+反復子ごとに 3 文字多く入力しても問題にならない。パフォーマンスが
+大きく向上することが多いためである。書式なしの 1 文字ごとの入力では、
+常に istreambuf_iterator の使用を考える必要がある。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードのパフォーマンスと効率が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;fstream&gt;
+#include &lt;iterator&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    ifstream dataFile("some_file.dat");
+    istream_iterator&lt;char&gt; dataBegin(dataFile); // 違反
+    istream_iterator&lt;char&gt; dataEnd;             // 違反
+    
+    list&lt;char&gt; data(dataBegin, dataEnd);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;fstream&gt;
+#include &lt;iterator&gt;
+
+using namespace std;
+
+void myFunction()
+{
+    ifstream dataFile("some_file.dat");
+    istreambuf_iterator&lt;char&gt; dataBegin(dataFile); // OK
+    istreambuf_iterator&lt;char&gt; dataEnd;             // OK
+    
+    list&lt;char&gt; data(dataBegin, dataEnd);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 4 章  第 29 項
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+三元运算符 '?:' 的第二个或第三个操作数不得含有副作用 [JSF-204_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+三元运算符 '?:' 的第二个或第三个操作数不得含有副作用 [JSF-204_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+" 存在这么一些情况，C 或 C++ 代码中表达式的某些部分可能不易评估。
+如果这些子表达式包含边界作用，那么那些边界作用可能发生或不发生，
+取决于其他子表达式的值。
+
+会导致这种问题的运算符是 &amp;&amp;, || 和 ?: 。对于运算符 ?: ，
+要么是第二个操作数要么是第三个操作数可评估，但不全是。
+条件运算符 ?: 提供了两个子表达式中选其一的特殊方式，
+因而比较少导致错误。"
+
+参见: MISRA2004-12_2_a, MISRA2004-12_2_e, MISRA2004-12_4_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则仅检查两层嵌套的函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则预防了三元运算符中因具有边界作用的第二或第三操作数的条件估值可能导致的问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int i;
+int j;
+int foo( ) {
+    return (i &gt; j) ? j++ : i++; // Violation - developer expects 2nd and 3rd
+                                // operand to be evaluated
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int i;
+int j;
+int foo( ) {
+    if (i &gt; j) {      // OK
+        ++i;
+        return j++;
+    } else {
+        ++j;
+        return i++;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

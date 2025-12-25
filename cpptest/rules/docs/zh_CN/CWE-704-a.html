@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得在指向函数的指针与指向函数的指针以外的任何类型之间执行转换 [CWE-704-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得在指向函数的指针与指向函数的指针以外的任何类型之间执行转换 [CWE-704-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向函数的指针只能转换为 指向具有兼容类型的函数的指针 或 从指向具有兼容类型的函数的指针进行转换。
+
+将 指向函数的指针转换成以下类型 或 将以任意一种类型转换为指向函数的指针:
+ - 指向对象的指针;
+ - 指向不完整的指针;
+ - void *
+导致未定义的行为。"[MISRA C:2012 Rule 11.1]
+
+如果将函数指针(隐式或显式)转换为与函数指针不同的类型 或
+从与函数指针不同的类型转换为函数指针，则该规则将报告违规。
+
+在以下情况下能检测到指针的隐式转换:
+- 赋值表达式
+- 比较表达式
+-初始化(只有简单的变量和数组)
+-传递参数给函数调用
+-从函数返回值
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则仅对 C 语言启用。C++ 中函数指针的转换由规则 CODSTA-62 检查。
+
+
+例外:
+
+"一个空指针常量可以被转换成一个指向函数的指针。"
+C 标准将空指针常量定义成值为 0 的整数常量表达式，
+或者强制转换为 void * 类型的表达式。
+
+"指向函数的指针可以转换为 void。
+将返回值转换为 void 是符合此规则的。"
+
+"函数类型可以隐式转换为指向该函数类型的指针。
+这些转换通常发生在:
+  - 直接调用函数，即 使用函数标识符表示要调用的函数;
+  - 一个函数被分配给一个函数指针。"
+[MISRA C:2012 Rule 11.1]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止未定义的行为
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef void (*FP)(int n);
+void f (FP);
+
+void foo (void* vptr)
+{
+    FP fp;
+    int i;
+    int* ptr;
+    struct S* sp;
+  
+    /* 错误代码的例子 */  
+    i = fp;                 /* 违规 */
+    ptr = (int*)fp;         /* 违规 */
+    f(sp);                  /* 违规 */
+    fp = (FP)vptr;          /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define NULL (void*)0
+
+typedef void (*FP)(int n);
+void f (int n);
+
+void foo (void* vptr)
+{
+    FP fp1;
+    void (*fp2)(int n);  
+    int (*fp3)();  
+
+    /* 正确代码和异常的例子 */  
+    fp1 = fp2;              /* OK - 兼容的类型 */
+    fp1 = f;                /* OK - 兼容的类型 */
+    fp1 = 0;                /* OK - 异常 */
+    fp1 = NULL;             /* OK - 异常 */
+    (void)( fp3( ) );       /* OK - 异常 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.2.2 Function calls, 6.5.4 Cast operators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+変数の宣言では、明示的な型名ではなく auto を使用する [CODSTA-MCPP-08_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+変数の宣言では、明示的な型名ではなく auto を使用する [CODSTA-MCPP-08_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「auto 型指定子は、宣言される変数の型が初期化子から推論されるべきであることを
+示します。declarator-id を使用して宣言された変数の型は、テンプレート引数推論の
+ルールに従って、初期化子の型から決定されます。」 [ISO/IEC 14882:2011]
+
+変数の宣言では、明示的な型名ではなく auto を使用することが推奨されます。
+
+このルールは、以下のケースを違反としてレポートします。
+1. 内部リンケージを持つ変数またはリンケージを持たない変数の定義に
+   リテラルまたは整数定数式ではない明示的な初期化子が含まれている。
+
+2. 変数の宣言された型が配列型ではなく、auto が指定されていない。
+
+3. 変数の宣言された型と初期化式で使用されている式の型が同じであるか、
+  両方とも算術型である。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、不要な型変換や未初期化変数の使用を防ぐことによって、誤りを避ける
+のに役立ちます (auto キーワードを付けて宣言された変数は強制的に初期化されます)。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールは if、while、for 条件内で宣言された変数に関する違反を検出しません。
+2. ルールはテンプレート関数内で宣言された変数に関する違反をレポートしません。
+3. ルールはクラス本体内で初期化される static const メンバー変数に関する違反を
+   検出しません。
+4. ルールは 1 つのステートメントで複数の変数が宣言されている場合、違反を
+   誤検出する場合があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void foo() {
+    std::vector&lt;int&gt; v;
+    std::vector&lt;int&gt;::iterator it = v.begin();    // 違反
+    unsigned n = v.size();                        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void foo() {
+    std::vector&lt;int&gt; v;
+    auto it = v.begin();    // OK
+    auto n = v.size();      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 2: "auto", Item 5: "Prefer auto to explicit type declarations"
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   7.1.6.4 auto specifier
+
+</PRE>
+</BODY>
+</HTML>

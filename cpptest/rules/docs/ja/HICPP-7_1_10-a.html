@@ -1,0 +1,90 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンパイル時定数を含むアサーションには static_assert を使用する [HICPP-7_1_10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンパイル時定数を含むアサーションには static_assert を使用する [HICPP-7_1_10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「static_assert は、式が true でない場合にコンパイル エラーを生成します。
+問題をより早期に検出するのが良策です。最速の方法は、コード作成時に問題を
+検出することです。」[HIC++ v4.0, Rule 7.1.10]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+static_assert を使用すると、実行時チェックおよび異常終了がコンパイル時の
+エラーになり、エラー検出が改善されます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cassert&gt;
+template &lt;typename T, int N&gt; bool f(T i) {
+    // 違反
+    assert(
+        (sizeof(T) * 8) == N &amp;&amp;
+        " Expect that the size of the type matches the value specified by N");
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cassert&gt;
+template &lt;typename T, int N&gt; bool f(T i) {
+    // OK
+    static_assert(
+        (sizeof(T) * 8) == N,
+        " Expect that the size of the type matches the value specified by N");
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.10. Use static assert for assertions involving compile time constants
+
+</PRE>
+</BODY>
+</HTML>

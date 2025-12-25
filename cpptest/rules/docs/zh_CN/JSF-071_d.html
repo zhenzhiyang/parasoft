@@ -1,0 +1,161 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在基类构造函数中使用未初始化的非静态成员变量 [JSF-071_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在基类构造函数中使用未初始化的非静态成员变量 [JSF-071_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要在构造函数初始化列表中将非静态的数据成员传递给基类构造函数，因为成员
+变量还没有初始化。
+
+只有"this" 对象的成员变量才会被检查(不检查基类成员).
+
+C++ 标准制定如下的初始化指令：
+  1. 初始化虚拟基类
+  2. 初始化直接基类
+  3. 初始化非静态数据成员
+  4. 执行构造函数体
+
+当使用成员变量（在步骤三中初始化）在构造函数初始化列表中作为直接为虚拟
+基类构造函数（在步骤1和2中执行）的一部分时，规则报告违规。不论使用的是
+变量的值还是地址，都会报告违规。
+
+参见： INIT-13, INIT-13_b, INIT-13_c
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 不会对基类成员变量报告违规，即使他们还没有被初始化
+
+2. 由于技术限制，对于有些编译器或者某些编译选项，可能不会对在类范围内
+初始化的const成员报告违规. 例如：
+         struct B {
+      B ( int );
+    };
+    struct S : public B {
+      const int x = 1;
+      S () :
+        B ( x )    // 不报告违规
+      {
+      }
+    };
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止使用未初始化的值
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 导致违规的代码示例
+struct Base {
+    Base ( int );
+    Base ( int* );
+};
+struct Derived : public Base {
+    Derived ( char );
+    Derived ( short );
+    Derived ( int );
+    int m;
+};
+Derived::Derived (char) :
+    Base ( this-&gt;m )    // Violation
+{
+}
+Derived::Derived ( short ) :
+    m(0),
+    Base ( m )          // Violation
+{
+}
+Derived::Derived ( int ) :
+    Base ( &amp;m )         // 违规
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+//不会导致违规的示例代码
+struct Base {
+    Base ( int );
+    int y;
+};
+struct Derived : public Base {
+    Derived ( char );
+    Derived ( Derived *d );
+    Derived ( short );
+    int m;
+};
+Derived::Derived ( char ) :
+    Base ( sizeof m )   // OK - operand of "sizeof"
+{
+}
+Derived::Derived ( Derived *d ) :
+    Base ( d-&gt;m )       // OK - member of some unspecified object
+{                       // (not "this" member)
+}
+Derived::Derived ( short ) :
+    Base ( y )          // OK - not "this" member
+{
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2003 Programming languages -- C++
+   12.6.2 Initializing bases and members, point 5
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+</PRE>
+</BODY>
+</HTML>

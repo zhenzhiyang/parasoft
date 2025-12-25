@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+SIGNAL および SLOT マクロ内のメソッドが存在しなければならない [QT-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+SIGNAL および SLOT マクロ内のメソッドが存在しなければならない [QT-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+SIGNAL および SLOT マクロ内のメソッドが存在しなければなりません 
+(引数が一致する必要があります)。また、メソッドに Q_SLOTS または 
+Q_SIGNALS のタグを付ける必要があります。下に goodbye メッセージを
+出力する簡単なサンプルを示します。接続のスロット名が宣言と一致
+していないことに注意してください。サンプルはコンパイルおよび実行可能
+ですが、期待される結果を出力しません。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+Q_SLOTS および Q_SIGNALS は slots および signals に相当します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+Qt のシグナルおよびスロット メカニズムは、実行時にシグナルとスロット間の
+接続を提供するため、非常に強力です。メカニズムは、柔軟なスクリプトおよび
+動的なユーザ インターフェイスの開発を支援しますが、その代償もあります。
+コンパイル時にシグナルとスロットの接続が不正であっても、コンパイラは
+警告しません。警告を受け取るのは実行時であり、通常、手遅れです。
+このルールは、シグナルとスロットの接続の妥当性をコード解析時に
+確保します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyWidget: public QWidget
+{
+    Q_OBJECT
+public:
+    MyWidget( char* initText ) { qDebug() &lt;&lt; initText; }
+public slots:
+    void showGoodByeMessage() { qDebug() &lt;&lt; "GoodBye"; }
+private:
+    Q_DISABLE_COPY(MyWidget)
+};
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+
+    MyWidget w1( "New MyWidget" );
+    MyWidget w2( "New MyWidget" );
+
+    w1.show();
+    w2.show();
+
+    // 違反 showGoodBye() はスロット メソッドではない
+    QObject::connect(&amp;app, SIGNAL(lastWindowClosed()),
+                     &amp;w1, SLOT(showGoodBye()));
+
+    return app.exec();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyWidget: public QWidget
+{
+    Q_OBJECT
+public:
+    MyWidget( char* initText ) { qDebug() &lt;&lt; initText; }
+public slots:
+    void showGoodByeMessage() { qDebug() &lt;&lt; "GoodBye"; }
+private:
+    Q_DISABLE_COPY(MyWidget)
+};
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+
+    MyWidget w1( "New MyWidget" );
+    MyWidget w2( "New MyWidget" );
+
+    w1.show();
+    w2.show();
+
+    // OK
+    QObject::connect(&amp;app, SIGNAL(lastWindowClosed()),
+                     &amp;w1, SLOT(showGoodByeMessage()));
+
+    return app.exec();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

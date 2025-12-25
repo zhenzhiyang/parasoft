@@ -1,0 +1,161 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免写入以只读方式打开的流 [MISRAC2012-RULE_22_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免写入以只读方式打开的流 [MISRAC2012-RULE_22_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查尝试写入以只读方式打开的文件的行为.
+
+规则支持如下文件处理 API :
+
+1. FILE* streams (stdio.h)
+* 打开文件函数:
+        
+    FILE *fopen(const char *filename, const char *mode);
+    FILE *freopen(const char *filename, const char *mode, FILE *stream);
+        
+只读模式是指 'mode' 参数 = "r" 或 "rb"
+
+* 关闭文件函数:
+    int fclose (FILE *stream);
+
+* 与上述函数一起使用的写入文件函数:
+    
+    int fprintf(FILE *stream, const char *format, ...);
+    int fputs(const char *str, FILE *stream);
+    size_t fwrite(const void *ptr, size_t size, size_t count, FILE *stream);
+    int fputc(int character, FILE *stream);
+    
+    
+2. 文件描述符 (fcntl.h)
+
+* 打开文件函数:
+    
+    int open(const char *pathname, int flags);
+    int open(const char *pathname, int flags, mode_t mode);
+    int openat(int dirfd, const char *pathname, int flags);
+    int openat(int dirfd, const char *pathname, int flags, mode_t mode);
+        
+只读模式是指当 'flags' 参数 = "O_RDONLY" 等同于整数 = 0.
+
+* 关闭文件函数:
+    int close(int handle);
+        
+* 与上述函数一起使用的写入文件函数:
+    
+    ssize_t write(int fd, const void *buf, size_t count);
+    ssize_t writev(int fd, const struct iovec *iov, int iovcnt);
+    ssize_t pwrite(int fd, const void *buf, size_t count, off_t offset);
+    ssize_t pwritev(int fd, const struct iovec *iov, int iovcnt, off_t offset);
+    
+    
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.2.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+安全性相关
+写入只读流是代码规范中未定义的行为.
+因此, 它被认为是不安全的, 可能会导致分割错误.
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止在运行时产生非预期的失败. 标准规范中不建议尝试对只读文件的写
+入, 因为这可能导致非预期的代码行为.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include &lt;stdio.h&gt;
+
+void example() {
+    FILE *fp = fopen("test.txt", "r");
+    fprintf(fp, "fprintf1"); // VIOLATION
+    fclose(fp);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+打开文件进行写访问。
+
+#include &lt;stdio.h&gt;
+
+void repair() {
+    FILE *fp = fopen("test.txt", "w");
+    fprintf(fp, "fprintf1"); // NO VIOLATION
+    fclose(fp);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.4
+
+</PRE>
+</BODY>
+</HTML>

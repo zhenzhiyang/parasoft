@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+隠蔽されている浮動小数点数のビット表現を使用してはならない [JSF-147]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+隠蔽されている浮動小数点数のビット表現を使用してはならない [JSF-147]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+隠蔽されている浮動小数点数のビット表現は、決して使用してはいけません。
+
+浮動小数点数へのポインターが整数型へのポインターにキャストされている場合、
+このルールは違反をレポートします。そのようなキャストの後、変換された整数で
+ビット演算子を使用できます。
+
+「隠蔽されている浮動小数点数のビット表現を操作することは、コンパイラおよび
+プラットフォームによって表現が異なることがあるため、エラーを引き起こしやすい。
+ただし、浮動小数点値の仮数部と指数を抽出するために、特定の組み込みの演算子と
+関数が使用されることがある。」
+[Joint Strike Fighter, AV Rule 147]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データ損失の可能性があるキャストを防止します。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+たとえ隠蔽されているビット表現を使用する目的で変換が行われていない場合でも、
+このルールは浮動小数点数へのポインターから整数型へのポインターへのキャストを
+レポートします。
+
+ポインターからポインターの場合については違反をレポートしません。
+例:
+  void foo(int ** i, float ** f) {
+    i = (int**)f; /* 違反はレポートされない */
+  }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo() 
+{
+    int* pi;
+    float* pf;
+    double* pd;
+    short int* ps;
+    long * pl;
+
+    pi = (int*)pf;    /* 違反 */
+    pi = (int*)pd;    /* 違反 */
+    ps = (short*)pf;  /* 違反 */
+    pl = (long*)pf;   /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;math.h&gt;
+void bar(double x, double m)
+{
+  int n;
+  m = frexp(x, &amp;n);
+}
+
+void foo() 
+{
+    int* pi;
+    float* pf;
+    double* pd;
+    short int* ps;
+	
+    pf = (float*)pd;  /* OK */ 
+    ps = (short*)pi;  /* OK */ 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 出典: Misra Guidelines - Rule 16
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.17 Types, AV Rule 147
+
+</PRE>
+</BODY>
+</HTML>

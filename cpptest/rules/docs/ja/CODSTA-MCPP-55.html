@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Double-Checked Locking パターンではなく std::call_once を使用する [CODSTA-MCPP-55]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Double-Checked Locking パターンではなく std::call_once を使用する [CODSTA-MCPP-55]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「mutex をロックして明示的にポインターをチェックする代わりに、
+各スレッドは std::call_once を使用できます。std::call_once から戻ったとき、
+ポインターはいずれかのスレッドによって (適切に同期化された方法で) 初期化
+されていることが確実です。」[C++ Concurrency in Action]
+
+Double-Checked Locking パターンには厄介な競合状態の可能性があります。
+最初のロックの外で行われる読み取りは、2 番目のロックの中で別のスレッドに
+よって行われる書き込みと同期していません。
+
+このルールは、Double-Checked Locking パターンを検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールがパターンを検出するには、std::mutex::lock() 関数の呼び出しあるいは 
+'std::unique_lock' または 'std::lock_guard' 型のローカル変数の宣言の前後に置かれる
+条件文が同一でなければなりません。
+
+#include &lt;mutex&gt;
+std::mutex mut;
+
+void foo()
+{
+  //...
+  if (conditionA)               // 違反 - Double-Checked Locking パターン
+  {
+    //...
+    std::lock_guard&lt;std::mutex&gt; lock(mut);
+    //...
+    if (conditionA) 
+    {
+    }
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「特に初期化がすでに行われている場合には、明示的に mutex を使用する
+よりも std::call_once を使用するほうが通常はオーバーヘッドが低いため、
+必要な機能に適合する場合は、std::call_once を使用するべきです。」
+[C++ Concurrency in Action]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;atomic&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+std::mutex mut;
+static std::atomic&lt;int32_t *&gt; instance;
+
+int &amp;getInstance() 
+{
+  mut.lock();
+  if (!instance.load(std::memory_order_acquire))         // 違反
+  {
+    std::lock_guard&lt;std::mutex&gt; lock(mut);
+    if (!instance.load(std::memory_order_acquire))
+    {         
+      int32_t *i = new int32_t(0);
+      instance.store(i, std::memory_order_release);
+    }
+  }
+
+  return *instance.load(std::memory_order_relaxed);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+Double-Checked Locking パターンではなく std::call_once を使用します。
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+int32_t *instance;
+std::once_flag initFlag;
+
+void init() { instance = new int32_t(0); }
+
+int32_t &amp;getInstance() {
+  std::call_once(initFlag, init);                          // OK
+  return *instance;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Anthony Williams: C++ Concurrency in Action - Practical Multithreading,
+   2012, Manning Publications Co.
+
+2. High Integrity C++ Coding Standard
+   18.2.4. Use std::call_once rather than the Double-Checked Locking pattern
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+翻訳単位の中で、外部オブジェクトまたは外部関数に 2 つ以上の非定義宣言があってはならない [MISRA2012-RULE-8_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+翻訳単位の中で、外部オブジェクトまたは外部関数に 2 つ以上の非定義宣言があってはならない [MISRA2012-RULE-8_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、1 つの翻訳単位内にオブジェクトまたは関数の外部宣言が
+ 2 つ以上ある場合に違反をレポートします。
+
+このルールは非定義宣言にだけ適用されます。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは 2 つ以上の宣言があるケースを検出します。たとえば、1 つの関数が
+2 つ以上のヘッダーで宣言されている場合があります。両方のヘッダーが翻訳
+単位に含まれている場合、違反がレポートされます。
+    // header1.h
+    void foo(); // 違反
+    // header2.h
+    void foo(); // 違反
+    // source1.c は (直接的または間接的に)  header1.h および header2.h をインクルードする
+
+もう 1 つのケースは、ソースに宣言があり、ヘッダーにも宣言がある場合です。
+両方のファイルが同じ翻訳単位に含まれている場合、違反がレポートされます。
+    // header3.h
+    void foo3(); // 違反
+    // source2.c は (直接的または間接的に)  header3.h をインクルードする
+    void foo3(); // Violation
+
+最後に、1 つのファイル (ソースまたはヘッダー) に 2 つ以上の宣言がある
+場合にも違反がレポートされます。
+    void foo4(); // 違反
+    void foo4(); // 違反
+
+「通常、ヘッダー ファイルで単一の宣言が行われ、識別子を定義または使用する
+翻訳単位にそのヘッダーがインクルードされます。」
+[MISRA C:2012]
+
+このルールは、複数の翻訳単位にわたって 1 つだけ宣言が存在することを保証
+しませんが、この規約に従っていないケースの一部を検出します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+1 つのヘッダー ファイルに 1 つの宣言だけを含めると、宣言と定義および
+別の翻訳単位にある宣言の間での一貫性を確保するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは、テンプレート関数の宣言をチェックしません。
+例:
+   template&lt;typename T&gt; extern int foo1(); // 違反ではない
+   template&lt;typename T&gt; extern int foo1(); // 違反ではない
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int x1;           /* 違反 */
+extern int x2;           /* 違反 */
+extern void foo1(void);  /* 違反 */
+
+
+/* file.c */
+#include "file.h"
+extern int x1;           /* 違反 */
+int x2;                  /* OK - 外部定義 */
+int x2;                  /* 違反- 外部宣言 */
+extern void foo1(void);  /* 違反*/
+void foo2(void);         /* 違反*/
+void foo2(void);         /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int x1;           /* OK */
+extern int x2;           /* OK */
+extern void foo1(void);  /* OK */
+void foo2(void);         /* OK */
+static void foos(void);  /* OK */
+
+/* file.c */
+#include "file.h"
+int x1;                  /* OK - 外部定義 */
+int x2 = 0;              /* OK - 外部定義 */
+void foo1(void){};       /* OK */
+void foo2(void){};       /* OK */
+static void foos(void);  /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.5
+
+</PRE>
+</BODY>
+</HTML>

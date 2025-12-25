@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+优先使用 std::unique_ptr 而不是 std::auto_ptr [AUTOSAR-A1_1_1-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+优先使用 std::unique_ptr 而不是 std::auto_ptr [AUTOSAR-A1_1_1-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+auto_ptr 在 C++ 11下被弃用，并完全从 C++ 17中删除。auto_ptr的复制构造函数和赋值操作符
+实际上并不复制存储的指针。相反，它们传输它，留下先前的 auto_ptr 对象为空。
+这是实现严格所有权的一种方法，因此在任何给定时间只有一个 auto_ptr 对象可以拥有指针。
+这意味着在需要复制语义的地方不应该使用auto_ptr。
+
+unique_ptr 是 auto_ptr的一个新的、改进的、更安全的版本。unique_ptr 是原始指针的容器，
+unique_ptr 拥有原始指针。unique_ptr 明确地防止复制它所包含的指针，但是移除
+函数可用于将所包含指针的所有权转移到另一个指针 unique_ptr。不能复制 unique_ptr，
+因为它的复制构造函数赋值运算符被删除。
+
+如果您需要一个单个所有者智能指针类，您应该使用 unique_ptr，而不是 auto_ptr。
+
+此规则检测何时使用 auto_ptr。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+
+1. 您可以将自定义删除器分配给 unique_ptr，以指定要执行的特定行为，而不是在对象被摧毁时调用标准删除。
+
+2. 不允许为 unique_ptr 分配副本。所有权是真正独特和安全的。
+
+3. unique_ptr 可以在 STL 容器中使用。
+
+4. 将 unique_ptr 转换为 shared_ptr 很容易。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class A{};
+class B : public A
+{
+public:
+    std::auto_ptr&lt;A&gt;* foo()                             // 违反
+    {
+        return 0;
+    }
+};
+
+using auto_ptr_a = std::auto_ptr&lt;A&gt;****;                // 违反
+
+void foo(std::auto_ptr&lt;B&gt; p)                            // 违反
+{
+    auto_ptr_a a;
+
+    std::auto_ptr&lt;A&gt; b;                                 // 违反
+    b = *(p.get()-&gt;foo());
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class A{};
+class B : public A
+{
+public:
+    std::unique_ptr&lt;A&gt;* foo()                             // 正确
+    {
+        return 0;
+    }
+};
+
+using auto_ptr_a = std::unique_ptr&lt;A&gt;****;                // 正确
+
+void foo(std::unique_ptr&lt;B&gt; p)                            // 正确
+{
+    auto_ptr_a a;
+
+    std::unique_ptr&lt;A&gt; b;                                 // 正确
+    b = std::move(p);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-1-3. The std::auto_ptr type shall not be used
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: "Smart Pointers.",
+   Item 18: "Use std::unique_ptr for exclusive-ownership resource management."
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.10 auto_ptr
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.10 auto_ptr
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての関数は、使用する前に宣言しなければならない [MISRA-020]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての関数は、使用する前に宣言しなければならない [MISRA-020]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、使用前に宣言されていない関数を検出します。 宣言は、オブジェクト
+または関数の型についての情報をコンパイラに渡します。例えば、宣言されていない
+関数があった場合、コンパイラはその関数プロトタイプを想定しなければならず、
+実際のパラメーター型が関数宣言で指定された型と一致しているかどうかを検証しません。
+この処理は、未定義の動作を引き起こす可能性があり、実行時に発見が困難なエラーを起こす場合が
+あります。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは C 言語コードにだけ適用されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上し、エラーが発生しにくくなります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void goo()
+{
+  foo1();       /* 違反 - 関数は宣言されていない */
+  foo2();       /* 違反 - 関数は使用後に宣言されている */
+}
+void foo2();
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+//--------file.h-----------------
+void foo1_h();
+void foo2_h(){}
+
+//--------file.c-----------------
+#include "file.h"
+void foo1();
+void foo2(){}
+
+void goo()
+{
+    foo1(); /* OK - 関数は使用前に宣言されている */
+    foo2(); /* OK - 関数は使用前に定義されている */
+    foo1(); /* OK - 関数はヘッダーで宣言されている */
+    foo2(); /* OK - 関数はヘッダーに定義されている */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines - Rule 20
+
+2. Multiplatform Porting to 64 Bits
+   <A HREF="http://www.ddj.com/showArticle.jhtml;jsessionid=GJEIYBMN14LMIQSNDBCSKHSCJUMEKJVN?articleID=184406427">http://www.ddj.com/showArticle.jhtml;jsessionid=GJEIYBMN14LMIQSNDBCSKHSCJUMEKJVN?articleID=184406427</A>
+
+3. SEI CERT C Coding Standard
+   DCL31-C. Declare identifiers before using them
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL31-C.+Declare+identifiers+before+using+them">https://wiki.sei.cmu.edu/confluence/display/c/DCL31-C.+Declare+identifiers+before+using+them</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,198 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+执行常规算术转换的运算符的两个操作数应具有相同的基本类型类别 [CODSTA-164_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+执行常规算术转换的运算符的两个操作数应具有相同的基本类型类别 [CODSTA-164_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C语言给了程序员极大的自由，允许两个不同类型的
+算数类型操作数之间进行自动转换。然而,隐式转换有
+时会导致非预期的结果，部分值丢失, 符号或精度缺失等问题。"
+
+"算数转换的俩个操作数必须是同样的类型。规则适用于
+数学转换的运算符。包括二目运算符, 不包括位移, 
+逻辑 &amp;&amp;, 逻辑 || 和逗号运算符. 不包括增量和减量运算符。"
+[MISRA C:2012 Rule 10.4]
+
+规则检查下列运算符的操作数类型不一致的 情况: 
++(binary), -(binary), *, /, %, &lt;, &gt;, &lt;=, &gt;=, 
+!=, ==, &amp;(binary), |, ^, +=, -=,/=, *=, ^=, |=, &amp;=, %=
+
+术语 "essential type" 由 MISRA C:2012 标准定义, 
+但是规则也提供其他识别 "essentially Boolean" 类型的方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定 "essentially Boolean" 类型定义为下列
+之一:
+  - C99 标准库 'stdbool'中定义的_Bool  类型
+  - 关系运算符，逻辑运算符和等式运算符的结果
+  - 以 'bool' 作为命名开始的枚举类型(case insensitive)
+    或包含'bool'（不区分大小写）并且包含两个以上的枚举常量
+  - 以'bool'开头的命名定义为 (不区分大小写)
+    或包含'bool'（不区分大小写）:
+    -- 字符类型明确指定为有符号或无符号类型
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+有 "essentially Boolean" 类型的枚举常量 定义在
+"essentially Boolean" 类型。
+
+值为 '0' 和 '1' 的整型常量被认为是
+"essentially Boolean" 类型。
+
+typedef enum {false, true}  bool;   /* 基本布尔类型 */
+void foo(void) {
+    bool b;
+    signed int i;
+    if(b != 0);  /* OK */
+    if(i != 0);  /* OK */
+}
+
+
+例外:
+
+"允许使用如下常见的字符处理:
+1. 二元 + 和 += 运算符有一个字符类型操作数
+   另一个操作数是有符号或无符号类型;
+2. 二元 - 和 -= 运算符 左边操作数是字符类型 
+   右边操作数是有符号或无符号 
+   类型."
+3. 本规则所涵盖的运算符可能有一个操作数具有
+   基本实数浮动类型，另一个操作数具有基本复
+   数浮动类型。在条件运算符的情况下，这种例
+   外适用于第二和第三操作数。"
+   [MISRA C:2012 Rule 10.4 with Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用更强类型, 执行 MISRA 的基本类型模型,
+对隐式转换进行限制，避免产生非预期的结果。" 
+[MISRA C:2012 Rule 10.4]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum {EN1, EN2} TE1;        /* 基本枚举类型 */
+enum EN{ EN11, EN12 };              /* 基本枚举类型 */
+enum {E1, E2};                      /* 基本有符号类型 */
+typedef unsigned short      ushort; /* 基本无符号类型 */
+typedef enum {false, true}  bool;   /* 基本布尔类型 */
+
+void foo()
+{
+    TE1 te1;
+    enum EN e1;
+    float fl;
+    ushort us;
+    bool b;
+    long l;
+    _Complex float cf;
+
+    us + 1;          /* 违规 - "unsigned" + "signed" */
+    10 - '1';        /* 违规 - "signed"   - "character" */
+    1u + E2;         /* 违规 - "unsigned" + "signed" */
+    fl += 1;         /* 违规 - "floating" += "signed" */
+    b * te1;         /* 违规 - "boolean"  * "enum" */
+    us / 'a';        /* 违规 - "unsigned" / "character" */
+    b &amp; 2;           /* 违规 - "boolean"  &amp; "signed" */
+    l - 2u;          /* 违规 - "signed"   - "unsigned" */
+    if(b == E1);     /* 违规 - "boolean"  == "enum" */
+    if(EN2 &lt; EN11);  /* 违规 - "enum&lt;TE1&gt;" &lt; "enum&lt;EN&gt;" */
+    cf + us;         /* 违规 - "complex float" + "unsigned" */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+typedef enum {EN1, EN2} TE1;        /* 基本枚举类型 */
+enum {E1, E2};                      /* 基本有符号类型 */
+typedef enum {false, true}  bool;   /* 基本布尔类型 */
+
+void foo()
+{
+    TE1 te1;
+    float fl;
+    double d;
+    bool   b;
+    unsigned short ush;
+    _Complex float cf;
+
+    '1' - '0';      /* OK - "character" - "character" */
+    10  + '1';      /* OK - "signed"    + "character" - 例外 */
+    E1  + E2;       /* OK - "signed"    + "signed" */
+    fl  += d;       /* OK - "floating"  + "floating" */
+    ush / 2u;       /* OK - "unsigned"  / "unsigned" */
+    if(b == true);  /* OK - "boolean" ==  "boolean" */
+    if(EN2 &lt; te1);  /* OK - "enum&lt;TE1&gt;" * "enum&lt;TE1&gt;" */
+    cf  + fl;       /* OK - "complex floating"  + "real floating" - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.4
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.9 Rule 10.4
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在指针和数字类型上重载类方法。 [PB-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在指针和数字类型上重载类方法。 [PB-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果带有整数形式的函数被指数形式的函数重载
+那么无根据调动‘0’（零）函数
+会调动带有整数形式的函数。这种行为
+是在开发者意料之外的。如果带有其他数值类型的参数
+被指针类型的函数重载，调动‘0’的函数会引起
+解析错误，因为该命令是不明确的.
+
+如果可能，应该避免数值形式和指针形式函数的重载.
+
+当类方法数值/指针过载，儿其他参数有相同的类型
+则会报告违反规则.
+
+以下类型被视为数值类型: 
+- 整数类: bool, char, wchar_t, short, int, long (signed and unsigned)
+- 浮点类型: float, double, long double
+
+此规则只检查类方法。参考PB-52和PB-53的
+检查全局函数和命名空间函数的规则.
+
+同时参见: PB-52, PB-53
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则能防止与开发者预期相违背的行为。
+
+
+例如：
+
+结构的例子 {
+    void foo1(int);     // Violation
+    void foo1(int*);    // Violation
+
+    void foo2(bool, char*);     // Violation
+    void foo2(bool, float);     // Violation
+
+    void foo3(char*, int);      // OK - other parameters have different types
+    void foo3(float, char);     // OK - other parameters have different types
+
+    void call() {
+        foo1(0);            // foo(int) called
+        // foo2(false, 0);  // ambiguous call
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+没有正确的解决方法。每一个违规应该由开发者来审查，
+并且每一处的代码都应修改，这样就不存在指针/数值类型
+过载，或者违规被抑制。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Design and Declaration", Item 25
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ゼロによる除算を避ける [CERT_C-INT33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ゼロによる除算を避ける [CERT_C-INT33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、除算でゼロが除数として使用される可能性がある
+パスを検出します。0 による除算を行うと、ゼロ除算エラーが
+発生する可能性があるため、避けるべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[Sensitive mode] パラメーターを使用すると、除数がゼロである可能性がある場合に
+違反をレポートできます。
+このオプションをオンにすると、フロー解析は実際にゼロによる除算が発生する場合だけで
+なく、ゼロ除算の可能性がある場合 (実際には発生しない場合もある) にも違反を
+検出します。結果として、より多くの違反がレポートされます。
+
+このオプションは、デフォルトではオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+C 言語規格によれば、ゼロ除算は未定義の振る舞いです。そのため、ゼロ除算
+エラーが発生し、プログラムが異常終了する可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ルールはゼロ除算が発生する可能性のあるさまざまな状況を検出することが
+できます。次のサンプルコードは、ルールが違反を指摘する一部の例です。
+
+static int zeroMethod()
+{
+    return 0;
+}
+
+static void assignmentRemainderOfMethodResult()
+{
+    int a = 5;
+    a %= zeroMethod(); // 違反
+}
+
+static void assignRemainderOfVar()
+{
+    int a = 5;
+    int b = 0;
+    a %= b; // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+除数がゼロの可能性がある場合、除数がゼロでないことを確認する
+手段を追加します。
+
+static int zeroMethod()
+{
+    return 0;
+}
+
+static void assignmentRemainderOfMethodResult()
+{
+    int a = 5;
+    int b = zeroMethod();
+    if (b != 0) {
+        a %= b; // 違反ではない
+    }
+}
+
+static void assignRemainderOfVar()
+{
+    int a = 5;
+    int b = 0;
+    if (b != 0) {
+        a %= b; // 違反ではない
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-369: Divide By Zero
+<A HREF="http://cwe.mitre.org/data/definitions/369.html">http://cwe.mitre.org/data/definitions/369.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+SEI CERT C Coding Standard
+FLP03-C. Detect and handle floating-point errors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+SEI CERT C Coding Standard
+INT33-C. Ensure that division and remainder operations do not result in divide-by-zero errors 
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT33-C.+Ensure+that+division+and+remainder+operations+do+not+result+in+divide-by-zero+errors">https://wiki.sei.cmu.edu/confluence/display/c/INT33-C.+Ensure+that+division+and+remainder+operations+do+not+result+in+divide-by-zero+errors</A>
+
+High Integrity C++ Coding Standard
+5.5.1 Ensure that the right hand operand of the division or remainder operators is demonstrably non-zero
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-6-1 The right hand operand of the integer division or remainder operators shall not be equal to zero
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

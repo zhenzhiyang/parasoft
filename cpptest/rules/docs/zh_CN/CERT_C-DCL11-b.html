@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+格式字符串中的'％f'格式说明符与调用字符串格式函数的相应参数之间不应存在不匹配 [CERT_C-DCL11-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+格式字符串中的'％f'格式说明符与调用字符串格式函数的相应参数之间不应存在不匹配 [CERT_C-DCL11-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“编译器不会检查可变参数函数的变量参数的类型。 因此，程序员有责任确保它们在默认参数提升后与相应的参数兼容” [DCL11-C。]
+
+此规则标识格式指定的类型之间的不匹配
+字符串参数中包含的说明符和对应的类型
+传递给字符串格式函数调用的参数。
+
+该规则检测 'printf' 函数调用，其中：
+a）对应于 "%f" 格式说明符的函数参数
+字符串参数不是：
+-float 型
+-double 型
+
+b）对应于 "%Lf" 格式说明符的函数参数
+字符串参数不是：
+-long double 型
+
+该规则检测 'scanf' 函数调用，其中：
+a）对应于 "%f" 格式说明符的函数参数
+字符串参数不是：
+-指向浮点类型的指针
+-指向双精度类型的指针
+
+b）对应于 "%Lf" 格式说明符的函数参数
+字符串参数不是：
+-long double 型
+
+该规则检查满足以下条件的字符串格式化功能
+条件：
+-它们的名称包括 "printf" 或 "scanf"，例如，printf(), fprintf(),
+scanf(), fscanf() （不区分大小写）
+-它们是等参函数，其省略号前面带有参数
+字符串类型
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不会检查参数中格式说明符的数量
+类型的字符串和可选函数参数的数量相等（请参见
+PB-50规则比较数量）。
+
+此规则仅检测不匹配的"%f"和"%Lf"格式说明符（请参阅
+以下规则可检查其他格式说明符类型：PB-45，PB-47，
+PB-48，PB-49）。
+
+此规则假定字符串参数中的以下值为格式
+说明符：
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n, %[
+其他值不受支持，在确定时将被忽略
+函数调用的相应参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止程序异常终止或意外
+信息披露。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    float fl;
+    long double ld = 1.0001L;
+    scanf("Value: %f", &amp;value);     // Violation
+    printf("Value: %f", value);     // Violation
+    scanf("Value: %Lf", &amp;fl);       // Violation
+    printf("Value: %Lf", fl);       // Violation
+}
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过更改格式说明符或参数类型来修复代码。
+
+#include &lt;stdio.h&gt;
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    float fl;
+    long double ld = 1.0001L;
+    scanf("Value: %f", &amp;fl);     // OK
+    printf("Value: %f", fl);     // OK
+    scanf("Value: %Lf", &amp;ld);    // OK
+    printf("Value: %Lf", ld);    // OK
+}
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

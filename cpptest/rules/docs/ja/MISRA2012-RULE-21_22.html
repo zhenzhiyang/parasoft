@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;tgmath.h&gt; で宣言された型総称マクロのすべての引数は、適切な実質型でなければならない [MISRA2012-RULE-21_22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;tgmath.h&gt; で宣言された型総称マクロのすべての引数は、適切な実質型でなければならない [MISRA2012-RULE-21_22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「&lt;tgmath.h&gt; に定義された型総称マクロに渡されるオペランド引数は、実質的な
+signed 型、実質的な unsigned 型、または実質的な浮動小数点型 (実質的な
+実浮動小数点型または実質的な複素数浮動小数点型) でなければなりません。
+
+次のマクロへの引数は、実質的な複素数浮動小数点型であってはいけません。
+atan2, cbrt, ceil, copysign, erf, erfc, exp2, expm1, fdim, floor, fma,
+fmax, fmin, fmod, frexp, hypot, ilogb, ldexp, lgamma, llrint, llround, log10,
+log1p, log2, logb, lrint, lround, nearbyint, nextafter, nexttoward, remainder,
+remquo, rint, round, scalbn, scalbln, tgamma, trunc
+'frexp' および 'remquo' マクロの最後の引数は出力用であり、オペランドとは
+みなされません。
+
+非算術型の引数は、&lt;tgmath.h&gt; に定義されたマクロに対して定義された対応
+する実数型とは互換性がありません。
+そのため、それらを使用すると、未定義の動作につながります。
+
+Amplification でリストされたマクロのいずれかに実質的な複素数浮動小数点型引数を
+渡すと、未定義の動作につながります。」
+[MISRA C:2012 Amendment 3]
+
+このルールは、&lt;tgmath.h&gt; ヘッダーのマクロの呼び出しに渡された引数が、実質的な
+signed 型、実質的な unsigned 型、または実質的な浮動小数点型以外の実質的な
+型を持つ場合、または atan2、cbrt、ceil、copysign、erf、erfc、exp2、expm1、
+fdim、floor、fma、fmax、fmin、fmod、frexp、hypot、ilogb、ldexp、lgamma、
+llrint、llround、log10、log1p、log2、logb、lrint、lround、nearbyint、nextafter、
+nexttoward、remainder、remquo、rint、round、scalbn、scalbln、tgamma、
+trunc に渡された引数が実質的な複素数浮動小数点型である場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+&lt;tgmath.h&gt; ヘッダー ファイルで定義されたマクロと同じ名前だが、この
+ヘッダーのマクロではない識別子に対して違反がレポートされる場合があります。
+例:
+
+// file1.h
+#include &lt;math.h&gt;
+char c;
+void f(void)
+{
+    fabs(c);  // 違反がレポートされるが、'fabs' は &lt;tgmath.h&gt; のマクロではない
+}
+
+// file2.h
+#include &lt;tgmath.h&gt;
+//...
+
+// file.c
+#include "file1.h"
+#include "file2.h"
+//...
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、'frexp' マクロの呼び出しの 2 番目の引数および 'remquo' マクロの
+3 番目の引数には適用されません。これらの引数はポインター型であるべきです。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぎます。
+
+
+このルールが追加されたバージョン
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef enum E { E1, E2 } TE;
+
+void f1()
+{
+    _Bool b;
+    TE e;
+    char c;
+
+    fabs(b);           // 違反
+    exp(e);            // 違反
+    log(c);            // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef enum E { E1, E2 } TE;
+
+void f1()
+{
+    double d;
+    TE e;
+    signed char c;
+
+    fabs(d);               // OK
+    exp((unsigned int)e);  // OK
+    log(c);                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.19 Rule 21.22
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.25 Type-generic math &lt;tgmath.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

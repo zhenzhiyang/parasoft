@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Application with Memory Monitoring for ARM Embedded Linux (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+ 
+    <RunnableExecution>
+
+        <Echo
+            msg="This recipe needs customization:${EOL} ARM target Linux IP address, test directory and user name need to bo set to correct values${EOL} -it uses ssh and scp commands to execute and copy data from/to remote hosts"
+        />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="armlinux_target" value="10.9.1.1" uiEditable="true" displayName="ARM Linux target" />
+        <SetProperty key="armlinux_dir" value="/home/user" uiEditable="true" displayName="ARM Linux target test directory" />
+        <SetProperty key="armlinux_user" value="user" uiEditable="true" displayName="ARM Linux target user name" />
+
+        <PrecompileStep />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <HarnessInstrumentationStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptestproperty:armlinux_dir}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:armlinux_dir}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test"/>
+
+        <CustomStep
+            id="copy_testexe"
+            label="Sending application executable to target ..."
+            commandLine="scp &quot;./${project_name}Test&quot; ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target}:${cpptestproperty:armlinux_dir}/${project_name}Test"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="chmod"
+            label="Set execution privileges ..."
+            commandLine="ssh ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target} &quot;chmod u+x ${cpptestproperty:armlinux_dir}/${project_name}Test&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="run_app"
+            label="Running application on target ..."
+            commandLine="ssh ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target} &quot;${cpptestproperty:armlinux_dir}/${project_name}Test&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="copy_result1"
+            label="Copying result file ..."
+            commandLine="scp ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target}:${cpptestproperty:armlinux_dir}/cpptest_results.clog &quot;./&quot; "
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="copy_result2"
+            label="Copying result file ..."
+            commandLine="scp ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target}:${cpptestproperty:armlinux_dir}/cpptest_results.tlog &quot;./&quot; "
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <CustomStep
+            id="remote_clean_up"
+            label="Delete remote results ..."
+            commandLine="ssh ${cpptestproperty:armlinux_user}@${cpptestproperty:armlinux_target} &quot;rm -f ${cpptestproperty:armlinux_dir}/cpptest_results.tlog ${cpptestproperty:armlinux_dir}/cpptest_results.clog&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

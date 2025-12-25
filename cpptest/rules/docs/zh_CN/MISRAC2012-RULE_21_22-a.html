@@ -1,0 +1,171 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在&lt;tgmath.h&gt;中声明的任何通用类型宏的所有参数都应具有适当的基本类型 [MISRAC2012-RULE_21_22-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在&lt;tgmath.h&gt;中声明的任何通用类型宏的所有参数都应具有适当的基本类型 [MISRAC2012-RULE_21_22-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"传递给&lt;tgmath.h&gt;中定义的通用类型宏的操作
+参数应具有基本有符号、基本无符号或基本浮动
+（基本实数浮动或基本复数浮动）类型。
+
+传递到下列宏的参数不应具有基本复数浮动类型: 
+atan2, cbrt, ceil, copysign, erf, erfc, 
+exp2, expm1, fdim, floor, fma, fmax, fmin, 
+fmod, frexp, hypot, ilogb, ldexp, lgamma, 
+llrint, llround, log10,log1p, log2, logb, 
+lrint, lround, nearbyint, nextafter, nexttoward, 
+remainder, remquo, rint, round, scalbn, 
+scalbln, tgamma, trunc。
+传递给 'frexp' 和 'remquo' 宏的最后一个参
+数是用于输出的，不被视为操作数。
+
+非算术类型的参数不能转换为任何为 &lt;tgmath.h&gt; 
+中定义的宏所定义的相应实数类型，因此试图使用
+它们会导致未定义行为。
+
+将一个基本复数浮动参数传递给放大中所列的宏，
+会导致未定义行为。"[MISRA C:2012 Amendment 3]
+
+此规则可以检测出当传递给 &lt;tgmath. h&gt; 头文件的
+参数具有不同于基本有符号、基本无符号或基本浮动
+类型的基本类型，或者当传递给宏 atan2,cbrt, ceil, 
+copysign, erf, erfc, exp2, expm1, fdim, floor, 
+fma, fmax, fmin, fmod, frexp, hypot, ilogb, 
+ldexp, lgamma, llrint, llround, log10, log1p, 
+log2,logb, lrint, lround, nearbyint, nextafter, 
+nexttoward, remainder, remquo, rint,round, 
+scalbn, scalbln, tgamma, trunc 有一个基本复数
+浮动类型。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当标识符的名称与 &lt;tgmath.h&gt; 头文件中定义的宏相同，
+但不是该文件中的宏时，可能会报告违规，例如:
+
+// file1.h
+#include &lt;math.h&gt;
+char c;
+void f(void)
+{
+    fabs(c);  // 报告违规,但 'fabs' 不是来自 &lt;tgmath.h&gt; 的宏
+}
+
+// file2.h
+#include &lt;tgmath.h&gt;
+//...
+
+// file.c
+#include "file1.h"
+#include "file2.h"
+//...
+
+
+例外:
+
+此规则不适用于传递给'frexp'宏调用的第二个参数和
+传递给'remquo'宏的第三个参数。这些参数应该具有指针类型。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于您防止未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef enum E { E1, E2 } TE;
+
+void f1()
+{
+    _Bool b;
+    TE e;
+    char c;
+
+    fabs(b);           // 违规
+    exp(e);            // 违规
+    log(c);            // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+#include &lt;stdbool.h&gt;
+
+typedef enum E { E1, E2 } TE;
+
+void f1()
+{
+    double d;
+    TE e;
+    signed char c;
+
+    fabs(d);               // OK
+    exp((unsigned int)e);  // OK
+    log(c);                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.19 Rule 21.22
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.25 Type-generic math &lt;tgmath.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

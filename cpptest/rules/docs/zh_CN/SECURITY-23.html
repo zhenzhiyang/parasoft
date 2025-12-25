@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+警惕使用那些返回当前目录或窗口目录的函数 [SECURITY-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+警惕使用那些返回当前目录或窗口目录的函数 [SECURITY-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则在代码中如果使用 GetTempPath() 函数时报告一个违规。
+"GetTempPath() 返回到临时目录的文件路径。
+GetTempPath() 提出了两个问题。 首先， 如果到临时目录
+的路径大于分配给存储这些信息的缓冲区可能存在缓冲区
+溢出条件。 其次， 可能返回一个到不安全目录的路径
+此外， Windows 并不能保证对临时文件返回的路径是
+有效的或可用的(例如，可写的)。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"攻击者可以利用在 GetTempPath() 功能中的任何弱点。
+首先，如果 Windows 返回一个攻击者可以读取或写入的
+路径 (例如， c:\temp)，攻击者将能够读取或修改在临时
+文件中的任何数据。这将各自导致违反保密性和完整性。
+第二个攻击媒介是实现一个缓冲区溢出攻击。没有迹象显示
+该值在任何环境变量中(TMP, TEMP) 被截断为 MAX_PATH。
+因此，如果缓冲区的长度没有正确设置的话，一个攻击者
+可以指定一个环境变量其长度比路径缓冲区的长度长。
+当程序在这种环境下运行时，路径缓冲区会溢出。"
+该规则可阻止此类攻击。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;afx.h&gt;
+
+const char * virus_temp_sig = "XXX";
+
+char * get_temp_file()
+
+{
+    char wintemp_path[1024];
+    char *temp_path=new char[1024];
+
+    GetTempPath(1024,wintemp_path);                              // 违规
+    GetTempFileName(wintemp_path,virus_temp_sig,1234,temp_path);
+    return temp_path;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用GetTempPath()函数或至少警惕
+返回的当前位置。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/758-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/758-BSI.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

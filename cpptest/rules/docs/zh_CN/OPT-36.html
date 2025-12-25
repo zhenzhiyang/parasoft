@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在变量的初始化器里使用它 [OPT-36]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在变量的初始化器里使用它 [OPT-36]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+变量在自己的初始化器里被使用可能会被自动地
+初始化为0，也有可能不被自动地初始化。
+
+在变量的初始化器里使用它是不可靠的，
+并且可能会导致未定义的行为。
+
+这可能是由拼写错误的标识符名字（打字错误）引起的。
+或者也许是用户打算使用相同名称但不同的范围变量赋值
+给一个不同的变量？这可能引起逻辑错误，并且代码应该被修改。
+
+这可能是错误遗留下来的不必要的/死代码，例如在代码重构
+或者清除后。在这种情况下，代码可以被删除。
+
+一个仔细的代码审查是必要的，以检测程序员的
+意图已经如何来修改代码
+
+
+例外：
+
+在sizeof里使用的变量排除在外。sizeof不使用变量的值，
+而是变量类型，所以变量是否初始化并不重要。
+获取一个变量的地址是被允许的。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可提升代码可读性并且能够防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foot(int);
+int var_;
+
+void foo(){
+    // 代码应该仔细审查
+    int z = z + 1;        // 违规- 这看起来像多余的代码
+    int var = foot(var);  // 违规- 这看起来像一个错字
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foot(int);
+int var_;
+
+void foo(){
+    int z = 1;             // OK - 多余的 'z' 被删除
+    int var = foot(var_);  // OK - 变量的名字被改变
+}
+
+/* 例外 */
+struct S {
+	S* ps;
+};
+
+void foo1(){
+    int y = sizeof(y);  // OK
+    S s = {&amp;s};         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

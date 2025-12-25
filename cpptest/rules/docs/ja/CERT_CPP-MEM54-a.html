@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不適切なストレージ容量を持つポインターまたは作成されるオブジェクトに対して適切にアラインされていないポインターを配置 new に渡さない [CERT_CPP-MEM54-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不適切なストレージ容量を持つポインターまたは作成されるオブジェクトに対して適切にアラインされていないポインターを配置 new に渡さない [CERT_CPP-MEM54-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「アロケーション関数が null 以外の値を返す場合、その値はオブジェクトのための
+スペースが確保された領域ブロックを指すポインターでなければなりません。
+領域ブロックは、適切にアラインされ、要求されたサイズを持つと仮定されます。
+オブジェクトが配列である場合、作成されたオブジェクトのアドレスは、
+ブロックのアドレスと同じとはかぎりません。」[ISO/IEC 14882-2014]
+
+「作成されるオブジェクトに対して適切にアラインされていないポインターを
+配置 new に渡してはいけません。そのようなポインターを渡すと、オブジェクトが
+誤ってアラインされた場所に作成され、これは未定義の動作につながります。
+配列で必要なオーバーヘッドを含め、作成されるオブジェクトに対して十分でない
+ストレージ容量を持つポインターを配置 new に渡してはいけません。そのような
+ポインターを渡すと、作成されるオブジェクトの境界外のメモリが初期化され、
+未定義の動作を引き起こす可能性があります。」[CERT-CPP-MEM54]
+
+このルールは、アロケーション関数 (配置 new) に渡された配置引数が以下のいずれか
+である場合に違反をレポートします。
+- 不適切なストレージ容量へのアドレス
+- 不適切なまたは適切にアラインされていないストレージ容量の配列
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファー オーバーフロー、異常終了などを含む未定義の動作を避けるのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+short shortVar;
+int *ip = ::new (&amp;shortVar) int;          // 違反 if sizeof(short) &lt; sizeof(int)
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+int intVar;
+int *ip = ::new (&amp;intVar) int;            // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-10. Placement new shall be used only with properly aligned pointers
+   to sufficient storage capacity
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   5.3.4 New
+
+3. SEI CERT C++ Coding Standard
+   MEM54-CPP. Provide placement new with properly aligned pointers to sufficient storage capacity
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM54-CPP.+Provide+placement+new+with+properly+aligned+pointers+to+sufficient+storage+capacity</A>
+
+</PRE>
+</BODY>
+</HTML>

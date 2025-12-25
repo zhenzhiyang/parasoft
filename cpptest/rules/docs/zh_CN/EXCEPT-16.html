@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+以 function-try-block 实现的类构造函数或析构函数的处理程序不应引用该类或其基类的非静态成员 [EXCEPT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+以 function-try-block 实现的类构造函数或析构函数的处理程序不应引用该类或其基类的非静态成员 [EXCEPT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不允许在类构造函数/析构函数的
+function-try-block 的处理程序 (即 catch
+部分) 中访问类或基类的非静态成员。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在类构造函数/析构函数的 function-try-block
+的处理程序 (即catch部分) 中访问一个类或基类
+的非静态成员的效果是未定义的。例如，如果在
+对象创建期间抛出内存分配异常，当处理程序试
+图访问其成员时，对象将不存在。相反，在析构
+函数中，对象可能在处理异常之前已被成功销毁，
+因此处理程序将无法使用该对象。相比之下，静
+态成员的生命周期大于对象本身的生命周期，因此，
+当处理程序访问静态成员时，静态成员肯定存在。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class C
+{
+    public:
+        int32_t x;
+        C( )
+    try
+    {
+        // 可能引发异常的操作
+    }
+    catch ( ... )  // 违规
+    {
+        if ( 0 == x ) // 不合规 - x 此时可能不存在
+        {
+            // 依赖于 x 值的行动
+        }
+    }
+    ~C ( )
+    try
+    {
+        // 可能引发异常的操作
+    }
+    catch ( ... )  // 违规
+    {
+	    if ( 0 == x ) // 不合规 - x 此时可能不存在
+        {
+            // 依赖于 x 值的行动
+        }
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要在类构造函数/析构函数的 function-try-block 
+的处理程序中使用类或基类的非静态成员
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-3. Handlers of a function-try-block implementation of a class
+   constructor or destructor shall not reference non-static members from this
+   class or its bases
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   15.3.1. Do not access non-static members from a catch handler of
+   constructor/destructor function try block
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-3
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.3 Handlers for a function-try-block of a constructor or destructor shall not refer to non-static members from their class or its bases
+
+6. SEI CERT C++ Coding Standard
+   ERR53-CPP. Do not reference base classes or class data members in a
+   constructor or destructor function-try-block handler
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR53-CPP.+Do+not+reference+base+classes+or+class+data+members+in+a+constructor+or+destructor+function-try-block+handler">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR53-CPP.+Do+not+reference+base+classes+or+class+data+members+in+a+constructor+or+destructor+function-try-block+handler</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+iterator ではなく const iterator を使用する [CODSTA-MCPP-10_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+iterator ではなく const iterator を使用する [CODSTA-MCPP-10_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+const_iterator は、STL で const へのポインターに相当するものです。C++98 にも
+const_iterator はありましたが、使用は制限されていました。C++11 規格は、
+const_iterator を完全にサポートしています。
+
+このルールは、さまざまな STL コンテナーに対応するイテレーターが const iterator
+として宣言されていないが、指示されるオブジェクトを変更する必要がない場合に
+違反をレポートします。
+そのような場合、iterator の宣言を const_iterator の宣言に置き換えるべきです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+const_iterator を使用すると、データの変更につながる悪用を防ぐことができます。
+const_iterator を間接参照すると、const オブジェクトが作成され、オーバーロードの
+解決が改善されるため、セキュリティの懸念点を避け、より最適化されたコードを
+生成するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    std::vector&lt;int&gt;::iterator it = values.begin(); /* 違反 */
+    int i = *it;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    std::vector&lt;int&gt;::const_iterator it = values.begin(); /* OK */
+    int i = *it;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+C++11 and C++14", Item 13
+
+</PRE>
+</BODY>
+</HTML>

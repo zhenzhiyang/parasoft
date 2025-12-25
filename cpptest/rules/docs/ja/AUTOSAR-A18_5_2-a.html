@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的なヒープ メモリの割り当ては、用いてはならない [AUTOSAR-A18_5_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的なヒープ メモリの割り当ては、用いてはならない [AUTOSAR-A18_5_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「動的なメモリを使用すると、望ましくない領域不足実行時エラーが起こる場合が
+あります。配置構文以外の組み込みの new および delete 演算子は、動的ヒープ
+メモリを使用します。calloc、malloc、realloc および free 関数も動的ヒープを
+使用します。」 [MISRA C++:2008]
+
+「識別子 calloc、malloc、realloc および free を使用してはいけません。また
+これらの名前を持つマクロを展開してはいけません。」
+[MISRA C:2012 Amendment 2]
+
+ルールは calloc()、malloc()、realloc()、aligned_alloc() および free()
+関数の呼び出し、そして new および delete 演算子の使用を違反として
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールをカスタマイズして、動的メモリ割り当てを使用する関数として、他の関数を
+ルールに認識させることができます。たとえば、サード パーティのライブラリの既知の
+関数リストを利用できます。それらの関数の呼び出しは違反になります。
+関数のリストをカスタマイズするには、RuleWizard の 'Name' ブロックの
+関数名を追加または削除します。ブロックには、デフォルトでレポートされる
+関数名がすでに含まれています。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+配置構文の new が使用されている場合、違反はレポートされません。
+
+void f()
+{
+    unsigned char buf[sizeof(int)] ;
+    int* p = new (buf) int(3);                  // OK - 配置構文の new
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「動的メモリの配置には、未指定、未定義、および処理系定義の領域があります。
+また、他の潜在的な落とし穴もあります。動的ヒープ メモリの配置は、
+メモリ リークやデータの矛盾、メモリの枯渇、一貫性のない振る舞いを
+引き起こす可能性があります。」
+[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void foo1(){
+    int* p1 = (int*)malloc(10);  /* 違反 */
+    free(p1);                    /* 違反 */
+}
+
+#ifdef __cplusplus
+
+void foo()
+{
+    int * p = new int[10];       /* 違反 */
+    /* ... */
+    delete[] p;                  /* 違反 */
+}
+
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+new および delete 演算子、 calloc()、malloc()、realloc()、
+aligned_alloc() および free() 関数を使用しないようコードを修正します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A18-5-2. Non-placement new or delete expressions shall not be used
+
+2.  ISO/IEC 9899:1990 Programming languages -- C
+    7.10.3 Memory management functions
+
+3.  ISO/IEC 9899:1999 Programming languages -- C
+    7.20.3 Memory management functions
+
+4.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.26 Memory Allocation, AV Rule 206
+
+5.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical systems
+    Chapter 6, Section 18, Rule 18-4-1
+
+6.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 21.6.2 Dynamic memory shall be managed automatically
+
+7.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 21.6.1 Dynamic memory should not be used
+
+8.  MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+    2.10 Section 8 - Rules, 2.10.41 Rule 21.8
+
+9.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 7: Directives, Dir 4.12, Section 8: Rules, Rule 21.3
+
+10. Misra Guidelines - Rule 118
+
+11. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 20, Rule 20.4
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+12. The Power of Ten - Rules for Developing Safety Critical Code.
+    Rule 3
+
+</PRE>
+</BODY>
+</HTML>

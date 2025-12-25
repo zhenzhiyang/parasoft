@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解析器标记 [PARSER-REMARK]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解析器标记 [PARSER-REMARK]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则报告 "注解" 严重等级的解析器诊断。
+
+注解表明有些是有效的并且可能故意的，
+但是仔细的程序员可能希望要检查它。
+
+参见 解析器警告
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+这条规则报告各种各样的违规。每种都以一个数字 ID
+来标识。
+
+例如:
+  const static int x = 0; // Violation R-84: 存储类不是第一个
+  void foo(int i) {
+    if (i); // Violation R-1815: 在 if 语句中的空依赖语句
+  }
+
+可以自定义这条规则来禁用或启用某些违规。 
+
+默认情况下启用所有可能的违规。
+
+禁用 ID 84 和 225 的违规使用下面的属性文件条目:
+PARSER-REMARK-config=-84,225
+
+这里前面的减号 "-" 意思是 "禁用"。 违规 ID 通过
+逗号 "," 来分割。
+
+要禁用除了违规 225 和 1815 的所有违规使用下面的
+属性文件条目:
+PARSER-REMARK-config=-*;+225,1815
+
+这里的星号 "*" 表示 "所有的 ID"。 分号 ";" 用来分割
+"禁用" ID 组 (第一组的前缀是一个 "-", 并包含 "*")
+和 "启用" ID 组 (由 226 和 1815 的 ID 组成)。所以 
+上面的可以解读为 "禁用所有的; 然后启用 225, 1815"。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+解析器注解可以检测潜在的缺陷。编写没有解析器注解的代码
+可以实现一个更好的和更安全的代码。  
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下面的这个例子可以触发一个违规:
+
+const static int x = 0; // Violation R-84: 存储类不是第一个
+void foo(int i) {
+    if (i); // Violation R-1815: 在 if 语句中的空依赖语句
+}
+void bar() {
+    // 兼容 C 模式:
+    undeclaredFunction(); // Violation R-225: 函数 "undeclaredFunction" 隐式声明
+}
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用在&lt;stdlib.h&gt;中的 bsearch 和 qsort 库函数 [MISRAC2012-RULE_21_9-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用在&lt;stdlib.h&gt;中的 bsearch 和 qsort 库函数 [MISRAC2012-RULE_21_9-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果比较函数在比较元素时行为不一致，或修改了
+其中的一个元素，这种行为都是不确定的。"
+
+"bsearch 函数如果匹配到了数组的元素将返回一个指针，
+或者如果没有匹配到将返回空。如果两个元素比较为是等同的，
+匹配的元素是不确定的。"
+
+"如果第一个参数小于，等于，或者大于第二个参数时，
+qsort函数 分别返回小于，等于，或者大于0的整数。
+如果两个元素比较结果是等同的，在整理后的结果数组中
+它们的顺序是不指定的。"
+
+"qsort函数的实现 有可能是递归的，因而会在栈中
+放置未知的要求。 在嵌入式系统中，栈通常是固定的，
+比较小的，是被关注的部分。"
+
+如果库&lt;stdlib.h&gt;中的函数 'bsearch' 或 'qsort' 被调用了，
+将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"比较为等同的元素相关未知处理行为，
+可以通过确保比较函数绝不返回0来避免。
+当两个元素不相等是，比较函数可返回一个值，
+表明它们在原始数组中的相对位置。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则预防了不确定的和未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+int comp (const void * a, const void * b)
+{
+    return ( *(int*)a - *(int*)b );
+}
+
+int values[] = { 50, 20, 60, 40, 10, 30 };
+
+int* foo()
+{
+    int* pos;
+    int key = 40;
+  
+    qsort (values, 6, sizeof (int), comp);                      // Violation
+   
+    pos = (int*) bsearch (&amp;key, values, 6, sizeof (int), comp); // Violation
+  
+    return pos;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 'bsearch' 和 'qsort'函数
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.9
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   7.10.5 Searching and sorting utilities
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.20.5 Searching and sorting utilities
+
+</PRE>
+</BODY>
+</HTML>

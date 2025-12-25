@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数形式マクロを定義してはならない [MISRA2008-16_0_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数形式マクロを定義してはならない [MISRA2008-16_0_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+言語規格の構文と制約で許可される場合、関数形式マクロよりも関数を使用するべきです。
+ほとんどの場合にマクロよりも関数を使用するべきです。関数は引数の型チェックを
+実行し、引数を一度評価します。したがって、潜在的な複数の副作用に関連する問題が
+避けられます。多くのデバッグ システムでは、マクロよりも関数をステップ実行する方が
+簡単です。それでも、場合によってはマクロが有用なこともあります。
+
+関数形式マクロ定義がある場合、このルールは違反をレポートします。
+
+関連ルール: CODSTA-03, CODSTA-37, CODSTA-38
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「関数とマクロのどちらを使うのかを決定する上で、考慮すべき要因がいくつかあります。
+- 関数の引数と結果の型チェックの利点。
+- C99 でのインライン関数の可用性。ただし、インラインが作用する程度は実装定義である。
+- コード サイズと実行スピードとのバランス
+- コンパイル時の評価が可能なことが重要かどうか。
+  定数引数があるマクロは、対応する関数呼び出しよりも、コンパイル時に評価される可能性が高い。
+- 関数にとって引数が有効かどうか。 マクロの引数は文字であり、関数の引数は式である。
+- 理解と保守の容易さ。」
+[MISRA C:2012 Dir 4.9]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「マクロは関数よりスピードの点で優れていますが、関数はより安全で堅牢な
+メカニズムを提供します。
+引数のチェックについては特にそれが顕著です。関数形式マクロの問題として、
+引数が複数回評価される可能性があります。」
+[MISRA C++:2008 Rule 16-0-4]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、マクロを関数に変更するのが可能かどうか、また有効かどうかにかかわらず、
+すべての関数マクロ定義に対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define SUM(A,B) ((A)+(B))  /* 違反 */
+
+void foo( int x, int y ) {
+    /* ... */
+    SUM( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int sum( int a, int b ) {    /* OK */
+    return (a + b);
+}
+
+void foo( int x, int y ) {
+    /* ... */
+    sum( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 9 Functions - 9.5 Inline Functions - Rule 35
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.6 Pre-Processing Directives, AV Rule 29
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-4
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.9
+
+5. Misra Guidelines - Rule 93
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.7
+
+7. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 2
+
+8. SEI CERT C Coding Standard
+   PRE00-C. Prefer inline or static functions to function-like macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE00-C.+Prefer+inline+or+static+functions+to+function-like+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE00-C.+Prefer+inline+or+static+functions+to+function-like+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 运算符的操作数不应包含任何可能产生副作用的表达式 [MISRA2012-RULE-13_6_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 运算符的操作数不应包含任何可能产生副作用的表达式 [MISRA2012-RULE-13_6_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"sizeof 运算符的操作数可以是一个表达式或指定
+一个类型。如果操作数包含一个表达式, 一个可能的编程错误
+是期望表达式计算当它实际上在大多数情况下是不计算。"
+[MISRA C:2012 Rule 13.6]
+
+如果一个函数调用使用在 sizeof 运算符的操作数时 
+这条规则报告一个违规。
+
+参见: MISRA2004-12_3_c
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"任何出现在 sizeof 运算符的操作数中的表达式通常并不会
+被运算。这条规则规定，任何这样的表达式的运算应当
+没有副作用，无论它实际上是否运算。"
+[MISRA C:2012 Rule 13.6]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int foo1() {           // 函数 'foo1' 引起副作用
+    glob = 100;
+    return glob;
+}
+
+int foo2();            // 函数 'foo2' 可能或不会引起副作用
+
+int foo3(int x) {      //  函数 'foo3' 不会引起副作用
+    return x*x;
+}
+
+void foo_s() {
+    unsigned int ui;
+    ui = sizeof(foo1());             // 违规
+    ui = sizeof(foo2());             // 违规
+    ui = sizeof(foo3(2));            // 违规
+    ui = sizeof(printf("message"));  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要在 sizeof 操作符的操作数中使用函数调用
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.6
+
+</PRE>
+</BODY>
+</HTML>

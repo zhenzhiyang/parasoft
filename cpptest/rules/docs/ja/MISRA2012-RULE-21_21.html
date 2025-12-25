@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;stdlib.h&gt;  のライブラリ関数 system を使用してはならない [MISRA2012-RULE-21_21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;stdlib.h&gt;  のライブラリ関数 system を使用してはならない [MISRA2012-RULE-21_21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「&lt;stdlib.h&gt; ライブラリの 'abort'、'exit'、'getenv' および 'system' 
+ライブラリ関数を使用してはいけません。」 [MISRA-C:2004]
+「&lt;cstdlib&gt; ライブラリの 'abort'、'exit'、'getenv' および 'system' 
+ライブラリ関数を使用してはいけません。これらの関数を使用すると、
+処理系定義の動作につながります。」[MISRA C++:2008]
+
+このルールは、 'stdlib.h' または 'cstdlib' 標準ライブラリの 'system()' 関数を
+呼び出している場合に違反をレポートします。
+
+関連ルール
+SECURITY-48、SECURITY-52、PB-75、PB-75_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いや処理系定義の振る舞いを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void f1( char* cmd)
+{
+    system(cmd);                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void f1( char* cmd, char *input)
+{
+    char *const args[3] = {"any_exe", input, NULL};
+    char **env = NULL;
+    execve( cmd, args, env);    /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M18-0-3. The library functions abort, exit, getenv and system from library
+   &lt;cstdlib&gt; shall not be used
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   7.10.4 Communication with the environment
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.20.4 Communication with the environment
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.5 Libraries, AV Rule 24
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 18, Rule 18-0-3
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.2.3 The library function system from &lt;cstdlib&gt; shall not be used
+
+7. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.43 Rule 21.21
+
+8. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20, Rule 20.11
+
+9. Origin: Misra Guidelines - Rule 126
+
+</PRE>
+</BODY>
+</HTML>

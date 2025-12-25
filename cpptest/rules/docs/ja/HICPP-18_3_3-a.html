@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::recursive mutex を使用しない [HICPP-18_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::recursive mutex を使用しない [HICPP-18_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ほとんどすべてのケースで、std::recursive_mutex の使用は適切でない
+設計を意味しています。再帰的な mutex が使用されると、最初に mutex を
+ロックしたスレッドだけがそれを解放できます。これは、別のスレッドが mutex を
+要求する場合、デッドロックにつながる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの品質およびセキュリティを改善し、予期しない競合状態を
+避けることができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    int32_t incrementAndReturnData() {
+        std::lock_guard&lt;std::recursive_mutex&gt; guard(mut);
+        incrementData();
+        return data;
+    }
+
+    void incrementData() {
+        std::lock_guard&lt;std::recursive_mutex&gt; guard(mut);
+        ++data;
+    }
+
+  private:
+    int32_t data;
+    mutable std::recursive_mutex mut; // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 共通関数がデータを操作し、mutex ロックされた状態で呼び出されることを
+// 期待条件とするようリファクタリングします。
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    int32_t incrementAndReturnData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        inc(guard); // Lock Expected イディオム (「関連資料」を参照)
+        return data;
+    }
+
+    void incrementData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        inc(guard); // Lock Expected イディオム (「関連資料」を参照)
+    }
+
+  private:
+    // この関数を呼び出す前に Mutex をロックする必要がある。
+    // 無名のパラメーターとして const 参照で std::lock_guard&lt;&gt; を渡すのは
+    //便利なイディオムであり、開発者はロックされたコンテキストで関数を
+    // 呼び出すのが必須であること、また mutex はロック解除されないことを
+    // 理解できる。
+    // 別の方法として、この関数がロックされたコンテキストを期待する*別の*関数
+    // を呼び出す場合、パラメーターを名前付きにして、呼び出し先に渡すことが
+    // できる。
+    void inc(std::lock_guard&lt;std::mutex&gt; const &amp;) { ++data; }
+    mutable std::mutex mut; // OK
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.3.3. Do not use std::recursive mutex
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッド同期オブジェクトをスレッドで初期化するべきではない [MISRA2012-RULE-22_14_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッド同期オブジェクトをスレッドで初期化するべきではない [MISRA2012-RULE-22_14_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、スレッド同期オブジェクトがスレッドの内部で初期化されている場合に違反をレポートします。
+
+認識されるスレッド作成関数の一覧は、BD-TRS-THRTHR を参照してください。
+
+このルールは、以下の初期化関数を認識します。
+
+&lt;threads.h&gt; (C Standard Library)
+    int mtx_init( mtx_t* mutex, int type );
+    int cnd_init( cnd_t* cond );
+
+&lt;thread&gt; (C++ Standard Library)
+    std::mutex::mutex();
+    std::timed_mutex::timed_mutex();
+    std::recursive_mutex::recursive_mutex();
+    std::recursive_timed_mutex::recursive_timed_mutex();
+    
+&lt;pthread.h&gt; (POSIX)
+    int pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr);
+    int pthread_cond_init(pthread_cond_t *restrict cond, const pthread_condattr_t *restrict attr);
+    
+&lt;synhapi.h&gt; (Windows)
+  HANDLE CreateMutex (LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCTSTR lpName);
+  HANDLE CreateMutexA (LPSECURITY_ATTRIBUTES lpMutexAttributes, WINBOOL bInitialOwner, LPCSTR lpName);
+  HANDLE CreateMutexW (LPSECURITY_ATTRIBUTES lpMutexAttributes, WINBOOL bInitialOwner, LPCWSTR lpName);
+  HANDLE CreateMutexExA (LPSECURITY_ATTRIBUTES lpMutexAttributes, LPCSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);
+  HANDLE CreateMutexExW (LPSECURITY_ATTRIBUTES lpMutexAttributes, LPCWSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);    
+  
+  HANDLE CreateSemaphore(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG  lInitialCount, LONG lMaximumCount, LPCTSTR lpName);
+  HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG  lInitialCount, LONG lMaximumCount, LPCSTR lpName);
+  HANDLE CreateSemaphoreExW (LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG lInitialCount, LONG lMaximumCount, LPCWSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);
+
+  VOID InitializeConditionVariable (PCONDITION_VARIABLE ConditionVariable);
+
+  VOID InitializeCriticalSection (LPCRITICAL_SECTION lpCriticalSection);
+  WINBOOL InitializeCriticalSectionAndSpinCount (LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount);
+  WINBOOL InitializeCriticalSectionEx (LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount, DWORD Flags);
+
+  WINBOOL InitializeSynchronizationBarrier (LPSYNCHRONIZATION_BARRIER lpBarrier, LONG lTotalThreads, LONG lSpinCount);
+    
+それ自体がスレッドのエントリ ポイントである関数からこれらの関数が (直接または間接に) 呼び出されて
+いる場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+スレッドの内部でスレッド同期オブジェクトを初期化すると、未定義の動作を引き起こす
+可能性があります。スレッド同期オブジェクトの初期化が完了する前にオブジェクトが
+アクセスされる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+不確定な状態のスレッド同期オブジェクトにスレッドがアクセスしないようにする
+のに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread;
+pthread_mutex_t mutex;           
+
+void *foo( void* ignore )
+{
+    pthread_mutex_init(&amp;mutex, NULL); // 違反
+    return 0;
+}
+
+int main(void)
+{
+    pthread_create(&amp;thread, NULL, &amp;foo, NULL);
+    return 0;
+}
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+作成されたスレッドの外でスレッド同期オブジェクトを初期化します。
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread;
+pthread_mutex_t mutex;           
+
+void *foo( void* ignore )
+{             
+    return 0;
+}
+
+int main(void)
+{
+    pthread_mutex_init(&amp;mutex, NULL); // 違反ではない
+    pthread_create(&amp;thread, NULL, &amp;foo, NULL);             
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.14
+
+</PRE>
+</BODY>
+</HTML>

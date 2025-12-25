@@ -1,0 +1,186 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+単なる char 型は、文字データの格納及び使用に限って用いなければならない [CERT_C-STR00-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+単なる char 型は、文字データの格納及び使用に限って用いなければならない [CERT_C-STR00-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「char 型には、単なる char、signed char および unsigned char の 3 つの種類があります。
+signed char および unsigned char は数値データに使用し、単なる char は文字データに使用
+するべきです。単なる char 型の符号は実装定義であり、信頼するべきではありません。」
+
+「単なる char 型に許される演算子は、単純代入 (=)、等価演算子 (==,!=)、そして汎整数型への
+明示的なキャストです。また、三項条件演算子の 2 番目および 3 番目のオペランドとして
+char 型を使用することもできます。」
+
+このルールは、単なる char 型のパラメーター、変数、式に数値型データが使用されている
+場合に違反をレポートします。単純代入 (=)、等価演算子 (==,!=)、明示的なキャスト、
+三項条件演算子以外のオペランドとして単なる char 型が使用されている場合にも違反を
+レポートします。
+
+関連ルール
+MISRA2004-6_2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+汎整数型以外への明示的なキャストはレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、分かりやすくします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(char ch)
+{
+    if (65 &lt;= ch &amp;&amp; ch &lt;= 67)   /* 違反 - 単なる char 型が
+                                          許可されない演算子 (&lt;=) で使用されている */ 
+    {
+        ch = 66;                /* 違反 - 数値データが 単なる char 型に
+                                               代入されている */
+    }
+}
+
+/* 不正なコードの例 */
+
+void fooc(char pc);
+int fooi(int pi);
+
+char foo1(char p)
+{
+    char ch = 65; /* 違反 - 単なる char 型が数値データで初期化されている */
+    int i;
+    i = i + p; /* 違反 - 単なる char 型が許可されない演算子 (+) で使用されている */
+    fooc(i);   /* 違反 - 数値が単なる char 型のパラメーターを持つ関数への
+                              引数として使用されている */
+
+    switch(p){
+    case 1:            /* 違反 - 数値データが単なる char 型の条件を持つ switch 文の
+                                      case で使用されている */
+         p = fooi(1);  /* 違反 - 数値データが単なる char 型に代入されている */
+         break;
+    case 'x':
+         p = 'x' + 1;  /* 違反 - 数値データが単なる char 型に代入されている */
+         break;
+    }
+
+    return 0;  /* 違反 - 単なる char 型の関数から数値が
+                          返されている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(char ch)
+{
+    if ('A' == ch || 'B' == ch || 'C' == ch)  /* OK */ 
+    {
+        ch = 'B';                             /* OK */
+    }
+}
+
+/* 正しいコードの例 */
+
+void fooc(char pc);
+int fooi(int pi);
+
+char foo1(char p, signed char sc)
+{
+    char ch = 'A';  /* OK */
+    int i;
+    i = i + (int)p; /* OK - 汎整数型への明示的なキャストのオペランドとして
+                            単なる char 型が使用されている */
+    fooc((char)i);  /* OK */
+
+    switch(p){
+    case '\001':       /* OK */
+         sc = fooi(1); /* OK */
+         break;
+    case 'x':
+         sc = 'x' + 1; /* OK - 'x' は "単なる char" 型を持たない */
+         break;
+    }
+
+    return '\0';       /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-11. The plain char type shall only be used for the storage and use of
+   character values
+
+2. High Integrity C++ Coding Standard
+   7.1.6. Use class types or typedefs to abstract scalar quantities and
+   standard integer types
+
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-12
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.3 The numerical value of a character shall not be used
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. SEI CERT C Coding Standard
+   INT07-C. Use only explicitly signed or unsigned char type for numeric
+   values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values">https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values</A>
+
+7. SEI CERT C Coding Standard
+   STR00-C. Represent characters using an appropriate type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR00-C.+Represent+characters+using+an+appropriate+type">https://wiki.sei.cmu.edu/confluence/display/c/STR00-C.+Represent+characters+using+an+appropriate+type</A>
+
+8. SEI CERT C Coding Standard
+   STR04-C. Use plain char for characters in the basic character set
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR04-C.+Use+plain+char+for+characters+in+the+basic+character+set">https://wiki.sei.cmu.edu/confluence/display/c/STR04-C.+Use+plain+char+for+characters+in+the+basic+character+set</A>
+
+</PRE>
+</BODY>
+</HTML>

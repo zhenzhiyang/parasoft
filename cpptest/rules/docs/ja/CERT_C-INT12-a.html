@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビットフィールドは、unsigned int 型または signed int 型だけで定義しなければならない [CERT_C-INT12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビットフィールドは、unsigned int 型または signed int 型だけで定義しなければならない [CERT_C-INT12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「ビットフィールドは、unsigned int または signed int 型として定義しなければなりません。
+int を使用すると、ビットフィールド型は signed にも unsigned にもなり得るため、
+実装定義となります。振る舞いが未定義のため、enum、short、char 型をビットフィールド
+として使用してはいけません。」[MISRA C:2004]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+C99 規格では、ビット フィールドで宣言可能な他の整数型を定義できます。
+このルールは C90 規格に準拠するため、ビットフィールド型が signed int または
+unsigned int 型以外の場合にだけ違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+実装定義の振る舞いを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+enum Enum { E1, E2};
+struct Struct 
+{
+    unsigned char  f1:2;  /* 違反 */
+    unsigned short f2:2;  /* 違反 */
+    unsigned long  f3:2;  /* 違反 */
+    enum Enum      f4:2;  /* 違反 */
+    int            f5:2;  /* 違反 */
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+struct Struct
+{
+    unsigned int f1:2;  /* OK */
+    unsigned int f2:2;  /* OK */
+    unsigned int f3:2;  /* OK */
+    signed int   f4:2;  /* OK */
+    signed int   f5:2;  /* OK */
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 6.1
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6, Rule 6.4
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+3. Origin: Misra Guidelines - Rule 111
+
+4. SEI CERT C Coding Standard
+   INT12-C. Do not make assumptions about the type of a plain int bit-field
+   when used in an expression
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT12-C.+Do+not+make+assumptions+about+the+type+of+a+plain+int+bit-field+when+used+in+an+expression">https://wiki.sei.cmu.edu/confluence/display/c/INT12-C.+Do+not+make+assumptions+about+the+type+of+a+plain+int+bit-field+when+used+in+an+expression</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+void へのキャスト以外の C スタイルのキャストおよび明示的なコンストラクタ呼び出し以外の関数スタイルのキャストを使用してはならない [JSF-185]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+void へのキャスト以外の C スタイルのキャストおよび明示的なコンストラクタ呼び出し以外の関数スタイルのキャストを使用してはならない [JSF-185]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「変換コンストラクタを呼び出さない C スタイルおよび関数スタイルのキャストは、
+関連性のない型の間でキャストを実行できてしまいます。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「戻り値が void 以外の関数呼び出しの戻り値を無視することを明示する目的で
+void への C スタイルのキャストを使用できます。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+C++ のキャストは C のキャストより明確であり、キャストを探して読解するのが
+容易です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( );
+    virtual ~Base( );
+};
+
+class Derived : public Base {
+public:
+    Derived( );
+    ~Derived( );
+};
+
+void foo( ) {
+    Base *pB;
+    Derived *pD2 = (Derived *) pB;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( );
+    virtual ~Base( );
+};
+
+class Derived : public Base {
+public:
+    Derived( );
+    ~Derived( );
+};
+
+void foo( ) {
+    Base *pB;
+    Derived *pD1 = dynamic_cast&lt;Derived*&gt;( pB );   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 185
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-4
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.2 C-style casts and functional notation casts shall not be used
+
+</PRE>
+</BODY>
+</HTML>

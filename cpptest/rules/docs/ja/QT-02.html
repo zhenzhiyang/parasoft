@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+QObject を 2 回以上継承してはならない [QT-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+QObject を 2 回以上継承してはならない [QT-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+QObject を 2 回以上継承してはなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メタオブジェクト システムは、2 つの QObject の派生クラスのメタ情報を
+適切にマージすることができません。結果のメタオブジェクト ファイルを
+コンパイルできない可能性があり、両方のスーパー クラスのシグナルや
+スロットにアクセスできません。また、オブジェクトを両方のスーパー
+クラスにキャストできません。QObject を多重継承すると、内部データ構造が
+重複する可能性もあります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+#include &lt;QtGui/QWidget&gt;
+
+class ClipboardInterface : public QObject
+{
+    Q_OBJECT
+
+public slots:
+    void cut();
+    void copy() const;
+    void paste();
+
+private:
+    Q_DISABLE_COPY(ClipboardInterface)
+};
+
+class CustomWidget : public QWidget, public ClipboardInterface // 違反
+{                                             //  2 つの QObjects から継承している
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(CustomWidget) 
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 回避方法の詳細については次を参照してください。
+// <A HREF="http://doc.trolltech.com/qq/qq15-academic.html">http://doc.trolltech.com/qq/qq15-academic.html</A>
+#include &lt;QtCore/QObject&gt;
+#include &lt;QtGui/QWidget&gt;
+
+class ClipboardInterface
+{
+public:
+    virtual void cut() = 0;
+    virtual void copy() const = 0;
+    virtual void paste() = 0;
+};
+
+class ClipboardWrapper;
+
+class CustomWidget : public QWidget, public ClipboardInterface  // OK
+{
+    Q_OBJECT
+
+public:
+    CustomWidget(QWidget *parent = 0);
+
+    void cut();
+    void copy() const;
+    void paste();
+
+private:
+    ClipboardWrapper *wrapper;
+    Q_DISABLE_COPY(CustomWidget)
+};
+
+class ClipboardWrapper : public QObject, public ClipboardInterface
+{
+    Q_OBJECT
+
+public:
+    ClipboardWrapper(QObject *parent): QObject(parent)
+    {
+        Q_ASSERT(parent);
+        wrappedObject = qobject_cast&lt;CustomWidget *&gt;(parent);
+        Q_ASSERT(wrappedObject);
+    }
+
+public slots:
+    void cut() { wrappedObject-&gt;cut(); }
+    void copy() const { wrappedObject-&gt;copy(); }
+    void paste() { wrappedObject-&gt;paste(); }
+
+private:
+    ClipboardInterface *wrappedObject;
+    Q_DISABLE_COPY(ClipboardWrapper)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

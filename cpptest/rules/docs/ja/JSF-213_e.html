@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+算術演算より優先順位の低い演算子が使用されている場合、括弧を使用して式の順序を明確にする [JSF-213_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+算術演算より優先順位の低い演算子が使用されている場合、括弧を使用して式の順序を明確にする [JSF-213_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「式では、算出演算子以下の演算子の優先順位ルールに依存してはなり
+ません。括弧を使用して演算子の優先順位ルールを明確にし、可読性を
+向上させ、誤りを減らすべきです。ただし、括弧を過度に使用すると、式が
+煩雑になり、可読性が低下する可能性があります。算術演算子以下に対して
+括弧を要求することは、可読性と煩雑さの適切なバランスをとることにつながります。」
+
+以下の演算子は算術演算子より低い優先順位を持ちます。
+- シフト演算子  "&gt;&gt;", "&gt;&gt;"
+- 比較演算子 "&lt;", "&lt;=", "&gt;", "&gt;=", "==", "!="
+- ビット演算子 "&amp;", "^", "|"
+- 論理演算子"&amp;&amp;", "||"
+- 条件演算子 "?:"
+- 代入演算子 "=", "*=", "/=", "%=", "+=", "-=", "&lt;&lt;=", "&gt;&gt;=", "&amp;=", "|=", "^="
+- throw 演算子"throw"
+- カンマ ","
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1. 同一の演算子に対しては違反はレポートされません。この場合、
+余分な括弧の必要はありません。
+例:
+   a &amp; b &amp; c; // OK - (a &amp; b) &amp; c; と書く必要はない
+
+2. このルールは、代入演算子の右辺にある最上位の式に対しては違反を
+レポートしません。ほとんどの場合、代入演算子の優先順位は最低であり、余分な括弧の必要はありません。
+例:
+   a = b &amp; c; // OK - a = (b &amp; c); と書く必要はない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性と保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int bar(int);
+int foo(int a, int b, int c)
+{
+    int x;
+    // 式は &gt;&gt; (1 + b) と解釈される
+    x = a &gt;&gt; 1 + b;     // 違反- "+" は "&gt;&gt;" 演算子のオペランド
+    // 式は (a &amp; b) | c と解釈される
+    x = a &amp; b | c;      // 違反 - "&amp;" は "|" 演算子のオペランド
+    // 式は (x ^ b) || c と解釈される
+    if (x ^ b || c);    // 違反 - "^" は "||" 演算子のオペランド
+    // (x = a), (bar(a) ? b : (c == 10)) と解釈される
+    return x = a, bar(a) ? b : c == 10; // 違反 3x:
+        // "=" は "," 演算子のオペランド
+        // "?:" は "," 演算子のオペランド
+        // "==" は "?:" 演算子の 3 番目のオペランド
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int bar(int);
+int foo(int a, int b, int c)
+{
+    int x;
+    // コードを確認して評価順序が正しいかどうかをチェックする。
+    // 括弧を追加することで、複雑な式をいくつかの単純な式に分割し、
+    // 評価順序を明確にする。
+    // 例:
+
+    // 元の式: x = a &gt;&gt; 1 + b;
+    x = a &gt;&gt; (1 + b);   // OK - 括弧を追加することで順序が明確になった
+    x = (a &gt;&gt; 1) + b;   // OK - 別の順序が適用された
+
+    x = (a &amp; b) | c;    // OK
+    if ((x ^ b) || c);  // OK
+
+    // 元の式: return x = a, bar(a) ? b : c == 10;
+    // が 2 つの単純な式に分割され、括弧を使うことで
+    // 簡潔になった。
+    x = a;
+    return bar(a) ? b : (c == 10);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 213
+
+2. SEI CERT C Coding Standard
+   EXP00-C. Use parentheses for precedence of operation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP00-C.+Use+parentheses+for+precedence+of+operation">https://wiki.sei.cmu.edu/confluence/display/c/EXP00-C.+Use+parentheses+for+precedence+of+operation</A>
+
+</PRE>
+</BODY>
+</HTML>

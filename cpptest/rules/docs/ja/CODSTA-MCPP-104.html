@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+一時的ではないラムダが暗黙的に this をキャプチャしてはならない [CODSTA-MCPP-104]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+一時的ではないラムダが暗黙的に this をキャプチャしてはならない [CODSTA-MCPP-104]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、一時的ではないラムダが暗黙的にキャプチャされた 'this' 式を使用して
+いる場合に違反をレポートします。
+
+「暗黙的なキャプチャを伴うラムダ (キャプチャ リストに = または &amp; がある) が
+クラスのメンバー変数をキャプチャしようとした場合、実際にキャプチャされるのは
+this ポインターです。この動作は想定されていない可能性があり、オブジェクトの
+生存期間が終了した後にラムダが呼び出されると、未定義の動作が発生する可能性が
+あります。この問題は、一時的なラムダでは発生しません。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「以下のいずれかの場合、ラムダは一時的です。
+* ただちに呼び出されている
+* ラムダを格納しない関数に渡されている
+
+以下をすべて満たす場合、関数はラムダを格納しません
+* 関数がラムダと同じ翻訳単位に定義されている
+* 引数として渡されるとき、ラムダはコピーまたは移動されているだけである
+* 関数はラムダの呼び出しおよび/またはラムダを格納しない別の関数への
+  ラムダの引き渡しだけを行っている」
+[MISRA C++:2023]
+
+「このルールは、値によるキャプチャおよび参照によるキャプチャに適用されます。」
+[MISRA C++:2023]
+
+「注意: [=] を使用した this の暗黙的なキャプチャは C++20 から非推奨です。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+* このルールは、デフォルトのキャプチャに対して違反をレポートしません。変数が
+  実際に使用されているか、メンバー メソッドが実際に呼び出されており、'this' 
+  ポインターのキャプチャが発生する場合にだけ違反をレポートします。
+* このルールは、インスタンス化されていないテンプレートのラムダには適用されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトの生存期間が過ぎた後にラムダが呼び出された場合の未定義の動作を
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+  int field;
+  void f() {
+    auto l = [&amp;]()                 // 違反 - 'field' が暗黙的にキャプチャされている
+        { return field; };
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+  int field;
+  void f() {
+    auto l = [this]()              // OK
+        { return field; };
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.1.1 A non-transient lambda shall not implicitly capture this
+
+</PRE>
+</BODY>
+</HTML>

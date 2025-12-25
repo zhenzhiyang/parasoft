@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在程序员定义的整数类型上使用 intmax_t 或 uintmax_t 进行格式化 IO [CERT_C-INT15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在程序员定义的整数类型上使用 intmax_t 或 uintmax_t 进行格式化 IO [CERT_C-INT15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"程序员定义的整数类型可以是实现支持的任何类型，
+甚至是大于 unsigned long long 的类型。此外，
+程序员定义的类型的定义可能会改变，当这些类型与
+格式化输出函数（如 printf()）和格式化输入函数
+（如 scanf()）一起使用时，就会产生问题。
+
+C 语言的 intmax_t 和 uintmax_t 类型可以表示由任何
+其他具有相同符号的整数类型表示的值。这个功能允许在
+程序员定义的相同符号的整数类型和 intmax_t 和 uintmax_t 
+之间进行转换。格式化 I/O 函数可用于输入和输出最大宽度的
+整数类型值。格式字符串中的 'j' 长度修饰符表示下面的 'd'，
+ 'i'， 'o'， 'u'，'x'，'X'或'n'转换说明符将应用于类型为
+intmax_t 或 uintmax_t 的参数。" [CERT INT15-C]
+
+这条规则检测何时将不基于标准类型（有符号或无符号）
+char、short、int、long 和 long long 的程序员定义
+的整数类型作为参数传递给 printf() 或 scanf() 系列
+函数 '%i'、'%d' 和 '%u' 说明符的参数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当在 I/O 函数调用中，程序员定义的类型被强制转换为 'intmax_t' 
+或 'uintmax_t'，此规则不检查签名是否有效，但要求将 'j' 长度
+修饰符用于适当的说明符。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止在输入或输出程序员定义的整数类型
+时使用适当的转换说明符失败，这种操作失败可能导致缓
+冲区溢出和丢失或误解数据。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+typedef __int128_t type_int_128;
+
+type_int_128 gi128;
+
+void foo()
+{
+    printf("Value of gi128=%lli.", gi128);                  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过向“intmax_t”或“uintmax_t”类型添加强制
+转换来修复代码以及相应说明符的“j”长度修饰符。
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+typedef __int128_t type_int_128;
+
+type_int_128 gi128;
+
+void foo()
+{
+    printf("Value of gi128=%ji.", (intmax_t) gi128);        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT15-C. Use intmax_t or uintmax_t for formatted IO on programmer-defined
+   integer types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT15-C.+Use+intmax_t+or+uintmax_t+for+formatted+IO+on+programmer-defined+integer+types">https://wiki.sei.cmu.edu/confluence/display/c/INT15-C.+Use+intmax_t+or+uintmax_t+for+formatted+IO+on+programmer-defined+integer+types</A>
+
+</PRE>
+</BODY>
+</HTML>

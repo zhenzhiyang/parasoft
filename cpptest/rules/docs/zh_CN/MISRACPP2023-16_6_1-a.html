@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果想支持混合模式的运算，运算符应该使用非成员函数 [MISRACPP2023-16_6_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果想支持混合模式的运算，运算符应该使用非成员函数 [MISRACPP2023-16_6_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在混合模式的操作中吗，编译器可以使用构造函数隐式转换。
+可以在每个函数调用的每个参数上使用这种隐式类型转换，
+但仅限于在参数列表中列出的参数，而不是对那些被
+成员函数调用的对象。这就是为什么成员运算符函数重载
+可交换的二元运算符只有一半时间工作的原因。
+
+为了支持混合模式的算术运算，操作符应该是非成员函数，
+从而使编译器对所有参数执行隐式类型转换。
+如果函数需要访问类的非公共成员，那么它应该被定义为友元函数。
+
+如果一个类包含可以用于隐式转换的构造函数
+和定义以下的非虚二元运算符函数，此规则将报告一个违规:
++、-、*、/、%、&gt;、&gt;=、&lt;、&lt;=、==、!=、||、&amp;&amp;、|、^、&amp;。此外如果
+&lt;&lt; 或 &gt;&gt; 运算符被定义为成员函数，将会始终报告违规。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"运算符&gt;&gt; 和运算符&lt;&lt; 不应该是成员函数。如果它们是成员函数，
+您就必须要在调用这个函数的时候放置字符串对象在左边。
+这会使大家变得疑惑。假如 f 是运算符&gt;&gt; 或运算符&lt;&lt;, 
+让 f 成为一个非成员函数。如果此外，f 需要访问类 C 的非公共成员，
+让 f 成为 C 的一个友元。" [Effective C++ - 第 19 项]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则确保了混合模式的操作一致的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1();
+    C1(int);
+    const C1 operator+(const C1&amp; rhs) const;          // 违规
+    const C1 operator-(const C1&amp; rhs) const{          // 违规
+      return C1((*this).mem - rhs.mem);
+    }
+private:
+    int mem;
+};
+
+void fooadd1() {
+    C1 c1;
+  
+    c1 = c1 + 2;
+    c1 = c1 - 2;
+//  c1 = 2 + c1; // 这段代码不会编译
+//  c1 = 2 - c1; // 这段代码不会编译
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1();
+    C1(int);
+    friend const C1 operator-(const C1&amp; lhs, const C1&amp; rhs); // OK
+private:
+    int mem;
+};
+
+const C1 operator+(const C1&amp; lhs, const C1&amp; rhs);            // OK
+const C1 operator-(const C1&amp; lhs, const C1&amp; rhs){            // OK
+    return C1(lhs.mem - rhs.mem);
+}
+
+void fooadd1() {
+    C1 c1;
+  
+    c1 = c1 + 2;
+    c1 = c1 - 2;
+    c1 = 2 + c1; // 这段代码会编译
+    c1 = 2 - c1; // 这段代码会编译
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 16.6.1 Symmetrical operators should only be implemented as non-member functions
+
+3. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Classes and Functions:
+   Design and Declaration", Item 19
+
+</PRE>
+</BODY>
+</HTML>

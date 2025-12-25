@@ -1,0 +1,246 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确定义信号处理程序 [APSC_DV-001995-i]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确定义信号处理程序 [APSC_DV-001995-i]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则分析作为信号处理程序注册的函数，以及在以下情况下触发： 
+
+ * 一个信号处理程序调用一个非异步信号安全的函数
+ * 一个信号处理器访问一个不是原子类型的共享对象
+
+在下列条件之一的情况下，这个函数被认为是异步信号安全的：
+ * 它是标准所要求的（请参阅“参数”部分）
+ * 它只调用异步信号安全函数，并且没有任何共享对象的访问
+
+这条规则报告所有信号处理程序调用非异步信号安全的函数。
+
+通常共享数据不应该在信号处理程序中被访问。
+"这条规则的两个例外 (C Standard, 5.1.2.3, paragraph 5)
+是能够从无锁的原子对象和 volatile sig_atomic_t 类型的变量中读取
+和写入的能力。从信号处理程序访问任何其他类型的对象都是未定义的行为。"
+[SEI CERT C Coding Standard SIG31-C. Do not access shared objects in signal handlers]
+
+这条规则报告对一个非原子类型的共享对象的访问。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"在信号处理程序中访问或修改共享对象会导致竞争条件，
+从而使数据处于不一致的状态"
+[SEI CERT C Coding Standard SIG31-C. Do not access shared objects in signal handlers]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"考虑来自于 POSIX 标准的异步信号安全函数"参数允许您指定规则
+应该考虑的 Posix 标准，因为不同的标准添加或删除了函数为异步
+信号安全的要求。或者，您可以选择 "严格的" 选项："对于严格遵循
+的程序，只有 C 标准库函数 abort(), _Exit(), quick_exit(), 
+和 signal() 可以在信号处理程序中安全地调用。"
+[SIG30-C. Call only asynchronous-safe functions within signal handlers]
+
+可用的选项是:
+- 无
+- 严格的
+- POSIX.1-2001
+- POSIX.1-2003
+- POSIX.1-2004
+- POSIX.1-2008
+- POSIX.1-2013
+- POSIX.1-2016(默认)
+
+请参阅参考资料了解有关每个标准所需的信号异步函数列表的更多细节。
+
+"其他异步信号安全的函数"参数允许定义规则应该考虑为异步信号安全
+的额外的第三方函数。当从信号处理程序调用指定的函数时规则将不会触发。
+
+下列允许您在函数表中定义函数的不同方面：
+
+* '已启用'列可用于暂时禁用某些已定义的函数，用于流分析。
+
+* '完全限定的类型名称或命名空间(通配符)' 列用于指定声明该函数的
+   类型的完全限定名或命名空间。
+   如果你想描述一个在任何类型或命名空间中声明的函数，或在任何
+   类型或命名空间之外声明的全局函数，可以使用 '*'。
+
+* '函数名(通配符)'应该包含被描述的函数名。
+
+* '+ 子类中的定义'用来表示当前条目是否适用于
+   在给定类的子类中定义的给定名称的函数。
+   请注意，这同时适用于实例和非实例函数。
+  
+参数 "在信号处理程序中调用 signal() 函数时报告违规"
+允许在信号处理程序中调用 signal() 函数时报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则帮助您避免未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个触发违规的例子:
+ 
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+enum {
+    MAXLINE = 1024
+};
+char *info = NULL;
+
+void log_message(void) {
+    fputs(info, stderr);
+}
+
+void handler(int signum) {
+    log_message(); // VIOLATION - calling "log_message", which is not asynchronous-signal-safe
+    free(info); // VIOLATION x2 - calling "free", which is not asynchronous-signal-safe, accessing "info"
+    info = NULL; // VIOLATION - accessing "info"
+}
+
+int main(void) {
+    if (signal(SIGINT, handler) == SIG_ERR) {
+        /* Handle error */
+    }
+    info = (char *) malloc(MAXLINE);
+    if (info == NULL) {
+        /* Handle Error */
+    }
+    while (1) {
+        /* Main loop program code */
+        log_message();
+        /* More program code */
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+enum {
+    MAXLINE = 1024
+};
+volatile sig_atomic_t eflag = 0;
+char *info = NULL;
+
+void log_message(void) {
+    fputs(info, stderr);
+}
+
+void handler(int signum) {
+    eflag = 1; // NO VIOLATION - "eflag" is of type "volatile sig_atomic_t"
+}
+
+int main(void) {
+    if (signal(SIGINT, handler) == SIG_ERR) {
+        /* Handle error */
+    }
+    info = (char *) malloc(MAXLINE);
+    if (info == NULL) {
+        /* Handle error */
+    }
+    while (!eflag) {
+        /* Main loop program code */
+        log_message();
+        /* More program code */
+    }
+    log_message();
+    free(info);
+    info = NULL;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+SIG30-C. Call only asynchronous-safe functions within signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG30-C.+Call+only+asynchronous-safe+functions+within+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG30-C.+Call+only+asynchronous-safe+functions+within+signal+handlers</A>
+
+SEI CERT C Coding Standard
+SIG31-C. Do not access shared objects in signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG31-C.+Do+not+access+shared+objects+in+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG31-C.+Do+not+access+shared+objects+in+signal+handlers</A>
+
+SEI CERT C Coding Standard
+SIG34-C. Do not call signal() from within interruptible signal handlers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG34-C.+Do+not+call+signal%28%29+from+within+interruptible+signal+handlers">https://wiki.sei.cmu.edu/confluence/display/c/SIG34-C.+Do+not+call+signal%28%29+from+within+interruptible+signal+handlers</A>
+
+SEI CERT C++ Coding Standard
+MSC54-CPP. A signal handler must be a plain old function
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC54-CPP.+A+signal+handler+must+be+a+plain+old+function">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC54-CPP.+A+signal+handler+must+be+a+plain+old+function</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+Linux Programmer's Manual
+signal-safety - async-signal-safe functions
+<A HREF="http://man7.org/linux/man-pages/man7/signal-safety.7.html">http://man7.org/linux/man-pages/man7/signal-safety.7.html</A>
+
+</PRE>
+</BODY>
+</HTML>

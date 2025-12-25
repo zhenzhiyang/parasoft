@@ -1,0 +1,294 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免空指针引用 [CERT_CPP-STR51-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免空指针引用 [CERT_CPP-STR51-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测访问空指针的错误。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"由于空 (null) 检查而发现变量已知为空 (null) 的情况报告违规" 
+参数组:
+
+启用或禁用此复选框以指定报告哪些违规:
+   * 如果禁用，此规则将只对那些必须赋值为空值的变量报告违规。
+   * 如果启用，则此规则不仅会报告空值赋值的违规行为，还会报
+       告在检测到在使用空指针解引用的空值时的违规行为。
+
+下面是第二类违规的例子:
+
+    int b = (ptr == 0); /* 在违规点规定 null 解引用的 null 检查 */
+    /* ... */
+    if (b) {
+        /* ... */
+        int i = *ptr; /* 如果勾选了复选框则报告违规 */
+    }
+
+"在下面进行了空 (null) 检查的情况除外:" 参数集可以帮助您减少由 null 检查引起的
+不必要的违规数量。对于函数或宏执行 null 检查的情况，这些参数决定是否应该假设相应的变量在函数的调
+用者中可以为 null。
+
+"宏调用" 参数确定规则如何处理宏中的 null 检查。参考下面的例子:
+ 
+    #define FOO(P) if (P == 0) { /* ... */ }
+    
+    void bar(int* p)
+    {
+        FOO(p);
+        *p = 10; /* 是否报告违规? */
+    }
+    
+如果禁用此选项，将报告上面示例中的违规。  
+
+这个集合中的其他参数与函数的可见性相关。
+参考下面的例子:
+
+    int* foo(int* p)
+    {
+        if (p == 0) {
+            /* ... */
+        }
+        return p; 
+    }
+    
+    void bar(int* p)
+    {
+        foo(p);
+        *p = 10; /* 是否报告违规? */
+    }
+
+bar() 中的违规行为是否会被报告取决于 foo() 的可见性和规则的参数化。
+
+"一个调用的有内部连接的函数"
+如果禁用此选项，如果 foo() 函数是具有内部链接的函数 (该函数仅在定
+义它的编译单元中可见)，则在上述示例中会报告违规。静态全局函数和
+匿名命名空间中的函数都是具有内部链接的函数。
+
+"一个调用的全局函数"
+如果禁用此选项，如果 foo() 函数是全局非成员函数，则在上述示例中报
+告违规。
+
+"一个调用的成员函数具有以下的可见性:"
+对于 foo() 是成员函数的情况，该参数定义了规则的行为。
+如果禁用此选项，且 foo() 是成员函数，则在上述示例中总是会报告违规。
+如果启用此选项，则可用下列参数数组:
+
+   * "public" 
+   * "public, protected"
+   * "any visibility"
+
+下表显示了参数的所有可能选项。每一行表示一个参数。"+" 字符表示将在上述示例中报告违规。
+
+                                  member function visibility (foo)
+Parameterization:                 | public | protected | private |
+"public"                          |    -   |     +     |   +     |
+"public, protected"               |    -   |     -     |   +     |
+"any visibility"                  |    -   |     -     |   -     |
+
+
+
+"不接受 NULL 作为其参数的函数" 表允许您列出参数不允许接受 null 的函数。
+
+"可能返回空 (NULL) 的外部函数" 表允许您处理可能返回 null 的外部函数。
+
+为了获得更好的结果，此规则提供了标准库中此类空返回器的预定义集合。
+默认情况下使用这些预定义函数。不能从列表中编辑或删除它们，但可以
+在 "enabled" 列中启用或者禁用它们。选择或清除函数名称旁边的复选
+框，以启用或禁用该函数。此外，您还可以扩展 null 返回器集，以包含
+您认为可能返回 null 的其他函数。
+
+以下列允许您在表中定义函数的不同属性: 
+
+*'启用' 列可用于临时禁用数据流分析的一些已定义函数。
+
+* '完全限定类型名称或命名空间 (通配符)' 列应该用于提供声明函数的类型
+    或名称空间的完全限定名称。
+ 	如果您想描述在任何类型或名称空间中声明的函数，或在任何类型或名称
+ 	空间之外声明的全局函数，请使用 '*'。
+
+* '函数名称 (通配符)' 列应该包含所描述函数的名称。
+
+* '+ 在子类中定义' 列用于指示当前行是否应用于在给定类的子类中定义了
+    给定名称的函数。注意，这既适用于实例化函数，也适用于非实例化函数。
+
+* '非空 (Non-NULL) 参数' 列允许指定不允许接受 null 的函数参数的序号列
+    表。列出用逗号分隔的参数的索引，或使用 '*' 指定所有参数受到影响。
+
+在这个帮助页面的 "示例" 部分中提供了如何创建自己的 null returner 分步示例。
+
+"Treat"dynamic_cast" 转换为 null 值" 的源参数，允许您指定 "dynamic_cast" 转
+换是否被认为是 null 源参数。
+此选项默认启用。
+
+class A {virtual void f();};  
+class B : public A {void bar();}; 
+
+static void foo(A* p)
+{
+    B* d = dynamic_cast&lt;B*&gt;(p); // 启用该选项时 null 的来源
+    d-&gt;bar(); // 启用该选项会报告违规
+}
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+示例#1 - 触发违规的示例:
+
+static void nullPointerDereference()
+{
+    int* pointerToNull = 0;
+    int variable = *pointerToNull; /* 违规 */
+}
+
+static void zeroTracking()
+{
+    int* pointerValue = 0;
+    int* pointerToNull = pointerValue;
+    int variable = *pointerToNull; /* 违规 */
+}
+
+static void multiPointer()
+{
+    int* zero = 0;
+    int** ppi = &amp;zero;
+    int* pi = *ppi;
+    int k = *pi; /* 违规 */
+}
+
+
+Example#2 - 自定义null returner创建:
+考虑以下代码，假设 createInstance() 是一个潜在的 null returner:
+
+namespace mySpace {
+    class MyClass
+    {
+        public:
+            int getNumber();
+            static MyClass* createInstance();
+    };
+}
+
+static void usingFactory()
+{
+    mySpace::MyClass* instance = mySpace::MyClass::createInstance();
+    int num = instance-&gt;getNumber(); // 违规
+}
+
+为了检测可能的空指针在上述代码中释放，此规则应参数化如下: 
+
+
+ - 添加一个自定义的 null returner:
+       'Fully qualified type name or namespace' field value: "mySpace::MyClass";
+       'Function name' field value: "createInstance";
+       Use '+ definitions in subclasses' if createInstance() defined in subclasses
+       of mySpace::MyClass may return null as well.
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+避免空指针解引用
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-476: NULL Pointer Dereference
+<A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+High Integrity C++ Coding Standard
+5.2.1 Ensure that pointer or array access is demonstrably within bounds of a valid object
+
+SEI CERT C Coding Standard
+EXP34-C. Do not dereference null pointers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP34-C.+Do+not+dereference+null+pointers">https://wiki.sei.cmu.edu/confluence/display/c/EXP34-C.+Do+not+dereference+null+pointers</A>
+
+SEI CERT C Coding Standard
+MSC19-C. For functions that return an array, prefer returning an empty array over a null value
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value">https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value</A>
+
+SEI CERT C++ Coding Standard
+STR51-CPP. Do not attempt to create a std::string from a null pointer
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR51-CPP.+Do+not+attempt+to+create+a+std%3A%3Astring+from+a+null+pointer">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR51-CPP.+Do+not+attempt+to+create+a+std%3A%3Astring+from+a+null+pointer</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-3-2 Null pointers shall not be dereferenced
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

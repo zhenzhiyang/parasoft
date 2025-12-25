@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::mutex のメンバーを直接的に使用しない [HICPP-18_3_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::mutex のメンバーを直接的に使用しない [HICPP-18_3_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+std::lock_guard および std::unique_lock は、必要なときに自動的に mutex を
+獲得し、解放する RAII スコープ メカニズムを提供します。手動で mutex を
+ロックまたはロック解除するのは誤りが起きやすく、コードが不安定になる
+可能性があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの安定性と品質が向上します。競合状態やデッドロックを防ぎ、セキュリティを
+向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+void f() {
+    static std::mutex mut;
+    mut.lock(); // 違反
+    // ...
+    mut.unlock(); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+std::mutex mut;
+
+void f() {
+    static std::mutex mut;
+    std::lock_guard&lt;std::mutex&gt; guard(mut); // OK
+    // ...
+    return; // mutex はここで自動的にロック解除される
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.3.5. Do not access the members of std::mutex directly
+
+</PRE>
+</BODY>
+</HTML>

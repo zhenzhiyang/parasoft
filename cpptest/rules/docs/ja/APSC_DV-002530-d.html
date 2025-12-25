@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+信頼されないユーザからの入力をフィルタせずに書式パラメータに使用してはならない [APSC_DV-002530-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+信頼されないユーザからの入力をフィルタせずに書式パラメータに使用してはならない [APSC_DV-002530-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「strlen() 関数は、文字列が NULL で終わっていない場合、または NULL 終端子が
+失われるような方法で使用された場合、問題につながる可能性があります。
+strlen() を使用すると、境界条件の判定に関する off-by-one エラーが発生しやすく
+なります。これは、長さが strlen(buf) の文字列をコピーするには、実際は NULL 終端子
+を含めて strlen(buf)+1 文字をコピーする必要があるからです。コピーの結果である
+NULL 終端子のない文字列に対して、後で strlen() などの関数を実行すると、問題が
+発生する可能性があります。」
+
+このルールは、'printf' 関数 (または 'sprintf'、'fprintf' 等の類似の関数) の書式パラメータ
+として渡されている引数に、パラメータ、変数、関数呼び出しが含まれている場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファー オーバーフローやセキュリティの問題を引き起こす可能性のある
+関数が使われるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+const char* ret_string(char*);
+
+void foo( char* stringFromUntrustedUser, char* data ) {
+    const char *message = "string";
+
+    printf( stringFromUntrustedUser );          // 違反
+    printf( ret_string("%s"), data );           // 違反
+    printf( message );                          // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+const char* ret_string(char*);
+
+void foo( char* stringFromUntrustedUser, char* data ) {
+
+    printf( "%s", stringFromUntrustedUser );    // OK
+    printf( "%s", data );                       // OK
+    printf( "string");                          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. David A. Wheeler, Programming Secure Applications for Unix-like Systems (pdf), 
+   <A HREF="http://www.dwheeler.com/secure-programs">http://www.dwheeler.com/secure-programs</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. SEI CERT C Coding Standard
+   FIO30-C. Exclude user input from format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO30-C.+Exclude+user+input+from+format+strings</A>
+
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002520: The application must protect from canonical representation vulnerabilities
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002530: The application must validate all input
+
+6. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks
+
+7. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002560: The application must not be subject to input handling vulnerabilities
+
+</PRE>
+</BODY>
+</HTML>

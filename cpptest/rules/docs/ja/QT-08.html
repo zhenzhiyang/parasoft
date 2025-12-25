@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数で mutex のロックを使用している場合、同じ関数内でロックを解除する [QT-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数で mutex のロックを使用している場合、同じ関数内でロックを解除する [QT-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+関数で mutex のロックを使用している場合、同じ関数内でロックを解除します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+同じ関数内でロックされた mutex を解除しない場合、ロックとロック解除が
+一致しなくなる可能性があり、潜在的なデッドロックの可能性につながります。
+正常時のコード パスでも、異常時のコード パスでも、関数終了時に常に
+ロックされた mutex が解除されるよう保証するため、QMutexLocker 
+ユーティリティ クラスを使用することを検討してください。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include&lt;QtGui/QtGui&gt;
+
+void myExample(bool isBlue, bool isFigure)
+{
+    QMutex m;
+    QMutex n;
+    m.lock();
+
+    if (isBlue &amp;&amp; isFigure)
+        return;                  // 違反
+
+    m.unlock();
+
+    /* code */
+
+    m.lock();                    // 違反
+    n.lock();                    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include&lt;QtGui/QtGui&gt;
+
+void myExample(bool isBlue, bool isFigure)
+{
+    QMutex m;
+    QMutex n;
+
+    m.lock();               // OK
+
+    if (isBlue &amp;&amp; isFigure){
+        m.unlock();
+        return;             // OK
+    }else{
+        m.unlock();
+    }
+
+    m.lock();               // OK
+    n.lock();               // OK
+
+    /* code */
+
+    m.unlock();             // OK
+    n.unlock();             // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

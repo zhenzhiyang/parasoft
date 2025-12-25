@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在头文件中不应定义函数和对象 [MISRA2004-8_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在头文件中不应定义函数和对象 [MISRA2004-8_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“头文件应该用来声明对象，函数，类型定义(typedef)，
+和宏。头文件不应该包含或者产生需要占据存储空间的对象
+或者函数的定义（或者函数或者对象的片段）。”
+参见：PFO-01
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则是只对 C 语言有效。
+作为头文件是定义为任何通过 #include 包含的文件，
+而不是指任何包含 .h 后缀的文件。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高可读性和可维护性。
+通过不在头文件中包含定义，
+可以在多个翻译单元包含头文件。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* file.h */
+int var1;                   /* Violation */
+const int var2;             /* Violation */
+static int var3;            /* Violation */
+static const int var4;      /* Violation */
+extern const int var5 = 5;  /* Violation */
+
+void foo1(){}               /* 违规 */
+extern void foo2(){}        /* 违规 */
+inline void foo3(){}        /* 违规 */
+static void foo4(){}        /* 违规 */
+
+/* file.c */
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int var1;            /* OK */
+extern const int var2;      /* OK */
+extern const int var5;      /* OK */
+
+void foo1();                /* OK */
+extern void foo2();         /* OK */
+inline void foo3();         /* OK */
+
+/* file.c */
+#include "file.h"
+
+int var1;
+const int var2;
+static int var3;
+static const int var4;
+const int var5 = 5;
+
+void foo1(){}
+void foo2(){}
+inline void foo3(){}
+static void foo4(){}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8
+
+</PRE>
+</BODY>
+</HTML>

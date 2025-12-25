@@ -1,0 +1,24 @@
+
+#if defined(CPPTEST_STUB_$ID$) || CPPTEST_ENABLE_ALL_STUBS
+$
+if STUB_AS_ORIGINAL_REPLACEMENT:
+    print ";";
+else:
+    if FUNCTION_IS_VOID != 1:
+        ret = "return ";
+    end
+
+    argsStr = "";
+    for arg in ARGS:
+        if arg["IS_RVALUE_REFERENCE"] == 1:
+            name = "static_cast< " + arg["TYPE_FIRST_PART"] + arg["TYPE_SECOND_PART"] + ">(" + arg["NAME"] + ")";
+        else:
+            name = arg["NAME"];
+        end    
+        argsStr += sep + name;
+        sep = ", ";
+    end
+\$
+    { $ret$$STUB_CALL_NAME$($argsStr$); } 
+$ end\$
+#else

@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ラムダの戻り値を明示的に指定しない [HICPP-7_1_9-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ラムダの戻り値を明示的に指定しない [HICPP-7_1_9-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ラムダの戻り値の型が暗黙的に推論されるようにすると、予期しない暗黙の
+変換が行われる危険性を減らすとともに、その後の保守が容易になります。暗黙の
+推論が行われない場合、ラムダで使用される型が変わると、戻り値の型を変更する必要が
+発生します。」[HIC++ v4.0, Rule 7.1.9]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+将来型が変更されたとき、ラムダに関するコード保守作業を軽減します。
+また、コンパイラが予期しない暗黙的な型変換を行うのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int32_t&gt; &amp;v1, std::vector&lt;int32_t&gt; &amp;v2) {
+    v2.reserve(v1.size());
+    std ::transform(
+        v1.cbegin(), v1.cend(), v2.begin(),
+        [](std ::vector&lt;int32_t&gt;::value_type i) -&gt; int32_t // 違反
+        { return i + 10; });
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+void f(std ::vector&lt;int32_t&gt; const &amp;v1, std ::vector&lt;int32_t&gt; &amp;v2) {
+    v2.reserve(v1.size());
+    std ::transform(v1.cbegin(), v1.cend(), v2.begin(),
+                    [](std ::vector&lt;int32_t&gt;::value_type i) // OK
+                    { return i + 10; });
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.9. Do not explicitly specify the return type of a lambda
+
+</PRE>
+</BODY>
+</HTML>

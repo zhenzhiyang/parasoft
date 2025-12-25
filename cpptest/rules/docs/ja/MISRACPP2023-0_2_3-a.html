@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+無名の名前空間スコープで宣言された型を少なくとも 1 回は使用するべきである [MISRACPP2023-0_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+無名の名前空間スコープで宣言された型を少なくとも 1 回は使用するべきである [MISRACPP2023-0_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+型が宣言されているが使用されていない場合、型が不要であるのか、
+誤って使用されていないのかが不明確です。
+
+このルールは、無名の名前空間スコープで宣言された未使用のクラス、構造体、
+共用体、列挙型、および typedef を違反としてレポートします。
+
+関連ルール
+OPT-47
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下のように仮定します。
+-  型がその定義の外で参照されている場合、使用されています。
+
+   struct S {         // 'S' は未使用の型
+      S* s;
+      void f1();
+   };
+
+   void S::f1() {
+      S s;
+   }
+
+- その部分特殊化または明示的な特殊化が使用されている場合、
+  テンプレート型は使用されています。
+
+- その列挙子が使用されている場合、列挙型は使用されています。
+
+- そのメンバーが使用されている場合、匿名の共用体型は使用されています。
+  
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+型に [[maybe_unused]] 属性を持つ宣言が少なくとも 1 つある場合、
+ルールは違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+namespace 
+{
+  typedef int unusedIntType;             // 違反
+  
+  class C                                // 違反
+  {
+  public:
+    C() : i(0) {}
+  private:
+    int i;
+    C* next;
+  };
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+未使用の型を削除するか、誤りによって型が使用されていない場合は、
+実装を修正します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.2.3 Types with limited visibility should be used at least once
+
+</PRE>
+</BODY>
+</HTML>

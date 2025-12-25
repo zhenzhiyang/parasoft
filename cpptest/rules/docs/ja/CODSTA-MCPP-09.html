@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+例外を発生させない関数は noexcept 宣言する [CODSTA-MCPP-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+例外を発生させない関数は noexcept 宣言する [CODSTA-MCPP-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C++11 で例外の仕様が大きく改善され、例外を発生させないことが保証されている関数に対して
+無条件の noexcept を使用できるようになりました。
+
+noexcept 宣言された関数は大幅な最適化が可能です。
+多くの STL コンテナー関数の move-if-noexcept セマンティクスにより、
+コピーではなくムーブが可能になり、結果として大幅にパフォーマンスが向上します。
+
+このルールは、関数の本体に例外の発生源となる構造が含まれない、または例外の
+発生源がすべて 'catch(...)' という形式のキャッチオール ハンドラー (他のキャッチ
+ハンドラーは考慮されません) を持つ try ブロック内に配置されている場合に違反を
+レポートします。このルールは、次の構造を例外の発生源とみなします。
+'throw'、'new'、'typeid'、'dynamic_cast'、関数呼び出し (noexcept 宣言された関数を
+除く)。
+
+このルールは、以下のものには適用されません。
+- デストラクター
+- 仮想関数
+- 部分特殊化されたテンプレート
+- テンプレートの friend 関数
+- asm ブロックを含む関数
+- グローバルな 'main'、'wmain'、'WinMain' 関数
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、コンパイラがより効率的に最適化できるようにします。
+noexcept は関数のインターフェイスの一部であるため、長期的に継続して
+利用することを想定するべきです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、より効率的な最適化に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは以下のものを評価しません。
+ - デフォルト メンバー関数 ('void f() = default;'),
+ - 関数ポインター経由の関数呼び出し
+ - functor
+ - ラムダ
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int a)              // 違反
+{
+    return a * a;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(int a) noexcept     // OK
+{
+    return a * a;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-4-4. A declaration of non-throwing function shall contain noexcept
+   specification
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+   C++11 and C++14", Item 14
+
+</PRE>
+</BODY>
+</HTML>

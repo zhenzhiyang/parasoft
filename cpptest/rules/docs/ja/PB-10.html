@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列をポリモーフィックに処理しない [PB-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列をポリモーフィックに処理しない [PB-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「配列は不適切に適応されている。配列をポリモーフィックに処理するのは
+重大な型のエラーだが、おそらくコンパイラはそれを指摘しないだろう。
+わなに陥ってはならない」
+
+派生クラス オブジェクトの配列が、関数呼び出しで基底クラスのポインタに渡されていて、
+呼び出される関数がこのポインタを削除するか、またはこの配列の要素を取る場合、
+このルールは違反をレポートします。
+
+関連ルール
+PB-57
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+ルールに従うと、コードに害をもたらすのを防ぐことができます。
+配列操作はほとんど常にポインタ算術をともないます。配列と
+ポリモーフィズムを混合させてはいけません。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class BST {
+public:
+	void cleanBSTArray(BST array[], int numElements)
+	{
+		for (int i = 1; i &lt; numElements; ++i) 
+		{
+			array[i] = array[0];              
+		}                             
+	}                               
+	
+	void deleteArray(BST array[])
+	{
+		delete [] array;
+	}
+};
+
+class BalancedBST: public BST {};
+
+void foo()
+{
+	BalancedBST *p;
+	BST BSTArray[10];
+	BalancedBST bBSTArray[10];
+	
+	p-&gt;cleanBSTArray(bBSTArray, 10);   // 違反
+	p-&gt;deleteArray(bBSTArray);         // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class BST {
+public:
+	void cleanBSTArray(BST array[], int numElements)
+	{
+		for (int i = 1; i &lt; numElements; ++i) 
+		{
+			array[i] = array[0];              
+		}                             
+	}                               
+	
+	void deleteArray(BST array[])
+	{
+		delete [] array;
+	}
+};
+
+class BalancedBST: public BST {};
+
+void foo()
+{
+	BalancedBST *p;
+	BST BSTArray[10];
+	BalancedBST bBSTArray[10];
+	
+	p-&gt;cleanBSTArray(BSTArray, 10);    // OK
+	p-&gt;deleteArray(BSTArray);          // OK
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-4. Pointer arithmetic shall not be used with pointers to non-final
+   classes
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「型安全」ルール 100
+
+4. SEI CERT C++ Coding Standard
+   CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

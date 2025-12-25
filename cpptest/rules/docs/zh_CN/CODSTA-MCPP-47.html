@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用 std::initializer_list 的重载构造函数 [CODSTA-MCPP-47]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用 std::initializer_list 的重载构造函数 [CODSTA-MCPP-47]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+根据 C++ 标准，std::initializer_list 是匹配参数的首选方法，尤其
+是使用花括号初始化的情况。即使需要进行隐式转换也是如此。
+
+当重载构造函数中至少有一个构造函数使用 std::initializer_list，而
+且至少有一个构造函数使用另一种参数类型，此规则便会报告违规。但是，
+如果非 std::initializer_list 构造函数为特殊的构造函数之一，例如，
+默认、赋值、或移动构造函数，则此规则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则提高了代码清晰度，避免混淆，同时促进与 C++ 标准的一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在以下示例中，程序员可能打算调用 A a{5}; 来使用 "A(int)" 
+构造函数，但编译器将会选择 "A(std::initializer_list&lt;int&gt;)"。
+
+#include &lt;initializer_list&gt;
+
+class A                           // 违规
+{
+public:
+    A(int);
+    A(std::initializer_list&lt;int&gt;);
+};
+
+void use()
+{
+    A a{5};                       // 调用 A(std::initializer_list&lt;int&gt;),
+                                  // 而不是 A(int)
+                                  // 导致混淆。
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+
+class A                           // OK
+{
+public:
+    A(std::initializer_list&lt;int&gt;);
+};
+
+void use()
+{
+    A a{5};                       // 只有 1 个构造函数可用
+                                  // 不会导致混淆。
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   Rule A8-5-4 If a class has a user-declared constructor that takes a
+   parameter of type std::initializer_list, then it shall be the only
+   constructor apart from special member function constructors.
+
+</PRE>
+</BODY>
+</HTML>

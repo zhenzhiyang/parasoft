@@ -1,0 +1,204 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在内层的局部范围内声明的标识符不应该隐藏在外层的局部范围内声明的标识符 [JSF-135_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在内层的局部范围内声明的标识符不应该隐藏在外层的局部范围内声明的标识符 [JSF-135_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个标识符是声明在一个内部范围中，但是
+并没有跟在外部范围已经存在的标识符相区别，那么
+最内层的声明将 '隐藏' 外面的那个。这将导致开发人员困惑。"
+
+该规则检查声明在内部的局部范围内的标识符是否跟
+声明在外部的局部范围内的标识符具有相同的名称。 
+
+请参阅: CODSTA-CPP-83、CODSTA-CPP-84、CODSTA-CPP-85、MISRA2004-5_1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+隐藏标识符的名称会导致错误和混乱。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1.
+C 语言标准定义了4个命名空间。来自于不同的命名空间的标识符
+虽然具有相同的名称但是并不会被彼此隐藏。这是这条规则不完全
+支持的情况，因为会导致误报。
+
+定义在 C 语言中的这 4 个命名空间是:
+- "labels":
+  标签名称 (通过标签声明和使用的语法消除歧义)
+- "tags":
+  结构体，联合体和枚举类型 (通过下面的任何一个关键字
+  来消除歧义: struct、union 或 enum)
+- "members":
+  结构体或联合体的成员; 每个结构体或联合体为其成员有
+  一个独立的命名空间 (通过用于访问这个成员的操作符 . 或 -&gt; 
+  的表达式类型来消除歧义)
+- "all other":
+  所有其他的标识符，称为普通的标识符 (声明在普通的声明符
+  或作为枚举常量)
+
+对于来自下面命名空间的标识符将报告一个误报:
+- "tags" 和 "all other", 例如:
+    void foo(int x) {
+        struct S {
+            int i;
+        };
+        if (x) {
+            int S;              /* 报告误报 */
+        }
+    }
+- "tags" 和 "labels", 例如:
+    void foo(int x) {
+        struct S {
+            int i;
+        };
+        if (x) {
+            S:                    /* 报告误报 */
+            return;
+        }
+    }
+- "labels" 和 "all other", 例如:
+    void foo() {
+        int my_label;
+        if (my_label) {
+            my_label:       /* 报告误报 */
+            return;
+        }
+    }
+
+注意 MISRA C:2012 Rule 5.7 "一个标记名称应该是一个唯一的标识符"
+不允许上面的前两个情况: "标记应该在所有的命名空间范围内是唯一的"。
+
+
+2.
+规则比较所有在标识符中的字符。这会对非常长的标识符导致漏报
+
+根据 C 语言的标准，在标识符中的只有一定数量的初始字符是确保
+有意义的。例如在 C90 标准中，在一个内部标识符的前面 31 个
+初始字符才是确保有意义的。这意味着编译器可以忽略非重要的字符。
+
+对这种编译器下面的全局和局部变量标识符可能是相同的，而且局部变量
+声明可能会隐藏全局变量的声明:
+    void foo(int x) {
+    // 有意义的字符是相同的
+    int var4567890123456789012345678901_abc;
+        if (x) {
+        // 有意义的字符是相同的
+        int var4567890123456789012345678901_xyz; // 不会报告违规
+
+        // 事实上可能是需要修改声明在这个范围的局部变量:
+        var4567890123456789012345678901_abc = 0;
+        }
+    }
+
+这种情况下没有报告违规 (漏报).
+
+您可以使用 MISRA2004-5_1 规则来检查标识符长度超过 31 字符。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int param) {
+    int x;
+    int var; 
+    typedef enum {value1, value2} E;
+    
+    if (x &gt; 0){
+      int param;     // 违规
+      int var = 10;  // 违规
+      int value1;    // 违规
+      enum E{value}; // 违规
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int param) {
+    int x;
+    int var; 
+    typedef enum {value1, value2} E;
+    
+    if (x &gt; 0){
+      int param_n;     // OK - 名称已经更改
+      var = 10;        // OK - 不需要新的变量
+      int value_n;     // OK - 名称已经更改
+      E e = value1;    // OK - 使用现有的 typedef
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-2
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.3
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5, Rule 5.2
+
+8. Origin: Misra Guidelines - Rule 21
+
+9. SEI CERT C Coding Standard
+   DCL01-C. Do not reuse variable names in subscopes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL01-C.+Do+not+reuse+variable+names+in+subscopes">https://wiki.sei.cmu.edu/confluence/display/c/DCL01-C.+Do+not+reuse+variable+names+in+subscopes</A>
+
+</PRE>
+</BODY>
+</HTML>

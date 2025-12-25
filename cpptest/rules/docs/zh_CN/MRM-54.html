@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免对过度对齐类型使用默认运算符 'new' [MRM-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免对过度对齐类型使用默认运算符 'new' [MRM-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"尽管全局运算符 'new',由'new'表达式调用的默认分配函数,是由C++标准[ISO/IEC 14882-2014]
+指定来分配适当对齐足够的存储空间的,以表示指定大小的任何对象,但由于预期的对齐不是函数接口
+的一部分,因此大多数程序可以安全地假设由实现定义的默认运算符 new 分配的存储对齐具有基本对
+齐的对象。特别是,对于具有更严格的对齐要求和过度对齐类型的对象来说,使用存储是不安全的。"
+[CERT-MEM57-CPP]
+
+当默认运算符 'new' 或重载全局运算符 'new' 用于过度对齐的类型的时候,此规则将会进行
+检测。兼容的解决方案是使用重载的成员运算符 'new'。此规则假定过度对齐的类型是其声明
+包含 'alignas' 说明符的类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"避免依赖默认运算符 'new' 来获取过度对齐类型对象的存储空间。这样做可能导致对象在
+未对齐的位置进行构造,其具有未定义的行为并且可能在访问对象时导致异常终止,即使在已
+知容忍未对齐访问的体系结构上也是如此。" [CERT-MEM57-CPP]
+
+此规则可帮助您防止可能导致异常终止的未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct alignas(32) S {
+    char arr[8];
+};
+
+void f1() {
+    S* ps = new S;     // 违规
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+struct alignas(32) S {
+    char arr[8];
+    void *operator new(size_t nbytes);
+};
+
+void f1() {
+    S* ps = new S;     // OK
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   MEM57-CPP. Avoid using default operator new for over-aligned types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM57-CPP.+Avoid+using+default+operator+new+for+over-aligned+types">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM57-CPP.+Avoid+using+default+operator+new+for+over-aligned+types</A>
+
+</PRE>
+</BODY>
+</HTML>

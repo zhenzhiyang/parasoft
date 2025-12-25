@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免无意地丢弃整数除法的余数 [MISRA-048_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免无意地丢弃整数除法的余数 [MISRA-048_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+除法('/')的操作数应该有算术或者枚举类型。
+一般的算术运算执行在操作数上并且决定结果
+的类型。如果一个操作数是一个浮点指针类型，
+结果也是一个浮点指针类型。否则，整数提升执行
+在操作数上并且结果是一个整型类型。
+
+如果两个整数相除的结果被使用到表达式上，
+而对于此表达式一个浮点类型会更合适（赋值给
+一个浮点指针类型的变量，作为浮点指针类型的
+参数传递给一个函数或者从一个具有浮点指针返回值
+类型的行数返回），规则报告违规。如果一个显式的
+强制类型转换被使用到除法上，那么将不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵守规则能够防止数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = a/b;     // Violation
+   f = 10 + a/b;       // Violation
+   get_float(a/2);     // Violation
+   return 10/b - 2.0;  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo1(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = (double)a/b;   // OK
+   f = 10 + a/(float)b;      // OK
+   get_float(a/2.0F);        // OK
+   return 10.0/b - 2.0;      // OK
+}
+
+/* Examples not reported by rule */
+double ret_double(int);
+
+void foo2()
+{
+   int a = 3;
+   int b = 4;
+   int arr[3];
+   double d;
+   
+   d = (double)(a/b);     // OK - explicit cast
+   d = 10 + (int)(a/b);   // OK - explicit cast
+   d = ret_double(a/b);   // OK
+   a = arr[a/b];          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 48
+
+</PRE>
+</BODY>
+</HTML>

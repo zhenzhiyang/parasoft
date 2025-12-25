@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非自明なデストラクターがあるクラスには、コピー コンストラクターおよびコピー代入演算子も宣言するべきである [AUTOSAR-A1_1_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非自明なデストラクターがあるクラスには、コピー コンストラクターおよびコピー代入演算子も宣言するべきである [AUTOSAR-A1_1_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+非自明なデストラクターを定義する場合、コピー コンストラクター
+およびコピー代入演算子も定義するべきです。
+
+「非自明なデストラクターを必要とするのは、オブジェクトが保持する
+リソースを手動で解放する必要がある場合が多いでしょう。もしそうであるなら、それらのリソース
+を注意深く複製する必要があり、オブジェクトがどのようにコピーおよび代入されるかに
+注意するか、根本的にコピーを無効化する必要があります。」[1]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、デストラクターが空ではないかどうかだけをチェックします。
+実際にリソースを解放しているかどうかはチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ管理の問題を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct A /* 違反 - コピー コンストラクターおよびコピー代入演算子がない */
+{
+    int *p;
+    ~A() {
+        delete p;
+    }
+};
+
+class B /* 違反 - コピー代入演算子がない */
+{
+    void doSth();
+    ~B() {
+        doSth();
+    }
+    B(const B&amp;) {}
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A /* OK - コピー コンストラクターおよびコピー代入演算子が宣言されている */
+{
+    int *p;
+    ~A() {
+        delete p;
+    }
+    A(const A&amp;) {}
+    A&amp; operator=(const A&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   MEM51-CPP. Properly deallocate dynamically allocated resources
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources</A>
+
+4. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+5. Programming languages -- C++ ISO/IEC 14882:2011
+   D.3 Implicit declaration of copy functions
+
+6. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.3 Implicit declaration of copy functions
+
+</PRE>
+</BODY>
+</HTML>

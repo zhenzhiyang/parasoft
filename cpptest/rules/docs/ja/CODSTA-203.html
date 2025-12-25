@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列リテラルをハード コードしない [CODSTA-203]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列リテラルをハード コードしない [CODSTA-203]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「パスワードや暗号化キーなどの機密情報をハード コーディングすると、情報が
+攻撃者に公開される恐れがあります。実行モジュールや動的ライブラリ ファイルにアクセス
+できる者ならだれでも、機密情報を表す文字列や他の重要なデータを探すことが
+できます。
+また、機密情報のハード コーディングは、コードへの変更の適用や管理の
+必要性を増大させます。」[CERT-MSC41-C]
+
+このルールは、コードに直接埋め込まれた文字列リテラルを違反としてレポートします。
+ルールは検出された文字列に機密情報が含まれているかどうかをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下に場合は違反がレポートされません。
+- 名前が printf で終わる関数への引数として文字列リテラルが直接渡されている
+- 文字列リテラルが標準出力ストリーム 'std::cout' に渡されている
+- ワイド文字列リテラルを使用している
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+攻撃者はハードコードされた文字列から簡単に情報を抽出できます。
+このルールは、文字列リテラルのハードコーディングを避けることによって
+コードのセキュリティ向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f() {
+    const char login[] = "admin";    /* 違反 */
+    const char passwd[] = "admin1";  /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void f() {
+    char login[10];                          /* OK */
+    char passwd[10];                         /* OK */
+    printf("Please enter your login:\n");    /* OK - 例外 */
+    fgets(login, sizeof(login), stdin);
+    printf("Please enter your password:\n"); /* OK - 例外 */
+    fgets(passwd, sizeof(passwd), stdin);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC41-C. Never hard code sensitive information
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC41-C.+Never+hard+code+sensitive+information">https://wiki.sei.cmu.edu/confluence/display/c/MSC41-C.+Never+hard+code+sensitive+information</A>
+
+2. 2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-798: Use of Hard-coded Credentials
+   <A HREF="https://cwe.mitre.org/data/definitions/798.html">https://cwe.mitre.org/data/definitions/798.html</A>
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-003110: The application must not contain embedded authentication data
+
+</PRE>
+</BODY>
+</HTML>

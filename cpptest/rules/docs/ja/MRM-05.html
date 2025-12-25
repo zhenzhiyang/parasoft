@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべてのクラスにコピー コンストラクタまたは適切なコメントがなければならない [MRM-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべてのクラスにコピー コンストラクタまたは適切なコメントがなければならない [MRM-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラスは、合理的なコピー操作を提供するか、あるいは全く提供しないか、の
+いずれかを選択しなければならない。選択肢は次のとおりだ。
+ - 両方とも明示的に提供しない。: コピーが合理的ではない型を扱うときは、
+   コピーコンストラクタもコピー代入演算子も無効にする。そうするには、
+   これらをprivateとして宣言し、その実装を定義しなければ良い。
+ - 両方とも明示的に提供する: T オブジェクトに対するコピーコンストラクタやコピー
+   代入演算子が合理的であるが、正しいコピーの振る舞いが、コンパイラの生成した
+   バージョンと異なる場合、自分で非 private の関数を提供する。
+ - コンパイラの生成したバージョンを使う (明示的なコメントを付けよう): コピーが
+   合理的で、かつデフォルトの振る舞いが正しい場合、これを再宣言してはならない。
+   コンパイラの生成したバージョンにまかせよう。他の 2 つの選択肢を選ばなかったのが
+   偶然ではないことをコードの読み手にわかってもらうために、デフォルトの振る舞いが
+   正しいことをコメントしておくと良い。」
+
+コメントには "copy constructor" という文字列が含まれていなければなりません。
+チェックでは大文字小文字は無視されます。
+
+関連ルール
+CODSTA-CPP-19、MRM-04、MRM-38、MRM-40、MRM-48、MRM-49、OOP-27、
+OOP-30、OOP-34
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コンパイラ生成のコピー コンストラクタが誤って使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A   // 違反
+{
+};
+
+class B   // 違反
+{
+};
+
+class C : public B   // 違反
+{
+};
+
+class D   // 違反
+{
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A              // OK
+{
+public:
+    A(const A&amp; a){}
+};
+
+class B              // OK
+{
+private:
+	// copying disabled
+	B(const B&amp; b);
+};
+
+class C : public B   // OK
+{
+	// copying disabled
+	// private copy constructor in a base class
+};
+
+class D              // OK
+{
+	// class uses compiler-generated copy constructor
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 53
+
+</PRE>
+</BODY>
+</HTML>

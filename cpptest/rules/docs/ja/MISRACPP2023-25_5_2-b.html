@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+lconv 構造体のメンバーによって指し示される文字列を変更してはならない [MISRACPP2023-25_5_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+lconv 構造体のメンバーによって指し示される文字列を変更してはならない [MISRACPP2023-25_5_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「localeconv 関数は struct lconv* 型のポインターを返します。このポインターは、
+const struct lconv* 型であるかのように扱う必要があります。」
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+const 修飾されたポインターを使用すると、localeconv から返される値を
+コンパイル時に保護することができますが、ポインターによって参照される
+文字列には保護が適用されません。それらの文字列の変更は、解析ツールによって
+検出できます。」
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+このルールは、const 修飾された lconv 構造体へのポインターを使用して
+lconv 構造体のメンバーにアクセスしており、メンバー ポインターが指す文字列が
+変更されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、const 修飾された lconv 構造体のポインターを使用してアクセスされる
+以下のメンバーをチェックします。
+  char *decimal_point;
+  char *thousands_sep;
+  char *grouping;
+  char *mon_decimal_point;
+  char *mon_thousands_sep;
+  char *mon_grouping;
+  char *positive_sign;
+  char *negative_sign;
+  char *currency_symbol;
+  char *int_curr_symbol;
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+C 言語規格では、localeconv から返された値が指す構造体によって参照される
+文字列を変更した場合の振る舞いが指定されていません。このルールは、これらの
+文字列の変更は望ましくないものとして禁止します。」[MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+
+void f1( void )
+{
+    const struct lconv *conv = localeconv();
+  
+    conv-&gt;decimal_point[0] = '1';              /* 違反 */
+    *(conv-&gt;decimal_point) = '2';              /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+lconv 構造体のメンバーによって指し示される文字列を変更してはならない。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+2. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.19
+
+</PRE>
+</BODY>
+</HTML>

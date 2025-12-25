@@ -1,0 +1,78 @@
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME == "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME == "":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  else:\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_REPORT_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_DATA_SOURCES == "TRUE":\$$
+$     if TYPE_SIG == "FLOAT":\$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_FLOAT_EQUAL_DELTA</type>
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#F#$$VAR_NAME$$")</P1>
+  <P2>$$VAR_NAME$$</P2>
+  <P3>0.01</P3>
+</step>
+$     else:\$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_$TYPE_SIG$_EQUAL</type>
+$     if TYPE_SIG == "INTEGER":\$
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#I#$$VAR_NAME$$")</P1>
+$     elif TYPE_SIG == "UINTEGER":\$
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#U#$$VAR_NAME$$")</P1>
+$     elif TYPE_SIG == "BOOL":\$
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#B#$$VAR_NAME$$")</P1>
+$     elif TYPE_SIG == "CHAR":\$
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#C#$$VAR_NAME$$")</P1>
+$     else:\$
+  <P1>CPPTEST_DS_GET_$TYPE_SIG$("A#$$VAR_NAME$$")</P1>
+$     end\$
+  <P2>$$VAR_NAME$$</P2>
+</step>
+$     end\$
+$$  elif USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$     if TYPE_SIG == "FLOAT":\$
+$$      if EXPECTED_VALUE == "ACTUAL":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$quote(TYPE_FIRST_PART)$$quote(TYPE_SECOND_PART)$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$      else:\$$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_FLOAT_EQUAL_DELTA</type>
+  <P1>$$EXPECTED_VALUE$$</P1>
+  <P2>$$VAR_NAME$$</P2>
+  <P3>0.01</P3>
+</step>
+$$      end\$$
+$     else:\$
+$$      if EXPECTED_VALUE == "ACTUAL":\$$
+<step id="CodeStep"><code><![CDATA[$$INDENT$$CPPTEST_POST_CONDITION_$TYPE_SIG$("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));]]></code></step>
+$$      else:\$$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_$TYPE_SIG$_EQUAL</type>
+  <P1>$$EXPECTED_VALUE$$</P1>
+  <P2>$$VAR_NAME$$</P2>
+</step>
+$$      end\$$
+$     end\$
+$$  else:\$$
+$     if TYPE_SIG == "FLOAT":\$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_FLOAT_EQUAL_DELTA</type>
+  <P1>0</P1>
+  <P2>$$VAR_NAME$$</P2>
+  <P3>0.01</P3>
+</step>
+$     else:\$
+<step id="AssertionStep">
+  <type>CPPTEST_ASSERT_$TYPE_SIG$_EQUAL</type>
+  <P1>0</P1>
+  <P2>$$VAR_NAME$$</P2>
+</step>
+$     end\$
+$$  end\$$
+$$end\$$

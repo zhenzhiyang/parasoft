@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基类只有在菱形继承层级中使用时才会被声明为虚类 [GLOBAL-VIRTBASECLASS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基类只有在菱形继承层级中使用时才会被声明为虚类 [GLOBAL-VIRTBASECLASS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个基类仅用于钻石层级(diamond hierarchy)的普通基类，那么该基类应该只能
+声明为virtual。"
+[MISRA C++:2008 Rule 10-1-2]
+
+该规则用于检测钻石层级中一个声明为virtual的基类没有作为一个普通基类的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会识别测试范围的文件中声明。由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"虚拟基类的使用会引入很多未定义和潜在的冲突行为。"
+[MISRA C++:2008 Rule 10-1-2]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+class A {};
+class B : virtual public A {};
+class C : virtual public A {};
+class D : virtual public B, virtual public C {};   /* 违规 */
+class E : virtual public C {};
+class F : public D, public E {};
+  
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* test1.cpp */
+class A {};
+class B : virtual public A {};
+class C : virtual public A {};
+class D : public B, virtual public C {};	         /* 修复 */
+class E : virtual public C {};
+class F : public D, public E {};
+   
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 10, Rule 10-1-2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代码段不应该被 "注释掉" [MISRACPP2023-5_7_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代码段不应该被 "注释掉" [MISRACPP2023-5_7_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果不需要编译的源代码部分，那么就应该
+通过使用条件编译 (例如，#if 或 #ifdef
+构造的注释) 来实现。"
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则应用于 // 和 /* ... */ 类型的注释。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"理想上来讲，注释应该只用于解释代码本身可能
+不清楚的方面。 被注释掉的代码可能会过时，
+而这可能导致维护代码时出现混乱。应该使用
+一个更合适的记录源代码的更改历史 (例如，源码
+控制系统)的办法而不是注释。"
+[MISRA C++:2008, Rule 2-7-3]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果注释包含于代码相似的文本，规则可能报告误报。
+如下所示的注释将会报告违规，因为它包含了与函数
+调用类似的文本。
+
+/* 
+ * 文件包含 functions(name1, name2); variables(name1, name2);
+ */
+
+源码和注释文本之间的相似性可能导致不能在包含代码
+的注释上报告违规。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int x = 5;
+    /*  Section of code     // 违规
+        commented out
+    if (x==0){
+        x++;
+    }
+    */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int x = 5;
+/* 注释中          // OK
+   不包含代码 */
+#if 0                       
+    if (x==0){
+        x++;
+    }
+#endif
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-7-2. Sections of code shall not be "commented out"
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.14 Comments, AV Rule 127
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-7-2, Rule 2-7-3
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Dir 5.7.2 Sections of code should not be "commented out"
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.4
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 2, Rule 2.4
+
+7. Origin: Misra Guidelines - Rule 10
+
+</PRE>
+</BODY>
+</HTML>

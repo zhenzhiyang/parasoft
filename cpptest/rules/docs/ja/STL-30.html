@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ファンクタクラスは 1 つの operator() 関数だけを持つべきであり、またパラメータと戻り値の型を unary_function または binary_function に渡さなければならない [STL-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ファンクタクラスは 1 つの operator() 関数だけを持つべきであり、またパラメータと戻り値の型を unary_function または binary_function に渡さなければならない [STL-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「unary_function と binary_function はテンプレートであるため、直接は継承できず、
+unary_function と binary_function が生成した構造体から継承しなければならない。
+そのため、型引数を指定する必要がある。unary_function の場合、ファンクタクラスの
+operator() によって取られるパラメータの型およびその戻り値の型を指定しなければ
+ならない。binary_function の場合、3 つの型を指定する。operator() の第 1、
+第 2 パラメータ、および operator() の戻り値である。」
+「基本クラス unary_function と binary_function がこのようにややこしいことに
+なった根本的な理由を忘れないようにしよう。unary_function と binary_function は、
+関数オブジェクト アダプタが必要とする typedef を提供する。したがって、これらの
+クラスから継承すると、変換可能な関数オブジェクトが生まれる。」
+
+「STL の関数オブジェクトは C++ の関数をモデルにしている。C++ の 1 つの関数は、
+1 組のパラメータの型と 1 つの戻り値の方しか持たない。その結果、STL では、
+各ファンクタクラスには 1 つしか operator() 関数がなく、unary_function または
+binary_function に渡すのはこの operator() 関数のパラメータと戻り値の型であると
+暗黙的に仮定している。」
+「つまり、いくら魅力的でも、WidgetNameCompare と PtrWidgetNameCompare の機能を
+組み合わせるため、2 つの operator() 関数を持つ 1 つの構造体を作成してはいけない。
+作成した場合、ファンクタは呼び出し形式のうち、最大でも 1 つに関してだけ変換可能
+である (binary_function にパラメータを渡すときに使う形式)。半分の時間しか変換可能
+でなはないファンクタクラスはまったく変換可能でないのと同じことである。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「変換可能性は重要であり、ファンクタクラスを作成するときは、常に変換可能に
+なるよう努めるべきである。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget{};
+
+template&lt;typename T&gt;
+class MeetsThreshold2: public std::unary_function&lt;Widget, int&gt;            // 違反
+{
+private:
+    const T threshold;
+public:
+    MeetsThreshold2(const T&amp; threshold);
+    bool operator()(const Widget&amp;) const;
+};
+
+
+struct WidgetNameCompare:std::binary_function&lt;Widget, Widget, int&gt;  // 違反
+{
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const;
+    bool operator()(const Widget&amp; lhs) const;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget{};
+
+template&lt;typename T&gt;
+class MeetsThreshold: public std::unary_function&lt;Widget, bool&gt;      // OK
+{
+private:
+    const T threshold;
+public:
+    MeetsThreshold(const T&amp; threshold);
+    bool operator()(const Widget&amp;) const;
+};
+
+
+struct WidgetNameCompare:                                                       // OK
+std::binary_function&lt;Widget, Widget, bool&gt;{
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 6 章  第 40 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

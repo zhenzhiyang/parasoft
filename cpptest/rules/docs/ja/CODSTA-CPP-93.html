@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C の標準ライブラリ関数を使用してノントリビアル クラス型のオブジェクトを初期化してはならない [CODSTA-CPP-93]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C の標準ライブラリ関数を使用してノントリビアル クラス型のオブジェクトを初期化してはならない [CODSTA-CPP-93]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::memset() を使用してノントリビアル クラス型のオブジェクトを初期化しては
+いけません。なぜなら、オブジェクトの値表現が適切に初期化されない可能性があるからです。
+std::memcpy() (または関連するバイト コピー関数) を使用してノントリビアル 
+クラス型のオブジェクトのコピーを初期化してはいけません。なぜなら、コピーの
+値表現が適切に初期化されない可能性があるからです。」[CERT-OOP57-CPP]
+
+このルールは、ノントリビアル クラスを指すポインターが次の標準ライブラリ関数の
+いずれかに引数として渡されている場合、違反をレポートします。
+memset()、memcpy()、memmove()、strcpy()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは C++17 規格で定義されたクラスをトリビアル クラスとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムの未定義の動作や異常な動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+class A1 {
+public:
+    A1() : m(10) { }
+private:
+    int m;
+};
+
+void f1 () {
+    A1 a1;
+    std::memset(&amp;a1, 0, 10);         // 違反
+}
+
+void f2 () {
+    A1 a11;
+    A1 a12;
+    std::memcpy(&amp;a11, &amp;a12, 10);     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;utility&gt;
+
+class A1 {
+public:
+    A1() : m(10) { }
+    A1&amp; operator=(const A1&amp; rhs);
+private:
+    int m;
+};
+
+template &lt;typename T&gt;
+T&amp; clear(T &amp;o) {
+    using std::swap;
+    T empty;
+    swap(o, empty);
+    return o;
+}
+
+void f1 () {
+    A1 a1;
+    clear(a1);           // OK
+}
+
+void f2 () {
+    A1 a11;
+    A1 a12;
+    a11 = a12;           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP57-CPP. Prefer special member functions and overloaded operators to C
+   Standard Library functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions</A>
+
+2. ISO/IEC 14882:2017 Programming languages - C++
+   12 Classes
+
+</PRE>
+</BODY>
+</HTML>

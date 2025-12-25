@@ -1,0 +1,56 @@
+$
+if defined(USES_DERIVED_CLASS) == 0 :
+    USES_DERIVED_CLASS = 0;
+end
+\$
+$$
+#<Template name="Object of $POINTED_TYPE_FIRST_PART_XML$$POINTED_TYPE_SECOND_PART_XML$ (stack allocation)">
+#    <Properties>
+#        <Property key="CREATE_OBJECTS_ON_STACK"/>
+$   if USES_DERIVED_CLASS : \$
+#        <Property key="USE_OBJECTS_OF_DERIVED_CLASSES" />
+$   end \$
+#    </Properties> 
+#    <Inputs>
+#        <Input name="UNIQUE_ID" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseUniqueIdProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="LOCAL_OBJECT" type="string" userName="$POINTED_TYPE_FIRST_PART_XML$$POINTED_TYPE_SECOND_PART_XML$" >
+#            <Source location="tja://types/$${TYPE_DIR:$POINTED_TYPE_UNIQUE_ID_XML$}/init">
+#                <Argument name="VAR_NAME" value="$$VAR_NAME$$_$$UNIQUE_ID$$"/>
+#                <Argument name="INDENT" value="$$INDENT$$"/>
+#            </Source>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_init_loa_xml.tja";\$
+$$else:\$$
+$$LOCAL_OBJECT$$
+$$
+print INDENT,;
+if TYPENAME == "":
+    $$$quote(TYPE_FIRST_PART)$$$
+else:
+    print TYPENAME,;
+end;
+print " ", VAR_NAME, " ",;
+if TYPENAME == "":
+    $$$quote(TYPE_SECOND_PART)$$$
+end;
+\$$
+$
+print " = ",;
+if USE_GET_ADDRESS :
+    print "(", quote(TYPE_FIRST_PART), quote(TYPE_SECOND_PART), ") CPPTEST_GET_ADDRESS_OF($VAR_NAME$_$UNIQUE_ID$)",;
+else:
+    print "& $VAR_NAME$_$UNIQUE_ID$",;
+end;
+print ";$end;\\$",;
+\$

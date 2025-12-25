@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免重复的 #include 指令 [CDD-DUPI]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免重复的 #include 指令 [CDD-DUPI]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则检查是否有重复的 #include 指令。
+
+规则比较同一个文件中的 #include语句（例如：同一个文件
+被包含在头文件和源文件中将不会报告违规）
+
+规则进行文本比较 #include语句，当文本对比结果相同时
+将报告一个违规（列如：使用了不相同的路径来包含相同文件，
+将不会报告违规）
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v9.2
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了可读性和可维护性。简化了代码以及减少了预处理
+时间。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// --- header1.h ---
+#include "header2.h"
+// --- file.cpp ---
+#include "header1.h" /* 违规: 找到重复包含 "header1.h" */
+#include "header2.h" /* OK: 不会在其它文件中再检查包含 */
+#include "header1.h"
+#define HEADER "header1.h"
+#include HEADER /* 违规: 找到重复包含 HEADER */
+#include HEADER
+#include &lt;header1.h&gt; /* OK: &lt;header1.h&gt; 与 "header1.h" 不相同 */
+#include "./header1.h" /* OK: "./header1.h" 与 "header1.h" 不相同 */
+#if 0
+#include "header1.h" 
+#include "header3.h" /* OK: "header3.h" 包括在不同的条件范围 */
+#else
+#include "header3.h" /* OK: "header3.h" 包括在不同的条件范围 */
+#endif
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+删除非必须的重复 #include 语句
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   16.1.5 Include directly the minimum number of headers required for
+   compilation
+
+</PRE>
+</BODY>
+</HTML>

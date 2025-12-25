@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+每当一个全局函数被引用时，使用::作用域运算符 [CODSTA-CPP-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+每当一个全局函数被引用时，使用::作用域运算符 [CODSTA-CPP-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在全局命名空间范围内声明的全局函数应该用生存
+空间解析操作符 '::'调用。 '::'的使用允许设计在全局
+命名空间声明的函数,即使它的标识符被隐藏
+
+此规则检测如果任何时候使用全局函数时你不使用运算符 '::' 
+因此全局函数时在全局范围内声明的被检测的函数
+或者在未命名命名空间范围内被检测的函数
+
+参见：CODSTA-CPP-84
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高了可读性和可维护性。
+使用 '::' 运算符会使决定使用的哪个
+函数更容易
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(){}
+
+void bar(){
+    foo();            //违规
+}
+
+namespace {
+    void foo1(){}
+  
+    class A {
+    public:
+        //....
+        void bar1(){
+            foo1();   //违规
+        }
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(){}
+
+void bar(){
+    ::foo();           // OK - global function is called
+}
+
+namespace {
+    void foo1(){}
+  
+    class A {
+    public:
+        void foo1(){ } // member function hides global
+        //....
+      
+        void bar1(){
+            ::foo1();  // OK - global function is still called
+        }
+    };
+}
+
+namespace N {
+    void foo2(){}
+    
+    void bar2(){
+    	foo2();        // OK -从命名空间的全局函数被调用
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

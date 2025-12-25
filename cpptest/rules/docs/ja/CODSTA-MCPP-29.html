@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スレッドにオブジェクトへのポインターを渡す場合はスマート ポインターを使用する [CODSTA-MCPP-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スレッドにオブジェクトへのポインターを渡す場合はスマート ポインターを使用する [CODSTA-MCPP-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::unique_ptr は、他のオブジェクトを管理し、オブジェクトがスコープ外に
+なったときにそれを削除するスマート ポインターです。std::unique_ptr は
+raw ポインターと比較してほとんどオーバーヘッドはなく、開発者の意図と
+オブジェクトの所有ステータスを明確に伝えます。」[AUTOSAR A20-8-2]
+
+「std::shared_ptr を使用すると、同じオブジェクトを指す複数の std::shared_ptr
+インスタンスを維持することにより、共有オーナーシップを保持できます。
+オブジェクトは、最後の std::shared_ptr インスタンスがスコープを外れたときに
+削除されます。」[AUTOSAR A20-8-3]
+
+スレッドにポインター型の引数を渡すと、ポインターが指すオブジェクトがスレッド
+より長い期間存続する場合、または割り当てられたメモリが適切に解放されない
+場合、問題を引き起こす可能性があります。そのため、raw ポインターではなく
+スマート ポインターを使用してスレッド オブジェクトの管理を改善することが
+推奨されます。
+
+このルールは、オブジェクトへの raw ポインターまたはオブジェクトのアドレスが
+引数としてスレッドに渡されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+固有のスマート ポインター 'std::unique_ptr' または共有スマート ポインター
+'std::shared_ptr' を使用できます。どちらを選択するかはプロジェクトによります。
+全般的なルールとして、'std::shared_ptr' より 'std::unique_ptr' を優先して使用し、
+'std::shared_ptr' は共有オーナーシップが必要な場合にだけ使用します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ管理の問題を避け、スレッドが無効なアドレスにアクセスするのを防ぐのに役立ちます。
+一部のコーディング スタンダードのコンプライアンスを達成するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、オブジェクトへの raw ポインターおよびオブジェクトの
+アドレスが引数としてスレッドに渡されています。
+
+#include &lt;thread&gt;
+
+class C {
+public:
+   C() {}
+   void memC();
+};
+
+void Bar(C* o) {}
+
+void f1() {
+    C* pc = new C();
+    std::thread th(&amp;Bar, pc);                        // 違反
+    th.join();
+}
+
+void f2() {
+    C c;
+    std::thread th1(&amp;C::memC, &amp;c);                   // 違反
+    std::thread th2(&amp;C::memC, &amp;c);                   // 違反
+    th1.join();
+    th2.join();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+スマート ポインターを使用するよう修正します。
+
+#include &lt;thread&gt;
+
+class C {
+public:
+   C() {}
+   void memC();
+};
+
+void Bar(std::unique_ptr&lt;C&gt; o) {}
+
+void f1() {
+    std::unique_ptr&lt;C&gt; upC = std::make_unique&lt;C&gt;();
+    std::thread th(&amp;Bar, std::move(upC));               // OK
+}
+
+void f2() {
+    std::shared_ptr&lt;C&gt; spC = std::make_shared&lt;C&gt;();
+    std::thread th1(&amp;C::memC, spC);                     // OK
+    std::thread th2(&amp;C::memC, spC);                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-2. A std::unique_ptr shall be used to represent exclusive ownership
+
+2. AUTOSAR C++14 Coding Guidelines
+   A20-8-3. A std::shared_ptr shall be used to represent shared ownership
+
+</PRE>
+</BODY>
+</HTML>

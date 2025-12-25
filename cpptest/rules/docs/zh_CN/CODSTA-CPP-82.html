@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免未封装的全局变量 (包括在命名空间中声明的变量和 public 静态成员) [CODSTA-CPP-82]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免未封装的全局变量 (包括在命名空间中声明的变量和 public 静态成员) [CODSTA-CPP-82]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个变量声明在一个命名空间中 (全局、具名或匿名的命名空间) 
+或作为一个 public static 公共静态类/结构体成员，规则将报告一个违规。
+
+"全局数据是危险的因为没有提供关于这些数据的
+访问保护。"
+
+这里有几个为什么应该避免全局变量的原因:
+- 没有控制谁会使用它们以及如何使用
+- 它们可以在多个地方被使用这样比起在本地范围
+  的变量更难去追踪。
+- 使用它们的函数是隐式耦合在一起的。
+- 从多个线程访问的变量可能需要同步
+  以防止并发问题
+- 全局变量污染全局命名空间 - 它们可能由于错误被使用
+  可以在链接过程中产生问题 
+- 初始化顺序可能不清晰
+
+请参阅: CODSTA-CPP-18
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+JSF 建议:
+
+"如果多个客户端需要访问一个单独的资源，该资源应该要
+被包裹在一个类中以管理对该资源的访问。例如,
+可能提供禁止无限制的访问的语义控制 (例如:
+单例模式和输入流)。"
+
+
+例外:
+
+没有违规报告在:
+- 具有简单类型的 const 变量，例如:
+  const int x; // OK
+  const float * const ptr; // OK
+- const 类型的函数指针，例如:
+  void (* const fp)(); // OK
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+全局变量增加了程序的复杂性。它们可以被用在多个,
+不连接的地方。这里没有控制谁使用它以及如何使用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int x = 0;                  // 违规
+void foo(); // uses/modifies x
+void bar(); // uses/modifies x
+
+namespace N {
+struct S {
+public:
+    // ...
+    static int y;   // 违规
+};
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 没有一个方法能来 "修复" 这个代码。
+// 检查该代码是否该变量必须全局地访问。可能它可以
+// 被移动到一个使用它的函数或类中，或者通用的代码
+// 可以被分解出来到一个单独的类中? 同样也可以考虑使用
+// 通用的模式例如单例模式来控制变量的访问。
+
+// 例如:
+class Util {
+public:
+    void foo(); // 使用/修改 x
+    void bar(); // 使用/修改 x
+private:
+    // 所有使用这个变量的代码被放置在这个类中
+    int x;  // OK
+};
+
+namespace N {
+class S {
+public:
+    // ...
+private:
+    // 经过分析后结果证明变量不需要为 public
+    static int y;   // OK
+};
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Cunningham &amp; Cunningham, Inc.
+   <A HREF="http://c2.com/cgi/wiki?GlobalVariablesAreBad">http://c2.com/cgi/wiki?GlobalVariablesAreBad</A>
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.26 Memory Allocation, AV Rule 207
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.7.2 Global variables shall not be used
+
+</PRE>
+</BODY>
+</HTML>

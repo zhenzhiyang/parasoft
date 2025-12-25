@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+できるだけ constexpr を使用して定数変数を宣言する [CODSTA-MCPP-11_a_cpp11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+できるだけ constexpr を使用して定数変数を宣言する [CODSTA-MCPP-11_a_cpp11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+constexpr は、オブジェクトが定数であり、その値がコンパイル時にわかっていることを
+示します。可能な限り const ではなく constexpr を使用するべきです。
+
+変数がリテラル型であり、ただちに初期化され、初期化子に現れるすべての
+完全な式が定数式である場合、変数を constexpr として宣言できます。
+
+このルールは、constexpr を付けて宣言できる定数変数を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、完全な式の中に以下のいずれか 1 つでも含まれている場合、
+定数式ではないとみなします。
+- 関数呼び出し
+- 非 constexpr 変数
+- パラメーター
+- 'new' または 'typeid' 演算子
+- 左辺のオペランドが符号付き型である左シフト演算子 (&lt;&lt;)
+
+静的データ メンバーについては、クラス本体内で初期化される場合にだけ constexpr を
+使用するべきです。
+
+struct Z {
+    static const int z1 = 0;  // 違反
+    static const int z2;
+};
+
+const int Z::z2 = 0; // OK - クラス本体外の定義
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、可能な限り constexpr を使用するのに役立ちます。
+constexpr 変数は読み取り専用メモリに格納されるため、悪用を防ぎ、
+セキュリティを向上させることができます。
+
+また、constexpr 宣言された変数は、より広い範囲で利用できます。たとえば、
+配列サイズ、汎整数テンプレート引数、列挙子の値、アラインメント指定子など、
+C++ 言語規格によって汎整数定数式が要求される場所で使用できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+const int a = 1;              // 違反
+const char b[] = "test";      // 違反
+
+void foo()
+{
+  static const int m = 0;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+constexpr int a = 1;           // OK
+constexpr char b[] = "test";   // OK
+
+void foo()
+{
+  static constexpr int m = 0;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-2. The constexpr specifier shall be used for values that can be
+   determined at compile time
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   7.1.5 The constexpr specifier
+
+3. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 3: Moving to Modern C++, Item 15: "Use constexpr whenever possible"
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+项目不应包含具有外部链接的未使用变量 [MISRA2012-RULE-2_8_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+项目不应包含具有外部链接的未使用变量 [MISRA2012-RULE-2_8_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在项目中声明但从未使用的变量构成了噪声数据，这
+可能表明在某处使用了错误的名称。删除这些声明可
+以减少它们之后被用来代替正确变量的可能性。" 
+[MISRA C++:2008 Rule 0-1-3]
+
+此规则检测测试范围中未使用的具有外部链接的变量。
+
+另请参阅: OPT-43
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+非 POD 类型的对象可以在其构造函数中执行某些操作。
+即使它们之后没有被使用，它们也可能在创造过程中
+完成了自己的任务。此规则认为此类对象已被使用。
+
+此规则认为符合下列对 POD（Plain Old Data）的定义的变量属于 POD 类型:
+- MISRA C++:2008 （附录C）标准
+- C++ ISO/IEC 14882:1998 标准 (适用于 MISRA C++:2008 中未定义的案例)
+
+lambda 表达式捕获的变量不会触发此规则。
+此规则假定 lambda 使用其捕获的每个变量。
+
+此规则分析测试范围内文件中的声明和定义。
+因此,为同一文件报告的一组调查结果可能因分析范围而异。
+
+该规则对测试范围内的所有文件进行操作。
+因此，必须指定反映系统架构的测试范围
+(例如，定义与单个、完整、可链接的模块
+相对应的测试范围可能是适当的)。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了可读性并提高了代码的效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// header.h
+
+int var1;                         /* 违规 */
+int var2;                         /* 违规 */
+
+// file1.cpp
+
+#include "header.h"
+
+int addVar1toParam(int param)
+{
+  return param + param;
+}
+
+// file2.cpp
+
+#include "header.h"
+
+int var3 = 0;                     /* 违规 */
+
+int foo(void)
+{
+  return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 您可以通过删除未使用的变量或使用它来修复代码 */
+
+// header.h
+
+int var1;                         /* OK */
+
+// file1.cpp
+
+#include "header.h"
+
+int addVar1toParam(int param)
+{
+  return var1 + param;
+}
+
+// file2.cpp
+
+#include "header.h"
+
+int var3 = 0;                     /* OK */
+
+void foo(void)
+{
+  return var3;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-3. A project shall not contain unused variables
+
+2. ISO/IEC 14882:1998 Programming languages -- C++
+   3.9 Types, 9 Classes
+   
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-3
+
+4. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.1 Rule 2.8
+
+</PRE>
+</BODY>
+</HTML>

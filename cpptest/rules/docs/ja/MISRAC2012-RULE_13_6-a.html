@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 演算子のオペランドに副作用を持つ式が含まれていてはならない [MISRAC2012-RULE_13_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 演算子のオペランドに副作用を持つ式が含まれていてはならない [MISRAC2012-RULE_13_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「sizeof 演算子のオペランドとして式または型を指定できます。オペランドに式が含まれている
+場合に可能性のあるプログラミング エラーは、大部分の状況では実際には式が評価
+されないにもかかわらず、式が評価されると期待するというものです。」
+[MISRA C:2012 Rule 13.6]
+
+このルールは、sizeof 演算子のオペランドとして代入、インクリメント、デクリメント、
+new、delete、または throw 演算子が使用されている場合に違反をレポートします。
+
+関連ルール
+PB-02, PB-22
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「sizeof 演算子のオペランドに現れる式は、通常は評価されません。このルールは、
+式が実際に評価されるかどうかに関わらず、sizeof 演算子のオペランドで評価される
+式に副作用がないことを要求します。」
+[MISRA C:2012 Rule 13.6]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int p){
+    int k;
+    
+    sizeof(k = p);  // 違反
+    sizeof(p++);    //違反
+    sizeof(p--);    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int p){
+    int k;
+    
+    k = p;
+    sizeof(k);      // OK
+    p++;
+    sizeof(p);      // OK
+    p--;
+    sizeof(p);      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-3-4. Evaluation of the operand to the sizeof operator shall not contain
+   side effects
+
+2. High Integrity C++ Coding Standard
+   5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+   sizeof, typeid or a function passed to condition variable::wait
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 166
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-3-4
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.6
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+7. Origin: Misra Guidelines - Rule 40
+
+8. SEI CERT C++ Coding Standard
+   EXP52-CPP. Do not rely on side effects in unevaluated operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

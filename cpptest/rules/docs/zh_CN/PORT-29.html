@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指向结构体的指针不应该传递给向文件写入数据的函数 [PORT-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指向结构体的指针不应该传递给向文件写入数据的函数 [PORT-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+由于基本类型的大小和表示形式的差异，
+以及其他具体实现的差异(如数据结构
+填充和对齐)，写入到文件中的结构可能
+在其他平台上被错误地读回.
+
+规则检查将指向结构体的指针作为参数
+传给如下库函数的情况:
+fwrite(), write(), WriteFile(), WriteFileEx()
+
+参见: SECURITY-46
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止数据泄露.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct S {
+    int   a;
+    char  b;
+};
+
+void f1() {
+    FILE *f = fopen("file.txt", "w");
+    struct S s = {0};
+
+    fwrite(&amp;s, 1, 1, f);                /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct S {
+    int   a;
+    char  b;
+};
+
+void f1() {
+    FILE *f = fopen("file.txt", "w");
+    struct S s = {0};
+
+    fwrite(&amp;s.a, 1, 1, f);             /* OK */
+    fwrite(&amp;s.b, 1, 1, f);             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在编写 new 和 delete 函数时应该遵守规范 [MRM-12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在编写 new 和 delete 函数时应该遵守规范 [MRM-12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"对于操作符delete，情况更加简单。您所要记住的是C++保证了在删除空 
+指针时，总是安全的，所以你需要尊重这个C++语法的保证。 
+这个函数的成员版本同样非常简单，除非你确信你要检查被删除对象的大小。 
+假设你的类的操作符new传入了错误的"wrong"大小到::operator new, 
+那么你就必须要传入"wrongly sized" 删除请求到::operator delete. "
+参考: MRM-13
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+保证你的'delete'函数的行为是和默认的操作符delete一致的。 
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;cstddef&gt;
+
+class Base {
+public:
+    static void* operator new( size_t size ) throw( std::bad_alloc );
+    static void operator delete( void* rawMemory, size_t size ) throw( );
+};
+
+void Base::operator delete( void* rawMemory, size_t size ) throw( ) {   // 违规
+    if (rawMemory == 0) return;
+    // deallocate the memory pointed to by rawMemory;
+    return;
+}
+
+void operator delete( void* rawMemory ) throw( ) {                      // 违规
+    // deallocate the memory pointed to by rawMemory;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;cstddef&gt;
+
+class Base {
+public:
+    static void* operator new( size_t size ) throw( std::bad_alloc );
+    static void operator delete( void* rawMemory, size_t size ) throw( );
+};
+
+
+void Base::operator delete( void* rawMemory, size_t size ) throw( ) {   // OK
+    if (rawMemory == 0) return; 
+    if (size != sizeof( Base )) { 
+        ::operator delete( rawMemory );
+        return;
+    }
+    // deallocate the memory pointed to by rawMemory;
+    return;
+}
+
+void operator delete( void* rawMemory ) throw( ) {                      // OK
+    if (rawMemory == 0) return; 
+    
+    // deallocate the memory pointed to by rawMemory;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 8, Item 51
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

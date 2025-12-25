@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要越过执行边界抛出异常 [CERT_CPP-ERR59-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要越过执行边界抛出异常 [CERT_CPP-ERR59-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"只有当执行边界的两端都使用相同的ABI来
+处理异常时,才能跨越执行边界抛出异常."
+[CERT-ERR59-CPP]
+
+"执行边界是由不同的编译器编译的代码之间
+的界限...例如,函数可以在头文件中声明,但
+在运行时加载的库中定义.执行边界存在于可
+执行文件中的调用点和库中的函数实现之间.
+这种界限也被称为ABI."[CERT-ERR59-CPP]
+
+如果应用程序调用外部库中定义的函数,那么
+库和应用程序可能使用不同的编译器进行编译.
+
+这条规则可以检测到何时在 'try' 块中包含了
+对能抛出异常并且在外部库中定义的函数的调用.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则假设了当 a)函数在测试项目外部的头文
+件中声明并且 b)函数的定义在包含了对该函数的
+调用的转换单元中不可用时,函数定义在了与应用
+程序不同的编译器进行编译的库中.
+
+只有当执行边界的两端都使用不同的ABI来处理异
+常时,这条规则才会被应用.
+
+该规则是用来分析测试范围内文件中的声明和定义
+的.由于这个原因,同一文件中报告的结果集可能因
+分析范围的不同而不同.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当库和应用程序遵循不同的ABI时，这个规则可以帮
+助您防止异常程序的执行.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// lib.h
+void foo() throw(int);
+
+// file.cpp
+#include "lib.h"
+
+void goo() {
+    try {
+        foo();                       // 违规
+    } catch (int &amp;e) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// lib.h
+int foo() throw();
+
+// file.cpp
+#include "lib.h"
+
+void goo() {
+    int ret = foo();                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-1-5. Exceptions shall not be thrown across execution boundaries
+
+2. SEI CERT C++ Coding Standard
+   Do not throw an exception across execution boundaries
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR59-CPP.+Do+not+throw+an+exception+across+execution+boundaries">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR59-CPP.+Do+not+throw+an+exception+across+execution+boundaries</A>
+
+</PRE>
+</BODY>
+</HTML>

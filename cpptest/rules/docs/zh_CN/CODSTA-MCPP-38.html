@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+带括号但不带等号的初始化{}，应用于变量的初始化 [CODSTA-MCPP-38]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+带括号但不带等号的初始化{}，应用于变量的初始化 [CODSTA-MCPP-38]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用{}括号的初始化比其他形式的初始化更简单，更明确。它也更安全，因为
+它不允许对数值进行缩小转换，而且不受C++最恼人的解析的影响。
+使用等号进行初始化会使人误以为正在执行赋值，尽管实际上并没有。对于像int
+这样的内置类型，区别是学术性的。但是对于用户定义的类型，明确区分初始化和
+赋值是很重要的，因为涉及到不同的函数调用。" [AUTOSAR A8-5-2]
+
+本规则检测以下情况:
+- 变量初始化时没有使用带括号的初始化器。
+- 变量是使用括号初始化器初始化的，但括号前面有等号。
+
+
+例外:
+
+"如果一个类同时声明了使用 std::initializer_list 参数的构造函数和忽略 
+std::initializer_list 构造函数调用的构造函数，那么使用()括号调用构造
+函数并不违反这条规则。" [AUTOSAR A8-5-2]
+
+#include &lt;initializer_list&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+    S1(std::initializer_list&lt;int&gt; list) : m1(1){}
+};
+
+void f1() {
+    S1 s1(10);     // OK - 例外
+}
+
+该规则不会报告使用'auto'或 'decltype(auto)' 说明符声明的变量，
+因为如果类型为'auto'的变量的初始化器被括在大括号中，那么类型
+推断的结果可能会让开发人员感到困惑(参阅 AUTOSAR A8-5-3)。
+
+void f1()
+{
+    auto c1 = [](int x){return x + 2;};    // OK - 例外
+    decltype(auto) c2 = c1;                // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止数值的窄化转换。
+它还允许您提高代码的清晰度以避免歧义。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+#include &lt;vector&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+};
+
+void f1() {
+    int i1 = 10;                   // 违规
+    S1 s1(10);                     // 违规
+    std::vector&lt;int&gt; v = {1,2,3};  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，请使用不带等号的{}初始化器初始化变量。
+
+#include &lt;initializer_list&gt;
+#include &lt;vector&gt;
+struct S1 {
+    int m1;
+    S1(int i) : m1(i){}
+};
+
+void f1() {
+    int i1 {10};                 // OK
+    S1 s1 {10};                  // OK
+    std::vector&lt;int&gt; v {1,2,3};  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-5-2 A Braced-initialization {}, without equals sign,
+   shall be used for variable initialization.
+
+</PRE>
+</BODY>
+</HTML>

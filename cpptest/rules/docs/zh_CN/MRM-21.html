@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用对象来管理资源 [MRM-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用对象来管理资源 [MRM-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"auto_ptr和TR1::shared_ptr都在它们的内部析构函数里面使用了delete操作符 
+而不是delete[]。这就意味着使用auto_ptr和TR1::shared_ptr来动态分配数组 
+是一个很差的选择(...)。如果你仍然觉得使用auto_ptr和TR1::shared_ptr来分 
+分配数组时不错的话，看看boost吧。在那里你可以找到boost::scoped_array和 
+boost::shared_array类来提供你所希望的行为。使用对象来管理资源这条规则建议 
+如果你要手动释放资源（如，使用delete而不是在资源管理类里），你很可能犯错。
+参考: MRM-22
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则通过鼓励使用RAII对象，来在它们的构造函数里分配资源，在析构函数里释放资源， 
+来避免资源的泄露。 
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;boost/scoped_array.hpp&gt;
+#include &lt;memory&gt;
+
+void myFunction () {
+        std::auto_ptr&lt;int&gt; pInv(new int[100]);                // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;boost/scoped_array.hpp&gt;
+#include &lt;memory&gt;
+
+void myFunction()
+{
+    boost::scoped_array&lt;int&gt; pFeatureButtons( new int[22] );  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+Your Programs and Design", Third Edition, Addison-Wesley, 
+(C) 2005 Pearson Education, Inc., Chapter 3, Item 13
+
+</PRE>
+</BODY>
+</HTML>

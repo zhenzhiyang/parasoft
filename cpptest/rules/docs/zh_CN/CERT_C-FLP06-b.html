@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用可能会导致信息丢失的从整数常量到浮点类型的隐式转换 [CERT_C-FLP06-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用可能会导致信息丢失的从整数常量到浮点类型的隐式转换 [CERT_C-FLP06-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当整型值被转化为实型时， 如果该值转换恰在新类型中表示，
+它没有变化。如果值转换是在可表示范围值中但不确切范围，
+根据选择的实现方式，结果要么是靠近高位，要么是靠近低位。
+如果值转换超出了可表示范围，行为将是不确定的。"
+
+本规则假定浮点数的表示方法遵照 IEEE 754 (IEC 60559)标准, 
+其中单精度浮点型 ("float") 有效位数为24位，双精度型
+("double")有效位数位53位。 这意味着任何绝对值小于2^24 的
+整数都可用单精度浮点型表示，任何绝对值小于2^53的整数都可以用
+双精度浮点型表示。
+
+这意味着浮点型和双精度型可以表示的整数范围如下：
+- float:  -16777215 到 16777215
+- double: -9007199254740991 到 9007199254740991
+
+如果整数常量隐式转换为浮点型，并且它的值不在限定范围内
+（可能造成数据丢失），那么本规矩将报告违规。
+
+当赋值，比较或者整型与浮点型混合运算时，都可能发生隐式转换。
+
+参见: MISRA2004-10_1_b, PORT-28
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防数据可能丢失。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+即使常量表达式的值超出限定范围，规则也不会检查和报告
+常量表达式的违规，如下所示：
+    float f = (8388608 * 3);        /* OK - 不是一个简单常量 */
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void db(double);
+
+double foo(double d)
+{
+    float f = 16777216;        /* 违规*/
+    f = -16777216;             /* 违规*/
+    f + 16777216;              /* 违规*/
+    db(9007199254740992);      /* 违规*/
+    9007199254740992 &lt; d;      /* 违规*/
+    return -9007199254740992;  /* 违规*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void db(double);
+
+double foo(double d)
+{
+    float f = 16777215;        /* OK */
+    f = -16777215;             /* OK */
+    f + 16777215;              /* OK */
+    db(9007199254740991);      /* OK */
+    9007199254740991 &lt; d;      /* OK */
+    return -9007199254740991;  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. IEEE Standard for Floating-Point Arithmetic (IEEE 754)
+
+3. ISO/IEC 9899: 6.3.1.4 Real floating and integer, p. 2
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+5. Origin: Misra Guidelines rule 43
+
+6. SEI CERT C Coding Standard
+   FLP06-C. Convert integers to floating point for floating-point operations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations">https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations</A>
+
+7. SEI CERT C Coding Standard
+   FLP36-C. Preserve precision when converting integral values to floating-
+   point type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type</A>
+
+8. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

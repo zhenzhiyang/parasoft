@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+空指针不应取消引用 [JSF-174_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+空指针不应取消引用 [JSF-174_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个函数返回一个指针,而该指针随后被取消引用,
+程序应该首先检查该指针是不是空的."
+如果控制语句包含条件中非引用指针,
+然后,规则假定此指针已被检查。
+在这种情况下,规则不报告违规行为,尽管它不检查控制语句是否
+真正用于防止空指针取消引用. 
+
+
+参见: MISRA-107_a, BD-PB-NP
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵守这条规则会使得代码更安全.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S{
+    int si;
+};
+
+struct S* ret_ptr(struct S* p){
+    return p;
+}
+
+void func(int i){
+    struct S* s;
+    struct S* ptr;
+
+    s = ret_ptr(ptr);
+    /* here pointer 's' should be checked */
+    s-&gt;si = i;    /* Violation - pointer 's' may be null */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S{
+    int si;
+};
+
+struct S* ret_ptr(struct S* p){
+    return p;
+}
+
+int check(struct S* p){
+    if(p == 0)
+        return 0;
+    if(p &gt; 0)
+        return 1;
+}
+
+void func1(int i){
+    struct S* s;
+    struct S* ptr;
+
+    s = ret_ptr(ptr);
+    if(s){
+        s-&gt;si = i;    /* OK - pointer 's' was checked in 'if' condition */
+    }
+
+}
+
+void func2(int i){
+    struct S* s;
+    struct S* ptr;
+
+    s = ret_ptr(ptr);
+    if(!s){
+        return;
+    }
+    s-&gt;si = i;       /* OK - pointer 's' was checked in 'if' condition */
+
+}
+
+void func3(int i){
+    struct S* s;
+    struct S* ptr;
+
+    s = ret_ptr(ptr);
+    if(check(s)){
+        s-&gt;si = i;   /* OK - pointer 's' was checked in 'check' function */
+    }
+}
+
+void func4(int i){
+    struct S* s;
+    struct S* ptr;
+
+    s = ret_ptr(ptr);
+    if(s == 0){
+        s-&gt;si = i;    /* OK - pointer 's' was checked in 'if' condition.
+                         The 'if' condition is not correct, but the rule
+                         does not check such cases. To detect this issue
+                         could be used Bug Detectiv rule - BD-PB-NP */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 107
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.22 Pointers &amp; References, AV Rule 174
+
+3. <A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

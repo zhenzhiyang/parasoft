@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+项目不应包含只有一个用途的非 volatile POD变量 [MISRA2008-0_1_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+项目不应包含只有一个用途的非 volatile POD变量 [MISRA2008-0_1_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"除volatile变量外，声明后的变量仅使用一次不会对程序计算产生贡献。使用是指一次
+赋值（初始化除外）或一次引用" [MISRA C++:2008 Rule 0-1-4]
+
+该规则不会检查测试范围内仅使用一次的POD类型非volatile变量。
+
+该规则将会根据如下标准POD(Plain Old Data)的定义来确定POD类型：
+-  MISRA C++:2008 (Appendix C) 标准
+-  C++ ISO/IEC 14882:1998 标准 (补充 MISRA C++:2008)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会分析测试范围下的所有文件中的声明和定义。
+由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"声明过的变量仅使用了一次 (...) 是重要的噪声，它们的存在可能表明某个地方存在错
+误使用变量的情况。缺失语句可能导致这个问题。" [MISRA C++:2008 Rule 0-1-4]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则不会检查如下情况：
+- 非静态成员
+- 模板类中的静态成员
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+const int c = 21;     /* 违规 */
+
+int f1(int x) {
+    int v1;           /* 违规 */
+    int v2;           /* 违规 */
+    v1 = x + 21;
+    return v2;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+const int c = 21;     /* OK - 初始化和使用  */
+
+int f1(int x) {
+    int v1;           /* OK - 多次使用  */
+    v1 = x + c;
+    return v1;
+}
+
+ /* 不会报告的示例 */
+int f2() {
+    int v1;           /* OK - 完全未使用  */
+    int v2;           /* OK -  多次使用  */
+    int v3;           /* OK -  多次使用  */
+    v2 = v2 + 1;
+    return (v3 + 2) * v3;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-4
+
+2. ISO/IEC 14882:1998 Programming languages -- C++
+   3.9 Types, 9 Classes
+
+</PRE>
+</BODY>
+</HTML>

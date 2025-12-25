@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 演算子のオペランドは「配列型」として宣言された関数のパラメーターであってはならない [MISRA2012-RULE-12_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 演算子のオペランドは「配列型」として宣言された関数のパラメーターであってはならない [MISRA2012-RULE-12_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「sizeof 演算子は配列 A の要素数を確認するために使用されるケースがあります。
+
+size_t arraySize = sizeof(A)/sizeof(A[0]);
+
+このコードは、A が配列を指す識別子である場合、「配列型」を持つため、期待
+どおりに動作します。ポインター型に「変性」することはないため、
+sizeof(A) は配列のサイズを返します。
+
+しかし、A が関数のパラメーターである場合はそうではありません。規格では、関数の
+パラメーターは「配列型」になることはないと定められているため、配列として宣言
+された関数のパラメーターは「ポインター型」に「変性」します。
+つまり、sizeof(A) は sizeof(int32_t*) と同じであり、配列のサイズを返しません。」
+[MISRA C:2012 Rule 12.5]
+
+このルールは、sizeof 演算子のオペランドが「配列型」として宣言された関数の
+パラメーターである場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「void f(int32_t A[4]) の関数のパラメーター A は「配列型」として
+宣言されています。」[MISRA C:2012 Rule 12.5]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+型のサイズの計算誤りに関するエラーを防ぎ、コードの可読性を改善します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1( int aint[10] )
+{
+/* 次の式は、配列に含まれるように見えるメンバーの数 (この場合は 10) にかかわらず、
+ * 常に同じ結果を返します。なぜなら、'aint' の型は 'int[10]' ではないからです。 */
+
+    int numElements = sizeof(aint) / sizeof(aint[0]);     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 適切なコードの例 */
+int gint[] = {0, 1, 2, 3, 4};
+
+void f1()
+{
+    int numElements = sizeof(gint) / sizeof(gint[0]);     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1. Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 12.5
+
+</PRE>
+</BODY>
+</HTML>

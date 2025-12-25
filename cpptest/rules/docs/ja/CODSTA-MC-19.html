@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+atomic 型の式の値は、スレッドの交互アクセスの影響を受けるべきではない [CODSTA-MC-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+atomic 型の式の値は、スレッドの交互アクセスの影響を受けるべきではない [CODSTA-MC-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+atomic 変数が隣接する 2 つのシーケンス ポイント間で複数回アクセスされる
+場合、他のスレッドによって変数が変更される可能性があります。それによって、
+式の値が読み取り/書き込み操作の順序に依存することになる可能性があります。
+
+このルールは、隣接するシーケンス ポイント間で、volatile 修飾された型または
+atomic 型のパラメーターまたは変数が複数回変更アクセスされているか、
+同じ atomic 型のパラメーターまたは変数が複数回読み取りアクセスされている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+式の結果が一貫して同じ値になる書き方を保証するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo1( _Atomic int x1) {
+    return x1 * x1;                           // 違反
+}
+int foo2( _Atomic int x1) {
+    _Atomic int x2;
+    x2 = x1++ + 1;                            // 違反
+    return x2;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+atomic 型のオブジェクトの値をローカル変数に格納します。
+
+int foo1( _Atomic int x1) {
+    int y1 = x1;
+    return y1 * y1;                           // OK
+}
+int foo2( _Atomic int x1) {
+    _Atomic int x2;
+    x1++;
+    x2 = x1 + 1;                              // OK
+    return x2;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.9 Rule 13.2
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   Annex C: Sequence points
+
+</PRE>
+</BODY>
+</HTML>

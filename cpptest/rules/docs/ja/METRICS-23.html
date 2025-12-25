@@ -1,0 +1,224 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ブロックのネストの深さが 5 を超えてはならない [METRICS-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ブロックのネストの深さが 5 を超えてはならない [METRICS-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ネストの階層が増えるほど、記憶しておく必要のある情報が増えるため、コードを読む際の
+頭の負担が大きくなります。機能をより適切に分解し、一度に記憶にとどめる必要のある情報を
+できるだけ少なくするべきです」
+
+このルールは、関数が 6 階層以上ネストされている場合に違反をレポートします。
+
+以下のコード要素が階層として認識されます。
+- if-else 構文
+- try-catch 構文
+- for、while、do-while ループ
+- switch 文
+- 上記のステートメント以外のブロック {} 
+
+関連ルール
+METRICS-40
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+RuleWizard でルールの要素を変更することで許容されるネストの階層数を
+変更できます。階層は最後の "Count" ノードの式でチェックされています。
+デフォルトの "$$==5" という式は、ネストの最大の階層レベルを 5 に制限します。
+例えば、ネストが 11 階層以上の場合に違反をレポートするには、式を
+"$$==10" に変更します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「ブロック (if、for、while、try ブロック) のネストが深すぎると、関数の理解と
+保守が不必要に難しくなります。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo1(int i)
+{
+    if(i &gt; 1){
+        if(i &gt; 2){
+            if(i &gt; 3){
+                if(i &gt; 4){
+                    if(i &gt; 5){         // OK - 5 level
+                        ++i;
+                        if(i &gt; 6){     // Violation - 6 level
+                            ++i;
+                            if(i &gt; 7){ // OK - 7 level - violation already reported on level 6
+                                return i;
+                            }
+                        }
+                    } else {
+                        ++i;
+                        if(i == 6){     // Violation - 6 level
+                            return 6;
+                        }
+                    }
+                 }
+             }
+        }
+    }
+}
+
+int foo2(int i)
+{
+    if(i == 1)
+        return i;
+    else if(i == 2)
+        return i;
+    else if(i == 3)
+        return i;
+    else if(i == 4)
+        return i;
+    else if(i == 5)  // OK - 5 level
+        return i;
+    else if(i == 6)  // Violation - 6 level
+        return i;
+    else if(i == 7)  // OK - 7 level - violation already reported on level 6
+        return i;
+
+    // The above statement is in fact identical to following:
+
+    if(i == 1) {
+        return i;
+    } else {
+        if(i == 2) {
+            return i;
+        } else {
+            if(i == 3) {
+                return i;
+            } else {
+                if(i == 4) {
+                    return i;
+                } else {
+                    if(i == 5) { // OK - 5 level
+                        return i;
+                    } else {
+                        if(i == 6) { // Violation - 6 level
+                            return i;
+                        } else {
+                            if(i == 7) { // OK - 7 level - violation already reported on level 6
+                                return i;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+int foo3(int i)
+{
+    {
+        {
+            {
+                {
+                    {       // OK - 5 level
+                        {   // Violation - 6 level
+                            return i;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void foo4()
+{
+    // try-catch is linear and introduces one level, same as if-else:
+    try {                       // OK - 1 level
+    } catch(char) {     // OK - 1 level
+    } catch(int) {        // OK - 1 level
+    } catch(long) {     // OK - 1 level
+    } catch(float) {     // OK - 1 level
+    } catch(double) { // OK - 1 level
+    } catch(...) {          // OK - 1 level
+    }
+}
+
+int foo5(int i)
+{
+   while(i) { // 1
+       for(;;) { // 2
+           if(i) { // 3
+           } else { // still 3
+               switch(i) { // 4
+               case 1: // still 4
+                   ++i;
+                   {  // 5
+                       do { // 6 - Violation
+                           return i;
+                       } while(0);
+                   }
+               }
+           }
+       }
+   }
+}
+
+#define MACRO(x) { { { { { { return x; } } } } } }
+int foo6(int i)
+{
+    // Code from macros might produce violations
+    MACRO(i);  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+5 階層を超えてネストしないようにします。
+「&amp;&amp; 条件のほうが適切な場合、連続した if 文のネストを避けます。
+try ブロックの代わりにデストラクターによる自動的なクリーンアップを使用します。
+アルゴリズムを使用します。アルゴリズムはループよりも階層が浅く、たいていはより優れています」
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊 
+「コーディング スタイル」ルール 20
+
+</PRE>
+</BODY>
+</HTML>

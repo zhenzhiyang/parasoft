@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+8 進または 16 進のエスケープ シーケンスは終了させなければならない [MISRACPP2023-5_13_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+8 進または 16 進のエスケープ シーケンスは終了させなければならない [MISRACPP2023-5_13_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「8 進または 16 進のエスケープ シーケンスは、次のいずれかで終了しなければなりません:
+  - 別のエスケープ シーケンスの開始
+  - 文字定数の最後または文字列リテラルの最後
+8 進または 16 進のエスケープ シーケンスの後に別の文字が続くと、混乱を招く可能性が
+あります。たとえば文字定数 '\x1f' は、1 つの文字から構成されていますが、
+文字定数  '\x1g' は 2 つの文字 '\x1' と 'g' から構成されています。どのように複数文字定数を整数として表現するかは実装定義です。
+文字定数または文字列リテラルの中で 8 進または 16 進のエスケープ シーケンスを
+終了させる場合、混乱を招く可能性が低下します。」
+
+関連ルール: MISRA2004-4_1
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、実装定義の振る舞いを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 終了方法が不正なエスケープ シーケンス: */
+int c1 = '\141t';            /* 違反 */
+const char *s1 = "\x41g";    /* 違反 */
+s1 = "\01 \02";              /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 終了方法が正しいエスケープ シーケンスの例: */
+int c1 = '\141\t';           /* OK */
+const char *s1 = "\x41" "g"; /* OK */
+s1 = "\001 \002";            /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   6.4.4.4 Character constants
+   6.4.5 String literals
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.13.2 Octal escape sequences, hexadecimal escape sequences and universal character names shall be terminated
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 4.1
+
+4. SEI CERT C Coding Standard
+   DCL18-C. Do not begin integer constants with 0 when specifying a decimal
+   value
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL18-C.+Do+not+begin+integer+constants+with+0+when+specifying+a+decimal+value">https://wiki.sei.cmu.edu/confluence/display/c/DCL18-C.+Do+not+begin+integer+constants+with+0+when+specifying+a+decimal+value</A>
+
+</PRE>
+</BODY>
+</HTML>

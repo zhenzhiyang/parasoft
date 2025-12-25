@@ -1,0 +1,175 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シフト演算子の右側のオペランドの値は、0 以上かつ左辺のオペランドの潜在型のビット幅未満でなければならない [AUTOSAR-M5_8_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シフト演算子の右側のオペランドの値は、0 以上かつ左辺のオペランドの潜在型のビット幅未満でなければならない [AUTOSAR-M5_8_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例えば、左シフトまたは右シフトの左辺が 16 ビット整数である場合、確実に 0 から 15 の
+間でシフトすることが重要です。
+このルールに従っているかを確認する方法はいくつかあります。最も簡単なのは右辺のオペランドが
+定数の場合です。定数値は静的に検証できます。符号なし整数型を使用すると、オペランドが
+負数でないことが確実なため、上限だけを実行時に動的に、またはレビューによって
+検証すればいいのです。その他の場合は上限と下限を検証しなければなりません。」
+[MISRA C:2004]
+
+このルールは以下の場合に違反をレポートします。
+
+- 右辺のオペランドが「負の値を持つ単純な定数」または「左辺のオペランドの長さ
+  (ビット単位) を超える値を持つ単純な定数」である
+- 右辺のオペランドがビット演算子 &amp; であり、オペランドに「負の値を持つ定数」
+  または「左辺のオペランドの長さ (ビット単位) を超える値を持つ定数」がある
+- 右辺のオペランドが単純な定数ではなく、オペランドに単純な定数を持つ
+  ビット演算子 &amp; でもなく、特定のパターンでチェックされない
+
+
+このルールが認識する特定のパターンは、シフト演算子を if、for、または while 文で囲み、
+比較演算子で変数値をチェックすることを要求します (符号ありの型のオペランド
+の場合、"大なり" および "小なり" 演算子の両方を使用する必要があります。
+符号なしの型のオペランドの場合、少なくとも 1 つの比較演算子を使用する必要があります)。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+シフト演算子の左辺のオペランドが複式である場合、ルールは基底型/本質型では
+なく実際の型をチェックします。
+
+void foo(){
+    unsigned char uc1, uc2;
+    uc1 + uc2 &gt;&gt; 8;   // 違反なし - 基底/本質型は
+                      // unsigned char だが、実際の型は signed int
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上し、混乱が少なくなります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+右辺のオペランドが定数式である場合、ルールは実行時の値チェックを必要と
+します。例:
+  signed char c;
+  c &lt;&lt; 1+1;  // 違反
+
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+typedef signed int      int32_t;
+void foo( uint16_t p, int32_t i ) 
+{
+   uint8_t u8a;
+
+   u8a = (uint8_t) (u8a &lt;&lt; 9); /* 違反 */
+   u8a = (uint8_t) (1u &lt;&lt; 9);  /* 違反 - 1u の基底/本質型は 
+                                   unsigned char */
+   u8a = (uint8_t) (u8a &lt;&lt; p); /* 違反*/
+   u8a = (uint8_t) (u8a &gt;&gt; i); /* 違反*/
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+typedef signed int      int32_t;
+void foo( uint16_t p, int32_t i ) 
+{
+   uint8_t u8a;
+   uint16_t u16a;
+ 
+   u16a = (uint16_t) ((uint16_t) u8a &lt;&lt; 9); /* OK */
+   u16a = (uint16_t) ((uint16_t) 1u &lt;&lt; 9);  /* OK */
+
+   if (p &lt;= 8) {
+       u8a = (uint8_t) (u8a &lt;&lt; p); /* OK - 上限 'p'
+                                      をチェックする必要がある */
+   }
+   
+   if (i &gt;= 0 &amp;&amp; i &lt;= 8) {
+       u8a = (uint8_t) (u8a &lt;&lt; i); /* OK - 上限および下限 'i'
+                                      をチェックする必要がある */
+   }
+
+   u8a = (uint8_t) (u8a &lt;&lt; 4);     /* OK - 低数値が範囲内 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-8-1. The right hand operand of a shift operator shall lie between zero
+   and one less than the width in bits of the underlying type of the left hand
+   operand
+
+2. High Integrity C++ Coding Standard
+   4.2.2. Ensure that data loss does not demonstrably occur in an integral
+   expression
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.7 Bitwise shift operators
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.7 Bitwise shift operators
+
+5. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-8-1
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12, Rule 12.8
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+7. Origin: Misra Guidelines - Rule 38
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+谨慎使用以确保 LoadLibrary() 加载正确的库 [SECURITY-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+谨慎使用以确保 LoadLibrary() 加载正确的库 [SECURITY-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"确保您为库指定一个完全修饰的文件名以保证正确的库始终被加载。
+当需要加载一个库的时候，您需要考虑使用包含 LOAD_WITH_ALTERED_SEARCH_PATH 
+参数的 LoadLibraryEx 函数以确保加载正确的库。"
+当在代码中使用没有包含 LOAD_WITH_ALTERED_SEARCH_PATH 参数的
+LoadLibrary 函数或 LoadLibraryEx 函数时这条规则将报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"如果您不能使用 LoadLibraryEx， 请确保 lpszFileName 参数
+是完全修饰的文件名，包括文件扩展名。如果它不是完全
+修饰的，那么期望的模块可以被攻击者所取代。
+此外，如果没有指定的话系统将会使用 '.dll' 作为文件扩展名，
+所以如果期望的库文件没有一个扩展名则应该将 '.' 追加
+到最后。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则的使用防止一个攻击者可以注入一个 DLL 木马
+在您的进程中，通常通过在期望的 DLL 之前找到的 DLL 搜索路径
+的某个位置中放置一个 'tainted(受污染的)' DLL 来进行。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;windows.h&gt;
+
+void foo()
+{
+    HMODULE hModule1 = LoadLibrary(TEXT("someapp.dll"));  // 违规
+
+    HMODULE hModule2 = LoadLibraryEx(                     // 违规
+        TEXT("someapp.dll"),
+        NULL,
+        0
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;windows.h&gt;
+
+void foo()
+{
+    HMODULE hModule = LoadLibraryEx(                      // OK
+        TEXT("C:\\The\\Right\\Directory\\someapp.dll"),
+        NULL,
+        LOAD_WITH_ALTERED_SEARCH_PATH
+    );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/766-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/766-BSI.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. SEI CERT C Coding Standard
+   WIN00-C. Be specific when dynamically loading libraries
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/WIN00-C.+Be+specific+when+dynamically+loading+libraries">https://wiki.sei.cmu.edu/confluence/display/c/WIN00-C.+Be+specific+when+dynamically+loading+libraries</A>
+
+4. 2022 CWE Weaknesses On the Cusp
+   CWE-427: Uncontrolled Search Path Element
+   <A HREF="https://cwe.mitre.org/data/definitions/427.html">https://cwe.mitre.org/data/definitions/427.html</A>
+
+5. 2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-426: Untrusted Search Path
+   <A HREF="https://cwe.mitre.org/data/definitions/426.html">https://cwe.mitre.org/data/definitions/426.html</A>
+
+6. OWASP API Security Top 10-2019
+   API8-Injection
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+7. OWASP Top 10-2021
+   A08:2021 – Software and Data Integrity Failures
+   <A HREF="https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/">https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/</A>
+
+</PRE>
+</BODY>
+</HTML>

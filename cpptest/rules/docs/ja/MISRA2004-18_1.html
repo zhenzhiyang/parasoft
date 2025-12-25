@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての構造体及び共用体の型は、コンパイル単位の最後には完全でなければならない [MISRA2004-18_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての構造体及び共用体の型は、コンパイル単位の最後には完全でなければならない [MISRA2004-18_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「構造体または共用体を参照する変換単位には、その構造体または共用体の完全な
+宣言が含まれていなければなりません。
+不完全な型を指すポインタ自体は完全であり許容されます。そのため、不透明ポインタ
+の使用も許容されます。」
+参照はポインタと同様に扱われるため不透明参照の使用も許容されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない振る舞いを防ぎ、コードの可読性と保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+extern struct st *pst1;
+extern struct st *pst2;
+
+void mc2_1801 ( void )
+{
+//   struct st1 s;       /* 違反 - 一部のコンパイラではコンパイルできない */
+
+   struct {
+      int a;
+      int b [ ];        /* 違反 */
+   } mc2_1801_st = { 1, { 2, 3, 4 } };
+
+   pst2 = pst1;         /* OK - 不透明ポインタの使用 */
+
+//   *pst2 = *pst1;       /* 違反 - 一部のコンパイラではコンパイルできない */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct st{
+    int stm;
+};
+
+struct st1{
+    int st1m;
+};
+
+extern struct st *pst1;
+extern struct st *pst2;
+
+void mc2_1801 ( void )
+{
+   struct st1 s;       /* OK */
+
+   struct {
+      int a;
+      int b [3];        /* OK */
+   } mc2_1801_st = { 1, { 2, 3, 4 } };
+
+   pst2 = pst1;         /* OK - 不透明ポインタの使用 */
+
+   *pst2 = *pst1;       /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 18
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

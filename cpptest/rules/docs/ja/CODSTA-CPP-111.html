@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'NULL' 識別子を使用するべきではない [CODSTA-CPP-111]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'NULL' 識別子を使用するべきではない [CODSTA-CPP-111]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「&lt;clocale&gt;、&lt;cstddef&gt;、&lt;cstdio&gt;、&lt;cstdlib&gt;、&lt;cstring&gt;、&lt;ctime&gt; または &lt;cwchar&gt; で定義
+されるマクロ NULL は、この国際規格における処理系定義の C++ null ポインター
+定数です。」[ISO/IEC 14882:2011]
+
+通常、'NULL' マクロはリテラル定数 '0' に展開され、ポインター型または整数型
+として使用できますが、開発者の混乱をまねくおそれがあります。
+
+このルールは、'NULL' 識別子が使用されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define NULL 0              // 違反
+void f1()
+{
+    int one = NULL + 1;     // 違反
+}
+#undef NULL                 // 違反
+
+#include &lt;cstdlib&gt;
+void f2()
+{
+    int* ptr = NULL;        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define MY_NULL 0            // OK
+void f1()
+{
+    int one = MY_NULL + 1;   // OK
+}
+#undef MY_NULL               // OK
+
+#include &lt;cstdlib&gt;
+void f2()
+{
+    int* ptr = nullptr;      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.1 nullptr shall be the only form of the null-pointer-constant
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   C.3 C standard library, C.3.2.4 Macro NULL
+
+</PRE>
+</BODY>
+</HTML>

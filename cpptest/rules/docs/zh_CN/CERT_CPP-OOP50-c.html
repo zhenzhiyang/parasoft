@@ -1,0 +1,223 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用正在构造的对象的动态类型 [CERT_CPP-OOP50-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用正在构造的对象的动态类型 [CERT_CPP-OOP50-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+正在构造的对象的动态类型不会解析为大多数派生的类。
+相反，它总是被解析为声明构造函数的类型。这可能会
+导致开发人员混淆并使代码容易出错。
+
+此外，从构造函数调用纯虚拟函数会导致未定义的行为。
+
+默认情况下，当构造中对象的动态类型在构造函数内部
+被直接或间接用于以下目的之一时，此规则会检测到相
+应情况:
+ - 对虚拟函数进行虚拟调用。
+ - 使用 dynamic_cast。
+ - 在多态类类型的对象上使用 typeid。
+ 
+规则可以参数化; 参阅 "参数"。
+
+另请参阅 BD-PB-VDTOR、OOP-16
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+此规则不报告在其他报告的虚拟方法调用中使用对象的动
+态类型。
+
+当使用类限定符调用虚函数或调用虚函数的最终重写时，
+不会触发此规则。
+
+请参阅 "示例" 部分。
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+作为一条规则，在构造中使用动态类型的对象容易出错，
+并可能导致从内存泄漏到程序崩溃的缺陷。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"报告对虚拟函数的调用" 参数允许您指定在从构造函数
+内部对正在构造的对象进行虚拟函数调用时是否触发规则。
+该参数默认启用。
+
+"仅在调用纯虚函数时报告" 子参数允许您缩小对规则将
+报告的虚函数的调用。如果启用，规则仅在调用纯虚函
+数时触发。
+该参数默认禁用。
+
+"报告 dynamic_cast 的使用" 参数允许您指定在从构造
+函数内部对正在构造的对象使用 dynamic_cast 时是否
+触发规则。
+该参数默认启用。
+
+"报告在多态类类型的对象上使用 typeid" 参数允许您指
+定在从构造函数内部构造多态类类型的对象上使用 typeid 
+时是否触发规则。
+该参数默认启用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于避免未定义的行为和从内存泄漏到程序崩溃
+的代码缺陷。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Test {
+public:
+    Test()
+    {
+        nv();
+        v2();       // 违规
+        Test::v4(); // 没有违规
+        v5();       // 没有违规 - 对最终重写的调用
+    }
+    
+    void nv()
+    {
+        v1();       // 违规
+    }
+
+    virtual void v1();
+    virtual void v2()
+    {
+        v3();       // 没有违规 - 对 Test::Test() 中报告的 v2() 的调用
+    }
+    virtual void v3();
+    virtual void v4();
+    virtual void v5() final;
+};
+
+Test* createTest()
+{
+    return new Test();
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要进行代码修复，请不要在正在构造的对象上调用虚函数。
+避免这种情况的一种方法是在完全创建对象后执行初始化后代码。
+
+class Test {
+public:
+    Test()
+    {
+    }
+
+    void postInitialize()
+    {
+        nv();
+        v2();       // 没有违规
+        Test::v4(); // 没有违规
+        v5();       // 没有违规
+    }
+    
+    void nv()
+    {
+        v1();       // 没有违规
+    }
+
+    virtual void v1();
+    virtual void v2()
+    {
+        v3();       // 没有违规
+    }
+    virtual void v3();
+    virtual void v4();
+    virtual void v5() final;
+};
+
+Test* createTest()
+{
+    Test* test = new Test();
+    test-&gt;postInitialize();
+    return test;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Construction, Destruction, and Copying", Rule 49
+
+Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+Your Programs and Design", Third Edition, Addison-Wesley, 
+(C) 2005 Pearson Education, Inc., Chapter 2, Item 9
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.10 Classes, AV Rule 71.1
+
+General Principles of Software Validation;
+Final Guidance for Industry and FDA Staff
+Document issued on: January 11, 2002
+   
+AUTOSAR C++14 Coding Guidelines
+M12-1-1. An object's dynamic type shall not be used from the body of its constructor or destructor
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 12, Rule 12-1-1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 15.1.1 An object's dynamic type shall not be used from within its constructor or destructor
+
+High Integrity C++ Coding Standard
+12.4.1 Do not use the dynamic type of an object unless the object is fully constructed
+
+SEI CERT C++ Coding Standard
+OOP50-CPP. Do not invoke virtual functions from constructors or destructors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run VxWorks RTP Application with Full Monitoring - File System, WRWB 4.x (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <SetProperty key="target_address" value="127.0.0.1:60000" uiEditable="true" displayName="Target address" />
+        <SetProperty key="host_logs_directory" value="${cpptest:testware_loc}" uiEditable="true" displayName="Test execution logs directory (on host)" />
+        <SetProperty key="custom_mounts" value="" uiEditable="true" displayName="Target-host path mapping [target=host], auto-detect if empty" />
+        <SetProperty key="target_logs_directory" value="" displayName="Test execution logs directory (on target)" />
+        
+        <SetProperty key="wrpython_properties_script" value="${cpptest:engine_loc}/etc/wrwb4x_get_vxworks_properties.py" />
+        <SetProperty key="wrpython_run_script" value="${cpptest:engine_loc}/etc/wrwb4x_run_vxworks_rtp.py" />
+        <SetProperty key="test_exe_path" value="${cpptest:testware_loc}/${project_name}Test.vxe" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptest:os}" equals="windows">
+        <SetProperty key="wrpython" value="wrpython.BAT" />
+    </ConditionalExecution>
+    <ConditionalExecution value="${cpptest:os}" notEquals="windows">
+        <SetProperty key="wrpython" value="wrpython" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <RemoveFileStep file="${cpptest:testware_loc}/target.properties" />
+
+        <CustomStep
+            id="target"
+            label="Collecting target properties..."
+            commandLine="${cpptestproperty:wrpython} -O &quot;${cpptestproperty:wrpython_properties_script}&quot; --target ${cpptestproperty:target_address} --host_logs_dir &quot;${cpptestproperty:host_logs_directory}&quot; --target_logs_dir &quot;${cpptestproperty:target_logs_directory}&quot; --mounts &quot;${cpptestproperty:custom_mounts}&quot; --out &quot;${cpptest:testware_loc}/target.properties&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/target.properties"
+            okExitCode="0"
+        />
+
+        <LoadProperties file="${cpptest:testware_loc}/target.properties" />
+
+    </RunnableExecution>
+    
+    <RunnableExecution>
+
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_apprunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_apprunner.cpp"
+            testLogFile="${cpptestproperty:target_logs_directory}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:target_logs_directory}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true"  />
+
+        <LinkStep result="${cpptestproperty:test_exe_path}"/>
+
+        <RemoveFileStep
+            file="${cpptestproperty:host_logs_directory}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptestproperty:host_logs_directory}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="${cpptestproperty:wrpython} -O &quot;${cpptestproperty:wrpython_run_script}&quot; --target ${cpptestproperty:target_address} &quot;${cpptestproperty:test_exe_path}&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptestproperty:host_logs_directory}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptestproperty:host_logs_directory}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptestproperty:host_logs_directory}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptestproperty:host_logs_directory}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

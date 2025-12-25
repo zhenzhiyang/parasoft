@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メンバ関数より、メンバでも friend でもない関数を使う [CODSTA-CPP-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メンバ関数より、メンバでも friend でもない関数を使う [CODSTA-CPP-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「機能を提供する際に、メンバー関数 (クラスのプライベート データだけでなく、
+プライベート関数、列挙型、typedef などにもアクセスできる) にするか、メンバーでも friend
+でもない関数(前に挙げたものにはアクセスできない) にするかの選択肢がある場合、メンバーでも
+friend でもない関数を選択するほうが、カプセル化が強化されます。
+なぜなら、メンバーでも friend でもない関数を使用すると、クラスのプライベートな部分に
+アクセスできる関数の数が増えないからです。」
+[Effective C++, Third Edition, Item 23]
+
+「1 つのクラスには、多数の利便性を提供する関数がある可能性があります。
+たとえば、ブックマークに関する関数や印刷に関する関数、cookie の管理に
+関連する関数などです。一般的な原則として、大部分のクライアントは
+これらの機能の一部にしか関心がありません。ブックマーク関連の機能にだけ
+関心があるクライアントが、コンパイル時に cookie 関連の機能に依存しなければ
+ならないのは合理的ではありません。これらの機能を分ける明快な方法は、
+ブックマーク関連の機能を 1 つのヘッダー ファイルに宣言し、cookie 関連の
+機能を別のヘッダー ファイルに宣言し、印刷関連の機能をまた別のヘッダー
+ファイルに宣言するといったやりかたです。
+このような機能の分割は、機能がクラスのメンバー関数によって提供されている
+場合は不可能です。なぜなら、クラスを全体として定義しなければならず、
+部分に分割することができないからです。」[Effective C++, Third Edition, Item 23]
+
+このルールは、メンバー関数がクラスの private または protected メンバーに
+アクセスしておらず、クラスまたはその親の 1 つ以上の public メソッドを
+呼び出している場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-20、CODSTA-CPP-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは演算子関数に対しては違反をレポートしません。
+演算子は CODSTA-CPP-20 ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「メンバー関数より、メンバーでも friend でもない関数を使用します。そうすると、
+カプセル化、パッケージ化の柔軟性、および機能の拡張性が高まります。」
+[Effective C++, Third Edition, Item 23]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class WebBrowser {
+public:
+    void clearCache();
+    void clearHistory();
+    void removeCookies();
+  
+    void clearEverything();
+};
+
+void WebBrowser::clearEverything(){   // 違反
+    clearCache();
+    clearHistory();
+    removeCookies();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class WebBrowser {
+public:
+    void clearCache();
+    void clearHistory();
+    void removeCookies();
+};
+
+void clearEverything(WebBrowser&amp; wb){ // OK
+    wb.clearCache();
+    wb.clearHistory();
+    wb.removeCookies();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 23
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 44
+
+</PRE>
+</BODY>
+</HTML>

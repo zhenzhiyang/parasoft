@@ -1,0 +1,120 @@
+用法: cpptestcli [选项]
+
+选项:
+-config %CONFIG_URL%
+    用于指定运行 C/C++test 测试配置 %CONFIG_URL% 的
+    必需选项。%CONFIG_URL% 可以被解读为一个 URL，内建
+    测试配置的名称，或者一个本地文件的路径。
+    示例:
+      按文件名:
+          -config "mylocalconfig.properties"
+      按 URL:
+          -config "http://intranet.acme.com/cpptest/team_config.properties"
+      内建测试配置:
+          -config "builtin://Check Coding Standards"
+          -config "Generate and Run Unit Tests"
+      用户定义的配置:
+          -config "user://My First Configuration"
+      团队配置:
+          -config "team://Team Configuration"
+          -config "team://teamconfig.properties"
+-data %WORKSPACE_DIR%
+    指定要使用的工作空间目录的位置。
+    如果没有指定，将使用默认工作空间。
+-resource %RESOURCE%
+    指定要添加到测试范围的工作空间资源路径 %RESOURCE%。使用多次来
+    指定多个资源。当资源路径包含空格或其他非字母数字字符时使用引号分隔。
+    如果 %RESOURCE% 是一个 ".properties" 文件，那么对应通过关
+    键字 "com.parasoft.eclipse.checker.core.resources"
+    指定的值被解释为一个以冒号(:)分隔的资源列表。只有一个属性文件可以
+    这样指定。如果在命令行上没有指定任何资源，整个工作空间将被测试。
+    示例:
+      -resource "MyProject"
+      -resource "/MyProject/src"
+      -resource "/MyProject/src/MyClass.cpp"
+      -resource testedprojects.properties
+-dtp.autoconfig %PROJECT@SERVER:PORT%
+    指定要使用服务器上存储的共享设置自动配置的 DTP 项目、
+    服务器名和端口号。
+    示例:
+      -dtp.autoconfig MyProject@dtp.acme.com:8888
+-include %PATTERN%
+-exclude %PATTERN%
+    指定在测试期间要包含/排除的文件。
+    接受使用通配符 * 和 ? 指定文件名或路径的模式。
+    以及用于指定一个或多个路径名段的特殊通配符 **。
+    示例:
+      -include **/Bank.cpp (测试 Bank.cpp 文件)
+      -include **/ATM/Bank/*.cpp (测试在文件夹 ATM/Bank 中的所有 .cpp 文件)
+      -include c:/ATM/Bank/Bank.cpp (只测试 c:/ATM/Bank/Bank.cpp 文件)
+      -exclude **/internal/** (测试除了在 "internal" 文件夹中的所有文件)
+      -exclude **/*Test.cpp (测试除了以 Test.cpp 结尾的文件之外的所有文件)
+    模式列表可以在扩展名为 .lst 的文件中指定。
+    在 .lst 文件中的每一行都被视为一个模式。
+    示例:
+      -include c:/include.lst
+      这里的 include.lst 包含:
+        **/Bank.cpp
+        **/ATM/Bank/*.cpp
+        c:/ATM/Bank/Bank.cpp
+-bdf %BDF_FILE%
+    从构建数据文件 (.bdf) 创建项目。
+    为了准备构建数据文件，可以通过使用 "cpptestscan" 工具作为
+    编译器 / 链接器可执行文件的前缀或者使用 "cpptesttrace" 工
+    具作为整个构建命令的前缀来执行项目的构建。
+    参见 C/C++test 用户指南中的 “创建项目” 章节。
+    示例:
+      -bdf "cpptestscan.bdf"
+-gpj %GPJ_PROJECT%
+    导入 Green Hills Software GPJ 项目。
+    指定的项目被视为根项目 - 所有可测试的子项目
+    将被导入。
+    示例:
+      -gpj "MyProject.gpj"
+-import %ECLIPSE_PROJECT%
+    将现有的 Eclipse 项目导入工作空间，其中 %ECLIPSE_PROJECT% 为:
+        - .project 文件 - 选定的项目将被导入
+        - 目录 - 在选定目录和子目录中找到的所有 Eclipse 项目将被导入
+    示例:
+      -import ".project"
+      -import "c:\DevelRootDir"
+-fail
+    如果报告出任何违规则通过返回非零退出码来失败构建。
+-publish
+    上传生成的报告到 DTP。
+-report %REPORT_FILE%
+    在给定的文件/位置 %REPORT_FILE% 中生成 HTML 报告。
+-settings %CUSTOM_CONFIG_FILE%
+     从文件中读取自定义配置。
+   %CUSTOM_CONFIG_FILE% 应该是具有 %KEY%=%VALUE% 条目 (.properties)
+     的已有配置文件。 可以多次指定此选项（之前具有相同键的条目将被覆盖）。
+     参见 -property.
+      示例:
+       -settings CompanyWideConfig.properties
+-property %KEY%=%VALUE%
+      设置自定义配置条目。
+       可以多次指定此选项（之前具有相同键的条目将被覆盖）。
+       参见 -settings.
+       示例:
+       -property report.dtp.publish=true
+-showdetails
+    打印详细的进度信息。
+-showsettings
+    打印当前设置和自定义。
+-appconsole %OUTPUT%
+    将 C/C++test 的控制台重定向到指定的 %OUTPUT%。
+    示例:
+    -appconsole stdout (控制台重定向到标准输出)
+    -appconsole console.out (控制台重定向到 console.out 文件)
+-nobuild
+    禁用已测试项目的构建。
+-version
+    显示版本信息。
+-list-configs
+    打印可用的测试配置。
+-list-compilers
+    打印可用的编译器配置。
+-encodepass <plain password>
+    生成给定密码的加密版本。
+-machineid
+    打印机器码。

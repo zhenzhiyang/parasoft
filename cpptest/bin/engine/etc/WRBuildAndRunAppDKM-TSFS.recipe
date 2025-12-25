@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run Application on VxWorks (DKM) - File Channel on TSFS (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the path to file with external symbols list (&quot;sym_file&quot; property)${EOL} - the symbols' listing util (&quot;nm&quot; property)${EOL} - the symbols' listing options (&quot;nm_opts&quot; property)${EOL} - the tcl engine (&quot;tcl&quot; property)${EOL} - the munching script and its options (&quot;munch&quot; and &quot;munch_opts&quot; properties)${EOL} - paths to test and coverage log files (must be edited directly in &quot;TestRunnerGenerationStep&quot;: &quot;testLogFile&quot; and &quot;covLogFile&quot; attributes)${EOL} - the Wind River Shell executable (&quot;wrsh&quot; property)${EOL} - the Target Server's name (&quot;tgtsvr&quot; property)${EOL} - the application's entry point (&quot;entry&quot; property)${EOL}"
+        />
+
+        <!-- By default the recipe is set up to the GNU toolchain, you can
+          switch to the DIAB toolchain by commenting/uncommenting appropriate
+          property settings, as well as introducing any other platform specifc
+          configuration. -->
+
+        <SetProperty key="sym_file" value="${cpptest:testware_loc}/libSym.xml" uiEditable="true" displayName="Path to file with external symbols list" />
+        
+        <SetProperty key="nm" value="nmpentium" uiEditable="true" displayName="Symbols listing tool name (&apos;nm&lt;arch&gt;&apos; or &apos;ddump&apos;)" />
+        <!--SetProperty key="nm" value="nmpentium" /--> <!-- GNU toolchain -->
+        <!--SetProperty key="nm" value="ddump" /-->     <!-- DIAB toolchain -->
+
+        <SetProperty key="nm_opts" value="-g" uiEditable="true" displayName="Symbols listing options" />
+        <!--SetProperty key="nm_opts" value="-g" /-->   <!-- GNU toolchain -->
+        <!--SetProperty key="nm_opts" value="-Ng" /-->  <!-- DIAB toolchain -->
+
+        <SetProperty key="tcl" value="tclsh" />
+        <SetProperty key="munch" value="${WIND_BASE}/host/resource/hutils/tcl/munch.tcl" />
+        <SetProperty key="munch_opts" value="-c pentium" uiEditable="true" displayName="Munching options" />
+
+        <SetProperty key="wrsh" value="hostShell" />
+        <SetProperty key="tgtsvr" value="vxsim" uiEditable="true" displayName="Target connection (Target Server) name" />
+        <SetProperty key="entry" value="main" uiEditable="true" displayName="Application's entry point" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:wrsh}" equals="hostShell">
+        <!-- following extra hostShell opt. required probably for WB-2.6 only -->
+        <SetProperty key="extra_hostsh_opt" value="-dev WTX_VXWORKS" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <PrecompileStep />
+
+        <HarnessInstrumentationStep symbolsOptimization="false" />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep libSymFile="${cpptestproperty:sym_file}" />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="/tgtsvr/cpptest_results.tlog"
+            covLogFile="/tgtsvr/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+            appendLogs="false"
+        />
+
+        <CompileStep />
+
+        <CustomStep
+            id="ctdt_nm"
+            label="CTDT Generation - extracting symbols..."
+            commandLine="&quot;${cpptestproperty:nm}&quot; ${cpptestproperty:nm_opts} ${cpptest:test_objects_quoted}"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/ctdt_nm.out"
+            result="${cpptest:testware_loc}/ctdt_nm.out"
+            bypassConsole="true"
+            dependencyFiles="${cpptest:test_objects_quoted}"
+        />
+
+        <CustomStep
+            id="ctdt_munch"
+            label="CTDT Generation - munching..."
+            commandLine="&quot;${cpptestproperty:tcl}&quot; &quot;${cpptestproperty:munch}&quot; ${cpptestproperty:munch_opts}"
+            workingDir="${cpptest:testware_loc}"
+            stdIn="${cpptest:testware_loc}/ctdt_nm.out"
+            stdOut="${cpptest:testware_loc}/ctdt.c"
+            result="${cpptest:testware_loc}/ctdt.c"
+            dependencyFiles="${cpptest:test_objects_quoted}"
+        />
+
+        <CompileStep file="${cpptest:testware_loc}/ctdt.c" addToExtSources="true" />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.out" />
+
+        <Echo
+            label="Generating WindShell script (running tests)..."
+            msg="ld &lt; ${cpptest:testware_loc}/${project_name}Test.out${EOL}${cpptestproperty:entry}${EOL}quit"
+            file="${cpptest:testware_loc}/windsh-run.scr"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="&quot;${cpptestproperty:wrsh}&quot; ${cpptestproperty:extra_hostsh_opt} -s windsh-run.scr ${cpptestproperty:tgtsvr}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <Echo
+            label="Generating WindShell script (unloading Test Object)..."
+            msg="unld &quot;${project_name}Test.out&quot;${EOL}quit"
+            file="${cpptest:testware_loc}/windsh-unld.scr"
+        />
+
+        <CustomStep
+            id="unload_testobj"
+            label="Unloading Test Object..."
+            commandLine="&quot;${cpptestproperty:wrsh}&quot; ${cpptestproperty:extra_hostsh_opt} -s windsh-unld.scr ${cpptestproperty:tgtsvr}"
+            workingDir="${cpptest:testware_loc}"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

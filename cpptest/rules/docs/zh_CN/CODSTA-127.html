@@ -1,0 +1,175 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应在指向对象的指针和指向整数类型的指针之间转换 [CODSTA-127]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应在指向对象的指针和指向整数类型的指针之间转换 [CODSTA-127]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"将整数转换为指向对象的指针可能会导致没有正确匹配的指针，从而导致未定义行为。
+将指针或数组对象转换为整数，可能会产生不能用所选整数类型表示的值，导致未定义
+的行为" [MISRA C:2012]
+
+该规则可以检测到在整数类型和指向对象类型的指针之间进行的转换（显式或隐式）。
+
+检测以下几种情况下指针的隐式转换:
+- 使用赋值运算符,
+- 使用表达式来初始化对象的全部或部分内容,
+- 将参数传递给函数调用,
+- 从函数中返回一个表达式,
+- 相等运算, 关系运算和逻辑运算.
+
+此规则仅检测到指向对象类型的指针的转换，所以从指向函数类型
+的指针转换，到指向空类型指针的转换和指向不完整类型指针的转换都不会被报告。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"&lt;stdint.h&gt;中声明的C99 类型 intptr_t 和 uintptr_t,分别为
+有符号和无符号整数类型，可表述指针值。
+尽管如此,指向对象的指针和指向这些类型的指针之间的转换
+不被此规则所允许，因为它们的使用不会避免与错误匹配的
+指针相关的意外运行状况" [MISRA C:2012]
+
+"指针和整数类型之间的传递应该尽可能被避免,
+但是当定位内存映射寄存器或其它硬件
+个体特征时时必须的.如果使用了整数和指针之间的传递
+则需要注意任何产出的指针不要引起意外的
+运行状况" [MISRA C:2012]
+
+"除外当它是 sizeof 运算符或一元&amp;运算符的操作数，或者是用于初始
+化数组的字符串字面量时，类型为 "数组类型 "的表达式被转换为类型
+为 "指向类型的指针 "的表达式，其指向数组对象的初始元素，并
+且不是lvalue。"
+[ISO/IEC 9899:1999]
+
+
+例外:
+
+"有整数类型的空指针常量可能会被转换为指向对象的指针。" 
+[MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助你防止未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 不正确的示例代码 */
+void f1 (int*);
+void f2 (int );
+
+int foo (int* ptr1)
+{
+    int i;
+    unsigned char c = ptr1;  /* Violation - implicit conversion
+                                from pointer to int type to unsigned
+                                char type in initialization */
+
+    int arr1[10];
+    unsigned char c1 = arr1; /* Violation - implicit conversion
+                                from array of int type to unsigned
+                                char type in initialization */
+
+    signed int* ptr2 = c;    /* Violation - implicit conversion
+                                from unsigned char type to pointer
+                                to int type in initialization */
+
+    i = (int) ptr1;          /* Violation - explicit cast is not allowed */
+
+    f1(0x0FF);               /* Violation - implicit conversion of integer
+                                constant to pointer to int type in function
+                                call */
+
+    f2(ptr1 - 1);            /* Violation - implicit conversion of expression
+                                of pointer to int type to int type in function
+                                call */
+
+    return ptr2;             /* Violation - implicit conversion from pointer
+                                to int type to int type in function return */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 代码不报告的规则的例子 */
+#define NULL 0
+
+void f1 (int );
+
+int foo (int* ptr1, void* vptr)
+{
+    signed int* ptr2 = NULL; /* OK - exception for null pointer constant */
+
+    f2(ptr1 - ptr2);         /* OK - the expression passed as argument to
+                                function f2 has integral type */
+
+    ptr1 += 1;               /* OK - no conversion is used */
+
+    return vptr;             /* OK - the rule does not check conversion
+                                between pointer to void type and integer type */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.4
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2 Other operands, 6.5 Expressions
+
+</PRE>
+</BODY>
+</HTML>

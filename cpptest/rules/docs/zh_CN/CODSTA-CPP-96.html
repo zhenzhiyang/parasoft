@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用不匹配的语言链接调用函数 [CODSTA-CPP-96]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用不匹配的语言链接调用函数 [CODSTA-CPP-96]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“当调用函数时，如果调用中使用的函数类型的语言链接与函数定义的语言链接不匹配，
+则是未定义的行为。例如，语言链接规范中的不匹配可能由于调用约定或其他ABI不匹配
+而破坏调用栈。不要通过语言链接与被调用函数定义的语言链接不匹配的类型调用函数。
+这个限制既适用于C++程序中调用的函数，也适用于从C++程序外部进行函数调用的函数指
+针。” [CERT-EXP56-CPP]
+
+此规则检测到当 函数/指向函数的指针 被分配或转换为类型有不同语言链接的 
+函数/指向函数的指针。
+此规则仅检测C和C++语言链接之间的不匹配。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+“当语言链接规范，运行时平台和编译器实现的组合对函数调用的运行时行为没有影响时
+，调用具有不匹配语言链接的函数是可以接受的。” [CERT-EXP56-CPP]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你防止未定义的行为。
+“当调用函数时，如果调用中使用的函数类型的语言链接与函数定义的语言链接不匹配，
+则是未定义的行为。” [CERT-EXP56-CPP]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+extern "C" int fc1(int) { return 1; }     // fc1具有C链接
+int fcpp1(int) { return 1; }              // fcpp1具有C++链接
+
+int (*fp1)(int) = fc1;                    // 违规
+extern "C" int (*fp2)(int) = fcpp1;       // 违规
+
+extern "C" void fc2( int(*)(int) );
+extern "C++" int fcpp2(int);
+void f1() {
+    fc2( fcpp2 );                         // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+extern "C" {
+    int fc1(int) { return 1; }
+    int (*fp1)(int) = fc1;                // OK
+}
+int fcpp1(int) { return 1; }
+int (*fp2)(int) = fcpp1;                  // OK
+
+extern "C" void fc2( int(*)(int) );
+extern "C++" int fcpp2(int);
+extern "C" int foo_wrapper(int i) { return fcpp2(i); }
+void f1() {
+    fc2( foo_wrapper );                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   EXP56-CPP. Do not call a function with a mismatched language linkage
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP56-CPP.+Do+not+call+a+function+with+a+mismatched+language+linkage">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP56-CPP.+Do+not+call+a+function+with+a+mismatched+language+linkage</A>
+
+</PRE>
+</BODY>
+</HTML>

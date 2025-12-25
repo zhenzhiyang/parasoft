@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用整型数组而非使用长整型的大数组 [PORT-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用整型数组而非使用长整型的大数组 [PORT-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"大的长整型或者无符号类型数组，会引起严重的性能衰退
+在 LP64 数据类型模型，相对于整型或者无符号类型的数组。
+大的长整型数组会引起明显的缓存遗漏并且耗费更多的内存。
+这样一来，如果整型和长整型一样能满足应用程序需求，
+那么最好使用整型而不是长整型。" 
+参见: PORT-23, PORT-24
+
+
+注意: 这条规则检查静态长整型的数组分配超过 2^16-1个元素.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+减少内存消耗以及避免可能的性能衰退.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef long LONG;
+
+long tab1[12];                            // OK
+long tab2[65536];                         // 违规
+long int tab3[65536];                     // 违规
+long tab4[256][32][16];                   // 违规
+unsigned long int tab5[65536];            // 违规
+LONG tab6[100000];                        // 违规 
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+long tab1[12];                            // OK
+int tab2[65536];                          // OK
+int tab4[256][32][16];                    // OK
+unsigned int tab5[65536];                 // OK
+int tab6[100000];                         // OK 
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Converting 32-bit Applications Into 64-bit Applications: Things to Consider
+    <A HREF="http://developers.sun.com/prodtech/cc/articles/ILP32toLP64Issues.html">http://developers.sun.com/prodtech/cc/articles/ILP32toLP64Issues.html</A>
+     
+2. Multiplatform Porting to 64 Bits
+    <A HREF="http://www.ddj.com/184406427">http://www.ddj.com/184406427</A>
+
+</PRE>
+</BODY>
+</HTML>

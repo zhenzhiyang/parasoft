@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+const メンバー関数をスレッドセーフにする [HICPP-18_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+const メンバー関数をスレッドセーフにする [HICPP-18_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、const メンバー関数がロックを取得せずにクラス メンバーを変更している場合に
+違反を検出します。原則として、const メンバー関数は、複数のスレッドから呼び出すことができるよう、
+オブジェクトの状態を変更するべきではありません。2 つ以上のスレッドが読み取り操作を行う場合、
+操作の安全性を保障するために同期は必要ではありません。
+しかし、const メンバー関数が読み取り操作以外の処理を行う場合、同期が必要です。たとえば、可変
+フィールドの値を変更したり、const ポインターを非 const にキャストして、ポインターを変更したり
+する場合には同期が必要です。
+
+このルールは、const メンバー関数内でロックが取得されていないのに、メンバー フィールドが変更されていたり、
+メンバー フィールドを指す const ポインター (または "this" を指すポインター) がサードパーティの関数に
+渡されている場合に違反を検出します。
+
+このルールは、 std::atomic 型のフィールドに対しては、違反をレポートしません。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.3
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+const メンバー関数をスレッドセーフにするのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Roots {
+    // ...
+};
+
+class Polynomial {
+public:
+    Roots computeRoots() const;
+
+    Roots roots() const {
+        if (!rootsAreValid) {
+            rootVals = computeRoots(); // 違反
+            rootsAreValid = true; // 違反
+        }
+        return rootVals;
+    }
+private:
+    mutable bool rootsAreValid { false };
+    mutable Roots rootVals;
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+ロックを使用し、const メンバー関数のスレッドの安全性を確保します。
+
+#include &lt;mutex&gt;
+
+class Roots {
+    // ...
+};
+
+class Polynomial {
+public:
+    Roots computeRoots() const;
+
+    Roots roots() const {
+        std::lock_guard &lt; std::mutex &gt; g(m);
+        if (!rootsAreValid) {
+            rootVals = computeRoots();
+            rootsAreValid = true;
+        }
+        return rootVals;
+    }
+private:
+    mutable bool rootsAreValid { false };
+    mutable Roots rootVals;
+    mutable std::mutex m;
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of C++11 and C++14"
+Item 16: Make const member functions thread safe
+
+High Integrity C++ Coding Standard
+18.2.2 Synchronize access to data shared between threads using a single lock
+
+</PRE>
+</BODY>
+</HTML>

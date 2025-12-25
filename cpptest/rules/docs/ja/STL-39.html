@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーロードと traits クラスを組み合わせて使用する [STL-39]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーロードと traits クラスを組み合わせて使用する [STL-39]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「実際のコードでは、(if-else 文のような) 条件分けをコンパイル時にしたいと思います。
+それは、C++ では、オーバーロードという方法で、できるのです。」
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+サンプルコードは VC++.NET2003 コンパイラ専用です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「traits クラスは、型に関する情報をコンパイル時に知るのに使える。
+これはテンプレートとテンプレートの特化を利用して実装される。
+オーバーロードと traits クラスを使って、型に関する (if-else のような) 条件分岐
+をコンパイル時に行うことができる。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#if _MSC_VER == 1310
+#include &lt;typeinfo&gt;
+template &lt;typename IterT, typename DistT&gt; 
+void advancedd( IterT&amp; iter, DistT d ) {
+    //**** construction if-else  
+    if (typeid( typename std::iterator_traits&lt;IterT&gt;              // 違反
+                            ::iterator_category ) ==   
+        typeid( std::random_access_iterator_tag )) {
+            iter += d;
+    } else {
+        if (d &gt;= 0) { while (d--) ++iter; }
+        else { while (d++) --iter; }
+    }
+}
+
+#include &lt;vector&gt;
+void example( std::vector&lt;int&gt;::iterator iterator, int distant ){
+    advancedd&lt;std::vector&lt;int&gt;::iterator, int&gt;( iterator, distant );
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#if _MSC_VER == 1310
+
+//**** overloading
+template&lt;typename IterT, typename DistT&gt;          // ランダム アクセス
+void doAdvance( IterT&amp; iter, DistT d,              // に使用
+               std::random_access_iterator_tag ) { // iterators
+    iter += d;
+}
+
+template&lt;typename IterT, typename DistT&gt;          // 双方向イテレータに
+void doAdvance( IterT&amp; iter, DistT d,              // 使用
+               std::bidirectional_iterator_tag ) { 
+    if (d &gt;= 0) { while (d--) ++iter; }
+    else { while (d++) --iter; }
+}
+
+template&lt;typename IterT, typename DistT&gt;          // 入力イテレータに
+void doAdvance( IterT&amp; iter, DistT d,              // 使用
+               std::input_iterator_tag ) {
+    if (d &lt; 0 ) {
+        throw std::out_of_range("Negative distance"); 
+    }
+    while (d--) ++iter;
+}
+
+template&lt;typename IterT, typename DistT&gt;
+void advancett( IterT&amp; iter, DistT d ) {
+    doAdvance(                                                 // iter のイテレータとして適切なバージョンの
+              iter, d,                                         // doAdvance を呼び出す
+              typename                                         
+              std::iterator_traits&lt;IterT&gt;::iterator_category( ) // OK
+             );                                                 
+}
+
+#include &lt;vector&gt;
+void repair( std::vector&lt;int&gt;::iterator iterator, int distant ) {
+    advancett&lt;std::vector&lt;int&gt;::iterator, int&gt;( iterator, distant );
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 7 章 47-48 項
+
+</PRE>
+</BODY>
+</HTML>

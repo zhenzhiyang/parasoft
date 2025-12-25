@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在表达式中出现多个同一volatile类型变量的运算 [GJB8114-R_1_13_13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在表达式中出现多个同一volatile类型变量的运算 [GJB8114-R_1_13_13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在C语言里面提供了关键字volatile，它是一个变量类型修饰符，
+用它声明的类型变量的值可以独立的随程序的执行而改变 
+（例如一个输入寄存器）。如果一个volatile类型变量被访问也
+许会改变它的值。C编译器遇到volatile关键字声明的变量，
+对访问该变量的代码就不再进行优化。另外，
+如果是C程序读取volatile关键字时存在一定副作用
+（改变volatile类型变量的值）。通常，存取volatile数据作
+为表达式的一部分是必须的，因此这也意味着它可能依赖于
+赋值的顺序。在简单的赋值语句里面volatile还是值得推荐的。”
+如果在一个表达式里面使用的volatile关键字超过一个时，
+本规则将报告一处违规。
+
+参见：MISRA2004-12_2_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果多个Volatile类型变量被作为函数调用的入口参数使用时，
+本规则将不报错。这种情况将在规则MISRA2004-12_2_b中使用。
+
+    void goo(int, int);
+    void foo()
+    {
+        volatile int v;
+        goo(v, v);  // 违规- MISRA2004-12_2_b
+    }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则避免了表达式的赋值对编译器版本的依赖。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+int R1313(void)
+{
+	unsigned int i, z[100];
+	volatile unsigned int v = 1;
+	for(i=0; i&lt;100; i++)
+	{
+	   z[i] = 3*v*v + 2*v + i;    //违背 1
+	}
+	return (0);
+}
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+int R1313(void)
+{
+	unsigned int i, j, z[100];
+	volatile unsigned int v = 1;
+	for(i=0; i&lt;100; i++)
+	{
+	  j = v;                     //遵循 1
+	  z[i] = 3*j*j + 2*j + i;
+	}
+	return (0);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+2. Origin: Misra Guidelines - Rule 46
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204.1
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-1
+
+5. GJB8114 5.13.1.13 准则 R-1-13-13
+
+</PRE>
+</BODY>
+</HTML>

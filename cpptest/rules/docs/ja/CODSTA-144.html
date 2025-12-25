@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+read および readlink 関数から返される値を使用する [CODSTA-144]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+read および readlink 関数から返される値を使用する [CODSTA-144]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「伝統的に、文字列は末尾に NULL 文字を持つデータを格納したメモリ領域として
+表現されます。古い文字列操作メソッドは、この NULL 文字を使用して文字列の長さを
+判断していることがよくあります。そのような関数に渡されたバッファーに NULL 終端
+文字がない場合、関数はバッファーの終端を超えて読み取りを行います」 [CWE-170]
+
+read および readlink 関数は、データを読み取ってバッファーに配置しますが、末尾に
+null 文字列を付加しません。そのため、バッファーの内容が適切に null で終わっていない
+可能性があります。文字列が null 文字で終わっていることを期待する関数 (たとえば 
+strlen、strcpy など) にそのようなバッファーを渡すと、アプリケーションがクラッシュしたり、
+その他の重大な問題が発生する可能性があります。
+
+read および readlink 関数は、正常に処理を終了した場合、バッファーに入れられた
+バイト数を返します。この値を使用すると、バッファーに読み込まれた文字列の長さが
+正しいかどうかをチェックできます。
+
+このルールは、read または readlink 関数が呼び出されているが、戻り値がまったく
+使用されていない場合に違反をレポートします。戻り値は、変数に代入したり、関数の
+戻り値として返したり、条件文または反復文の中でチェックされたり、関数に渡したりと
+いった方法で使用されていなければなりません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+関数の呼び出しを void にキャストすることで、関数の戻り値を明示的に無視できます。
+このようなケースに対しては、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、read および readlink 関数の戻り値を無視しているコードを検出します。
+そのようなコードは、終端に null 文字がない文字列バッファーにつながる場合があります。
+
+「文字列に null 文字がない場合、多くの文字列コピー関数は、文字列の本来の境界外で
+あっても、null 文字が検出されるまでデータを読み取ります。そのために以下の問題が
+発生する可能性があります。
+ - セグメンテーション違反のためにクラッシュする
+ - 隣接するメモリの機密データがコピーされ、外部に送信される
+ - コピーが固定サイズのバッファーに書き込まれたときにバッファー オーバーフローが
+   発生する」 [CWE-170]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1 ( const char *path )
+{
+  char buf[ 256 ];
+
+  // 'readlink' の戻り値が使用されていない
+  readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );    // 違反
+
+  // readlink は'buf' に null を追加しない
+
+  // length = strlen(buf);      // strlen は null で終わる文字列を期待する
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+// 違反がレポートされないコードの例
+
+void doSth ( ssize_t );
+ssize_t foo0 ( const char *path )
+{
+  char buf[ 256 ];
+  ssize_t len;
+
+  // readlink の戻り値の「使用」例
+  len = readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );     // OK
+  if ( readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ) );    // OK
+  doSth ( readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ) ); // OK
+  return readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );    // OK
+}
+
+void foo1 ( const char *path )
+{
+  char buf[ 256 ];
+  size_t buflen = sizeof buf / sizeof buf[ 0 ];
+  int len = readlink ( path, buf, buflen );    // OK
+
+  if ( len == -1 ) {
+    // 何らかのエラー
+  } else if ( len &gt;= buflen ) {
+    // 内容が切り捨てられた可能性
+  } else {
+    buf[ len ] = '\0';
+    // null で終わる文字列を期待する関数で 'buf' を使用可能
+    // strlen ( buf );
+  }
+}
+
+void foo3 (const char *path)
+{
+  char buf[ 256 ];
+
+  // 呼出しを null にキャストすることで readlink の戻り値を無視できる
+  // (違反はレポートされない)
+
+  ( void ) readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-170: Improper Null Termination
+   cwe.mitre.org/data/definitions/170.html
+
+2. SEI CERT C Coding Standard
+   POS30-C. Use the readlink() function properly
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly">https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly</A>
+
+3. 'readlink' specification
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/readlink.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/readlink.html</A>
+
+4. 'read' specification
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/read.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/read.html</A>
+
+</PRE>
+</BODY>
+</HTML>

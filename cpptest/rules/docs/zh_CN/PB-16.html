@@ -1,0 +1,87 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将越界数值赋值给字符类型 [PB-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将越界数值赋值给字符类型 [PB-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当字符类型（明确或模糊的声明）
+被赋予超过一定范围的值时会报告违反规则。
+字符类型赋值范围为-128~127.
+规则会检查分配和初始化。
+如果一个变量被赋予有着超出范围值的常数表达式，
+则不会报告违反规则。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止了数据遗失
+
+
+例子：
+
+
+void foo()
+{
+  char c = 128;                       // 违反规则
+  signed char sc = -129;              // 违反规则
+  signed char sac[3] = {1, 2, 130};   // 违反规则
+
+  c = 170;                            // 违反规则
+  sc = -130;                          // 违反规则
+  sac[2] = 150;                       // 违反规则
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo()
+{
+  short c = 128;                      // OK - 变量的类型改变
+  signed short sc = -129;             // OK - 变量的类型被改变
+  unsigned char sac[3] = {1, 2, 130}; // OK - 变量的类型被改变
+
+  c = 170;                            // OK
+  sc = -130;                          // OK
+  sac[2] = 150;                       // OK
+}
+
+
+参考:
+
+ ParaSoft推荐
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by ParaSoft
+
+</PRE>
+</BODY>
+</HTML>

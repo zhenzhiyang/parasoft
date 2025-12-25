@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 RAII 防止资源泄漏 [HICPP-3_4_3-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 RAII 防止资源泄漏 [HICPP-3_4_3-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当您处理需要调用配对函数来获取/释放的资源时，
+将该资源封装到一个对象中，该对象为您执行配对
+并在其析构函数中执行资源释放。" [C++ Coding Standards]
+
+当一个资源被获取(一个文件被打开)，有必要保证
+释放资源的代码(关闭文件)是运行的。
+
+这条规则将检测使用标准库中的函数 'fopen' 或 'freopen'。
+建议使用输入/输出流(input/output stream)类的对象，
+它使用 RAII 对文件进行操作。
+
+RAII (资源获取即初始化) 是一种c++编程技术，它绑定
+了在使用对象的生命周期之前必须获得的资源的生命周期。
+RAII 保证所有的资源在其控制对象的生命周期结束时，
+以反向的获取顺序释放。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用 RAII 极大地简化了资源管理，降低了总体代码的大小，
+并帮助您确保程序的正确性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+int main ()
+{
+    FILE * pFile;
+    pFile = fopen ("example.txt", "w");           // 违规
+    if ( pFile != NULL ) {
+        fputs ("hello world", pFile);
+        fclose (pFile);
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;fstream&gt;
+using namespace std;
+
+int main ()
+{
+    ofstream myfile ("example.txt");              // OK
+    if ( myfile.is_open() )
+    {
+        myfile &lt;&lt; "hello world";
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards" Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Design Style", Rule 13
+
+2. High Integrity C++ Coding Standard
+   3.4.3. Use RAII for resources
+
+</PRE>
+</BODY>
+</HTML>

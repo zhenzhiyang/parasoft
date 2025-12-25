@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用标准的库的 input/output 函数 [MISRAC2012-RULE_21_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用标准的库的 input/output 函数 [MISRAC2012-RULE_21_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+
+"本规则应用于 &lt;stdio.h&gt; 中提供的函数，并且，
+在 C99中，它们的宽位字符等同于 由 &lt;wchar.h&gt;提供的
+在C99 标准下Sections 7.24.2 和 7.24.3的指定内容。"
+
+在头文件 stdio.h 中声明的函数和在头文件wchar.h中
+如下声明的函数被调用时，将报告违规： fwprintf, fwscanf, 
+wprintf, wscanf, swprintf, swscanf, vwprintf, vfwprintf, vswprintf, vwscanf,
+vfwscanf, vswscanf, fgetwc, fgetws, fputwc, fputws, getwc, putwc, ungetwc,
+fwide, getwchar, putwchar.
+
+参见: MISRA2004-20_9
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防了未指定的、未定义的和实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo1 ()
+{
+    char str[20];
+    scanf ("%s",str);                 // 违规
+    printf("string %s", str);         // 违规
+}
+
+void foo2 ()
+{
+    FILE * pFile;
+    pFile = fopen ("myfile.txt","w"); // 违规 
+    if (pFile!=NULL)
+    {
+        fputs ("string",pFile);       // 违规 
+        fclose (pFile);               // 违规 
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用标准库 input/output 函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.6
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   7.9 Input/output &lt;stdio.h&gt;
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.19 Input/output &lt;stdio.h&gt;
+   7.24.2 Formatted wide character input/output functions
+   7.24.3 Wide character input/output functions
+
+4. SEI CERT C Coding Standard
+   ERR02-C. Avoid in-band error indicators
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR02-C.+Avoid+in-band+error+indicators">https://wiki.sei.cmu.edu/confluence/display/c/ERR02-C.+Avoid+in-band+error+indicators</A>
+
+</PRE>
+</BODY>
+</HTML>

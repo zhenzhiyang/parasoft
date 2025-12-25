@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+型を参照する識別子は、同じスコープにあるオブジェクトまたは関数を参照してはならない [AUTOSAR-A2_10_6-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+型を参照する識別子は、同じスコープにあるオブジェクトまたは関数を参照してはならない [AUTOSAR-A2_10_6-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C の互換性のため、C++ では、型とオブジェクトまたは型と関数の両方を
+名前が参照することが可能です。これは混乱を招く場合があります。」
+[MISRA C++:2008 Rule 2-10-6]
+
+「クラス名または列挙名は、同じスコープで宣言されたオブジェクト、関数、
+列挙子の名前によって隠すことができます。クラスまたは列挙の名前とオブジェクト、
+関数、または列挙が、(任意の順序で) 同じスコープで同じ名前を使って宣言される
+場合、オブジェクト、関数、または列挙の名前が見えるときは常に、クラスまたは
+列挙の名前が隠されます。」 [ISO/IEC 14882]
+
+グローバルまたは名前空間のスコープで、型 (クラス/構造体/共用体または列挙) が
+宣言されていて、この型と同じ名前のオブジェクト、関数、または列挙定数が宣言されて
+いる場合、このルールは違反をレポートします。
+
+すべての名前付きまたは名前なしの名前空間、ブロック、関数宣言、関数定義、および
+クラスの外部で識別子が宣言されている場合、この識別子はグローバル スコープで宣言
+されます。グローバル スコープで宣言される匿名共用体のメンバーは、グローバル スコープ
+で宣言されると見なされます。
+
+
+名前空間のメンバーである場合、または名前空間で宣言された匿名共用体のメンバー
+である場合、識別子は名前空間のスコープで宣言されます。
+
+関連ルール: CODSTA-CPP-83, CODSTA-CPP-84, CODSTA-CPP-85, MISRA2004-5_2_a,
+          MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A1 {        // 違反 - 'A1' は関数も参照する
+    int m1;
+};
+
+int A1();         // 違反 - 'A1' はクラスも参照する
+
+struct S1 {       // 違反 - 'S1' は匿名共用体のメンバーも参照する
+    int m1;
+};
+
+static union {
+    int S1;       // 違反 - 'S1' は構造体も参照する
+};
+
+struct S2 {       // 違反 - 'S2' はオブジェクトも参照する
+    int m1;
+} S2;             // 違反 - 'S2' は構造体も参照する
+
+enum E1 {         // 違反 - 'E1' は列挙定数も参照する
+    E1            // 違反 - 'E1' は列挙型も参照する
+};
+
+namespace N {
+    class N1{};   // 違反 - 'N1' は同じ名前空間スコープで宣言された 
+                  //                 オブジェクトも参照する
+}
+
+namespace N {
+    int N1;       // 違反 - 'N1' は 同じ名前空間スコープで宣言された
+                  //             クラスも参照する
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A1 {        // OK - 'A1' は、グローバル スコープで宣言された
+                  //      オブジェクト、関数、列挙定数を参照していない
+    int m1;
+};
+
+int a1();         // OK - 'a1' は、グローバル スコープで宣言された
+                  //     型を参照していない
+
+struct S1 {
+    int A1;       // OK - オブジェクトはクラス スコープで宣言されている
+};
+
+void foo() {
+    int A1;       // OK - オブジェクトはローカル スコープで宣言されている
+}
+
+namespace N1 {
+    int A1;       // OK - オブジェクトは名前空間スコープで宣言されている
+};
+
+namespace {
+    int A1();     // OK - 関数は名前空間スコープで宣言されている
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-6. A class or enumeration name shall not be hidden by a variable,
+   function or enumerator declaration in the same scope.
+
+2. ISO/IEC 14882 Programming languages -- C++
+   3.3 Declarative regions and scopes
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-6
+
+</PRE>
+</BODY>
+</HTML>

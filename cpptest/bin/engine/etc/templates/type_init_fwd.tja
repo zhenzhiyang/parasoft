@@ -1,0 +1,73 @@
+$$
+$ if INITIALIZER: \$
+#<Template name="Forward initializer using: $FWD_TYPE_FIRST_PART_XML$$FWD_TYPE_SECOND_PART_XML$">
+$ else: \$
+#<Template name="Forward modifier using: $FWD_TYPE_FIRST_PART_XML$$FWD_TYPE_SECOND_PART_XML$">
+$ end \$
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+$if STACK_PROPERTY :\$
+#        <Property key="CREATE_OBJECTS_ON_STACK"/>
+$end\$
+$if USES_DERIVED_CLASS :\$
+#        <Property key="USE_OBJECTS_OF_DERIVED_CLASSES" />
+$end\$
+#    </Properties> 
+#    <Inputs>
+$ if DO_CAST: \$
+#        <Input name="UNIQUE_ID" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseUniqueIdProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+$ end \$
+#        <Input name="FORWARD_INITIALIZER" type="string">
+$ if INITIALIZER: \$
+#            <Source location="tja://types/$${TYPE_DIR:$FWD_TYPE_UNIQUE_ID_XML$}/init">
+$ else: \$
+#            <Source location="tja://types/$${TYPE_DIR:$FWD_TYPE_UNIQUE_ID_XML$}/modf">
+$ end \$
+$ if DO_CAST: \$
+#                <Argument name="VAR_NAME" value="$$VAR_NAME$$_$$UNIQUE_ID$$"/>
+$ else: \$
+#                <Argument name="VAR_NAME" value="$$VAR_NAME$$"/>
+$ end \$
+#                <Argument name="INDENT" value="$$INDENT$$"/>
+$ if FWD_TYPENAME != "": \$
+#                <Argument name="TYPENAME" value="$TYPE_FIRST_PART_XML$$TYPE_SECOND_PART_XML$"/>
+$ end \$
+$ if IS_CONST: \$
+#                <Argument name="IS_CONST" value="YES"/>
+$ else: \$
+#                <Argument name="IS_CONST" value="$$IS_CONST$$"/>
+$ end \$
+#            </Source>
+#            <Properties>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+#    </Inputs>
+#</Template>
+\$$
+$$FORWARD_INITIALIZER$$$
+  if DO_CAST:
+print "";
+print "$INDENT$",;
+if INITIALIZER: \$
+$$if TYPENAME == "":
+    $$$quote(TYPE_FIRST_PART)$$$
+else:
+    print TYPENAME,;
+end;\$$
+$ end \$
+$$print " ", VAR_NAME, " ",;\$$
+$ if INITIALIZER: \$
+$$if TYPENAME == "":
+    $$$quote(TYPE_SECOND_PART)$$$
+end;\$$
+$ end
+    print " = (", quote(TYPE_FIRST_PART), quote(TYPE_SECOND_PART), ")", "$VAR_NAME$_$UNIQUE_ID$;",;
+end\$
+$$\$$

@@ -1,0 +1,185 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文には到達できないブランチがあってはならない [CERT_C-MSC07-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文には到達できないブランチがあってはならない [CERT_C-MSC07-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、到達不可能な switch 文のブランチ、つまりデッド コードの一種を
+検出します。
+デッド コードは、リファクタリングの過程や、コードが発展する際によく見られます。
+特に、複数の開発者がコードを編集している場合にあてはまります。下の「サンプル 
+コード」の項で示すように、到達不可能な switch 文のブランチの存在は、コードの
+論理的な誤りを示唆することがよくあります。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+明示的に宣言されていない default ブランチが到達不可能な場合に、違反を
+レポートするかどうかを指定できます。[到達不可能なdefaultブランチが
+明示的に定義されていない場合でも違反をレポートする] チェック ボックスに
+よって設定します。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードを整った状態に保ち、論理の矛盾が発生したらすぐに取り除くことができます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のサンプルに対し違反がレポートされます。
+
+#include &lt;stdio.h&gt;
+
+enum Figures {
+    SPHERE,
+    CIRCLE,
+    CUBE,
+    SQUARE,
+    HEMISPHERE
+};
+
+static void guessFigure(int round, int volumetric)
+{
+    int figure;
+    if (round &amp;&amp; volumetric) {
+        figure = SPHERE;
+    } else if (round &amp;&amp; !volumetric) {
+        figure = CIRCLE; 
+    } else if (!round &amp;&amp; volumetric) {
+        figure = CUBE;
+    } else {
+        figure = SQUARE;
+    }
+    
+    switch (figure) { // 違反 (case HEMISPHERE)
+        case SPHERE:
+            printf("This is a sphere");
+            break;
+        case HEMISPHERE:
+            printf("This is a hemisphere");
+            break;
+        case CIRCLE:
+            printf("This is a circle");
+            break;
+        case CUBE:
+            printf("This is a cube");
+            break;
+        default:
+            printf("This is a square");
+            break;
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+到達不可能なブランチを削除します。
+
+#include &lt;stdio.h&gt;
+
+enum Figures {
+    SPHERE,
+    CIRCLE,
+    CUBE,
+    SQUARE,
+    HEMISPHERE
+};
+
+static void guessFigure(int round, int volumetric)
+{
+    int figure;
+    if (round &amp;&amp; volumetric) {
+        figure = SPHERE;
+    } else if (round &amp;&amp; !volumetric) {
+        figure = CIRCLE; 
+    } else if (!round &amp;&amp; volumetric) {
+        figure = CUBE;
+    } else {
+        figure = SQUARE;
+    }
+    
+    switch (figure) { // 違反ではない
+        case SPHERE:
+            printf("This is a sphere");
+            break;
+        case CIRCLE:
+            printf("This is a circle");
+            break;
+        case CUBE:
+            printf("This is a cube");
+            break;
+        default:
+            printf("This is a square");
+            break;
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC07-C. Detect and remove dead code
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

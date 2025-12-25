@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有对象和函数必须先声明再使用 [CERT_C-DCL31-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有对象和函数必须先声明再使用 [CERT_C-DCL31-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则要求所有对象和函数要被声明后才能使用。
+一个声明可以提供编译器有关于类型的对象或函数的信息。
+例如，如果发现未声明的函数，编译器將作出有关函数原型的假设，
+并不会验证是否实际参数类型匹配函数声明中指定的类型。
+这可能导致未定义的行为，导致难以在运行时发现错误。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则只针对 C 代码
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可阻止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+
+void goo()
+{
+  foo1();       /* 违规 - function undeclared */
+  foo2();       /* 违规 - function declared after use */
+}
+void foo2();
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+//--------file.h-----------------
+void foo1_h();
+void foo2_h(){}
+
+//--------file.c-----------------
+#include "file.h"
+void foo1();
+void foo2(){}
+
+void goo()
+{
+    foo1(); /* OK - function declared before use */
+    foo2(); /* OK - function defined before use */
+    foo1(); /* OK - function declared in header */
+    foo2(); /* OK - function defined in header */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines - Rule 20
+
+2. Multiplatform Porting to 64 Bits
+   <A HREF="http://www.ddj.com/showArticle.jhtml;jsessionid=GJEIYBMN14LMIQSNDBCSKHSCJUMEKJVN?articleID=184406427">http://www.ddj.com/showArticle.jhtml;jsessionid=GJEIYBMN14LMIQSNDBCSKHSCJUMEKJVN?articleID=184406427</A>
+
+3. SEI CERT C Coding Standard
+   DCL31-C. Declare identifiers before using them
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL31-C.+Declare+identifiers+before+using+them">https://wiki.sei.cmu.edu/confluence/display/c/DCL31-C.+Declare+identifiers+before+using+them</A>
+
+</PRE>
+</BODY>
+</HTML>

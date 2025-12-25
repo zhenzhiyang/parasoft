@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+タグ名は、固有の識別子でなければならない [MISRA2004-5_4_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+タグ名は、固有の識別子でなければならない [MISRA2004-5_4_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「タグ名をプログラム中で他の目的に再利用してはいけません。
+ISO 9899:1990 は、集合的な宣言がタグを異なる形式の型指定子で使用した
+場合の動作を定義していません。タグは構造体型指定子でだけ使用するか、
+または共用体型指定子でだけ使用するべきです。」[MISRA C:2004]
+
+「タグ」とは、クラス、構造体、共用体、または列挙型の名前です。
+
+このルールは、複数のクラス、構造体、共用体、または列挙型で同じ名前が
+使用されている場合に違反をレポートします。
+
+関連ルール
+MISRA2004-5_4_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+typedef は、クラス、構造体、共用体、または列挙型を指している場合でも「タグ」と
+して認識されません。これらのケースは MISRA2004-5_4_a ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+タグ名を再利用すると、エラーや混乱につながるおそれがあります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールは、1 度に 1 つの翻訳単位だけをチェックします。つまり、
+   タグが別の翻訳単位で再利用されていても、違反はレポートされません。
+例:
+    // file1.c:
+    union stag { int i; long l; };
+    // file2.c
+    struct stag { long a; }; // 違反はレポートされない - 共用体 stag の宣言がこの翻訳単位から
+                             //  参照できない
+
+2. 次のケースはサポートされていません。
+    struct stag { ... };
+    union stag x;            // レポートされない
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+\nstruct stag { int a; int b; };
+
+void foo1()
+{
+    union stag  { int a; float b; }; // 違反
+}
+
+void foo2(void)
+{
+    struct stag { int a; };          // 違反
+}
+
+void foo3(void)
+{
+    struct stag { int a; int b; };   // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct stag { int a; int b; };
+
+void foo1()
+{
+    union union_tag  { int a; float b; }; // OK
+}
+
+void foo2(void)
+{
+    struct new_stag { int a; };          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

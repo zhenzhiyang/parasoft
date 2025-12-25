@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+算法中不应假设由访问标识符分隔的非静态数据成员的分配顺序 [JSF-210.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+算法中不应假设由访问标识符分隔的非静态数据成员的分配顺序 [JSF-210.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则是为了防止应用程序被假设关于被标志符
+分隔的非静态成员的顺序是有序的。
+规则报告一个违规信息如果如果静态转换的类型指
+向一个类具有被分隔符分隔的非静态数据成员。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+被标志符分隔的非静态成员的顺序不确定。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+   protected: // a比b先被存储, 或者反过来也一样
+      int a;
+   private:
+      int b;
+};
+
+
+class M: A
+{
+};
+
+void foo(M* message_buffer_ptr)
+{
+   A* a_ptr = static_cast&lt;A*&gt;(message_buffer_ptr);     // 违规
+                                                       // 应用程序架设对象的
+                                                       // 数据类型将总是先拥有属性a
+                                                       // 被存储，先于属性b。
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A
+{
+    int a;
+    int b;
+};
+
+class M: A
+{
+};
+
+void foo(M* message_buffer_ptr)
+{
+   A* a_ptr = static_cast&lt;A*&gt;(message_buffer_ptr);     // OK
+                                                       // 属性B没有被标识符
+                                                       // 分隔
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.28 Portable Code, AV Rule 210.1
+
+</PRE>
+</BODY>
+</HTML>

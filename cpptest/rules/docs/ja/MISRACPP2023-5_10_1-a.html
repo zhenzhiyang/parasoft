@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリの名前空間 posix、std および stdN でエンティティを宣言しない [MISRACPP2023-5_10_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリの名前空間 posix、std および stdN でエンティティを宣言しない [MISRACPP2023-5_10_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「名前が 'std' で始まり一連の空ではない数字が続く名前空間は将来の標準化の
+ために予約されています。C++ プログラムがそのような名前空間に宣言または
+定義を追加した場合、動作は未定義です。」[ISO/IEC 14882:2017]
+
+このルールは、'posix'、'std' および 'stdN' ('N' は任意の数字) という名前の
+名前空間にある識別子を違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、テンプレートの完全特殊化および部分特殊化には
+適用されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱と予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+namespace posix
+{
+    int a;            // 違反
+}
+namespace std
+{
+    class A           // 違反
+    {
+        int m1;
+    };
+}
+
+namespace std55
+{
+    void f();         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+namespace myPosix
+{
+    int a;            // OK
+}
+
+namespace myStd
+{
+    class A           // OK
+    {
+        int m1;
+    };
+    void f();         // OK
+}
+
+namespace std
+{
+    template &lt;&gt; struct hash&lt; myStd::A &gt;                 // OK - 例外
+    {
+        size_t operator()( const myStd::A &amp; x ) const;
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   20.5.4.2.3 Namespaces for future standardization
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.10.1 User-defined identifiers shall have an appropriate form
+
+</PRE>
+</BODY>
+</HTML>

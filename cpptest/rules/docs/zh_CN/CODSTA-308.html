@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+移位运算符的操作数应为 unsigned 类型 [CODSTA-308]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+移位运算符的操作数应为 unsigned 类型 [CODSTA-308]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当移位运算符 (&lt;&lt;, &gt;&gt;) 及其复合赋值版本 (&lt;&lt;=, &gt;&gt;=) 的操作数没有
+无符号类型时，此规则将会报告该情况。
+
+
+例外
+
+在下列情况下，此规则不报告有符号的左操作数:
+* 其为 T 类型的非负常量 (整型提升前)，且
+* 右操作数也是 [0, sizeof(T) * CHAR_BIT - 1] 范围内的常数，且
+* 移位运算不会导致 "溢出"。
+
+如果有符号的右操作数是 [0, sizeof(T) * CHAR_BIT - 1] 范围内的常
+量，其中 T 为左操作数的类型 (整型提升前)，那么此规则不会报告该常量。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则有助于避免意外或未定义的行为。
+只有在符号位不受影响的情况下，才能保证移位运算的结果是定义明确的。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(signed char sc, unsigned char uc)
+{
+    sc &gt;&gt; 2U;       // 违规 - 左操作数不是无符号操作数
+    1U &gt;&gt; sc;       // 违规 - 右操作数不是无符号操作数
+    sc &gt;&gt;= (int)uc; // 违规 x2 - 两个操作数都不是无符号操作数
+
+    1 &lt;&lt; 2; // 例外 - 两个操作数都是符合例外要求的
+            // 常量
+}
+
+enum E : signed long
+{
+    U,
+    V,
+    W
+};
+
+void bar(E e)
+{
+    e &lt;&lt; 1u; // 违规 - 左操作数不是无符号操作数
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(signed char sc, unsigned char uc)
+{
+    (unsigned)sc &gt;&gt; 2U;  // OK - 两个操作数都是无符号操作数
+    1U &gt;&gt; uc;            // OK - 两个操作数都是无符号操作数
+    uc &gt;&gt;= (unsigned)sc; // OK - 两个操作数都是无符号操作数
+}
+
+enum E : unsigned long
+{
+    U,
+    V,
+    W
+};
+
+void bar(E e)
+{
+    e &lt;&lt; 1u; // OK - 两个操作数都是无符号操作数
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.4 The operands of bitwise operators and shift operators shall be appropriate
+
+</PRE>
+</BODY>
+</HTML>

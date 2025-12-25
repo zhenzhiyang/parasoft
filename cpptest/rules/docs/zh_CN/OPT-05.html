@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免生成未使用的私有成员变量 [OPT-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免生成未使用的私有成员变量 [OPT-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在项目中声明和从未使用的变量会产生
+噪音，并可能表明在某个地方使用了错误
+的变量名。删除这些声明可以减少日后使
+用它们代替正确变量的可能性。" [MISRA C++:2008]
+
+该规则检测声明但从未在代码中使用的私
+有成员变量。
+
+另请查阅: OPT-02、OPT-06
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不认为在构造函数列表中初始化
+成员变量就是使用了该变量。
+
+如果在满足以下条件之一的类中声明私
+有成员变量，则不会触发此规则:
+- 它包含一个或多个具有不可访问主体
+的函数 (在测试的翻译单元中)。
+- 它是类的友元，该类包含一个或多个
+具有不可访问体的函数(在测试的翻译单
+元中)。
+- 它是模板类或模板函数的友元。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则有助于您提高代码的可读性和效
+率，并防止因混淆变量名而导致的问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，声明了 m1、m2、m3 和 m4 
+变量，但从未使用过 (在构造函数中初始化不被认为是使用)。
+
+class A {
+public:
+    A();
+    int foo(A a);
+private:
+    int m1; // 违规
+    int m2; // 违规
+    int m3; // 违规
+    int m4; // 违规
+};
+
+A::A() : m1(0), m2(1), m3(2) {}
+
+int A::foo(A a){}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过使用或删除声明的变量来修复代码。
+在下面的修复中，使用了 m1、m2 和 m3 变
+量，m4 被删除了。 
+ 
+class A {
+public:
+    A();
+    int foo(A a);
+private:
+    int m1; // OK
+    int m2; // OK
+    int m3; // OK
+};
+
+A::A() : m1(0), m2(1), m3(2) {}
+
+int A::foo(A a){
+    m1 = a.m2 + this-&gt;m3;
+    return m1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-3. A project shall not contain unused variables
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-3
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

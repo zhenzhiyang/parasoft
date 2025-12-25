@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数ポインタは、汎整数型以外の任意の型との間で変換してはならない [MISRA2004-11_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数ポインタは、汎整数型以外の任意の型との間で変換してはならない [MISRA2004-11_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数ポインタから別の型のポインタに変換すると、未定義の振る舞いが発生します。
+これは、関数ポインタは汎整数型から、または汎整数型に変換できるということを
+意味します。関数ポインタに関しては、他の変換は許されません。」
+このルールは、型が完全に一致する場合、2 つのポインタ関数間の変換を許容します。
+次の型が汎整数型として検出されます: bool、char、short、int、long、long long、
+wchar_t、列挙型、およびこれらの型の typedef
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+null ポインタ定数 (void*) を関数へのポインタに代入することは許容されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いおよびデータの損失を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 誤ったコードの例 */
+typedef void (*PF1)(int);
+typedef int  (*PF2)(void);
+typedef void (*PF3)(int, int);
+int (*pfg)(float);
+int retINT();
+
+PF1 foo()
+{
+    PF1 pf1;
+    PF2 pf2;
+    PF3 pf3;
+    int* ptr_int;
+
+    pf1 = pf2;          /* 違反 */
+    pf1 = pf3;          /* 違反 */
+    pf1 = pfg;          /* 違反 */
+    pf1 = retINT;       /* 違反 */
+    ptr_int = pf1;      /* 違反 */
+    pf1 = (void*)pf2;   /* 違反 */
+    pf1 = (PF1)ptr_int; /* 違反 */
+    return pf2;         /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+#define NULL (void*)0
+
+typedef int INT;
+typedef void (*PF1)(int);
+typedef void (*PF2)(INT);
+typedef void (*PF3)(const int);
+void (*pfg)(int);
+void retVOID(int);
+
+PF1 foo(int i)
+{
+    PF1 pf1;
+    PF2 pf2;
+    PF3 pf3 = NULL;     /* OK */
+    int* ptr_int;
+
+    pf1 = pf2;          /* OK */
+    pf1 = pf3;          /* OK */
+    pf1 = pfg;          /* OK */
+    pf1 = retVOID;      /* OK */
+    pf1 = i;            /* OK */
+    i = pf2;            /* OK */
+    pf1 = (PF1)pf2;     /* OK */
+    return pf2;         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

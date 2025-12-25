@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数中固定长度数组变量的传递必须使用引用方式 [GJB8114-CPP-R_2_7_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数中固定长度数组变量的传递必须使用引用方式 [GJB8114-CPP-R_2_7_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+函数中固定长度数组变量的传递必须使用引用方式。
+这条规则检查当数组作为一个参数被传递到函数中时，
+是否数组的大小有被声明。不要在参数声明中声明
+一个一维数组的大小。 
+由于 'C' 语言会传递一个数组参数作为一个指向数组
+第一个元素的指针。事实上，函数的不同调用可能传递
+具有不同大小的数组参数。因此，在函数参数定义中
+指定一个数组的大小可能会使软件维护起来更加复杂。
+函数中固定长度数组变量的传递必须使用引用方式
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止数据的潜在丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt; 
+using namespace std; 
+void fun1(int p[10])      //违背 1 
+{ 
+    int i; 
+    for(i=0;i&lt;10;i++) 
+    { 
+        p[i] = p[i] + 1; 
+    } 
+} 
+void fun2(int *p)         //违背 2 
+{ 
+    int i; 
+    for(i=0;i&lt;10;i++) 
+    { 
+        p[i] = p[i] + 1;
+} 
+} 
+int main(void) 
+{ 
+    int a[10] = {0,1,2,3,4,5,6,7,8,9}; 
+    fun1(a); 
+    fun2(a); 
+    return (0); 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt; 
+using namespace std; 
+void fun(int (&amp;p)[10])    //遵循 1 
+{ 
+    int i; 
+    for(i=0;i&lt;10;i++) 
+    { 
+        p[i] = p[i] + 1; 
+    } 
+} 
+int main(void) 
+{ 
+    int a[10] = {0,1,2,3,4,5,6,7,8,9}; 
+    fun(a); 
+    return (0); 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Motorola Coding Standards R-7
+
+2. GJB8114 6.7.1.1 准则R-2-7-1
+
+</PRE>
+</BODY>
+</HTML>

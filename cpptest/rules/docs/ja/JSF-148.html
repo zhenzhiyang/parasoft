@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+有限の選択肢から選択する場合、整数型 (および定数) ではなく列挙型を使用する [JSF-148]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+有限の選択肢から選択する場合、整数型 (および定数) ではなく列挙型を使用する [JSF-148]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「限られた選択肢から値を選択する場合、整数型や整数定数ではなく列挙型を使用
+すべきです。」[JSF]
+
+このルールは、整数型および整数定数がケース ラベルとして使用
+されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1. 「このルールは、文字定数 ('A'、'B' など) をケース ラベルとして使用する
+ことを禁止していません。」[JSF]
+
+2. ルールは、インデックスとして列挙化型が使用されたケース ラベルを少なくとも 1 つ
+    含む 'switch' 文に対してだけ違反をレポートします。
+    たとえば、次のケースに対して違反はレポートされません。
+
+enum E{Ok, Repeat, Error};
+enum E convert(int n){
+  enum E e = Ok;
+  switch(n){
+    case 0:                   // OK
+      e = Ok;
+      break;
+    case 1:                   // OK
+      e = Repeat;
+      break;
+    default:
+      e = Error;
+      break;
+  }
+  return e;
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+デバッグを支援し、コードの可読性や保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Colors
+{
+    RED = 1,
+    BLUE = 2,
+    GREEN = 3
+};
+static const int BLACK = 4;
+void foo(Colors col)
+{
+  switch(col)
+  {
+   case RED:                  // OK
+       break;
+   case BLUE:                 // OK
+       break ;
+   case GREEN:                // OK
+       break;
+   case BLACK:                // 違反
+       break;
+   default:
+      break;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Colors
+{
+    RED = 1,
+    BLUE = 2,
+    GREEN = 3,
+    BLACK = 4
+};
+void foo(Colors col)
+{
+  switch(col)
+  {
+   case RED:                  // OK
+       break;
+   case BLUE:                 // OK
+       break ;
+   case GREEN:                // OK
+       break;
+   case BLACK:                // OK
+       break;
+   default:
+      break;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-2-5. Enumerations should be used to represent sets of related named
+   constants
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.18 Constants, AV Rule 148
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+realloc() を呼び出してオブジェクトのアラインメントを変更してはならない [CERT_C-MEM36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+realloc() を呼び出してオブジェクトのアラインメントを変更してはならない [CERT_C-MEM36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「malloc() で保証されたものより厳しいアラインメント要件を持つ割り当て済みオブジェクトの
+サイズを変更するために realloc() を呼び出してはいけません。たとえば、標準の aligned_alloc()
+関数の呼び出しによって割り当てられたストレージは、通常のアラインメント要件より厳しい
+要件を持つ場合があります。C 言語規約は、realloc() から返されたポインターが適切に
+アラインされ、基本的なアラインメント要件を持つ任意のオブジェクト型のポインターに代入
+できることだけを要求します。」
+[SEI CERT C Coding Standard,  MEM36-C. Do not modify the alignment of objects
+by calling realloc()]
+
+このルールは、厳密なアラインメント要件を持つポインターが realloc() 関数に
+よって変更されている場合に違反をレポートします。
+
+割り当て関数のリスト:
+	void *aligned_alloc( size_t alignment, size_t size );
+	int posix_memalign(void **memptr, size_t alignment, size_t size);
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、不適切なアラインメントを避けるのに役立ちます。
+
+「不適切なアラインメントは、恣意的なメモリの場所へのアクセスや書き込みに
+つながる可能性があります。」
+[SEI CERT C Coding Standard, MEM36-C. Do not modify the alignment of objects
+by calling realloc()]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+void func(void) {
+    size_t resize = 1024;
+    size_t alignment = 1 &lt;&lt; 12;
+    int *ptr;
+    int *ptr1;
+
+    if (NULL == (ptr = (int *)aligned_alloc(alignment, sizeof(int)))) {
+        /* エラー処理 */
+    }
+
+    if (NULL == (ptr1 = (int *)realloc(ptr, resize))) {	// 違反
+        /* エラー処理 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+realloc() 関数を呼び出さないようにします。
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void func(void) {
+    size_t resize = 1024;
+    size_t alignment = 1 &lt;&lt; 12;
+    int *ptr;
+    int *ptr1;
+
+    if (NULL == (ptr = (int *)aligned_alloc(alignment, sizeof(int)))) {
+      /* エラー処理 */
+    }
+
+    if (NULL == (ptr1 = (int *)aligned_alloc(alignment, resize))) {
+        /* エラー処理 */
+    }
+
+    if (NULL == (memcpy(ptr1, ptr, sizeof(int))) {
+        /* エラー処理 */
+    }
+
+    free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+MEM36-C. Do not modify the alignment of objects by calling realloc()
+<A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152255">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152255</A>
+
+</PRE>
+</BODY>
+</HTML>

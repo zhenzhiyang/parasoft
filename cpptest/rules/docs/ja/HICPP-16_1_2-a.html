@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+#include 文で絶対または相対パス名を許可しない [HICPP-16_1_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+#include 文で絶対または相対パス名を許可しない [HICPP-16_1_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「#include ディレクティブでヘッダー ファイルへのパスをハードコードすると、
+ソース コードを再利用または移植するとき、変更が必要になる可能性があります。
+代わりに、ヘッダー ファイルを含むディレクトリをコマンドラインでコンパイラに
+渡すべきです (例えば -i または /i オプションを使用して)。
+[High Integrity C++]
+
+このルールは、#include ディレクティブに絶対または相対パス名が含まれている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは以下のように仮定します。
+- 絶対パスとは、ファイル システムのルートから始まるパスです。
+つまり、ルート要素 "/"、"\"、またはドライブ文字 ("C:" など) から始まるパスです。
+- 相対パスとは、ルート ディレクトリ以外のディレクトリから始まるパスです。
+つまり、カレント ディレクトリまたは親ディレクトリを表す特別なシンボル 
+(カレント ディレクトリの場合は 1 つのドット "."、親ディレクトリの場合は
+2 つのドット "..") を使用するパスです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+#include ディレクティブのパスがハードコードされている場合、インクルード
+されているファイルの場所が変わったり、ソースコードが再利用または移植されたり
+した場合にパスが無効になる可能性があります。するとコードに誤りが入り込みやすく
+なり、パスを手動で更新する負担が増えます。
+このルールは、#include ディレクティブでパスのハードコーディングを避けるのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include "./inc/foo.h"      // 違反
+#include "inc/../bar.h"     // 違反
+#include "c:\\tmp\\goo.h"   // 違反
+#include "/tmp/goo.h"       // 違反
+#include &lt;sys/../time.h&gt;    // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+パス要素として 1 つまたは 2 つのドットを使用しないようにします。また、
+#include ディレクティブでは、ヘッダー ファイルへのフルパスをハードコード
+しないようにします。
+
+#include "inc/foo.h"        // OK
+#include "bar.h"            // OK
+#include "goo.h"            // OK + -I/tmp をコンパイル オプションにプラスする
+#include &lt;sys/time.h&gt;       // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 4 Source Code in Files - 4.4 Include Files - Rule 10
+
+2. High Integrity C++ Coding Standard
+   16.1.2. Do not include a path specifier in filenames supplied in #include
+   directives
+
+</PRE>
+</BODY>
+</HTML>

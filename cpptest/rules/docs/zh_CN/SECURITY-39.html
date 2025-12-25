@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用安全的临时文件名称函数 [SECURITY-39]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用安全的临时文件名称函数 [SECURITY-39]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当不安全的方法生成一个可能被临时文件使用的路径名时，
+这条规则报告一个违规：
+    mktemp, tempnam, tmpnam, tmpnam_r, tmpnam_s
+
+这些方法只创建路径名。而创建和移除文件是应用程序的责任。
+在这个路径名被创建和文件被打开的时间内有可能别的进程创建
+一个相同名称的文件。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+关于这些方法还有附加的问题：
+
+1. 如果在一个进程中调用次数超过 TMP_MAX 次时，tmpnam 具
+   有实现定义的行为。
+
+2. tmpnam, 如果用空指针调用，返回一个指向内部静态缓冲区
+   的字符串有可能会被相同的进程在后续调用时覆盖。
+
+3. tmpnam_r 是一个在 POSIX 草案中提出并且被少数系统实现的方法。
+   它内部使用 tmpnam 并且有相同的安全问题。
+
+4. tmpnam_s 是一个在 Windows 上实现的有显著改善的变体，
+   和 tmpnam 有相同的安全问题。
+
+5. tempnam 在某些实现中内部使用 tmpnam，并且有相同的安全问题。
+
+6. tempnam 从 POSIX 的发布7开始已经标记为废弃并且可能已经在
+   未来版本中移除。
+
+7. mktemp 已经在 POSIX 的发布7中被移除。
+
+8. mktemp 在某些实现中遵循 4.3BSD，并且使用当前的进程ID和单个
+   字母创建路径名。所以可以返回最多26个不同的名字。
+
+考虑使用打开文件函数,而不是只创建路径名：
+tmpfile, mkstemp, mkdtemp
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+检测跟创建临时文件名有关的且具有已知安全问题
+的函数的使用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+char filename[L_tmpnam + 1];
+static FILE * foo()
+{
+    /* Use of tmpnam is not recommended: */
+    tmpnam(filename);       /* 违规 */
+    return fopen(filename, "w");
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+static FILE * foo()
+{
+    /* 考虑使用没有这些安全问题的方法: */
+    return tmpfile();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. C standard ISO/IEC 9899:1999
+   7.19.4.3 The tmpfile function
+   7.19.4.4 The tmpnam function
+
+2. The Open Group Base Specifications Issue 7, IEEE Std 1003.1, 2013 Edition
+   <A HREF="http://pubs.opengroup.org/onlinepubs/9699919799/functions/tempnam.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/tempnam.html</A>
+
+3. The Open Group Base Specifications Issue 6, IEEE Std 1003.1, 2004 Edition
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/mktemp.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/mktemp.html</A>
+
+4. CWE-377: Insecure Temporary File
+   <A HREF="http://cwe.mitre.org/data/definitions/377.html">http://cwe.mitre.org/data/definitions/377.html</A>
+
+</PRE>
+</BODY>
+</HTML>

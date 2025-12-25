@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Load archived results</Name>
+    <TestExecutionModeHint>ApplicationMonitoring, UnitTesting</TestExecutionModeHint>
+    
+	<RunnableExecution>
+		<SetProperty key="tlog_pattern" value="${cpptest:archive_loc}/${project_name}*.tlog" uiEditable="true" displayName="Archived test log files" />
+		<SetProperty key="clog_pattern" value="${cpptest:archive_loc}/${project_name}*.clog" uiEditable="true" displayName="Archived coverage log files" />
+		<SetProperty key="map_pattern" value="${cpptest:archive_loc}/${project_name}" uiEditable="true" displayName="Archived coverage map files (root location)" />
+
+		<ReadExternalStaticCoverageStep
+			covMapFile="${cpptestproperty:map_pattern}"
+		/>
+    
+		<SendStaticCoverageStep/>
+    
+		<ReadDynamicCoverageStep
+			covLogFile="${cpptestproperty:clog_pattern}"
+		/>
+
+		<ReadTestLogStep
+			testLogFile="${cpptestproperty:tlog_pattern}"
+			testLogReverseOrder="true"
+			testCaseIgnoreDuplicates="true"
+		/>
+
+	</RunnableExecution>
+
+	<FinalizeExecution>
+		<ClearTempCoverageData />
+	</FinalizeExecution>
+	
+</FlowRecipeTemplate>

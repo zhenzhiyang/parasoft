@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用 calloc, malloc, realloc 和 free 函数 [HICPP-5_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用 calloc, malloc, realloc 和 free 函数 [HICPP-5_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在C语言中，malloc，realloc和free用来在堆上动态分配内存。
+在C++语言中当使用new和delete操作符可能会导致冲突。"
+这条规则不允许在C++中使用calloc，malloc，realloc和free。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免或者降低了下面的风险：
+"- 调用delete为每个指向malloc/realloc分配资源的相关指针， 
+- 调用malloc/realloc为有构造函数的类对象，
+- 调用free使用任何new分配的资源"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;malloc.h&gt;
+void foo( ) {
+    char* string;
+    char* string2;
+
+    string = (char *) malloc( 10 );             /* 违规 */
+    string2 = (char*) realloc( string, 12 );    /* 违规 */  
+    free( string );                             /* 违规 */
+    free( string2 );                            /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 calloc，malloc，realloc 和 free 函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rule 50
+
+2. AUTOSAR C++14 Coding Guidelines
+   A18-5-1. Functions malloc, calloc, realloc and free shall not be used
+
+3. High Integrity C++ Coding Standard
+   5.3.2. Allocate memory using new and release it using delete
+
+4. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Shifting from C to C++", Item 3
+
+</PRE>
+</BODY>
+</HTML>

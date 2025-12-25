@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+サイズ指定付きとサイズ指定なしの両方のバージョンの delete 演算子を定義する [AUTOSAR-A18_5_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+サイズ指定付きとサイズ指定なしの両方のバージョンの delete 演算子を定義する [AUTOSAR-A18_5_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C++14 では、"operator delete" および "operator delete[]" のサイズ指定された
+バージョンとサイズ指定されていないバージョンをオーバーロードすることが
+できます。サイズ指定されたバージョンでメモリを解放するのは、サイズ指定なしの
+バージョンで解放するよりも効率的です。これは、アロケーターが
+オブジェクトの近くにサイズを格納するのではなく、サイズ カテゴリで
+割り当てを行う場合には、とくに顕著です。
+
+さらに C++ 17 では、"operator delete" および "operator delete[]" の
+アライメントありのバージョンとアライメントなしのバージョンが追加されています。
+
+このルールは、"operator delete" または "operator delete[]" の
+サイズ指定あり/なし、アライメントあり/なしを含めた各バージョンの
+グローバル定義をチェックします。対応するバリアントのいずれか一方が定義
+されているが、両方は定義されていない場合 (サイズ指定されたバージョンが定義
+されているが、サイズ指定されていないバージョンが定義されていない場合など) に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ解放の効率を改善し、一部のコーディング スタンダードのコンプライアンスに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+#include &lt;new&gt;
+
+void operator delete(void* ptr) noexcept // 違反
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::align_val_t al) noexcept // 違反
+{
+    std::free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+#include &lt;new&gt;
+
+void operator delete(void* ptr) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::size_t size) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::align_val_t al) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr,
+                     std::size_t size, std::align_val_t) noexcept // OK
+{
+    std::free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-4. If a project has sized or unsized version of operator "delete"
+   globally defined, then both sized and unsized versions shall be defined
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.4 If a project defines either a sized or unsized version of a global operator delete, then both shall be defined
+
+</PRE>
+</BODY>
+</HTML>

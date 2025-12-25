@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对关联容器使用判定相等数值为真的比较函数 [STL-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对关联容器使用判定相等数值为真的比较函数 [STL-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"(...) 假设对于一个按降序排序的 string* 指针的
+容器您需要一个比较函数。自然想到的事情就是利用
+现有的代码并修改它。如果您不小心，您可能会出现
+如下的情况 (...):
+
+struct StringPtrGreater:                               // 这段代码是有缺陷的!
+public binary_function&lt;const string*, const string*, bool&gt; 
+{
+   bool operator()(const string *ps1, const string *ps2) const
+   {
+       return !(*ps1 &lt;*ps2); //只是对旧的测试取反
+   }                         //这是不正确的!
+};
+
+这里的想法是通过对比较函数内部的测试取反
+来颠倒排序顺序。 不幸的是，取反 "&lt;" 并不是 "&gt;" 
+(你所希望的)， 你得到的是 "&gt;="。 那么你现在明白了 "&gt;="
+对于关联容器是一个无效的比较函数，原因是对于相等的数值
+它将返回 true。为了避免落入这个陷阱，您所需要记住的是
+一个比较函数的返回值表明是否一个值在该函数定义的排序顺序
+中先于另一个。相等的值绝对不会先于另一个，
+所以比较函数应该对相等数值总是返回 false。"
+See also: STL-16
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"除非您的比较函数对相等数值始终返回 false，
+您打破了所有的标准关联容器，无论它们是否
+允许存储重复值。"
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+using namespace std;
+
+struct IntGreater:
+public binary_function&lt;const int,const int, bool&gt; {
+    bool operator()(const int ps1, const int ps2) const
+    {
+        return !(ps1 &lt; ps2);
+    }
+};
+
+void myFunction()
+{
+    set&lt; int, IntGreater&gt; setInt; // 违规
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;set&gt;
+using namespace std;
+
+struct IntGreater:
+public binary_function&lt;const int,const int, bool&gt; {
+    bool operator()(const int ps1, const int ps2) const
+    {
+        return (ps1 &gt; ps2);
+    }
+};
+
+void myFunction()
+{
+    set&lt; int, IntGreater&gt; setInt; // OK
+    setInt.insert(1);
+    setInt.insert(10);
+    setInt.insert(10);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 3, item 21
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

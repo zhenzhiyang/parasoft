@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+例外指定付きで関数を宣言する場合、同じ関数の (他の翻訳単位にある) すべての宣言に同じ type-id のセットを付けて宣言しなければならない [MISRACPP2023-6_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+例外指定付きで関数を宣言する場合、同じ関数の (他の翻訳単位にある) すべての宣言に同じ type-id のセットを付けて宣言しなければならない [MISRACPP2023-6_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数の宣言に例外指定がある場合、定義や明示的特殊化も含め、その関数のすべての
+宣言に同じ type-id のセットを持つ例外指定がなければなりません。」
+[ISO/IEC 14882:1998 Programming languages ・C++ 15.4 Exception specifications]
+
+このルールは、「例外指定」付きで宣言された外部リンケージを持つ関数に、
+'type-id' のセットが異なる他の宣言が (他の翻訳単位に) ある場合に違反をレポート
+します。
+
+このルールでは、「type-id のセット」とは「例外指定」の中で使われる直接的な型のセットを
+意味します。
+
+ルールは 'noexcept' 指定 (C++11 以降のバージョンで使用) を検出し、ある宣言が
+'noexcept(true)' に相当し、別の宣言が 'noexcept(false)' に相当する場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「1 つの関数が異なる翻訳単位で異なる例外指定を持つ場合、振る舞いは未定義です」
+[MISRA C++:2008, Rule 15-4-1]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+同一ではないにもかかわらず、誤って同じ型として検出される型があります。
+そのため、以下の場合に違反がレポートされません (宣言が異なる翻訳単位で使用
+されている場合)
+- CV 修飾子が付いた型
+  void f1() throw(const int);       // type-id: int
+  void f1() throw(volatile int);    // type-id: int
+  void f1() throw(int);             // type-id: int
+- 配列とポインター
+  void f2() throw(int*);            // type-id: int*
+  void f2() throw(int[]);           // type-id: int*
+  void f2() throw(int[5]);          // type-id: int*
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test1.cpp */
+void f1() throw(char, int);         /* 違反 */
+void f2() throw(int*);              /* 違反 */
+void f3() throw(double);            /* 違反 */
+
+/* test2.cpp */
+void f1() throw(int);               /* 違反 */
+void f2() throw();                  /* 違反 */
+void f3();                          /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test1.cpp */
+void f1() throw(char, int);         /* OK */
+void f2() throw(int*);              /* OK */
+void f3();                          /* OK */
+
+/* test2.cpp */
+void f1() throw(int, char);         /* OK */
+void f2() throw(int*);              /* OK */
+void f3();                          /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 15-4-1
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.2 All declarations of a variable or function shall have the same type
+
+3. ISO/IEC 14882:1998 Programming languages ・C++
+   15.4 Exception specifications
+
+4. AUTOSAR C++14 Coding Guidelines
+   A15-4-3. The noexcept specification of a function shall either be identical
+   across all translation units, or identical or more restrictive between 
+   a virtual member function and an overrider
+
+</PRE>
+</BODY>
+</HTML>

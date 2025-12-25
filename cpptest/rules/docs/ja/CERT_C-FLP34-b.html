@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+浮動小数点型のより狭い型への暗黙の変換を避ける [CERT_C-FLP34-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+浮動小数点型のより狭い型への暗黙の変換を避ける [CERT_C-FLP34-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「以下の場合、浮動小数点型の式の値を異なる型に暗黙的に変換してはなりません。
+a) より広い浮動小数点型への変換ではない
+b) 式が複雑である、または
+c) 式が定数ではなく、関数引数である、または
+d) 式が定数ではなく、return 式である」
+[MISRA C:2004 Rule 10.2]
+
+このルールは、浮動小数点の値がより狭い潜在型のオブジェクトに代入されている
+場合に違反をレポートします。
+
+「「潜在型」という用語は、汎整数拡張の影響がなかった場合に式を評価した
+結果として取得されるであろう型を表します。」[MISRA C:2004 Rule 10.1]
+
+「潜在型」の完全な定義については、MISRA C:2004 (6.10.4 Underlying type) および
+MISRA C++:2008 (6.5 Expressions - Underlying type) で説明されています。
+
+関連ルール
+MISRA-043, PORT-27, PORT-28
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下の演算をカバーします。
+- いずれかの代入演算子による代入
+- 関数への引数の引き渡しで、対応するパラメーターへの代入と同様に引数がコピー
+ されるケース
+- 関数からの return で、関数の戻り値の型を持つオブジェクトへの代入と同様に
+  結果がコピーされるケース
+- C99 の複合リテラルを含む、オブジェクトのすべてまたは一部を初期化する式の
+  使用で、代入と同様に式がコピーされるケース
+- switch 文の case ラベルの定数式から制御式への変換
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「型のサイズが縮小される暗黙の変換は、情報の損失につながる可能性があります。」
+[MISRA C++:2008 Rule 5-0-6]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void bar(double f);
+
+float foo(double d)
+{
+    float f1 = 0.0;   // 違反
+    f1 = 1.23;        // 違反
+    bar(2.0L);        // 違反
+    return -121.13;   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void bar(double f);
+
+double foo(double d)
+{
+    float f1 = 0.0F;  // OK - 接尾辞 'F' が追加された 
+    f1 = (float)1.23; // OK - float への明示的なキャストが追加された
+    bar(2.0);         // OK - 不要な接尾辞が削除された
+    return -121.13;   // OK - 関数の戻り値の型が double に変更された
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-6. An implicit integral or floating-point conversion shall not reduce
+   the size of the underlying type
+
+2. High Integrity C++ Coding Standard
+   4.3.1. Do not convert an expression of wider floating point type to a
+   narrower floating point type
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-6
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+6. Origin: Misra Guidelines rule 43
+
+7. SEI CERT C Coding Standard
+   FLP03-C. Detect and handle floating-point errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+8. SEI CERT C Coding Standard
+   FLP34-C. Ensure that floating-point conversions are within range of the new
+   type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type</A>
+
+</PRE>
+</BODY>
+</HTML>

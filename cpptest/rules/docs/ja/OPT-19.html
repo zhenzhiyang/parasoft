@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+単独の op ではなく op= の使用を推奨する [OPT-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+単独の op ではなく op= の使用を推奨する [OPT-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
++ , - , * , / ,  ^, % , | , &amp; , &gt;&gt; , &lt;&lt;  演算子の単独のバージョン (演算子 + など)
+を定義する場合は、代入バージョン (演算子 += など) も定義します。
+「単独の演算子だけでなく、代入バージョンの演算子を提供すると、
+クラスのクライアントが、状況によって効率と利便性のどちらかを選択できるようになります。」
+「パフォーマンスが特に重要である場合は、単独のバージョンではなく、代入バージョンの
+演算子を使用することを検討します。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+代入バージョンの演算子は、単独のバージョンより効率的です。
+
+単独のバージョンの演算子は、たいてい新しいオブジェクトを返し、一時オブジェクトを
+作成したり破壊したりするコストがかかります。
+代入バージョンの演算子は、左辺の引数に書き込むため、演算子の戻り値を
+格納するために一時オブジェクトを生成する必要がありません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class A {
+public:
+};
+
+A&amp; operator+( A&amp; a, A&amp; b );      // 違反
+A&amp; operator-( A&amp; a, A&amp; b );      // 違反
+
+class B {
+public:
+    B&amp; operator+=( B&amp; b );
+};
+B&amp; operator+( B&amp; a, B&amp; b );
+void foo( ) {
+    B ba, bb ,bc, bd;
+    bb = ba + bc + bd;          // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class A {
+public:
+    A&amp; operator+=( A&amp; a );
+    A&amp; operator-=( A&amp; a );
+};
+
+A&amp; operator+( A&amp; a, A&amp; b );      // OK
+A&amp; operator-( A&amp; a, A&amp; b );      // OK
+class B {
+public:
+    B&amp; operator+=( B&amp; b );
+};
+B&amp; operator+( B&amp; a, B&amp; b );
+void foo( ) {
+    B ba, bb ,bc, bd;
+    bb = ba;                    // OK
+    bb += bc;                   // OK
+    bb += bd;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+Chapter: "Efficiency", Item 22
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 125
+
+</PRE>
+</BODY>
+</HTML>

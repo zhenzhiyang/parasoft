@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生オブジェクトをスライスしない [PB-20]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生オブジェクトをスライスしない [PB-20]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「参照、ポインター、ポインター的抽象化 (std::unique_ptr または std::shared_ptr
+など) 以外を使用して基底クラス型のオブジェクトを派生クラス型のオブジェクトで
+初期化してはいけません。
+
+基底クラスから派生したオブジェクトは、通常、基底クラスを拡張する
+追加のメンバー変数を持っています。基底型のオブジェクトに派生型の
+オブジェクトを値で代入またはコピーすると、基底クラスには追加の
+メンバー変数を格納する領域がないため、それらの変数はコピーされません。
+このアクションは、追加のメンバーが「結果のオブジェクトから切り取られる」
+ため、一般的にオブジェクトのスライシングと呼ばれています。」
+[CERT-OOP51-CPP]
+
+このルールは、仮想関数または基底クラスにない追加のメンバー 変数を持つ
+派生クラスの式が基底クラスのオブジェクトに値で代入されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+スライシングの問題を防ぎ、コードの一貫性と実行時のパフォーマンスを向上
+させるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+};
+
+class Derived: public Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+    int m2;
+};
+
+void f1(Base b);
+
+void f2() {
+    Derived d;
+    Base b = Derived{};  // 違反
+    f1(d);               // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+};
+
+class Derived: public Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+    int m2;
+};
+
+void f1(Base&amp; b);
+
+void f2() {
+    Derived d;
+    Base* b = new Derived();   // OK
+    f1(d);                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP51-CPP. Do not slice derived objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP51-CPP.+Do+not+slice+derived+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP51-CPP.+Do+not+slice+derived+objects</A>
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 20
+
+3. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Design and Declaration", Item 22
+
+4. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 3
+
+5. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Design Style", Rule 09
+
+6. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 9 Function - 9.1 Function Arguments - Rec. 43
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止使用 setjmp/longjmp。 [GJB8114-R_1_5_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止使用 setjmp/longjmp。 [GJB8114-R_1_5_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"注意&lt;setjmp.h&gt;提供的指定条件
+应该被使用到
+头文件&lt;setjmp.h&gt; 定义了 setjmp 宏, 并申明一个函数和一个类型
+以规避错误的函数调用和返回原则。
+setjmp是否是一个宏或者外部链接的标示符申明是不指定的。
+如果一个宏定义为了使实际的函数，
+或者一个程序的名称带setjmp的外部标示符正常使用，而被抑制，
+该行为被认为未定义。"
+
+该规则对消息中的‘longjmp’和‘setjmp’标示符进行违规报告。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不会对&lt;setjmp.h&gt;中的jmp_buf类型的申明进行违规报告。
+这种类型是一个数组类型，适用于需要备份一个调用环境的保留信息
+并且只在setjmp宏语句中
+或者longjmp函数中被使用，这类问题规则会进行违规报告 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防未指定和未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;math.h&gt;
+#include &lt;setjmp.h&gt;
+jmp_buf mark;
+double fdiv(double a, double b);
+int main(void)
+{
+ int jmpret;
+ double r, n1 = 1.0, n2 = 0.0;
+ jmpret = setjmp(mark); //违背 1
+ if(0 == jmpret)
+ {
+ r = fdiv(n1, n2);
+ }
+ else
+ {
+ return(-1);
+}
+ return (0) ;
+}
+double fdiv(double a, double b)
+{
+ double div = a / b;
+ if(fabs(b) &lt; 1e-10)
+ {
+ longjmp(mark, -1); //违背 2
+ }
+ return div;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用既不是longjmp函数也不是setjmp宏。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004  C语言在关键系统中的使用指南
+   第六章, 第20节, 规则 20.7
+
+2. 来源: Misra指南- 第122 条规则
+
+3. MISRA C++:2008 C++语言在关键系统中的使用指南
+   第六章, 第17节, 规则17-0-5
+
+4. MISRA C:2012 C语言在关键系统中的使用指南
+   第8节: 规则21.4
+
+5. 联合攻击战斗机, 飞行器, C++ 编码标准
+
+   章节4.5 函数库, 规则 20
+
+6. ISO/IEC 9899:1990 编程语言 -- C
+   7.6 非局部跳转&lt;setjmp.h&gt;
+
+7. ISO/IEC 9899:1999 编程语言 -- C
+   7.13 非局部跳转 &lt;setjmp.h&gt;
+
+8. The Power of Ten - Rules for Developing Safety Critical Code.
+   Rule 1
+
+9. GJB8114 5.5.1.2 准则 R-1-5-2
+
+</PRE>
+</BODY>
+</HTML>

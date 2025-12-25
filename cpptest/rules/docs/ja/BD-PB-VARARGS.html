@@ -1,0 +1,186 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可変引数のマクロを正しく使用する [BD-PB-VARARGS]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可変引数のマクロを正しく使用する [BD-PB-VARARGS]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、可変引数リストの不適切な使用を検出します。
+以下の使用が不適切とみなされます。
+- 以下の不適切なオブジェクトを 2 番目の引数として使用した va_start() の呼び出し
+    * 関数の最後の名前付きパラメーター以外のオブジェクト
+    * 参照型のオブジェクト
+    * デフォルトの引数拡張の対象となる型のオブジェクト
+    * ノントリビアルなコピー コンストラクター、ノントリビアルなムーブ コンストラクター、
+      ノントリビアルなデストラクターを持つクラス型のオブジェクト
+- 初期化されていない va_list オブジェクトを使用して、初期化されたオブジェクトを要求する関数を呼び出している
+  va_arg(), va_copy() - 2 番目の引数として、va_end()、ライブラリ メソッド (下のリストを参照)。
+- 初期化された va_list オブジェクトを使用して、初期化されていないオブジェクトを要求する関数を呼び出している
+  va_start(), va_copy() - 最初の引数として
+- 初期化された va_list オブジェクトを va_end() の呼び出しで終了していない
+
+初期化された va_list オブジェクトを引数として使用するチェック対象ライブラリ メソッドのリスト
+- void verr(int eval, const char* format, va_list arg)
+- void verrx(int eval, const char* format, va_list arg)
+- int vfprintf(FILE* stream, const char* format, va_list arg)
+- int vfscanf(FILE* stream, const char* format, va_list arg)
+- int vfwprintf(FILE* stream, const wchar_t* format, va_list arg)
+- int vfwscanf (FILE* stream, const wchar_t* format, va_list arg)
+- int vprintf(const char* format, va_list arg)
+- int vscanf(const char* format, va_list arg)
+- int vslogf(int opcode, int severity, const char* format, va_list arg)
+- int vsnprintf(char* s, size_t n, const char* format, va_list arg)
+- int vsprintf(char* s, const char* format, va_list arg)
+- int vsscanf(const char* s, const char* format, va_list arg)
+- int vswprintf(wchar_t* ws, size_t len, const wchar_t* format, va_list arg)
+- int vswscanf(const wchar_t* ws, const wchar_t* format, va_list arg)
+- void vsyslog(int priority, const char* format, va_list arg)
+- void vwarn(const char* format, va_list arg)
+- void vwarnx(const char* format, va_list arg)
+- int vwprintf(const wchar_t* format, va_list arg)
+- int vwscanf(const wchar_t* format, va_list arg)
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[アグレッシブ モード] : 問題の可能性が検出された場合、誤検出の可能性が高くても、
+常に違反をレポートします。
+このオプションを適用すると、より多くの違反がレポートされますが、誤検出の数も
+増えます。
+gcc などの一部のコンパイラでは、適切な違反をより多く検出できるため、
+アグレッシブ モードが推奨されます。誤検出がレポートされた場合、アグレッシブ
+モードをオフにします。デフォルト値はオフです。
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+int return_max(int n_args, ...) {
+    va_list ap;
+    va_start(ap, n_args);
+    if (n_args &lt;= 0) {
+        return 0;
+    }
+    int max = va_arg(ap, int);
+    for (int i = 2; i &lt;= n_args; i++) {
+        int a = va_arg(ap, int);
+        if (a &gt; max)
+            max = a;
+    }
+    va_end(ap);
+    return max;
+} // 違反
+
+上のサンプルでは、n_arg が 0 以下のとき、"ap" オブジェクトが適切に終了
+されません。
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+int return_max(int n_args, ...) {
+    va_list ap;
+    va_start(ap, n_args);
+    if (n_args &lt;= 0) {
+        va_end(ap);
+        return 0;
+    }
+    int max = va_arg(ap, int);
+    for (int i = 2; i &lt;= n_args; i++) {
+        int a = va_arg(ap, int);
+        if (a &gt; max)
+            max = a;
+    }
+    va_end(ap);
+    return max;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+MSC39-C. Do not call va_arg() on a va_list that has an indeterminate value
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC39-C.+Do+not+call+va_arg%28%29+on+a+va_list+that+has+an+indeterminate+value">https://wiki.sei.cmu.edu/confluence/display/c/MSC39-C.+Do+not+call+va_arg%28%29+on+a+va_list+that+has+an+indeterminate+value</A>
+
+SEI CERT C++ Coding Standard
+EXP58-CPP. Pass an object of the correct type to va_start
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP58-CPP.+Pass+an+object+of+the+correct+type+to+va_start">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP58-CPP.+Pass+an+object+of+the+correct+type+to+va_start</A>
+
+</PRE>
+</BODY>
+</HTML>

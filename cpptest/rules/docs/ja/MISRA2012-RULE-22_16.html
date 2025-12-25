@@ -1,0 +1,220 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放されていないロックを放棄してはならない [MISRA2012-RULE-22_16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放されていないロックを放棄してはならない [MISRA2012-RULE-22_16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、mutex がロックされているが、適切な箇所でロック解除されて
+いないケースを検出します。このような場合、アプリケーションのデッドロックの
+可能性があります。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[ロックされたオブジェクトが解放される可能性のある呼び出し元のレベル] パラメーターを
+使用すると、コール グラフの解析の深さを指定できます。ロックとロック解除を同じネスト
+レベルで行うというベスト プラクティスを推進するため、小さい値を指定することを
+推奨します。このプラクティスは、MISRA C/C++ &amp; JSF 標準では必須です。
+
+パラメーター値が大きくなるほど結果は正確になりますが、解析は遅くなります。
+
+ロックとロック解除を別のレベルで行う必要があるという(まれな) 場合や、標準のロックおよび
+ロック解除関数のラッパーとして特定の関数を使用する場合は、このパラメーターにより大きな
+値を指定したほうがよいかもしれません。パラメーターの
+値はデフォルトで 1 に設定されています。これにより、標準のロック関数を直接使用する場合
+だけでなく、カスタム ラッパーを使用する場合も、過剰に誤検出をレポートすることなく、
+大部分のバグを検出できます。
+
+次のラッパー関数を例として説明します。
+
+void mutex_lock()
+{
+    pthread_mutex_lock(mutex);
+    // do something else
+}
+
+void mutex_unlock()
+{
+     pthread_mutex_unlock(mutex);
+    // do something else
+}
+
+パラメーターが 0 に設定されている場合、フロー解析は、ラッパー関数 mutex_lock 内部で
+pthread_mutex_lock 関数を呼び出しているが、対応する pthread_mutex_unlock の
+呼び出しが関数内にないと判断します。従って、mutex_lock 関数はロック解除関数を呼び出さない
+仕様であり、mutex_unlock という他のラッパー関数が pthread_mutex_unlock を呼び出している
+ため、実際はバグではないにもかかわらず、違反が検出されます。深さを 0 より大きい値に
+指定すると、ラッパー関数に対する誤検出を防ぐと同時に、mutex_unlock が呼び出されて
+いない場合に違反をレポートすることができます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+アプリケーションのデッドロックを防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+サンプル 1.
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    pthread_mutex_lock(mutex);
+    if (preconditionHolds()) {
+        /* 処理の実行 */
+        pthread_mutex_unlock(mutex);
+    }
+} // 違反
+
+サンプル 2. 次のサンプルを適切に解析するには、[ロックされたオブジェクトが解放される
+可能性のある呼び出し元のレベル] パラメーターに 3 以上の値を指定する必要があります。
+
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex;
+
+void lockLevel1() { pthread_mutex_lock(&amp;mutex); }
+void unlockLevel1() { pthread_mutex_unlock(&amp;mutex); }
+void lockLevel2() { lockLevel1(); }
+void unlockLevel2() { unlockLevel1(); }
+void lockLevel3() { lockLevel2(); }
+void unlockLevel3() { unlockLevel2(); }
+
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    lockLevel3();
+    if (preconditionHolds()) {
+        /* 処理の実行 */
+        unlockLevel3();
+    }
+} // 違反
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+サンプル 1. すべてのブランチでロックの解除を行います。
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    pthread_mutex_lock(mutex);
+    if (preconditionHolds()) {
+        /* 処理の実行 */
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+サンプル 2.
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex;
+
+void lockLevel1() { pthread_mutex_lock(&amp;mutex); }
+void unlockLevel1() { pthread_mutex_unlock(&amp;mutex); }
+void lockLevel2() { lockLevel1(); }
+void unlockLevel2() { unlockLevel1(); }
+void lockLevel3() { lockLevel2(); }
+void unlockLevel3() { unlockLevel2(); }
+
+bool preconditionHolds();
+
+void exclusivelyCompute()
+{
+    lockLevel3();
+    if (preconditionHolds()) {
+        /* 処理の実行 */
+    }
+    unlockLevel3();
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.16
+
+SEI CERT C Coding Standard
+CON01-C. Acquire and release synchronization primitives in the same module, at the same level of abstraction
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON01-C.+Acquire+and+release+synchronization+primitives+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/CON01-C.+Acquire+and+release+synchronization+primitives+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+每个函数声明都应该有适当的文档 [COMMENT-14_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+每个函数声明都应该有适当的文档 [COMMENT-14_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"每个声明都需要提供适当的文档。这与 C++ 标准库文档的要求一致。
+这就要求程序员对已定义的类型及其数据成员的职责、方法和函数的用法、
+输入和输出规范等进行说明..." [AUTOSAR-A2-7-3]
+
+该规则可检测以下情况:
+- 函数的声明前缺少包含 '@brief' 标签的注释。
+- 非 void 返回类型函数的声明前缺少包含 '@return' 标签的注释。
+- 带有指定参数的函数的声明前缺少包含每个参数的 '@param' 标签的注释。
+  '@param' 标签后应跟随一个空格字符和相应参数的名称。
+- void 函数声明前的注释包含 '@return' 标签。
+- 函数声明前的注释包含 '@param' 标签，但该标签后没有跟随正确的参数名称。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当转换单元中没有其他声明时，该规则会检查不是定义的函数声明和函数定义。
+
+'@return' 标签对于构造函数、析构函数和运算符而言不是必需的。
+
+在 '@param' 标签后可跟随一个指定参数方向（"in"、"out " 或 "in,out"）的可选属性 ['dir']。
+
+// @brief description
+// @param [in] inArg description1
+// @param [out] outArg description2
+// @param [in,out] inOutArg description3
+void foo(int inArg, int* outArg, int* inOutArg);  // OK
+
+'@param' 标签可通过逗号分隔的列表记录多个参数。
+
+// @brief description
+// @param x,y,z description
+void foo(int x, int y, int z);                    // OK
+
+对于虚函数，可以使用 '@see' 标签替代 '@return' 或 '@param' 标签来引用基类中的文档。
+
+class C
+{
+public:
+    // @brief description
+    // @param arg description
+    // @return description
+    virtual int foo(int arg);                     // OK
+};
+
+class D : public C
+{
+public:
+    // @see C::foo(int)
+    int foo(int arg);                             // OK
+};
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int arg);                             // 违规
+
+int bar();                                     // 违规
+
+class C
+{
+public:
+    virtual int foo(int arg);                  // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以在声明前添加包含 '@brief'、'@param' 或 '@return' 标签的注释来修复该代码。
+
+// @brief description
+// @param arg description
+void foo(int arg);                             // OK
+
+// @brief description
+// @return description
+int bar();                                     // OK
+
+class C
+{
+public:
+    // @brief description
+    // @return description
+    // @param arg description
+    virtual int foo(int arg);                  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-7-3 All declarations of 'user-defined' types, static and non-static data
+   members, functions and methods shall be preceded by documentation.
+
+</PRE>
+</BODY>
+</HTML>

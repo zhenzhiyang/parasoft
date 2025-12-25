@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+枚举类型的属性必须使用 Q_ENUMS [QT-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+枚举类型的属性必须使用 Q_ENUMS [QT-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+枚举类型的属性必须使用Q_ENUMS。这确保Qt设计器和使用Qt自省的其他工具正确识别该属性。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+Q_ENUM向Qt元对象系统注册一个枚举，这样就可以正确地反省这种类型的属性。这允许设计器修改小部件成员的值，并允许QSA更改属性值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // 违规
+{
+    Q_OBJECT
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // OK
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

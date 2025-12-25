@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得在函数指针和任何其他类型之间进行强制转换 [MISRACPP2023-8_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得在函数指针和任何其他类型之间进行强制转换 [MISRACPP2023-8_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+执行函数指针与其他类型之间的转换，或者使用其类型与被调用的函数
+不兼容的指针来调用函数，可能导致未定义的行为。
+
+此规则检测从函数指针类型到其他类型的显式强制转换，或者从其他类
+型到函数指针类型的显式强制转换 (包括函数指针类型之间的转换)。
+
+
+例外:
+
+此规则允许进行以下强制转换:
+- 从函数类型到兼容的函数指针类型
+- 从 noexcept 函数指针到兼容的函数指针类型
+- 从 nullptr 到函数指针
+- 使用用户定义的转换
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(short n);
+
+void foo (void* vptr)
+{
+    FP1 fp1 = (FP1) vptr; // 违规
+    FP2 fp2 = (FP2)fp1;   // 违规
+    (void*) fp1;          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+此规则不执行检测的代码示例。
+
+typedef void (*FP1)(int n);
+typedef void (*FP2)(int n) noexcept;
+
+void f(int n);
+
+struct S
+{
+    S(){}
+    S(FP1){}
+};
+
+void foo (FP2 fp2)
+{
+    FP1 fp1 = (FP1) f;   // OK - 例外
+    fp1 = (FP1) fp2;     // OK - 例外
+    fp1 = nullptr;       // OK - 例外
+    S s = (S)fp1;        // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.4 Casts shall not be performed between a pointer to function and any other type
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在同一个表达式中混合使用不同精度的算术运算 [CERT_C-INT02-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在同一个表达式中混合使用不同精度的算术运算 [CERT_C-INT02-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 语言执行许多种类型的隐式转换和默认转换，从而为了在表达式中统一运算类型。
+其中的一些转换会导致信息的丢失。这样的隐式转换是不应该使用的，应该使用显式转换。
+作为一个基本原则，应该避免在同一个表达式中混合不同精度的数学运算。 "
+如果在不同类型的两个非常量间使用了二进制运算，关系比较运算或位运算，本规则将报告违规。
+参见: MISRA-043, CODSTA-99, CODSTA-100, MISRA2004-10_1_b, MISRA2004-10_2_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则不报告如下转换违规：
+- 有符号和无符号间转换
+- 整数和浮点数间转换
+- 移位运算符
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则可以预防异常行为.
+"混合的运算通常会引起一些隐式转换和类型转换,
+其中可能会导致异常行为发生。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(){
+    int i;
+    short s1, s2, s3;
+    float f;
+    double d;
+	
+    s1 = i + s2;        // 违规
+    i = s1 + (s2 - s3); // 违规  - 因为整型升级
+    if( i &gt; s1 ){       // 违规
+        //...
+    }
+		
+    d = f - d;          // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(unsigned int ui){
+    int i;
+    short s1, s2, s3;
+    float f;
+    double d;
+	
+    s1 = i + (int)s2;          // OK
+    i = s1 + (short)(s2 - s3); // OK
+    if( i &gt; (int)s1 ){         // OK
+    	
+        //...
+    }
+		
+    d = (double)f - d;         // OK
+    
+    /* exceptions */
+    f = f + i;          // OK
+    s1 = s2 + 10;       // OK
+    ui = ui + i;        // OK
+    s1 &gt;&gt;= i;           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines rule 43
+
+2. SEI CERT C Coding Standard
+   EXP14-C. Beware of integer promotion when performing bitwise operations on
+   integer types smaller than int
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP14-C.+Beware+of+integer+promotion+when+performing+bitwise+operations+on+integer+types+smaller+than+int">https://wiki.sei.cmu.edu/confluence/display/c/EXP14-C.+Beware+of+integer+promotion+when+performing+bitwise+operations+on+integer+types+smaller+than+int</A>
+
+3. SEI CERT C Coding Standard
+   INT02-C. Understand integer conversion rules
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules">https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules</A>
+
+</PRE>
+</BODY>
+</HTML>

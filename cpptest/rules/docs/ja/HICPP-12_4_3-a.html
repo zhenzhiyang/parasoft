@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同じ非静的なメンバーのコンストラクターで NSDMI およびメンバー初期化子の両方を指定しない [HICPP-12_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同じ非静的なメンバーのコンストラクターで NSDMI およびメンバー初期化子の両方を指定しない [HICPP-12_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+非静的メンバーは、コンストラクター内で複数回初期化されるべきではありません。
+データ メンバーを初期化リストで初期化し、基底クラスでも初期化すると、
+データ メンバーにどの値が設定されたのかに関して混乱が生じます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+基底クラスで非静的メンバーが初期化されている場合、そのメンバーは初期化リストに
+含めるべきではありません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「ムーブ/コピー コンストラクターは、このルールから除外されます。なぜなら、
+このコンテキストでは、Rule 12.4.2 「コンストラクターはすべての基底クラスおよび
+非静的データ メンバーを明示的に初期化する」と矛盾が生じ、Rule 12.4.2 のほうが
+優先されるからです。」[HIC++ v4.0, Rule 12.4.3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データ メンバーの初期化に使用された値が明確になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class A {
+  public:
+    // initialization list
+    A()
+        : member_1(1), member_2(1) // 違反
+    {}
+
+  private:
+    int32_t member_1;
+    int32_t member_2 = 0; // 違反
+    int32_t member_3 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class A {
+  public:
+    // 初期化リスト
+    A()
+        : member_1(1) // OK member_2 が初期化リストから削除された
+    {}
+
+  private:
+    int32_t member_1;
+    int32_t member_2 = 0; // OK
+    int32_t member_3 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   12.4.3. Do not specify both an NSDMI and a member initializer in a
+   constructor for the same non static member
+
+</PRE>
+</BODY>
+</HTML>

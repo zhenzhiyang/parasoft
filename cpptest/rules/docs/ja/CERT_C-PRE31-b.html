@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アサーションに代入、インクリメント、またはデクリメント演算子を含めてはならない [CERT_C-PRE31-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アサーションに代入、インクリメント、またはデクリメント演算子を含めてはならない [CERT_C-PRE31-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準マクロ assert() の引数として使用される式に副作用があってはなりません。
+assert() マクロの動作は、オブジェクト マクロ NDEBUG の定義に依存しています。
+NDEBUG が未定義の場合、assert() マクロは引数の式を評価し、式の結果が 0 なら
+abort() 関数を呼び出すよう定義されています。NDEBUG が定義されている場合、assert()
+は ((void)0) に展開されるよう定義されています。結果として、アサーションの式は評価
+されず、非デバッグ モードでの実行では発生するはずだった副作用は発生しません」
+[CERT C: PRE31-C]
+
+このルールは、名前の末尾に「assert」が付く 関数マクロを検出し、マクロの引数に
+代入、インクリメント、またはデクリメント演算子がある場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールはマクロおよび関数の呼び出しを検出します。名前の末尾に「assert」が
+    付く関数の引数で代入、インクリメント、またはデクリメント演算子が使用されている
+    場合、違反がレポートされます。
+
+   void fassert(int);
+
+   void foo(){
+      int x;
+      fassert(x++);        // 違反がレポートされる
+   }
+
+2. ルールは代入、インクリメント、またはデクリメント演算子が別の
+    マクロの中で使用されている場合、違反をレポートしません。
+
+   #include &lt;assert.h&gt;
+   #define INC(x) x++
+
+   void foo3(){
+      int x;
+      assert(INC(x));      // 違反がレポートされない
+   }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+
+#define user_assert(p) assert(p)
+int f(int);
+
+void foo(int x){
+    assert(x++ == 0);                // 違反
+    user_assert((x = f(0)) == 0);    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+
+#define user_assert(p) assert(p)
+int f(int);
+
+void foo(int x){
+    assert(x == 0);         // OK
+    ++x;
+    x = f(0);
+    user_assert(x == 0);    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   PRE31-C. Avoid side effects in arguments to unsafe macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

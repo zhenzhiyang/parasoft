@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在超过已定义的限制的栈上创建变量 [CWE-400-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在超过已定义的限制的栈上创建变量 [CWE-400-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查下列任一情形中对堆栈空间的占用超过了定义限制的情况:
+- 单变量
+- 参数大小的总和
+- 方法范围内所有局部变量和参数的总和 
+(不包括嵌套方法)。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+规则防止可能导致应用程序受到拒绝服务攻击的缺陷。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"Single variable size" 定义了变量的最大限制。
+    默认设置为 4096。 
+        
+"Sum of all parameters sizes" 定义了方法参数总和的最大限制
+    默认设为 256。 
+        
+"Sum of all method local variables and parameters sizes" 定义了局部
+变量和参数的大小限制。
+    默认设为 20480。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+规则防止堆栈溢出攻击。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+规则只能估算一个方法中的所有局部变量大小或所有参数大小总和。 
+规则认为编译器不会进行任何优化 (i.e., 从简单的方法中添加简单的参数，只用
+于寄存器而不把它们放在堆栈上)。 此外规则不考虑不会出现在代码中的编译器
+生成的临时变量。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子：
+
+struct big_variable
+{
+    char tab[10000];
+};
+
+void STACK_LIM_bad(big_variable first, big_variable second) // 违规
+{
+    char retTab[20000]; // 违规
+    // 违规: 
+    for (int i = 0; i &lt; 10000; i++) { // 违规
+        retTab[i] = first.tab[i];
+    }
+
+    for (int i = 10000; i &lt; 20000; i++) {
+        retTab[i] = first.tab[i - 10000];
+    }
+
+    // do something
+}
+
+这个代码有三个问题：
+1. 单个堆栈变量 "retTab" 需要 20000 字节（限制为 4096 字节）。
+2. 所有方法头参数需要 20000 字节（限制 256 字节）。
+3. 本地变量和参数在堆栈上最大占用40004字节（限制 20480 字节）。
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+使用引用而不是通过值传递参数。
+在堆上创建数组，而不是在堆栈上创建。
+
+struct big_variable
+{
+    char tab[10000];
+};
+
+void STACKLIM_good(big_variable &amp; first, big_variable &amp; second)
+{
+    char * retTab = new char [20000];
+    for (int i = 0; i &lt; 10000; i++) {
+        retTab[i] = first.tab[i];
+    }
+
+    for (int i = 10000; i &lt; 20000; i++) {
+        retTab[i] = first.tab[i - 10000];
+    }
+
+    // do something
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-400: Uncontrolled Resource Consumption
+<A HREF="http://cwe.mitre.org/data/definitions/400.html">http://cwe.mitre.org/data/definitions/400.html</A>
+
+CWE-404: Uncontrolled Resource Consumption ('Resource Exhaustion')
+<A HREF="http://cwe.mitre.org/data/definitions/400.html">http://cwe.mitre.org/data/definitions/400.html</A>
+
+</PRE>
+</BODY>
+</HTML>

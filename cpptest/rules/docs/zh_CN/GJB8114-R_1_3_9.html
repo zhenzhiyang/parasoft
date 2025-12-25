@@ -1,0 +1,182 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+空指针必须使用NULL，禁止使用整型数0 [GJB8114-R_1_3_9]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+空指针必须使用NULL，禁止使用整型数0 [GJB8114-R_1_3_9]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+0即可以当做空指针常量，也可以当做整数
+要弄清楚开发者的本意，请使用NULL宏来表示空指针常量
+使用0来代表数字零。
+
+"一个有值为0的整常数应该被派生自
+宏NULL的扩展如果它出现在任何一下的文本中时：
+  - 分配给指针的值;
+  - 作为一个 == 或者 != 操作符的操作数而其其他的操作数是一个指针;
+  - 作为 ?: 操作符的第二个操作数而其第三个操作数是一个指针;
+  - 作为 ?: 操作符的第三个操作数而且第二个操作数是一个指针。"
+[MISRA C:2012 Rule 11.9]
+
+该规则报告违规如果队列中的0被指派或者
+组合到一个指针中而不使用 "NULL" 。
+
+参见: CODSTA-CPP-63
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 此规则的工作方式是将预处理后的代码与原始的源码进行比较。
+由于使用这个宏可以限制结果的精度Due to this the use of macros can limit precision of the results. See Drawbacks
+详见不足。
+
+2. "一个空指针常量格式为 (void *)0 是被允许的, 
+不管他是否来自于NULL的拓展。
+使用实现的土工了宏NULL是始终被允许的，
+甚至如果它拓展自一个值为0的整形常量表达式。"
+[MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用NULL而不是0 可以使空指针的
+预期行为更明确。" [MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 使用宏可以限制结果的精度：
+    #define NULL 0
+    #define PTR_CHECK(x) if ((x) == NULL) return;
+    void foo ( int * p, int * q ) {
+        /* 一个违规会被报告因为在预处理代码中有一个 
+         *0和一个指针进行比较，但是在本行中源代码
+         * 没有使用NULL*/
+        PTR_CHECK(p);    /* 报告违规 */
+    }
+
+2. 不支持真行常量表达式 - 不会进行违规报个
+例如:
+    void f1 ( int * p ) {
+        p = 1 - 1;  /*不报告违规*/
+    }
+
+3. 不支持对象初始化 - 不进行违规报告.
+例如:
+    struct S {
+        int *p;
+    };
+    void f1 ( void ) {
+        struct S p = { 0 }; /* 不报告违规 */
+    }
+
+4. 在一行中使用多个NULL指针常量可以
+限制结果的精度:
+    #define NULL 0
+    void foo ( int * p, int * q ) {
+        /* 该规则认为NULL在以下的行中，所以不报告违规
+         * 甚至该调用的第一个参数 
+         * 也应该使用NULL */
+        foo(0, NULL);  /* 不报告违规 */
+    }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define MY_NULL 0
+#define CALL_FUNC(x) (getptr( (x) ))
+void getptr(int*);
+
+int* foop1(int* p1)
+{
+    int* v1 = 0;  /* 违规*/
+    p1 = MY_NULL; /* 违规*/
+    if(0 == v1);  /* 违规*/
+    CALL_FUNC(0); /* 违规*/
+
+    /* Literal 0 is used as 2nd or 3rd operand of "?:" and the other operand
+     * has pointer type */
+    p1 ? 0 : p1;  /* 违规*/
+
+    return 0;     /* 违规*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define NULL 0
+#define CALL_FUNC(x) (getptr( (x) ))
+void getptr(int*);
+
+int* foop1(int* p1)
+{
+    int* v1 = NULL;     /* OK */
+    p1 = NULL;          /* OK */
+    if((void*)0 == v1); /* OK */
+    CALL_FUNC(NULL);    /* OK */
+    p1 ? (void*)0 : p1; /* OK */
+    return NULL;        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.9
+
+2. GJB8114 5.3.1.9 准则 R-1-3-9
+
+</PRE>
+</BODY>
+</HTML>

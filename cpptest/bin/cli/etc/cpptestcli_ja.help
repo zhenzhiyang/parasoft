@@ -1,0 +1,246 @@
+基本的な構文:
+  cpptestcli [options]
+
+基本的なコマンドの例:
+  cpptestcli -config <CONFIG_URL> -compiler <COMPILER_ID> <INPUT_SCOPE>
+
+例:
+  cpptestcli -config "builtin://Recommended Rules" -compiler vc_8_0 -module . -trace make clean all
+  cpptestcli -config "builtin://MISRA C" -compiler ghs_5_0 -module . -input cpptest.bdf
+  cpptestcli -config "user://Rules" -compiler gcc_5 -- gcc -Iinclude ATM.cxx
+
+ライセンス:
+  ライセンスを設定するには、<INSTALL_DIR>/cpptestcli.properties を編集するか、
+  新しい設定ファイルを作成して、次のように設定します。
+
+  * ネットワーク ライセンス (Parasoft DTP Server 使用):
+    cpptest.license.use_network=true
+    dtp.url=[url]
+    dtp.user=[user]
+    dtp.password=[password]
+
+  * ローカル ライセンス (ライセンス キー使用):
+    cpptest.license.use_network=false
+    cpptest.license.local.password=[password]
+
+    マシン ID を取得するには、-machineId スイッチを指定して CLI を実行します:
+    > cpptestcli -machineId
+    
+コマンドのマニュアルおよびチュートリアルは、manuals/ja/cpptest_user_guide.pdf を参照してください。
+
+オプション:
+
+  テスト コンフィギュレーション:
+  ===============================
+  
+  -config <CONFIG_URL>
+     実行するテスト コンフィギュレーションを指定します。
+     <CONFIG_URL> は、コンフィギュレーションの名前 (接頭辞 "builtin://" 
+     または "user://" を使用) またはローカル ファイルへのパスです。
+     利用可能なコンフィギュレーション (<CONFIG_URL>) の一覧を表示するには、
+     -list-configs を使用します。
+     例:
+       -config "builtin://Recommended Rules"
+
+  -list-configs
+    利用可能なテスト コンフィギュレーションを出力します。
+    -config オプションで使用できる有効な <CONFIG_URL> を取得するために使用できます。
+
+  コンパイラ設定:
+  ================
+  
+  -compiler <COMPILER_ID>
+    テスト対象コードのビルドに使用する本来のコンパイラの設定を反映する
+    必要があります。
+    サポートされるコンパイラ (<COMPILER_ID>) の一覧を参照するには、
+    -list-compilers コマンドを使用します。
+    例:
+       -compiler gcc_3_4
+
+  -detect-compiler <COMPILER_COMMAND>[;<COMPILER_COMMAND_2>]
+     指定されたコンパイラ コマンドに基づいてコンパイラ設定を検出します。
+     <COMPILER_COMMAND> には、コンパイラの実行モジュール名を指定できます。
+     複数のコマンドを 1 度に指定できます (セミコロンで区切ります)。
+     -compiler オプションで使用できる有効な <COMPILER_ID> を取得するために使用できます。
+     例:
+       -detect-compiler gcc
+
+  -list-compilers
+    利用可能なコンパイラ設定を出力します。
+    -compiler オプションで使用できる有効な <COMPILER_ID> を取得するために使用できます。
+  
+  入力スコープ:
+  =============
+  注意: <INPUT_SCOPE> は、テスト対象のファイルのリストのほか、コンパイラ実行モジュール、
+        コンパイラ フラグ、ビルド環境などを指定します。
+  
+  -trace <BUILD_COMMAND>
+     元のビルドを実行して <INPUT_SCOPE> を収集します。
+     <BUILD_COMMAND> には、すべてのテスト対象ファイルを処理 (コンパイル) する
+     ビルド プロセスを開始するコマンドを指定します。ビルド中に収集された <INPUT_SCOPE>
+     データは "cpptest.bdf" に保存され、後で使用されます。
+     参照: -input, -module.
+     例:
+       -trace make clean all
+     
+  -input <BUILD_DATA_FILE | PROJECT_FILE>
+     ビルド データ ファイル (.bdf) または他のプロジェクト定義ファイルから
+     <INPUT_SCOPE> を収集します。
+     <BUILD_DATA_FILE> は、既存の .bdf ファイルへのパスです。.bdf ファイルは、
+     -trace  オプションを使用するか、スタンドアロンの cpptestscan/cpptesttrace
+     ユーティリティを使用して作成できます。
+     <PROJECT_FILE> は、プロジェクト定義ファイルへのパスです。現在、Microsoft
+     Visual Studio のプロジェクトおよびソリューション (.vcproj, .vcxproj, .sln)
+     がサポートされています。
+     さらに、Microsoft Visual Studio のプロジェクトまたはソリューションを指定した
+     場合、データを収集する構成およびプラットフォームを指定できます。
+     <PROJECT_FILE>@<CONFIGURATION>|<PLATFORM>
+     参照: -trace, -module.
+     例:
+       -input cpptest.bdf
+       -input MyProject.vcproj
+       -input MySolution.sln
+       -input "MySolution.sln@Release|Win32"
+     
+  -- <COMPILE_COMMAND>
+     コンパイル コマンドから <INPUT_SCOPE> を収集します。
+     <COMPILE_COMMAND> には、完全なコンパイル コマンド行 (コンパイラ実行
+     モジュール、コンパイラ フラグおよびソース ファイルを含む) を指定します。
+     Collects <INPUT_SCOPE> from a compile command.
+     このオプションは、cpptestcli コマンド ラインの末尾に指定します。
+     "--" 以後のすべての値は、コンパイラ コマンドとして解釈されます。
+     例:
+        -- gcc -Iinclude ATM.cxx
+  
+  -module [<MODULE_NAME>=]<MODULE_ROOT_DIRECTORY>
+     モジュールのルート ディレクトリおよび関連するモジュール名を指定します。
+     <MODULE_NAME> が指定されていない場合、ディレクトリ名がモジュール名として
+     使用されます。
+     このオプションを使用すると、.bdf ファイルから取得された C/C++ ソース
+     ファイルのモジュール構造を定義できます。
+     - <MODULE_ROOT_DIRECTORY> (またはそのサブディレクトリ) にあるソース ファイルは
+       <MODULE_NAME> モジュールに属します。
+     - <MODULE_ROOT_DIRECTORY> (またはそのサブディレクトリ) にあるヘッダー 
+       ファイル (テスト対象ソース コードにインクルードされるファイル) は
+       <MODULE_NAME> モジュールに属します。
+     - ヘッダー ファイル (テスト対象ソース コードにインクルードされるファイル)
+       は、ソース ファイルと同じモジュールに所属する場合にだけテストされます。
+     このオプションは、複数回指定できます。複数のモジュールを一度に定義できます
+     (1 つの .bdf に含まれるファイルを複数のモジュールに分割するなど)。
+     Microsoft Visual Studio のプロジェクト/ソリューションをテストする場合、
+     このオプションは効果がありません。
+     参照: -trace, -input.
+     例:
+        -module MyProject=/home/project/src
+        -module ../Module1
+        -module .
+  
+  -resource <RESOURCE>
+     指定された <RESOURCE> に入力スコープを制限します - <RESOURCE> に一致
+     するファイルだけがテストされます。<RESOURCE> には以下を指定できます。
+     - ファイル パス (選択されたファイルだけがテストされます)
+     - ディレクトリ パス (選択されたディレクトリのファイルだけがテストされます)
+     - ファイル名 (選択された名前のファイルだけがテストされます
+     このオプションは、複数回指定することができます - 複数のリソースを定義できます。
+     参照: -include, -exclude
+     例:
+        -resource /home/cpptest/examples/ATM/ATM.cxx
+        -resource /home/cpptest/examples/ATM
+        -resource ATM.cxx
+  
+  -include <INCLUDE_FILE_PATH>
+  -exclude <EXCLUDE_FILE_PATH>
+    include/exclude フィルターを使用してテストの範囲を制限します。
+    インクルードされ (<INCLUDE_FILE_PATH> が指定されている場合)、エクス
+    クルードされていない (<EXCLUDE_FILE_PATH> が指定されている場合) ファイル
+    だけがテストされます。
+    <INCLUDE_FILE_PATH> および <EXCLUDE_FILE_PATH> はファイルへの絶対パスです。
+    ワイルドカードとして '*' を使用できます。
+    このオプションは、複数回指定することができます。拡張子 .lst のテキスト ファイルに
+    インクルード (またはエクスクルード) するファイルのリストを指定することも
+    できます。.lst ファイルの各行が 1 つのエントリとして扱われます。
+    参照: -resource
+    例:
+        -include /home/project/src/ATM.cxx
+        -include /home/project/CustomIncludes.lst
+        -exclude /home/project/src/*.cxx
+        -exclude /home/project/MyExcludes.lst
+
+  
+  レポート:
+  ==========
+  
+  -report <HTML_REPORT_LOCATION>
+     HTML レポート ファイルの場所を指定します。
+
+  -publish
+     生成されたレポートを DTP にアップロードします。
+
+  カスタム設定:
+  ==============
+  
+  -settings <CUSTOM_CONFIG_FILE>
+  -localsettings <CUSTOM_CONFIG_FILE>
+  -ls <CUSTOM_CONFIG_FILE>
+     ファイルからカスタム設定を読み取ります。
+     <CUSTOM_CONFIG_FILE> には、<KEY>=<VALUE> エントリを記述した
+     既存の設定ファイルを指定します (.properties)。このオプションは、
+     複数回指定できます (同じキーを複数回指定すると、前の指定が上書きされます)。     参照: -property, -list-settings
+     例:
+       -settings CompanyWideConfig.properties
+       -ls UserLevelConfig.properties
+     
+  -property <KEY>=<VALUE>
+     カスタム設定エントリを指定します。
+     このオプションは、複数回指定できます (同じキーを複数回指定すると、
+     前の指定が上書きされます)。
+     参照: -settings
+     例:
+       -property cpptest.report.csv.enabled=true   
+
+  -show-settings
+     現在の設定およびカスタマイズ状況を表示します。
+          
+  -psrc <CUSTOM_PSRC_FILE>
+     C/C++test の詳細設定オプションを指定します。
+     <CUSTOM_PSRC_FILE> には、Parasoft サポートから指定された内容を
+     含む既存の設定ファイルを指定します。
+     例:
+       -psrc advanced_options.psrc
+  
+  その他:
+  ========
+
+  -workspace <WORKSPACE_LOCATION>
+     C/C++test データ ファイルのルートの場所を指定します。
+     この場所にカバレッジ データ ディレクトリ (.cpptest) が作成され、
+     テスト実行時固有のファイル (cpptest.bdf、レポートなど) が保存されます。
+     指定されていない場合、<WORKING_DIR> が使用されます。
+     
+     重要: 同時に 1 つの C/C++test CLI インスタンスだけが、指定された
+     <WORKSPACE_LOCATION> で実行できます。
+     
+     例:
+       -workspace /home/qa/workspace_for_project1
+  
+  -showdetails
+     出力の冗長性を上げます。
+  
+  -quiet
+     出力の冗長性を下げます。
+
+  -machineid
+     マシン ID を表示します。
+
+  -fail
+     指摘事項がレポートされた場合、ゼロ以外の終了コードを返してコマンドを失敗させます。
+
+  -encodepass <PLAIN_PASSWORD>
+     指定されたパスワードの暗号化されたバージョンを生成します。
+  
+  -version
+     バージョン情報を表示します。
+       
+  -help
+     このヘルプを表示します。
+     

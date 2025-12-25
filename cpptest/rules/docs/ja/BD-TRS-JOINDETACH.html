@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すでに結合または切り離しされたスレッドを結合または切り離ししない [BD-TRS-JOINDETACH]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すでに結合または切り離しされたスレッドを結合または切り離ししない [BD-TRS-JOINDETACH]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「C 言語規格 7.26.5.6 [ISO/IEC 9899:2011] では、すでに結合または切り離しされたスレッドを
+結合するべきではないと規定されています。同様に、副条項 7.26.5.3 では、すでに結合または
+切り離しされたスレッドを切り離しするべきではないと規定されています。」
+[SEI CERT C Coding Standard, CON39-C. Do not join or detach a thread that was previously joined or detached]
+
+このルールは、結合または切り離しされたスレッド オブジェクトが結合または切り離しされているコード フロー パスを
+違反としてレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「すでに結合または切り離しされたスレッドを結合または切り離しした場合、動作は未定義です。」
+[SEI CERT C Coding Standard, CON39-C. Do not join or detach a thread that was previously joined or detached]
+  
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、未定義の動作を避けるのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+  
+void* thread_func(void *arg) {
+	/* 処理 */  
+  	return 0;
+}
+
+void test() {
+	 
+	pthread_t thread_id;
+
+	pthread_create (&amp;thread_id, NULL, &amp;thread_func, NULL);
+    pthread_join(thread_id, 0);
+    pthread_detach(thread_id);			// 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+以前に結合したスレッドを切り離さないようにします。
+
+#include &lt;pthread.h&gt;
+   
+void* thread_func(void *arg) {
+	/* 処理 */  
+  	return 0;
+}
+
+void test() {
+	 
+	pthread_t thread_id;
+
+	pthread_create (&amp;thread_id, NULL, &amp;thread_func, NULL);
+    pthread_join(thread_id, 0);     // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.11
+
+SEI CERT C Coding Standard
+CON39-C. Do not join or detach a thread that was previously joined or detached
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON39-C.+Do+not+join+or+detach+a+thread+that+was+previously+joined+or+detached">https://wiki.sei.cmu.edu/confluence/display/c/CON39-C.+Do+not+join+or+detach+a+thread+that+was+previously+joined+or+detached</A>
+
+</PRE>
+</BODY>
+</HTML>

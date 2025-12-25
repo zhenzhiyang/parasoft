@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列型のスマート ポインターを作成しない [HICPP-17_3_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列型のスマート ポインターを作成しない [HICPP-17_3_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「array new を使用して割り当てたメモリは、array delete を使用して割り当て解除
+する必要があります。配列オブジェクトを参照するスマート ポインターは、オブジェクト
+作成時にこの情報を渡される必要があります。したがって、std::make_shared を
+使用してこのようなスマート ポインターを作成することはできません。
+
+raw 配列型の代わりに std::array または std::vector を使用できます。使用方法や
+パフォーマンスはほとんど同じですが、配列オブジェクトの割り当てを解除
+する際に要求される複雑さを避けることができます。」
+[HIC++ v4.0, Rule 17.3.4]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、割り当てられたメモリの多用性と有効性を向上させます。また、
+コードの明確さ、品質、セキュリティを向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+
+void foo() {
+    std::unique_ptr&lt;int32_t[]&gt; oa_1(new int32_t[10]); // 違反
+    std::shared_ptr&lt;int32_t&gt; ob_1(
+        new int32_t[10],
+        std::default_delete&lt;int32_t[]&gt;()); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+typedef std::vector&lt;int32_t&gt; int_seq;
+
+void foo() {
+    std::array&lt;int32_t, 10&gt; oa_2; // OK
+    std::shared_ptr&lt;int_seq&gt; ob_2(
+        std::make_shared&lt;int_seq&gt;(10, int32_t())); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.3.4. Do not create smart pointers of array type
+
+</PRE>
+</BODY>
+</HTML>

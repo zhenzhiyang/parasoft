@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'signed char' 类型的表达式不应该作为数组下标使用 [CODSTA-187_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'signed char' 类型的表达式不应该作为数组下标使用 [CODSTA-187_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+由于整数提升，用作数组索引的'signed char'类型的表达式被转换为'int'类型。
+转换后，字符数据可能被解释为负值，并可能导致访问数组外的内存。
+
+此规则检测何时使用“signed char”类型的表达式
+作为数组索引。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"此规则仅适用于字符数据可能包含可解释为负数的值的情况。 例如，如果 char 类型由二进制补码 8 位值表示，则任何大于 +127 的字符值都将被解释为负值。" [CERT-STR34-C]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可防止可能导致访问数组外部内存的转换。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(char* ch_ptr)
+{
+    char array[100];
+    array[*ch_ptr] = *ch_ptr;                     /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(char* ch_ptr)
+{
+    char array[100];
+    array[(unsigned char)*ch_ptr] = *ch_ptr;      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+</PRE>
+</BODY>
+</HTML>

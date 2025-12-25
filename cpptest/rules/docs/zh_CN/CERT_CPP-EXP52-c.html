@@ -1,0 +1,192 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+会导致副作用的函数调用不应该用作 sizeof 运算符的操作数 [CERT_CPP-EXP52-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+会导致副作用的函数调用不应该用作 sizeof 运算符的操作数 [CERT_CPP-EXP52-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在C语言编程中的一个可能错误是评估
+一个表达式和预期表达式的时候申请 sizeof 
+运算符。 可是表达式却无法被评估:sizeof 
+只能作用于表达式类型，为了避免这类错误，
+sizeof 不能用于包含副作用的表达式。" 
+[MISRA C:2004 Rule 12.3]
+
+"这个操作引起的副作用是访问了不稳定的
+对象,如修改一个对象, 修改一个文件, 
+或者调用一个函数这些会导致调用函数
+执行环境变化的操作方法。"
+[ISO/IEC 9899:1999]
+
+"调用一个函数时，可能伴随着副作用。
+观察看来，通过调用函数修改文件或访
+问不稳定对象是持久性的。然而被调函
+数修改的任何对象，该函数的的生命周
+期在它返回时就结束了，不影响调用者
+的执行状态。调用者并不认为修改这类
+对象引起的副作用是永久的。" 
+[MISRA C:2012 Appendix J]
+
+如果sizeof操作符的操作数调用了具有
+永久副作用的函数时，规则报告违规。
+
+参见: CODSTA-137
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则只能检测三层函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提升代码可维护性并防止混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int foo1() {            // Function 'foo1' causes side effect
+    glob = 100;
+    return glob;
+}
+
+int foo2() {            // Function 'foo2' causes side effect
+    static int st_loc;
+    st_loc = 100;
+    return st_loc;
+}
+
+int foo3(int* ptr) {    // Function 'foo3' causes side effect
+    *ptr = 100;
+    return ptr;
+}
+
+void foo_s(int p) {
+    unsigned int ui;
+    ui = sizeof(foo1());             // Violation
+    ui = sizeof(foo2());             // Violation
+    ui = sizeof(foo3(&amp;p));           // Violation
+    ui = sizeof(printf("message"));  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+int foo1();          // Function 'foo1' may cause side effect or not
+
+int foo2(int x) {    // Function 'foo2' does not cause side effect
+    return x*x;
+}
+
+int foo3() {         // Function 'foo3' does not cause side effect
+    int x;
+    x = 100 * x;
+    return x;
+}
+
+void foo_s(int p) {
+    unsigned int ui;
+    ui = sizeof(foo1());    // OK
+    ui = sizeof(foo2(p));   // OK
+    ui = sizeof(foo3());    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M5-3-4. Evaluation of the operand to the sizeof operator shall not contain
+    side effects
+
+2.  High Integrity C++ Coding Standard
+    5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+    sizeof, typeid or a function passed to condition variable::wait
+
+3.  ISO/IEC 14882:1998 Programming languages -- C++
+    5.3.3 Sizeof
+    1.9 Program execution
+
+4.  ISO/IEC 9899:1990 Programming languages -- C
+    6.3.3.4 The sizeof operator
+    5.1.2.3 Program execution
+
+5.  ISO/IEC 9899:1999 Programming languages -- C
+    6.5.3.4 The sizeof operator
+    5.1.2.3 Program execution
+
+6.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.21 Operators, AV Rule 166
+
+7.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-3-4
+
+8.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Appendix J Glossary
+
+9.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12, Rule 12.3
+
+10. Origin: Misra Guidelines - Rule 40
+
+11. SEI CERT C Coding Standard
+    EXP44-C. Do not rely on side effects in operands to sizeof, _Alignof, or
+    _Generic
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic">https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic</A>
+
+12. SEI CERT C++ Coding Standard
+    EXP52-CPP. Do not rely on side effects in unevaluated operands
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ユーザー定義の new 演算子は、割り当てが失敗した場合、std::bad_alloc 例外をスローするべきである [CERT_CPP-MEM55-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ユーザー定義の new 演算子は、割り当てが失敗した場合、std::bad_alloc 例外をスローするべきである [CERT_CPP-MEM55-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「動的メモリ割り当てまたは解放関数を置き換える関数は、置き換える関数の適切な
+「Required behavior」条項で指定されたセマンティクスの要件を満たす必要があります。」
+[CERT-MEM55-CPP]
+
+置き換える関数が適切な「Required behavior」のセマンティクスを実装していない場合、
+動作は未定義です。
+
+C++ 言語規格 ISO/IEC 14882:2014 は、new 演算子に対して次の「Required behavior」
+を定義しています。
+- 演算子 new(std::size_t):
+  「Required behavior: 適切に整列されたストレージへの 非 null ポインターを返す
+   (3.7.4) か、bad_alloc 例外をスローします。」
+
+- 演算子 new[](std::size_t):
+  「Required behavior:  operator new(std::size_t) と同じです。」
+
+このルールは、 'operator new' および 'operator new[]' を置き換える関数が
+決して 'std::bad_alloc' 例外をスローしない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、'std::bad_alloc' がスローされているが、 'std::bad_alloc'、
+'std::exception'、またはすべての例外をキャッチする try-catch ブロックで
+例外がキャッチされている場合に違反をレポートします。
+
+'std::bad_alloc' 例外は、演算子関数から直接スローすることも、演算子関数から
+呼び出される他の関数からスローすることもできます。
+このルールは、ネストされた呼び出しを 4 レベルまで解析します。
+
+関数の本体内で別の new 演算子 (標準ライブラリまたはユーザー定義の) が使用されて
+いる場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、例外をスローしない仕様で new 演算子が宣言されている場合、
+演算子をチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+「特定の場合 (置き換え関数、...)、C++ の標準ライブラリは、C++ プログラムによって
+提供されるコンポーネントに依存します。それらのコンポーネントが要求を満たしていない
+場合、規格は処理系に要求を課しません。」
+[ISO/IEC 14882:2014]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+extern void *allocate(std::size_t);
+
+void *operator new(std::size_t size) {                          // 違反
+    return allocate(size);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// ファイルに new 演算子の 1 つが定義されている場合にだけ、コードはルールに準拠する
+#include &lt;new&gt;
+extern void *allocate(std::size_t);
+
+void *operator new(std::size_t size) throw (std::bad_alloc) {   // OK
+    if (void *ret = allocate(size)) {
+        return ret;
+    }
+    throw std::bad_alloc();
+}
+
+/* 正しいコードの例 */
+void *operator new(std::size_t size) noexcept {                // OK
+    return allocate(size);
+}
+
+void *operator new(std::size_t size) {                         // OK
+    return ::new char[10];
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-9. Custom implementations of dynamic memory allocation and
+   deallocation functions shall meet the semantic requirements specified in
+   the corresponding "Required behaviour" clause from the C++ Standard
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   17.6.4 Constraints on programs
+   18.6.1 Storage allocation and deallocation
+
+3. SEI CERT C++ Coding Standard
+   MEM55-CPP. Honor replacement dynamic storage management requirements
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM55-CPP.+Honor+replacement+dynamic+storage+management+requirements">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM55-CPP.+Honor+replacement+dynamic+storage+management+requirements</A>
+
+</PRE>
+</BODY>
+</HTML>

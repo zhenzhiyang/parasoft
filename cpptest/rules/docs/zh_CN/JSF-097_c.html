@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+全局函数不能声明数组类型的参数 [JSF-097_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+全局函数不能声明数组类型的参数 [JSF-097_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当数组作为函数参数传递时数组将退化为指针。
+
+这个 "数组衰变" 问题一直以来被认为是一个错误的来源。
+
+例如即使参数声明指定了数组元素的数量，
+sizeof() 将不会返回数组的大小。
+
+这条规则只检查全局函数。
+
+参见: CODSTA-CPP-55
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+联合攻击战斗机编码标准要求使用一个特殊的 'Array'
+数组类。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止造成这样的印象，就是声明为数组的全局函数参数
+就相当于一个数组。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 不遵守规则的代码示例:
+
+void foo1(int t1[]);              // 违规
+void foo2(int x, float t2[10]);   // 违规
+typedef int TAB[];
+int foo3(TAB t3);                 // 违规
+int foo3(TAB t3) {                // 违规
+  return t3[0];
+}
+int foo4(int []);                 // 违规
+
+// 因为我们报告在这个参数上，如果一个 typedef 被用来声明一个
+// 函数，那么违规将报告在 typedef 上。
+typedef void (FUNC1)(int t5[]);   // 违规
+FUNC1 foo5;
+
+static void foo6(int t6[10]);     // 违规
+
+#ifdef __cplusplus
+namespace {
+  void foo7(int t7[]);            // 违规(在 C++ 中)
+}
+#endif
+
+// 如果没有使用就没有违规
+typedef void (FUNC_UNUSED)(int t[]);
+
+// 不会检查函数指针
+void (*fp)(int t[]);  // OK
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#ifdef __cplusplus
+
+// 为原始数组使用某种类型的封装
+class ArrayWrapper;
+void foo1(ArrayWrapper &amp;t1);                      // OK
+
+// Pass array by reference
+void foo2(int (&amp;t2)[10]);                         // OK
+
+#endif // __cplusplus
+
+// 显式声明参数为指针类型，
+void foo3(int *t);                                // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要返回计算异常信号的处理函数 [CERT_C-SIG35-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要返回计算异常信号的处理函数 [CERT_C-SIG35-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检测注册为信号处理程序的函数的返回值，
+通常这些函数永远不需要返回值。
+	
+"通常在从SIGBUS, SIGFPE, SIGILL或SIGSEGV信号
+的信号捕获函数返回后进程的行为是未定义，这些信号不是kill(),
+sigqueue(), 或 raise()生成的。"
+[SEI CERT C Coding Standard, 
+SIG35-C. Do not return from a computational exception signal handler]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+从一个永远不应该返回的函数返回会导致可能被利用的未定义行为。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"不应该返回的信号处理程序的对应值"参数允许您配置与信号对应的整数值。
+只有当一个信号处理程序注册为指定的信号值时，规则才会触发。
+默认值通常用于 SIGILL(4), SIGFPE(8) 和 SIGSEGV(11)。
+您可以使用特定于您的环境的值覆盖它们，或者添加额外的、实现定义的计算
+异常信号，例如 SIGBUS。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+帮助您在运行时避免意外失败。如果不应该返回的函数返回，
+则标准不定义行为，这可能导致意外行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdlib.h&gt;
+
+volatile sig_atomic_t denom;
+
+void sighandle(int s) {
+    /* Fix the offending volatile */
+    if (denom == 0) {
+        denom = 1;
+    }
+} // 违规
+
+int main(int argc, char *argv[]) {
+    if (argc &lt; 2) {
+        return 0;
+    }
+    char *end = NULL;
+    long temp = strtol(argv[1], &amp;end, 10);
+    if (end == argv[1] || 0 != *end
+            || ((LONG_MIN == temp || LONG_MAX == temp) &amp;&amp; errno == ERANGE)) {
+        /* Handle error */
+    }
+    denom = (sig_atomic_t) temp;
+    signal(SIGFPE, sighandle);
+    long result = 100 / (long) denom;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    if (argc &lt; 2) {
+        return 0;
+    }
+    char *end = NULL;
+    long denom = strtol(argv[1], &amp;end, 10);
+    if (end == argv[1] || 0 != *end
+            || ((LONG_MIN == denom || LONG_MAX == denom) &amp;&amp; errno == ERANGE)) {
+        /* Handle error */
+    }
+    long result = 100 / denom;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+SIG35-C. Do not return from a computational exception signal handler
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG35-C.+Do+not+return+from+a+computational+exception+signal+handler">https://wiki.sei.cmu.edu/confluence/display/c/SIG35-C.+Do+not+return+from+a+computational+exception+signal+handler</A>
+
+</PRE>
+</BODY>
+</HTML>

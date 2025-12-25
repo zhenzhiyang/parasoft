@@ -1,0 +1,29 @@
+#!/bin/bash
+APP_BASE_NAME="$(dirname ${0})"
+CustomVMSpecified=1
+CustomVMPath=""
+PARAMS=""
+while (( "$#" )); do
+    case "$1" in 
+        -vm)
+            CustomVMSpecified=0
+            CustomVMPath=$2 # pull the vm argument in
+            shift 2
+            ;;
+        *)
+            PARAMS="$PARAMS $1"
+            shift
+            ;;
+    esac
+done
+if [[ 0 == "${CustomVMSpecified}" ]]; then
+    # go two places up from this point
+    export JAVA_HOME="$(dirname $(dirname $(readlink -fm ${CustomVMPath})))"
+else
+    if [ -d "$APP_BASE_NAME/jre" ]; then
+        export JAVA_HOME="$APP_BASE_NAME/jre"
+    elif [ -d "../dtp/bin/jre" ] then
+        export JAVA_HOME="../dtp/bin/jre"
+    fi
+fi
+exec "$APP_BASE_NAME/bin/asmreporter" $PARAMS

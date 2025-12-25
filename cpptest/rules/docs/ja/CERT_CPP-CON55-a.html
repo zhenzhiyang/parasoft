@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複数のスレッドが同じ条件変数を待機している場合、'notify_one()' 関数を使用しない [CERT_CPP-CON55-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複数のスレッドが同じ条件変数を待機している場合、'notify_one()' 関数を使用しない [CERT_CPP-CON55-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'notify_one()' メンバー関数は、呼び出し時に指定された条件変数でブロックされている
+スレッドのうち 1つをブロック解除します。複数のスレッドが同じ条件変数で待機している
+場合、スケジューラーは任意のスレッドを選択して再開できます (すべてのスレッドの
+優先レベルが同じである場合)。'notify_all()' メンバー関数は、呼び出し時に指定された
+条件変数でブロックされているすべてのスレッドをブロック解除します。」
+[CERT-CON55-CPP]
+
+「スレッドごとに固有の条件変数を使用している場合、'notify_one()' の使用は
+安全です。複数のスレッドが条件変数を共有している場合、以下の条件を
+満たすときにだけ 'notify_one()' の使用は安全です。
+- すべてのスレッドが再開後に同じ操作のセットを実行する。これは、'notify_one()'
+  が任意のスレッドを選択して再開できることを意味します。
+- シグナル受信時に 1 つのスレッドだけが要求される。
+'notify_one()' の使用が安全ではない場合、'notify_all()' 関数を使用すると、
+指定された条件変数でブロックされているすべてのスレッドをブロック解除できます。」
+ [CERT-CON55-CPP]
+
+このルールは、グローバル条件変数で 'notify_one()' が呼び出されている場合に
+違反をレポートします。複数のスレッドが同じ条件変数を共有すると、
+liveness 属性が侵害される可能性があります。
+
+ルールに準拠するための解決策は、'notify_all()' 関数を使用すること、または
+スレッドごとに必ず固有の条件変数を使用することです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+条件変数使用時に liveness を保つのに役立ちます。
+「liveness 属性は、すべての操作または関数呼び出しが中断されることなく
+最後まで実行されること、たとえば、デッドロックがないことを要求します。」
+[CERT-CON55-CPP]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+std::condition_variable cond;
+
+void f1( ) {
+    //...
+    cond.notify_one();         // 違反
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+std::condition_variable cond;
+
+void f1( ) {
+    //...
+    cond.notify_all();         // OK
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   CON55-CPP. Preserve thread safety and liveness when using condition variables
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON55-CPP.+Preserve+thread+safety+and+liveness+when+using+condition+variables">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON55-CPP.+Preserve+thread+safety+and+liveness+when+using+condition+variables</A>
+
+</PRE>
+</BODY>
+</HTML>

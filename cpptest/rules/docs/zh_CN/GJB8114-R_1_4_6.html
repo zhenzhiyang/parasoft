@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+除枚举类型列举完全外，switch必须要有default。 [GJB8114-R_1_4_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+除枚举类型列举完全外，switch必须要有default。 [GJB8114-R_1_4_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+除枚举类型列举完全外,switch必须要有default。 
+switch 语句没有可能测试所有的列举值，应该最后包含一个缺省的 default 分支。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果最后的 default 分支没有做出适当的动作，推荐添加注释解释为什么
+最后的 default 分支可以为空。
+
+
+例外：
+
+“如果 switch 语句的条件是枚举类型，并且所有的
+枚举器被罗列在CASE的标签中，那么就不要求有 default 语句。
+
+没有被要求作为与枚举相关联的规则，这种规则是为了
+确保枚举被分配的值不超出了枚举器所设定的范围。”
+如果不是所有的枚举值都罗列在 switch 中，忽略了 default 分支编译器会提供警告。
+此外，遗漏了 default 语句表明应该测试了每一个分支。另一方面，如果不是所有分
+支都有被测试，那么应该包含最后的 default 分支去处理其它未测试的分支。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提升 switch 语句的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum WorkMode {INI = 0, FIGHT, MAINTAIN, TRAIN} work_state;
+int main(void)
+{
+ int i = 0;
+ int j = 0;
+ //...
+ switch(work_state) //违背 1
+ {
+ case INI:
+ i = 1;
+ break;
+ case FIGHT:
+ i = 2;
+ break;
+ case MAINTAIN:
+ i = 3;
+ break;
+ }
+ switch(i) //违背 2
+ {
+ case 0:
+j = 0;
+ break;
+ case 1: /* 共用 */
+ case 2:
+  j = 1;
+ break;
+ }
+ return (0) ;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum WorkMode {INI = 0, FIGHT, MAINTAIN, TRAIN} work_state;
+int main(void)
+{
+ int i = 0;
+ int j = 0;
+ //...
+ switch(work_state) //遵循 1
+ {
+ case INI:
+ i = 1;
+ break;
+ case FIGHT:
+ i = 2;
+ break;
+ case MAINTAIN:
+ i = 3;
+ break;
+ case TRAIN:
+ i = 0;
+ break;
+ }
+ switch(i) //遵循 2
+ {
+ case 0:
+ j = 0;
+ break;
+ case 1: /* 共用 */
+ case 2:
+ j = 1;
+ break;
+default:
+ j = -1;
+ break;
+ }
+ return (0) ;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-6
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-3
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 194
+
+4. GJB8114 5.4.1.6 准则 R-1-4-6
+
+</PRE>
+</BODY>
+</HTML>

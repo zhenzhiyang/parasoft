@@ -1,0 +1,199 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーロードされた二項演算子は対応する複合代入演算子を使って実装するべきである [AUTOSAR-M5_17_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーロードされた二項演算子は対応する複合代入演算子を使って実装するべきである [AUTOSAR-M5_17_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「演算子のセットをオーバーロードする場合、演算子間の相互関係が開発者の
+期待と一致していることが重要です。」 [MISRA C++:2008 Rule 5-17-1]
+
+次のコードを例とします。
+  void f ( A a1, A a2 )
+  {
+      A x;
+      x = a1 + a2;
+      a1 += a2;
+      if ( x == a1 ){  }
+  }
+if 文の条件  ( x == a1 ) は、ビルトイン型で保証されているように、任意の型
+A でも true でなければなりません。
+
+二項算術演算子に対応する複合代入演算子がある場合、標準的な二項演算子は
+複合代入演算子を使用して実装するべきです。そうすると、オーバーロードされた
+演算子のセマンティックな同等性を確保できます。
+
+このルールは、二項算術演算子が対応する複合代入演算子を直接的に使用して
+いない場合に違反を検出します。2 つの演算子の両方がオーバーロードされ、戻り値の
+型とパラメーター型が一致している (参照、typedef、cv 修飾は無視する) 場合にだけ
+違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、以下のオーバーロードされた演算子のペアをチェックします。
+- + および +=;
+- - および -=;
+- * および *=;
+- / および /=;
+- % および %=;
+- &amp;(bitand) および &amp;=(and_eq);
+- |(bitor) および |=(or_eq);
+- ^(xor) および ^=(xor_eq);
+- &lt;&lt; および &lt;&lt;=;
+- &gt;&gt; および &gt;&gt;=.
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、誤りの可能性を防ぎ、オーバーロードされた二項演算子の
+セマンティックな同等性を保つのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int value1;
+    int value2;
+
+public:
+    A &amp; operator+= ( A const &amp; rhs );
+    A const operator+ ( A const &amp; rhs );
+};
+
+A &amp; A::operator+= ( A const &amp; rhs )
+{
+    this-&gt;value1 += rhs.value1;
+    this-&gt;value2 += rhs.value2;
+    return *this;
+}
+
+A const A::operator+ ( A const &amp; rhs )              // 違反
+{
+    A res;
+    res.value1 = this-&gt;value1 += rhs.value1;
+    // 'value2' を使用していない
+    return res;
+}
+
+class B
+{
+public:
+    int value1;
+};
+
+B &amp; operator -= ( B &amp; lhs, B const &amp; rhs );
+B &amp; operator += ( B &amp; lhs, B const &amp; rhs );
+B const operator - ( B &amp; lhs, B const &amp; rhs )      // 違反
+{
+    lhs += rhs;  // 不適切な演算子の使用
+    return lhs;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+private:
+    int value1;
+    int value2;
+
+public:
+    A &amp; operator+= ( A const &amp; rhs );
+    A const operator+ ( A const &amp; rhs );
+};
+
+A &amp; A::operator+= ( A const &amp; rhs )
+{
+    this-&gt;value1 += rhs.value1;
+    this-&gt;value2 += rhs.value2;
+    return *this;
+}
+
+A const A::operator+ ( A const &amp; rhs )               // OK
+{
+    *this+=rhs;
+    return *this;
+}
+
+class B
+{
+public:
+    int value1;
+};
+
+B &amp; operator -= ( B &amp; lhs, B const &amp; rhs );
+B &amp; operator += ( B &amp; lhs, B const &amp; rhs );
+B const operator - ( B &amp; lhs, B const &amp; rhs )        // OK
+{
+    lhs -= rhs;  // 適切な演算子の使用
+    return lhs;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-17-1. The semantic equivalence between a binary operator and its
+   assignment operator form shall be preserved
+
+2. High Integrity C++ Coding Standard
+   13.2.5. Implement a minimal set of operators and use them to implement all
+   other related operators
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6.5.17: Assignment operators, Rule 5-17-1
+
+</PRE>
+</BODY>
+</HTML>

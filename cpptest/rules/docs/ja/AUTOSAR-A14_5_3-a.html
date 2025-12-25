@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 メンバー ジェネリック演算子は、クラス (構造体) 型、列挙型、共用体型の宣言を含まない名前空間にだけ宣言できる [AUTOSAR-A14_5_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 メンバー ジェネリック演算子は、クラス (構造体) 型、列挙型、共用体型の宣言を含まない名前空間にだけ宣言できる [AUTOSAR-A14_5_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「実引数依存の名前検索 (ADL) は、呼び出された関数の名前検索を実行する際、
+検索対象スコープのセットに関連する名前空間を追加します。これらの追加の名前空間
+で見つかったジェネリック演算子はオーバーロードのセットに追加され、オーバーロード
+解決で選択されます。可能な演算子の利用形態がいくつかあるため、 (関数呼び出し経由
+および式経由では、演算子はメンバーおよび非メンバーとして宣言可能) ADL は
+複雑であり、ケースによって検索も異なるため、開発者の期待とは一致していない
+可能性もあります。
+
+ジェネリック演算子は明示的なテンプレート引数なしで呼び出すことができる
+非メンバー演算子テンプレートであり、1 つのジェネリックパラメーターを
+持ちます。テンプレート型パラメーター T は、関数の宣言で T、T &amp;、T &amp;&amp; という
+形式である場合 (CV 修飾されている場合もある) 、ジェネリック パラメーターです。」
+[AUTOSAR A14-5-3]
+
+このルールは、少なくとも 1 つのジェネリック パラメーターを持ち、クラス、
+共用体、構造体、または列挙型も宣言されている名前空間に存在する非メンバー 
+ジェネリック演算子テンプレートを違反としてレポートします。
+
+関連ルール
+TEMPL-13
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と C++ 標準ライブラリとの一貫性を向上させます。
+また、予期しない副作用を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+namespace NS1
+{
+    class A {};
+
+    template&lt;typename T&gt;
+        bool operator+( T, std::int32_t ); // 違反: クラス宣言がある
+                                           // 名前空間のメンバー
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+namespace NS1
+{
+    class A {};
+}
+
+namespace NS2
+{
+    NS1::A a{};
+
+    template&lt;typename T&gt;
+        bool operator+( T, std::int32_t ); // OK: クラス宣言がない
+                                           // 名前空間のメンバー
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A14-5-3: non-member generic operator shall only be declared in a namespace
+   that does not contain class (struct) type, enum type or union type
+   declarations.
+
+</PRE>
+</BODY>
+</HTML>

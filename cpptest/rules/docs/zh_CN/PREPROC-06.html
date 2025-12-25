@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 #include 语句中不允许绝对或相对路径名 [PREPROC-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 #include 语句中不允许绝对或相对路径名 [PREPROC-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“可能需要在 #include 指令中对头文件的路径进行硬编码
+重用或移植时对源代码的更改。
+或者，应传递包含头文件的目录
+到命令行上的编译器（例如-i或/ i选项）。”
+[High Integrity C++]
+
+此规则在#include指令中检测绝对路径名和相对路径名。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定：
+-绝对路径是从文件系统根目录开始的路径。它
+以根元素“ /”，“ \”或驱动器号（例如“ C：”）开头。
+-相对路径是从根目录以外的目录开始的路径
+目录。它使用表示当前目录的特殊符号
+（一个点“。”）或父目录（两个点“ ..”）。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果 #include 指令中的路径被硬编码，则当
+包含文件的位置发生更改，或者源代码被重用时，或者
+移植。这使代码易于出错，并增加了手动更新的开销
+路径。
+此规则可帮助您避免在 #include 指令中对路径进行硬编码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include "./inc/foo.h"      // Violation
+#include "inc/../bar.h"     // Violation
+#include "c:\\tmp\\goo.h"   // Violation
+#include "/tmp/goo.h"       // Violation
+#include &lt;sys/../time.h&gt;    // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，请不要使用单点或双点作为路径元素，并且不要
+在 #include 指令中对头文件的完整路径进行硬编码。
+
+#include "inc/foo.h"        // OK
+#include "bar.h"            // OK
+#include "goo.h"            // OK + -I/tmp in compile options
+#include &lt;sys/time.h&gt;       // OK
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 4 Source Code in Files - 4.4 Include Files - Rule 10
+
+2. High Integrity C++ Coding Standard
+   16.1.2. Do not include a path specifier in filenames supplied in #include
+   directives
+
+</PRE>
+</BODY>
+</HTML>

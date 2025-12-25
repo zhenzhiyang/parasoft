@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免把虚函数声明为内联函数 [OOP-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免把虚函数声明为内联函数 [OOP-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+大多数的编译器实施虚拟表格 (virtual tables, vtbl) 来实
+现虚函数. 每一个类应有1个 vtbl. 它应被保存在某个位
+置. 它是根据编译器来决定的，但有些实现是将 vtbl 放
+在包含最初定义的非内联和非纯虚函数的对象文件里.
+如果所有的虚函数都是内联的，则编译器没有地方可以存放 vtbl
+- 它会使用类的虚拟性来存放所有对象.
+这将增加对象文件的大小.
+最简单的方案就是不要内联虚函数.
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在接口里定义的内联析构函数是允许的.
+接口类的意思是指那些没有成员变量和所有
+的成员函数(除了析构函数)是纯虚的类.
+"所有析构函数的调用都是静态的，除了初
+始化外. 如果不内联基类的虚析构函数的话
+,我们无法充分利用. 如果这层级很深而且有
+很多的对象消失, 会有很大的不同"
+
+
+例外:
+
+这条规则不会报告在模板函数里的违规.
+编译器一定要知道模板函数的函数体. 它可以
+将使用到的实例化和把实现放在每个对象里.
+因此,移除内联并没有帮助，因为虚拟表格仍
+然将使用到的放在每个对象里.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"类的vtbl的大小和类里声明的虚函数的数量
+是成比例的 (包含那些从基类继承过来的).
+每个类里应该只有一个虚拟表格，所以虚拟表
+格需要的空间大小通常就没什么意义，但如果
+你有大量的类或在每个类里有大量的虚函数，
+你也许会发现 vtbls不经意的用完你的内存空间.
+如果所有在类里的虚函数都定义为内联，大多数的
+实现会依每个对象生成一个类的副本. 以大型的系
+统来说，将导致程序包含数百甚至数千类的副本
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+   A(int i) : _i( i ) {}
+   virtual ~A( ) {}         // 违规
+
+private:
+   int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( int i ) : _i( i ) {}
+    virtual ~A( );          // OK
+
+private:
+    int _i;
+};
+
+A::~A() { }
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Efficiency", Item 24
+
+2. Josée Lajoie and Stanley Lippman, "Standard C++ Programming:
+   Virtual Functions and Inlining", September 2000
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,186 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+リテラルのゼロ (0) を null ポインター定数として使用してはならない [CODSTA-CPP-63]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+リテラルのゼロ (0) を null ポインター定数として使用してはならない [CODSTA-CPP-63]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「リテラルの 0 は整数型として null ポインター定数としても使用されます。
+開発者の期待に応えるために、null ポインター定数として NULL を使用し、
+整数のゼロには 0 を使用するべきです。」 [MISRA C++:2008 Rule 4-10-2]
+
+「値 0 を持つ整数定数式は、次の文脈で出現する場合、マクロ NULL の拡張から
+派生しなければなりません。
+  - ポインターに代入される値として
+  - 他のオペランドがポインターである == または != 演算子のオペランドとして
+  - 第 3 オペランドがポインターである ?: 演算子の第 2 オペランドとして
+  - 第 2 オペランドがポインターである ?: 演算子の 第 3 オペランドとして」
+[MISRA C:2012 Rule 11.9]
+
+null ポインター定数として、NULL または "(void*)0" ではなく、直接リテラル
+の 0 が使用されている場合、このルールは違反をレポートします。
+詳細については「注意」を参照してください。
+
+関連ルール: CODSTA-131
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. このルールは、オリジナルのソース コードとプリプロセス コードを比較して、
+非準拠のコードを検出します。プリプロセス コード中のリテラルの 0 すべての位置を、 
+オリジナル ソース コード中のリテラルの 0 および "NULL" トークンの位置と比較します。
+例:
+    #define NULL 0
+    void foo( int *, int, int * ) {
+      foo( NULL, NULL, 0 ); /* 違反 - 行 3 */
+      foo( NULL, 0, NULL ); /* OK   - 行 4 */
+    }
+プリプロセス コードをパースすることで、3 行目でリテラルの 0 が使用されていること、
+および第 1 と第 3 のオカレンスがポインターに渡されることをルールは検出します。また、
+オリジナル ソース コードをチェックして、3 行目でパターン (NULL, NULL, 0) が使用
+されていることを検出します。このリストの 1 番目の要素は NULL であり、これは正しいですが、
+3 番目の要素はリテラルの 0 であり不正なので、違反がレポートされます。
+
+マクロを使用すると、結果の精度が制限されることがあります。詳細については
+「デメリット」を参照してください。
+
+2.「 (void *)0 形式の null ポインター定数は、NULL から展開されたかどうかに関わらず、
+許可されます。
+実装によって提供されるマクロ NULL の使用は、たとえ値 0 の整数定数式に展開する場合
+でも、常に許可されます。」
+[MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「0 ではなく NULL を使用すると、null ポインター定数が意図されたことが明確に
+なります。」 [MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. マクロの使用によって結果の精度が制限されることがあります。
+    #define CALL_ZERO(x) x(0)
+    void foo ( int * ) {
+        /* 違反はレポートされない。プリプロセス コードではこの行は 
+         * 1 つの 0 を持ち、オリジナル ソース コードでは持たないため。 */
+        CALL_ZERO(foo);
+    }
+
+2. 整数定数式はサポートされません。違反はレポートされません。例
+    void f1 ( int * p ) {
+        p = 1 - 1;  /* 違反はレポートされない */
+    }
+
+3. オブジェクトの初期化はサポートされません。違反はレポートされません。
+例:
+    struct S {
+        int *p;
+    };
+    void f1 ( void ) {
+        struct S p = { 0 }; /* レポートされない */
+    }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define MY_NULL 0
+#define CALL_FUNC(x) ( getptr( ( x ) ) )
+void getptr ( int * );
+
+int* foo ( int* p1 )
+{
+  int* v1 = 0;                      /* 違反 */
+  if ( 0 == v1 );                   /* 違反 */
+  CALL_FUNC( 0 );                   /* 違反 */
+
+  /* "?:" の第 2 および第 3 オペランドとしてリテラルの 0 が使用されていて、
+   * 他のオペランドはポインター型である */
+  p1 ? 0 : p1;                      /* 違反 */
+
+  return 0;                         /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define NULL 0
+#define CALL_FUNC(x) ( getptr( ( x ) ))
+void getptr ( int* );
+
+int* foo1 ( int* p1 )
+{
+  int* v1 = NULL;                   /* 準拠 */
+  if ( ( void* ) 0 == v1 );         /* 準拠 */
+  CALL_FUNC( NULL );                /* 準拠 */
+  p1 ? ( void* ) 0 : p1;            /* 準拠 */
+  return NULL;                      /* 準拠 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M4-10-2. Literal zero (0) shall not be used as the null-pointer-constant
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 4, Rule 4-10-2
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.9
+
+</PRE>
+</BODY>
+</HTML>

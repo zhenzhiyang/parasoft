@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+テンプレートの特殊化は、一次テンプレートまたは特殊化が宣言されたユーザー定義型と同じファイルに宣言する [AUTOSAR-A14_7_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+テンプレートの特殊化は、一次テンプレートまたは特殊化が宣言されたユーザー定義型と同じファイルに宣言する [AUTOSAR-A14_7_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「テンプレートの特殊化は、(1) 一次テンプレート (2) 特殊化が宣言されたユーザー
+定義型と同じファイルに宣言する必要があります。
+
+コンパイラが一次テンプレートまたはより汎用的なテンプレートをインスタンス化した
+後で (部分的または明示的) テンプレート特殊化を発見した場合、動作は未定義です。
+さらに、(2) の場合、開発者は traits クラスや 'std::hash' などに安全にカスタム
+特殊化を提供できるため、コンパイル時にインターフェイスを拡張できます。」
+[AUTOSAR A14-7-2]
+
+このルールは、以下のテンプレート特殊化の定義に対して違反をレポートします。
+- 一次テンプレートがテンプレート特殊化と同じファイルに宣言または
+   定義されていない
+- テンプレート引数にテンプレート特殊化と同じファイルに定義されたユーザー
+  定義型がない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の動作を防ぎ、一部のコーディング標準に準拠するのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file.h
+template &lt;typename T&gt; void f1(T t){}
+struct S { int m1; };
+
+// file.cpp
+#include "file.h"
+
+template &lt;&gt; void f1&lt;&gt;(S t){}     // 違反 - 'S' はヘッダーファイルに定義されている
+template &lt;&gt; void f1&lt;S*&gt;(S* t){}  // 違反 - 'S' はヘッダーファイルに定義されている
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+テンプレートの特殊化を一次テンプレートおよび特殊化が宣言されたユーザー定義型を
+含むヘッダー ファイルに定義します。
+
+// file.h
+template &lt;typename T&gt; void f1(T t){}
+struct S { int m1; };
+
+template &lt;&gt; void f1&lt;&gt;(S t){}     // OK
+template &lt;&gt; void f1&lt;S*&gt;(S* t){}  // OK
+
+// file.cpp
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A14-7-2. Template specialization shall be declared in the same file (1) as
+   the primary template (2) as a user-defined type, for which the
+   specialization is declared.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+</PRE>
+</BODY>
+</HTML>

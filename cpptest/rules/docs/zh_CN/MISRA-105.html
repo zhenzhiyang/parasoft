@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数指针应该与其指向的所有函数的参数个数，参数类型和返回值类型相同 [MISRA-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数指针应该与其指向的所有函数的参数个数，参数类型和返回值类型相同 [MISRA-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果函数指针如下情况时，该规则报告违规：
+- 指向其他函数指针，或者
+- 由其他函数指针初始化，或者
+- 转换函数指针类型并且指针函数并不相同。
+该规则假定两个函数符合以下情况则是相同的，如果他们
+含有相同参数个数和类型，以及相同的返回值类型。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则只适用于C代码。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"函数指针可以很容易的违反类型的完整性，
+因此所有的指针指向的函数都应相同。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int(*PTF1)(int, char*);
+typedef void(*PTF2)(int, char*);
+typedef int(*PTF3)(int, int);
+typedef int(*PTF4)(int, char*, ...);
+
+int foo1(int, char*);
+void foo2(int, char*);
+int foo3(int, int);
+int foo4(int, char*, ...);
+
+void test(void)
+{
+    PTF1 p1;
+    PTF2 p2 = foo1; /* 违规 */
+    PTF3 p3;
+    PTF4 p4;
+
+    p1 = p2;          /* 违规*/
+    p1 = p3;          /* 违规*/
+    p1 = (PTF1)p4;    /* 违规*/
+    p1 = foo2;        /* 违规*/
+    p1 = (PTF1)foo3;  /* 违规*/
+    p1 = foo4;        /* 违规*/
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int(*PTF1)(int, char*);
+typedef void(*PTF2)(int, char*);
+typedef int(*PTF3)(int, int);
+typedef int(*PTF4)(int, char*, ...);
+
+int foo1(int, char*);
+void foo2(int, char*);
+int foo3(int, int);
+int foo4(int, char*, ...);
+
+void test(void)
+{
+    PTF1 p1;
+    PTF2 p2 = foo2;  /* OK */
+    PTF3 p3;
+    PTF4 p4;
+
+    p1 = (PTF1)foo1; /* OK */
+    p3 = foo3;       /* OK */
+    p4 = (PTF4)foo4; /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Misra Guidelines - Rule 105
+
+</PRE>
+</BODY>
+</HTML>

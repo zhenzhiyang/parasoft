@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C スタイルのキャストを使用するべきではない [CODSTA-CPP-11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C スタイルのキャストを使用するべきではない [CODSTA-CPP-11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C スタイルのキャストは、C++ の名前付き変換演算子よりも危険です。
+C スタイルのキャストは、大規模なプログラム中では検索が難しく、
+変換の意図が明示的ではありません。そのため、C++ でこれらの問題に
+対処するキャスト (const_cast、dynamic_cast、reinterpret_cast、static_cast) が
+導入されました。これらのキャストは識別が容易であるだけでなく、キャストを
+適用する意図を明示的に伝えます。」[AUTOSAR A5-2-2]
+
+このルールは、キャスト演算子または関数スタイルを使用した明示的な 
+C スタイルのキャスト (コンストラクターの呼び出しを除く) を違反として
+レポートします。
+
+関連ルール
+CODSTA-CPP-66
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+C スタイルのキャストから新しい C++ キャストへの転換を支援します。
+C++ キャストはより限定的な目的に使用でき、自動ツールや目視で検索するのが
+容易です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(){
+    int i, j;
+    double d = (double)i/j;            // 違反
+}
+
+class Base {
+    Base( );
+    virtual ~Base( );
+};
+class Derived : public Base {};
+
+void foo2(){
+    Base* b;
+    Derived* d;
+    d = (Derived*)b;                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(){
+    int i, j;
+    double d = static_cast&lt;double&gt;(i)/j;     // OK
+}
+
+class Base {
+    Base( );
+    virtual ~Base( );
+};
+class Derived : public Base {};
+
+void foo2(){
+    Base* b;
+    Derived* d;
+    d = dynamic_cast&lt;Derived*&gt;(b);           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-2-2. Traditional C-style casts shall not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 95
+
+3. High Integrity C++ Coding Standard
+   5.4.1. Only use casting forms: static cast (excl. void*), dynamic cast or
+   explicit constructor call
+
+4. Scott Meyers, "More Effective C++: 35 New Ways to Improve
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Basics", Item 2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想基底クラスへのポインタは dynamic_cast によってだけ派生クラスへのポインタにキャストできる [MISRA2008-5_2_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想基底クラスへのポインタは dynamic_cast によってだけ派生クラスへのポインタにキャストできる [MISRA2008-5_2_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「継承の実質性は基底クラスの特性ではないため、仮想基底ポインタによって
+参照された派生クラスのオブジェクトのレイアウトは、コンパイル時にはわかりません。」
+「dynamic_cast 以外の方法による仮想基底クラスから派生クラスへのキャストの
+振る舞いは未定義です。
+dynamic_cast の振る舞いは定義済みです。」
+
+関連ルール
+OOP-29、OOP-49
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B {
+public:
+    virtual int foo();
+};
+class D: public virtual B {
+public:
+    virtual int foo(){}
+};
+void fun() {
+    D d;
+    B *pB = &amp;d;
+    D *pD = reinterpret_cast&lt;D*&gt;(pB);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B {
+public:
+    virtual int foo();
+};
+class D: public virtual B {
+public:
+    virtual int foo(){}
+};
+void fun() {
+    D d;
+    B *pB = &amp;d;
+    D *pD = dynamic_cast&lt;D*&gt;(pB);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-2-2. A pointer to a virtual base class shall only be cast to a pointer
+   to a derived class by means of dynamic_cast
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 179
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-2-2
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.1 A virtual base class shall only be cast to a derived class by means of dynamic_cast
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::remove、std::remove_if、std::unique および empty の結果を使用しなければならない [MISRACPP2023-28_6_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::remove、std::remove_if、std::unique および empty の結果を使用しなければならない [MISRACPP2023-28_6_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'std::remove'、'std::remove_if' および 'std::unique' 関数は、
+最後の有効な要素の 1 つ先を指すイテレーターを返します。多くの場合、
+この結果は std::erase の呼び出しの最初のオペランドとして使用されるべきです。
+'empty' 関数は、コンテナーにデータが含まれているかをレポートするため、呼び出しの結果を
+無視するべきではありません。
+
+このルールは、std::remove、std::remove_if、std::unique および empty 関数の
+結果が使用されていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、&lt;cstdio&gt; 標準ヘッダーの 'std::remove( const char * )'
+関数には適用されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+エラーを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+void foo(std::vector&lt;int&gt; &amp;v) {
+    empty(v);                                          // 違反
+    v.empty();                                         // 違反
+    std::remove_if(v.begin(),                          // 違反
+            v.end(), [](int x) {
+                return x &gt; 0;
+            });
+    std::unique(v.begin(), v.end());                   // 違反
+    std::remove(v.begin(),                             // 違反
+            v.end(), 0);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+bool foo(std::vector&lt;int&gt; &amp;v) {
+    if (empty(v)) {                                    // OK
+        return true;
+    }
+    v.erase(std::unique(v.begin(), v.end()),           // OK
+    v.end());
+    v.erase(std::remove_if(v.begin(),                  // OK
+            v.end(), [](int x) {
+                return x &gt; 0;
+            }), v.end());
+    v.erase(std::unique(v.begin(), v.end()), v.end()); // OK
+    v.erase(std::remove(v.begin(),                     // OK
+            v.end(), 0), v.end());
+    return empty(v);                                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 28.6.4 The result of std::remove, std::remove_if, std::unique and empty shall be used
+
+</PRE>
+</BODY>
+</HTML>

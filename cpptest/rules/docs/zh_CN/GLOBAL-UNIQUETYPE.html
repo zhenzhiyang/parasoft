@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+类、联合体、枚举型名称 (如有其他修饰符，也包括在内) 应为唯一标识符 [GLOBAL-UNIQUETYPE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+类、联合体、枚举型名称 (如有其他修饰符，也包括在内) 应为唯一标识符 [GLOBAL-UNIQUETYPE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"重复使用一个类，枚举或Union的名字，要么作为另一个类型的名称或
+或作为其他目的，都可能会导致开发误解。项目中任何地方都不应该存
+在相同的重复类，枚举或Union的名字，即使声明一致。
+
+需要注意 头文件中存在定义，该头文件又被多个源码文件包含，该规则不会报告
+违规。"
+[MISRA C++:2008 Rule 2-10-4]
+
+该规则会检测出typedef名称重复存在或被其他声明符复用的情况。规则会比较类，结构体
+和Unions的全称。
+如果声明符是位于函数层级范围，那么函数的限定符会被认定是标识符的限定符。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会分析测试范围下的所有文件中的声明和定义。
+由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以预防开发不必要的误解。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+该规则不可以检查如下情况：
+- 宏
+- 嵌套块内的函数声明
+- 模板类中声明的枚举常量
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+class C {};                 /* 违规 */
+union U {};                 /* 违规 */
+
+void foo1() {
+    enum E { E1 };          /* 违规 */
+}
+
+/* test2.cpp */
+class C {};                 /* 违规 */
+
+void foo2() {
+    typedef int U;          /* 违规 */
+    float E;                /* 违规 */
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+namespace N1 {
+    class C {};             /* 修复 - 限定符 'N1' */
+    union U {};             /* 修复 - 限定符 'N1' */
+
+    void foo1() {
+        enum E { E1 };      /* 修复 - 限定符 'N1' */
+    }
+}
+
+struct S1 {
+    struct S {};            /* 修复 - 限定符 'S1' */
+    void fs1() {
+        float F;            /* 修复 - 限定符 'S1' */
+    }
+};
+
+/* test2.cpp */
+class C {};                 /* 修复 */
+union U {};                 /* 修复 */
+
+void foo2() {
+    float E;                /* 修复 */
+}
+
+struct S2 {
+    typedef int S;          /* 修复 - 限定符 'S2' */
+    union F {};             /* 修复 - 限定符 'S2' */
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 2, Rule 2-10-4
+
+</PRE>
+</BODY>
+</HTML>

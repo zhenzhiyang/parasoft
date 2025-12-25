@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+尽可能推迟变量定义 [HICPP-6_4_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+尽可能推迟变量定义 [HICPP-6_4_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“无论何时使用构造函数或析构函数定义一种类型的变量，当控制到达变量的定义
+时，都会产生构造成本，并且当变量超出范围时会产生销毁成本。有与未使用的变
+量相关的成本 ，所以你想尽可能地避免它们。你可能认为你永远不会定义未使用
+的变量，但你可能需要再考虑一下。考虑以下函数：
+
+std::string encryptPassword(const std::string&amp; password)
+{
+   using namespace std;
+   string encrypted;
+   if (password.length() &lt; MinimumPasswordLength) {
+     throw logic_error("Password is too short");
+   }
+   //...  做任何必要的事情
+   return encrypted;
+}
+
+加密的对象在此函数中并非完全未使用，但如果抛出异常时将不被使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码的效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class BaseOne {};
+
+int main( ) {
+    int gc = 0;
+    BaseOne one;      // 违规
+    BaseOne two;      // 违规
+    if (gc == 0) {
+        return 0;
+    }
+    one = two;
+    return gc;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class BaseOne {};
+
+int main( ) {
+    int gc = 0;
+    if (gc == 0) {
+        return 0;
+    }
+    BaseOne one;      // OK
+    BaseOne two;      // OK
+    one = two;
+    return gc;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   6.4.1. Postpone variable definitions as long as possible
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 26
+
+</PRE>
+</BODY>
+</HTML>

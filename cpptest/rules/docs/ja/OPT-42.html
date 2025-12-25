@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想関数に未使用の名前付きパラメーターがあってはならない [OPT-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想関数に未使用の名前付きパラメーターがあってはならない [OPT-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「未使用の名前付きパラメーターは、設計が変更された結果であることが
+多く、パラメーター リストの不一致につながる可能性があります。」
+[AUTOSAR A0-1-5]
+
+このため、仮想関数から未使用のパラメーターを削除するか、パラメーターを
+無名にすることが推奨されます。
+
+このルールは、仮想メンバー関数の名前付きパラメーターが関数内で 1 回も使用
+されていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、ラムダ式でキャプチャされたパラメーターに対しては違反をレポートしません。
+ルールは、ラムダはキャプチャしたすべてのパラメーターを使用するとみなします。
+また、ルールはアセンブラー コードを含むテンプレート関数のパラメーターに
+対して違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、コードの効率を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    virtual int f1(int x, int y) = 0;
+    virtual int f2(int x, int y) = 0;
+};
+
+class C2 : public C1 {
+public:
+    virtual int f1(int x, int y) {  // 違反
+        return x;
+    }
+    virtual int f2(int x, int y) {  // 違反
+        return y;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+未使用のパラメーターを削除するか、未使用のパラメーター名をスキップします。
+
+class C1 {
+public:
+    virtual int f1(int x) = 0;
+    virtual int f2(int x, int y) = 0;
+};
+
+class C2 : public C1 {
+public:
+    virtual int f1(int x) {               // OK
+        return x;
+    }
+    virtual int f2(int /* x */, int y) {  // OK
+        return y;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A0-1-5. There shall be no unused named parameters in the set of parameters
+   for a virtual function and all the functions that override it.
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.2.2 A named function parameter shall be used at least once
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免从衍生类到基类的显式类型转换 [JSF-181_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免从衍生类到基类的显式类型转换 [JSF-181_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则在任何显示地从衍生类到基类的类型转换处报告违规。
+这种转换通常是不必要的并且生存空间解析操作符"::"可以
+代替使用。
+
+极少情况 "::" 操作符不能使用。这种情况下，我们建议
+重写代码,避免使用显式的类型转换。
+
+显式强制类型转换可能是严重问题来源并且很难检测错误。
+例如，如果类的定义不可见(如果只能看到前置声明)，转换的
+结果可能是不准确的。只有在添加转换时类定义时可见的
+(比如合适头文件被包含了)， 但是当去除#include 之后，
+就只剩下前置声明了。转换的结果可能是不正确的，并且
+程序行为发生了变化，由于显示类型转换引起注意。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+简化代码，预防错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {  };
+class Derived : public Base {  };
+void Func() {
+   Derived *d = new Derived();
+   Base *b = (Base *)d;                      // 违规
+}
+
+class Base1 {
+    int f();
+};
+class Base2 {
+    int f();
+};
+class Derived1 : public Base1, public Base2 {  };
+int Func1() {
+   Derived1 *d = new Derived1();
+   return (static_cast&lt;Base1*&gt;(d))-&gt;f();     //违规
+}
+
+class Child1 : public Base1 {};
+class Child2 : public Base1 {};
+void foo(Child1* c1, Child2* c2, bool b) {
+   Base1* p = b ? (Base1*)c1 : (Base1*)c2;   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {  };
+class Derived : public Base {  };
+void Func() {
+   Derived *d = new Derived();
+   Base *b = d;	                  // OK - 删除转换
+}
+
+class Base1 { 
+    int f();
+};
+class Base2 { 
+    int f();
+};
+class Derived1 : public Base1, public Base2 {  };
+int Func1() {
+   Derived1 *d = new Derived1();
+   return d-&gt;Base1::f();          // OK - 使用范围运算符
+}
+
+class Child1 : public Base1 {};
+class Child2 : public Base1 {};
+void foo(Child1* c1, Child2* c2, bool b) {
+   Base1* p = 0;
+   if (b) {
+      p = c1;                     // OK - 代码重写
+   } else {
+      p = c2;                     // OK - 代码重写
+   }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.23 Type Conversions, AV Rule 181
+
+</PRE>
+</BODY>
+</HTML>

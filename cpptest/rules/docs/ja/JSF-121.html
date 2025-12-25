@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文の数が 1 つか 2 つの関数だけをインライン関数にする [JSF-121]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文の数が 1 つか 2 つの関数だけをインライン関数にする [JSF-121]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「フロントエンドのインライナーは式に変換できる関数だけをインライン化
+します。そのため、単に式を返す関数、ストレート コード関数 (カンマ式に
+変換可能な関数)、'?:' 式に変換可能な if 文を含む関数がインライン化の候補と
+みなされます。フロントエンドのインライナーは、より複雑なステートメントを
+インライン化できません。」[JOINT STRIKE FIGHTER]
+
+このルールは、3 つ以上のステートメント (セミコロンで終わる命令文)、
+'while'、'do-while'、'for' ループ、'goto' 文を含むインライン関数を違反として
+レポートします。
+
+関連ルール
+CODSTA-CPP-32、OPT-23
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはテンプレート メンバー 関数をチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「複雑な関数をインライン化すると、コードの大幅な膨張につながったり、
+デバッグが困難になる可能性があります。」[JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、'f1' および 'f2' インライン関数には 3 つ以上のステートメントが
+含まれています。
+
+inline int f1 (int p) {   // 違反
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+class A {
+public:
+    int f2 (int p) {      // 違反
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'f1' 関数を 'inline' 宣言せず、'f2' 関数をクラス仕様の外で定義します。
+
+int f1 (int p) {           // OK
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+class A {
+public:
+    int f2 (int p);       // OK
+};
+
+int A::f2 (int p) {       // OK
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+// 正しいコードの例
+
+class A1 {
+public:
+// 'f3' 関数には 2 つしかステートメントがないため、インライン化されることを意図している
+    int f3 (int p) {      // OK
+        int i1;
+        p = p + 1;        // ステートメント
+        return p + i1;    // ステートメント
+    }
+// 'f4' 関数には 2 つしかステートメントがないため、インライン化されることを意図している
+    int f4 (int p) {      // OK
+        if(p &gt; 0){
+            return 1;
+        } else {
+            return p;
+        }
+    }
+};
+
+template &lt;typename T&gt;
+class AT {
+public:
+    int f1 (int p) {      // OK - テンプレート関数はインライン化できる
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 121
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

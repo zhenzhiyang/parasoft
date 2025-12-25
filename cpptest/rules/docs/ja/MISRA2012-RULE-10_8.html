@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複合式の値を別の実質的な型カテゴリまたはより大きい実質的な型にキャストしてはならない [MISRA2012-RULE-10_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複合式の値を別の実質的な型カテゴリまたはより大きい実質的な型にキャストしてはならない [MISRA2012-RULE-10_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、「複合式」の値が別の「実質的な型カテゴリ」を持つ型またはより大きな
+「実質的な型」にキャストされている場合に違反をレポートします。
+
+「複合式」、「実質的な型カテゴリ」および「実質的な型」という用語は、MISRA C:2012 標準によって
+定義されています。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1. 実質的な実浮動小数点型式は、対応する実数型が式の型の幅を超えない
+   という条件で実質的な複素数浮動小数点型にキャストできます。
+2. 実質的な複素数小数点型式は、式に対応する実数型の幅を超えない
+   という条件で実質的な実浮動小数点型にキャストできます。」
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+非自明的な式に対して適用される可能性がある暗黙的および明示的な変換を制限
+することによって、このルールは以下に起因する問題を防ぐのに役立ちます。
+「- 整数式が評価される型に関する混乱。整数式が評価される型は、汎整数拡張が
+   行われた後のオペランドの型に依存します。
+- 計算が行われる型は結果が代入またはキャストされる型に影響されるという
+  よくある誤解。この誤った期待が意図しない結果につながる可能性があります。」
+[MISRA C:2012 Rule 10.8]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 違反が発生するコードのサンプル */
+/* このサンプルは 'short' は 16 ビットであり、'int' は 32 ビットであると仮定します。 */
+void foo(int s32a, int s32b, unsigned short u16a, unsigned short u16b)
+{
+    /* 別の実質的な型カテゴリへのキャスト ("signed" から "unsigned") */
+    (unsigned short) (s32a + s32b);         /* Violation */
+    
+    /* より大きな実質的型へのキャスト (16 bit から 32 bit ")*/
+    (unsigned int) (u16a + u16b);           /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 違反が発生しないコードのサンプル */
+/*  このサンプルは 'short' は 16 ビットであり、'int' は 32 ビットであると仮定します。 */
+void foo(unsigned int u32a, unsigned int u32b, int s32a)
+{
+     /* 同じ実質的な型カテゴリ  (unsigned)  のより狭い型へのキャスト */
+    (unsigned short) (u32a + u32b);    
+
+    /* s32a は複合式ではない */
+    (unsigned short) s32a;    
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.8, 8.10.3 Composite operators and expressions
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.12 Rule 10.8
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,76 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+より短い型からより長い型に型変換しないよう注意する [PORT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+より短い型からより長い型に型変換しないよう注意する [PORT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+32-bit プラットフォームでは、double はすべての有効ビットを保持できます。 
+64-bit プラットフォームでは、double は 52 の有効ビットを持ち、ビットが失われる
+ことがあります。
+
+関連ルール
+PORT-14、PORT-15
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの損失を防止します。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void moo (double d) {}
+void foo () {
+    long longValue = 1L;
+    moo(longValue);	// 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+void moo (double d) {}
+void foo () {
+    double longValue = 1;
+    moo(longValue);	// OK
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.3 Type Conversions - Port. Rec. 6
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

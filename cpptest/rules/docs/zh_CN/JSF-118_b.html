@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果指针不用于修改指向地址的对象则声明参数的类型为 typedef 的 const 指针 [JSF-118_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果指针不用于修改指向地址的对象则声明参数的类型为 typedef 的 const 指针 [JSF-118_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在一个函数原型中的参数被使用typedef对非常量对象声明为指针
+或者该指针没有被修改寻址对象，该规则将会报告一个违规
+那么该参数的类型需要被转换为指向非常量对象的指针。
+请参阅: CODSTA-14、CODSTA-CPP-43、CODSTA-CPP-53、MISRA-104
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在函数申明的 typedef 命名之前不能添加一个常量标示符
+因为这种情况只能被用在指针上而非指针对象。
+可能已经是参数类型定义为指向常量的指针的重载函数。
+然后改变参数的定义类型为指针会使得
+代码不可编译。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免无意识的数据改变和提升
+函数接口定义中的精确性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int* PINT;
+typedef const int* CINT;
+
+int function1(PINT ptr)        // 违规
+{
+    return (*ptr) + 1;
+}
+
+int function2(const PINT ptr)  // 违规
+{
+    return (*ptr) + 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int* PINT;
+typedef const int* CINT;
+
+int function1(CINT ptr)        // OK
+{
+    return (*ptr) + 1;
+}
+
+int function2(const CINT ptr)  // OK
+{
+    return (*ptr) + 1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-1-2. A pointer or reference parameter in a function shall be declared as
+   pointer to const or reference to const if the corresponding object is not
+   modified
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Function, AV Rule 118
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-1-2
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 10.1.1 The target type of a pointer or lvalue reference parameter should be const-qualified appropriately
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.13
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+7. Origin: Misra Guidelines - Rule 81
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 3
+
+9. SEI CERT C Coding Standard
+   DCL05-C. Use typedefs of non-pointer types only
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL05-C.+Use+typedefs+of+non-pointer+types+only">https://wiki.sei.cmu.edu/confluence/display/c/DCL05-C.+Use+typedefs+of+non-pointer+types+only</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+疑似乱数生成器に適切なシードを指定する [CERT_CPP-MSC51-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+疑似乱数生成器に適切なシードを指定する [CERT_CPP-MSC51-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「デフォルトでは、乱数エンジンを初期化すると default_seed 定数値を使用して
+疑似乱数生成器が初期化されます。しかし、このことは開発者とっては明確ではないため、
+予期しないプログラムの動作につながる可能性があります。」[AUTOSAR A26-5-2]
+
+疑似乱数ジェネレーターを同じ初期状態で呼び出すと、異なる実行でも同じ乱数のシーケンスが生成されます。
+これにより、攻撃者が将来の実行で生成される乱数のシーケンスを予測することが可能になります。
+そのため、'rand' および 'random' 関数を呼び出す前に、それぞれ 'srand' または 'srandom' を呼び出し、
+実行のたびに異なる引数を渡すべきです。
+
+このルールは、以下の場合に違反をレポートします。
+- 'rand' または 'random' の呼び出しの前に、それぞれ 'srand' または 'srandom' の呼び出しがない。
+- 'srand' または 'srandom' が毎回同じ引数で呼び出されている。
+- C++ 標準ライブラリの疑似乱数エンジンが 'default_seed' 定数値を使用して初期化されている。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「PRNG に同じ初期シード値を設定すると、同じシーケンスを生成します。結果として、シードの
+設定が不適切な PRNG を一度実行した後、攻撃者は将来の実行で生成される乱数のシーケンスを
+予測できます。PRNG のシードの設定が不適切である、またはシードを設定していない場合、
+特にセキュリティ プロトコルでの脆弱性につながる可能性があります。」
+ [MSC32-C.]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+攻撃者が将来の実行で生成される乱数を予測するのを防ぎ、脆弱性を避けるのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+このルールは、疑似乱数ジェネレーターは、'rand' または 'random' の呼び出しと同じ
+関数内で 'srand' または 'srandom' 初期化関数を呼び出すことによってだけ初期化される
+と仮定します。
+'rand'/'random' の呼び出しの前に、同じ関数内で 'srand'/'srandom' が呼び出されていない
+場合、たとえ 'main' 関数の先頭で 'srand'/'srandom' が呼び出されていても、すべて
+違反として検出されます。
+      
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;random&gt;
+ 
+void func1(void) {
+    for (unsigned int i = 0; i &lt; 10; ++i) {
+        /* 常に同じシーケンスが生成される */
+        printf("%ld, ", rand()); // 違反
+    }
+}
+
+void func2() {
+    std::default_random_engine eng{};
+    std::uniform_int_distribution&lt;int&gt; ud{0, 100};
+    int r = ud(eng);           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+#include &lt;random&gt;
+ 
+void func1(void) {
+    srandom(time(NULL));
+    for (unsigned int i = 0; i &lt; 10; ++i) {    
+        printf("%ld, ", rand()); // 違反ではない
+    }
+}
+
+void func2() {
+    std::random_device rd;
+    std::default_random_engine eng{rd()};
+    std::uniform_int_distribution&lt;int&gt; ud{0, 100};
+    int r = ud(eng);           // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A02:2021 - Cryptographic Failures
+<A HREF="https://owasp.org/Top10/A02_2021-Cryptographic_Failures/">https://owasp.org/Top10/A02_2021-Cryptographic_Failures/</A>
+   
+OWASP Top 10 2017
+A3-Sensitive Data Exposure
+<A HREF="https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure.html">https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure.html</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+SEI CERT C Coding Standard
+MSC32-C. Properly seed pseudorandom number generators
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC32-C.+Properly+seed+pseudorandom+number+generators">https://wiki.sei.cmu.edu/confluence/display/c/MSC32-C.+Properly+seed+pseudorandom+number+generators</A>
+
+SEI CERT C++ Coding Standard
+MSC51-CPP. Ensure your random number generator is properly seeded
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC51-CPP.+Ensure+your+random+number+generator+is+properly+seeded">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC51-CPP.+Ensure+your+random+number+generator+is+properly+seeded</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A26-5-2 Random number engines shall not be default-initialized.
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002290: The application must use the Federal Information Processing Standard (FIPS) 140-2-validated cryptographic modules and random number generator if the application implements encryption, key exchange, digital signature, and hash functionality.
+
+</PRE>
+</BODY>
+</HTML>

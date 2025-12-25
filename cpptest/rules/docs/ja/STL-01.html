@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナに依存しないコードを書こうとするより、クラスのカプセル化を使用する [STL-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナに依存しないコードを書こうとするより、クラスのカプセル化を使用する [STL-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「コンテナ型をときどき変更することが避けられないなら、こうした変更は
+いつもの方法で、つまり「カプセル化」を使って簡単にすることができる。
+最も簡単な方法は、コンテナと反復子の型に対して積極的に typedef を
+使うことである。(中略) typedef はほかの型の同義語でしかないため、
+typedef によるカプセル化は純粋に単語上の問題である。typedef では、
+クライアントが既にできなかったことを行わない (または依存できなかった
+ことに依存しない) ようにすることはできない。選択したコンテナへの
+クライアントのアクセスを制限するには、さらに大規模な方法、つまり
+クラスを使用する必要がある。コンテナの型をほかの型に置き換えるときに
+変更が必要となるコードを制限するには、クラスにコンテナを隠し、
+クラスインターフェイスから利用できるコンテナ固有の情報の量を
+制限する。たとえば、顧客リストを作成する必要がある場合、list を直接
+使うのではなく、CustomerList クラスを作成し、そのプライベート セクションに
+list を隠す。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「こうした変更を考えるときでも、CustomerList メンバ関数とすべての
+friend を調べ、どのような影響があるかを確認する必要がある (パフォーマンス、
+反復子／ポインタ／参照の無効化などについて)。しかし、CustomerList の
+実装の詳細を適切にカプセル化したなら、CustomerList のクライアントへの
+影響は小さい。「あなたは」コンテナに依存しないコードを作成できないが、
+「クライアント」では可能かもしれない。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+
+using namespace std;
+
+class Customer{};
+
+list&lt;Customer&gt; customers1;                             // 違反
+
+typedef list&lt;int&gt; CustomersContainer;                  // 違反
+CustomersContainer customers2;           
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+
+using namespace std;
+
+class Customer{};
+
+class CustomerList {
+private:
+    typedef list&lt;Customer&gt; CustomerContainer;
+    typedef CustomerContainer::iterator CCIterator;
+    CustomerContainer customers;                        // OK
+public:
+                     // limit the amount
+                     // information visible
+};                   // in this interface
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 2 項
+
+</PRE>
+</BODY>
+</HTML>

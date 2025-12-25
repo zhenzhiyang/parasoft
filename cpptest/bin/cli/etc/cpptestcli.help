@@ -1,0 +1,244 @@
+General usage:
+  cpptestcli [options]
+
+Typical usage:
+  cpptestcli -config <CONFIG_URL> -compiler <COMPILER_ID> <INPUT_SCOPE>
+
+Examples:
+  cpptestcli -config "builtin://Recommended Rules" -compiler vc_8_0 -module . -trace make clean all
+  cpptestcli -config "builtin://MISRA C" -compiler ghs_5_0 -module . -input cpptest.bdf
+  cpptestcli -config "user://Rules" -compiler gcc_5 -- gcc -Iinclude ATM.cxx
+
+Licensing:
+  In order to configure license, modify <INSTALL_DIR>/cpptestcli.properties
+  or create a new configuration file with the following settings:
+
+  * Network license (with Parasoft DTP Server):
+    cpptest.license.use_network=true
+    dtp.url=[url]
+    dtp.user=[user]
+    dtp.password=[password]
+
+  * Local license (with license key):
+    cpptest.license.use_network=false
+    cpptest.license.local.password=[password]
+
+    In order to get Machine id, run CLI with -machineId switch:
+    > cpptestcli -machineId
+    
+For documentation and tutorial see manuals/cpptest_user_guide.pdf 
+
+Options:
+
+  Test configuration:
+  ====================
+  
+  -config <CONFIG_URL>
+     Specifies test configuration to run.
+     <CONFIG_URL> is name of a configuration (with "builtin://" or "user://"
+     prefix) or path to a local file.
+     Use -list-configs for a list of available configurations (<CONFIG_URL>s)
+     Examples:
+       -config "builtin://Recommended Rules"
+
+  -list-configs
+     Prints available test configurations.
+     Can be used to get valid <CONFIG_URL> value for -config option.
+
+  Compiler configuration:
+  ========================
+  
+  -compiler <COMPILER_ID>
+     Specifies compiler configuration for analyzing C / C++ code.
+     This should reflect the original compiler used for building the code
+     under tests.
+     Use -list-compilers for a list of supported compilers (<COMPILER_ID>s).  
+     Use -detect-compiler to detect <COMPILER_ID> based on compiler command.
+     Examples:
+       -compiler gcc_3_4
+
+  -detect-compiler <COMPILER_COMMAND>[;<COMPILER_COMMAND_2>]
+     Detects compiler configuration based on specified compiler command.
+     <COMPILER_COMMAND> can be compiler executable name (with / without path).
+     Multiple commands can be specified at once (semicolon-separated).
+     Can be used to get valid <COMPILER_ID> value for -compiler option.
+     Examples:
+       -detect-compiler gcc
+
+  -list-compilers
+     Prints available compiler configurations.
+     Can be used to get valid <COMPILER_ID> value for -compiler option.
+  
+  Input scope:
+  =============
+  Note: <INPUT_SCOPE> provides list of files to be tested together with
+        compiler executable, compiler flags, build environment etc.
+  
+  -trace <BUILD_COMMAND>
+     Collects <INPUT_SCOPE> by running the original build.
+     <BUILD_COMMAND> should be a command that starts the build process, so all
+     files to be tested are processed (compiled). <INPUT_SCOPE> data collected
+     during the build is stored for future reuse in "cpptest.bdf" file.
+     See also: -input, -module.
+     Examples:
+       -trace make clean all
+     
+  -input <BUILD_DATA_FILE | PROJECT_FILE>
+     Collects <INPUT_SCOPE> from a build data file (.bdf) or other
+     project definition file.
+     <BUILD_DATA_FILE> is a path to existing .bdf file. It can be created with
+     -trace option or using standalone cpptestscan/cpptesttrace utilities.
+     <PROJECT_FILE> is a path to project definition file. Currently, Microsoft
+     Visual Studio projects and solutions (.vcproj, .vcxproj, .sln) are supported.
+     Additionally, when specifying Microsoft Visual Studio project or solution
+     it is possible to provide configuration and platform to collect data for:
+     <PROJECT_FILE>@<CONFIGURATION>|<PLATFORM>
+     See also: -trace, -module.
+     Examples:
+       -input cpptest.bdf
+       -input MyProject.vcproj
+       -input MySolution.sln
+       -input "MySolution.sln@Release|Win32"
+     
+  -- <COMPILE_COMMAND>
+     Collects <INPUT_SCOPE> from a compile command.
+     <COMPILE_COMMAND> should be a full compile command line, incl. compiler
+     executable, compiler flags and source files.
+     This option should be specified at the end of cpptestcli command line,
+     as all values after "--" are interpreted as compiler command.
+     Examples:
+        -- gcc -Iinclude ATM.cxx
+  
+  -module [<MODULE_NAME>=]<MODULE_ROOT_DIRECTORY>
+     Specifies module root directory and associated module name.
+     If <MODULE_NAME> is not specified, name of the directory will be used
+     as module name.
+     With this option, a module structure can be defined for C/C++ source
+     files that come from .bdf file:
+     - source file located in <MODULE_ROOT_DIRECTORY> (or any sub-directory)
+       will belong to module <MODULE_NAME>
+     - header file located in <MODULE_ROOT_DIRECTORY> (or any sub-directory)
+       will belong to module <MODULE_NAME>
+     - header file (included by tested source file) will be tested only if
+       it belongs to the same module (as the source file)
+     This option can be specified multiple times - multiple modules can be
+     defined at once (e.g. files from a single .bdf can be split into
+     different modules).
+     This option has no effect when testing Microsoft Visual Studio project /
+     solution (.vcproj, .vcxproj, .sln).
+     See also: -trace, -input.
+     Examples:
+        -module MyProject=/home/project/src
+        -module ../Module1
+        -module .
+  
+  -resource <RESOURCE>
+     Limits input scope to specified <RESOURCE> - only files that match
+     <RESOURCE> will be tested. <RESOURCE> can be:
+     - file path (only selected file will be tested)
+     - directory path (only files from selected directory will be tested)
+     - file name (only files with selected name will be tested)
+     This option can be specified multiple times - multiple resources can
+     be defined.
+     See also: -include, -exclude.
+     Examples:
+        -resource /home/cpptest/examples/ATM/ATM.cxx
+        -resource /home/cpptest/examples/ATM
+        -resource ATM.cxx
+  
+  -include <INCLUDE_FILE_PATH>
+  -exclude <EXCLUDE_FILE_PATH>
+     Limits input scope using include/exclude filters - only files that are
+     included (if <INCLUDE_FILE_PATH> is specified) and not excluded
+     (if <EXCLUDE_FILE_PATH> is specified) will be tested.
+     <INCLUDE_FILE_PATH>, <EXCLUDE_FILE_PATH> is an absolute path to a file
+     ('*' is accepted as a wildcard).
+     This option can be specified multiple times. List of files to include
+     (or exclude) can also be specified in a text file with .lst extension.
+     Each line in .lst file is treated as a single entry.
+     See also: -resource.
+     Examples:
+        -include /home/project/src/ATM.cxx
+        -include /home/project/CustomIncludes.lst
+        -exclude /home/project/src/*.cxx
+        -exclude /home/project/MyExcludes.lst
+
+  
+  Reporting:
+  ===========
+  
+  -report <HTML_REPORT_LOCATION>
+     Specifies location for HTML report files.
+
+  -publish
+     Uploads generated reports to DTP.
+
+  Custom configuration:
+  ====================== 
+  
+  -settings <CUSTOM_CONFIG_FILE>
+  -localsettings <CUSTOM_CONFIG_FILE>
+  -ls <CUSTOM_CONFIG_FILE>
+     Reads custom configuration from file.
+     <CUSTOM_CONFIG_FILE> should be an existing configuration file with
+     <KEY>=<VALUE> entries (.properties). This option can be specified
+     multiple times (previous entries with the same key will be overwritten).
+     See also -property, -list-settings.
+     Examples:
+       -settings CompanyWideConfig.properties
+       -ls UserLevelConfig.properties
+     
+  -property <KEY>=<VALUE>
+     Sets custom configuration entry.
+     This option can be specified multiple times (previous entries with the
+     same key will be overwritten).
+     See also -settings.
+     Examples:
+       -property cpptest.report.csv.enabled=true   
+
+  -show-settings
+     Prints current settings and customizations.
+          
+  -psrc <CUSTOM_PSRC_FILE>
+     Sets advanced configuration options for C/C++test.
+     <CUSTOM_PSRC_FILE> should be an existing configuration file with
+     content provided by Parasoft Support.
+     Examples:
+       -psrc advanced_options.psrc
+  
+  Misc:
+  ======
+
+  -workspace <WORKSPACE_LOCATION>
+     Specifies root location for C/C++test data files.
+     In this location, incremental data directory will be created (.cpptest),
+     also other test-run specific files may be stored there (e.g. cpptest.bdf,
+     reports etc.) If not specified, <WORKING_DIR> will be used instead. 
+     
+     Important: only one instance of C/C++test CLI can be run in given
+     <WORKSPACE_LOCATION> at a time.
+     
+     Examples:
+       -workspace /home/qa/workspace_for_project1
+  
+  -showdetails
+     Increases output verbosity.
+
+  -quiet
+     Decreases output verbosity.
+  
+  -machineid
+     Prints machine id.
+
+  -fail
+     Fails the command by returning a non-zero exit code if any findings are reported.
+
+  -encodepass <PLAIN_PASSWORD>
+     Generates an encoded version of a given password.
+  
+  -version
+     Prints version information.  
+       
+  -help
+     Prints this help.
+     

@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有用户提供的移动构造函数和移动分配操作符都不应异常退出 [AUTOSAR-A15_5_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有用户提供的移动构造函数和移动分配操作符都不应异常退出 [AUTOSAR-A15_5_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"移动构造函数和移动赋值操作符通常都是被期望为非抛出的。
+如果它们抛出异常，则无法保证强异常安全性，
+因为原始类型值可能已经被修改或部分修改。" [AUTOSAR A15-5-1]
+
+该规则要求您向所有用户定义的移动构造函数和移动分配操作符中添加 'noexcept' 或 'throw()' 
+(如果不存在的话)。
+
+参见: EXCEPT-01
+
+
+例外:
+
+"泛型移动构造函数、泛型移动赋值运算符和泛型交换函数可能有
+依赖于模板参数的类型属性的 noexcept 规范。" [AUTOSAR A15-5-1]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+移动构造函数和赋值操作符应该是非抛出的，因为这将有助于确保强异常安全。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1(C1&amp;&amp; rhs) noexcept(false) // 违规
+    {
+    }
+    C1&amp; operator=(C1&amp;&amp; rhs) // 违规
+    {
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+    C1(C1&amp;&amp; rhs) noexcept(true)      // OK
+    {
+    }
+    C1&amp; operator=(C1&amp;&amp; rhs) noexcept // OK
+    {
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-1. All user-provided class destructors, deallocation functions, move
+   constructors, move assignment operators and swap functions shall not exit
+   with an exception. A noexcept exception specification shall be added to
+   these functions as appropriate
+
+2. High Integrity C++ Coding Standard
+   12.5.4. Declare noexcept the move constructor and move assignment operator
+
+</PRE>
+</BODY>
+</HTML>

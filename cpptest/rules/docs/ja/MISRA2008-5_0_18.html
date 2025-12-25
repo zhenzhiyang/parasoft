@@ -1,0 +1,209 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&gt;、&gt;=、&lt;、&lt;= は、同じ配列を扱う場合を除き、ポインタ型に適用してはならない [MISRA2008-5_0_18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&gt;、&gt;=、&lt;、&lt;= は、同じ配列を扱う場合を除き、ポインタ型に適用してはならない [MISRA2008-5_0_18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、関連がない 2 つのポインターが比較されている場合に違反をレポートします。
+
+デフォルトでは、2 つのポインターが同じ配列の 2 つの要素のアドレスを格納している
+場合、ポインターは関連しているとみなされます。これに加えて、ルールをパラメータライズ
+して、同じ構造体オブジェクトの 2 つの要素を指す 2 つのポインターも関連していると
+みなすこともできます (「パラメーター」を参照)。
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、以下の演算子がポインターの比較に使われると仮定します。
+    operator&gt;
+    operator&lt;
+    operator&gt;=
+    operator&lt;=
+    std::less()
+    std::greater()
+    std::less_equal()
+    std::greater_equal()
+
+ルールをパラメータライズして、ルールがチェックする演算子をカスタマイズできます
+(「パラメーター」を参照)。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+関連がないポインターを比較すると、未定義の動作の原因になります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[関係演算子を使用してポインターを比較している場合に違反をレポートする] が
+有効な場合、次の演算子を使用してポインターを比較している場合に違反が
+レポートされます。
+	operator&gt;
+	operator&lt;
+	operator&gt;=
+	operator&lt;=
+このオプションは、デフォルトでオンです。
+
+[標準関数を使用してポインターを比較している場合に違反をレポートする] が
+有効な場合、次の演算子を使用してポインターを比較している場合に違反が
+レポートされます。	
+	std::less()
+	std::greater()
+	std::less_equal()
+	std::greater_equal()
+このオプションは、デフォルトでオンです。
+
+[同じオブジェクトのフィールドを指しているポインターは関連があるとみなす] が
+有効な場合、同じ構造体オブジェクトの要素 (たとえば、同じオブジェクトの 2 つの
+フィールドなど) を指している 2 つのポインターは関連しているとみなされます 。
+このオプションは、デフォルトではオフです。
+
+[アグレッシブ モード] が有効な場合、比較されているポインターが関連しているかを
+フロー解析が検証できず、レポートされる違反が誤検出である可能性がある場合にも
+違反をレポートします。このパラメーターをオンにすると、より多くのバグを検出でき
+ますが、誤検出も多くなる可能性があります。
+このパラメーターをオフにすると、比較されているポインターが関連していないと確実に
+判断できる場合にだけ違反がレポートされます。このオプションは、デフォルトでは
+オフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関連がないポインターを比較することによる未定義の動作を避けるのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    return (test &gt;= r) &amp;&amp; (test &lt; (r + (std::ptrdiff_t)n));  // 違反 x2
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    auto *cur = reinterpret_cast&lt;const unsigned char *&gt;(r);
+    auto *end = reinterpret_cast&lt;const unsigned char *&gt;(r + n);
+    auto *testPtr = reinterpret_cast&lt;const unsigned char *&gt;(test);
+  
+    for (; cur != end; ++cur) {
+        if (cur == testPtr) {
+            return true;
+        }
+    }
+    return false;
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1. Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-18. &gt;, &gt;=, &lt;, &lt;= shall not be applied to objects of pointer type, except where they point to the same array
+
+High Integrity C++ Coding Standard
+3.5.1 Do not make any assumptions about the internal representation of a value or object
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.22 Pointers &amp; References, AV Rule 171
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-18
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.3
+  
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.9.1 The built-in relational operators &gt;, &gt;=, &lt; and &lt;= shall not be applied to objects of pointer type, except where they point to elements of the same array
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 17, Rule 17.3
+
+MISRA-C Guidelines
+Rule 103
+
+SEI CERT C Coding Standard
+ARR36-C. Do not subtract or compare two pointers that do not refer to the same array
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array">https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

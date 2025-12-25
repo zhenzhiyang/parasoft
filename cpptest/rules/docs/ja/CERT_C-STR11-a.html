@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列リテラルで初期化される文字配列の上限を指定しない [CERT_C-STR11-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列リテラルで初期化される文字配列の上限を指定しない [CERT_C-STR11-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「文字型の配列は、単純文字列リテラルまたは UTF-8 文字列リテラルを使用して
+初期化することができ、オプションとして括弧で囲むことができます。文字列
+リテラルのバイトの連続 (配列に十分な余地がある場合、または配列のサイズが未定
+の場合は null 終端文字を含む) によって配列の要素が初期化されます。」
+ [ISO/IEC 9899:2011]
+
+「null 終端バイト文字列として文字列を使用する場合、配列は null 終端文字を
+計算に入れないため、文字列を格納するには 1 文字分足りません。このような
+文字シーケンスの用途は限られ、null 終端バイト文字列が期待されている
+場合は潜在的な脆弱性になります。」[CERT-STR11-C]
+
+「もっと良いやりかたは、文字列リテラルで初期化される文字列の上限を
+指定しないことです。なぜなら、コンパイラは自動的に null 終端文字を含む
+文字列リテラル全体を格納するのに十分なスペースを割り当てるからです。」
+[CERT-STR11-C]
+
+このルールは、文字列リテラルによって初期化される文字配列が、明示的にサイズを
+指定して宣言されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+文字配列が個別の文字の括弧付きリストで初期化されている場合には、違反は
+レポートされません。
+
+char s[3] = { 'a', 'b', 'c' };
+
+非 const 文字配列のサイズが、配列を初期化する文字列リテラルよりも大きい場合、
+違反はレポートされません。
+
+char buffer[10] = "abc";         // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードのメンテナンスが容易になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define SIZE 4
+const char s[SIZE] = "abc";       // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const char s[] = "abc";           // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR11-C. Do not specify the bound of a character array initialized with a
+   string literal
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR11-C.+Do+not+specify+the+bound+of+a+character+array+initialized+with+a+string+literal">https://wiki.sei.cmu.edu/confluence/display/c/STR11-C.+Do+not+specify+the+bound+of+a+character+array+initialized+with+a+string+literal</A>
+
+</PRE>
+</BODY>
+</HTML>

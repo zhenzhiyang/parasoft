@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用可能受到 shell 元字符影响的不安全 shell 函数 [SECURITY-11]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用可能受到 shell 元字符影响的不安全 shell 函数 [SECURITY-11]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检测使用环境函数的代码:
+popen, system, execlp, execvp, _exec, exec
+根据 David A. Wheeler (见下面的参考资料):
+"许多系统， 例如命令行 shell 和 SQL 解释器， 
+有 "元字符(metacharacters)" - 不被解释为数据的字符。 
+这些字符是: { &amp; ; ` ' \ " | * ? ~ &lt; &gt; ^ ( ) [ ] { } $ \n \r }. 
+这些字符可能是命令, 或从命令或其他数据中分隔的数据。
+如果您的程序调用其他系统并允许攻击者插入 
+这些元字符。通常的结果是，攻击者可以完全
+控制你的程序。
+让这些 shell 元字符变得特别普遍的是对一些
+重要库的调用，如 popen() 和 system() 通过 
+调用命令脚本来实现， 这意味着它们将受到 shell 
+元字符影响。 
+同样， execlp() 和 execvp() 可能会导致 shell 被调用。 
+很多指南建议当试图生成一个进程时避免使用 popen(), system(), 
+execlp(), execvp() 而在 C 语言中直接地使用 execve()。"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止不安全 shell 函数的使用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#ifdef __GNUC__
+#include &lt;unistd.h&gt;
+#else
+#include &lt;process.h&gt;
+#endif
+
+void main( void ) {
+    execl( "c:\\command.com", "", "_execl", "", "" );   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要在程序中使用不安全的系统函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/handle-metacharacters.html">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/handle-metacharacters.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+</PRE>
+</BODY>
+</HTML>

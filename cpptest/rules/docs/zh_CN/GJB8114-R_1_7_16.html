@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止使用直接或间接自调用函数 [GJB8114-R_1_7_16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止使用直接或间接自调用函数 [GJB8114-R_1_7_16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+函数不应该直接或者间接地调用自己。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这个规则用来检测直接递归调用或者简单地
+间接地递归调用（多达三层嵌套函数调用）。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+阻止使用递归函数调用.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int l ) {
+    int x = l;
+
+    if (l &gt; 0) {
+        foo( x - 1 );   /* 违规 */
+    }
+}
+
+void foo3( int );
+
+void foo4( int i ) {
+    if (i &gt; 0) {
+        foo3( (int) i / 2 );  /* 违规 */
+    }
+}
+
+void foo3( int i ) {
+    int x = i;
+
+    if (i &gt; 0) {
+        foo4( x - i );  /* 违规 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1( ) {          /* Ok */
+    /* 空的 */
+}
+
+void foo2( );           /* Ok */
+
+void foo3( ) {
+    foo2( );            /* Ok */
+}
+
+void foo7( int );
+
+void foo4( int i ) {
+    foo7( i );    /* Ok - 不能检测复杂地间接地递归调用 */
+}
+
+void foo5( int i ) {
+    foo4( i );    /* Ok -不能检测复杂地间接地递归调用*/
+}
+
+void foo6( int i ) {
+    foo5( i );    /* Ok - 不能检测复杂地间接地递归调用 */
+}
+
+void foo7( int i ) {
+    if (i &gt; 0) {
+        foo6( i - 5 );  /* Ok - 不能检测复杂地间接地递归调用 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 C语言在关键系统中的使用指南
+   第6章，第16部分
+
+2. 来源：Misra 指南 - 第70条规则
+
+3. 联合攻击战斗机，飞行器，C++ 编码标准
+   第4.13章函数，AV 第119条规则
+
+4. MISRA C++:2008 C++语言在关键系统中的使用指南
+   第6章，第7部分，第7-5-4条规则
+
+5. The Power of Ten - Rules for Developing Safety Critical Code.
+   Rule 1
+
+6. HIS Source Code Metriken, version 1.3.1
+Metrik "ap_cg_cycle"
+
+7. ISO/DIS 26262
+   point 8.4.4
+
+8. GJB8114 5.7.1.16 准则 R-1-7-16
+
+</PRE>
+</BODY>
+</HTML>

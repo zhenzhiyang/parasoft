@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+情報の損失を引き起こす可能性がある汎整数型から浮動小数点型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+情報の損失を引き起こす可能性がある汎整数型から浮動小数点型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C および C++ 言語は多くの型変換を暗黙的に行ないます。これは、式を評価する前に、式に
+含まれる型を一致させるためです。このような変換によって情報が失われる場合が
+あります。このような暗黙の変換は使用してはなりません。代わりに、明示的に
+キャストするべきです。
+
+このルールは、汎整数型の式が暗黙的に浮動小数点型に
+変換されており、情報の損失の可能性がある場合に違反をレポートします。
+型のサイズをチェックし、汎整数型のサイズが浮動小数点型のサイズと同じか
+それよりも大きい場合にだけ違反がレポートされます。
+
+関連ルール
+MISRA2004-10_1_b、MISRA2004-10_1_d、MISRA2004-10_2_a,
+MISRA2004-10_2_b、PORT-27, PORT-28
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+型のサイズはコンパイラ バージョンによって異なるため、コンパイラが異なると
+レポートされる違反も異なります。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下の変換に対しては違反はレポートされません。
+- 単純な整数または列挙定数
+- ビット フィールド
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+通常、明示的なキャストは、情報が失われる可能性のある変換が特別に必要な場合に
+限って使用するべきです。暗黙的な変換の静的なチェックが、このような明示的な
+キャストによってオーバーライドされる場合、プログラマは演算に関わる切り捨てや
+精度の損失の問題を意識し、コードの値の適切なチェックを用意するべきです。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void bar(float fp);
+
+double foo(unsigned int ui, long l)
+{
+    unsigned long long ull;
+    float f = ui;           /* 違反: unsigned int が float に代入されている */
+    f = l;                  /* 違反: long が float に代入されている */
+    bar(ui);                /* 違反: unsigned int が float に代入されている */
+    return ui + ull;        /* 違反: unsigned int が float に代入されている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void bar(float fp);
+
+double foo(unsigned int ui, long l)
+{
+    unsigned long long ull;
+    unsigned char uc;
+    /* 情報の損失が起こらないことが確実な場合は明示的にキャストする */
+    float f = (float)ui;   /* OK (明示的なキャスト) */
+    
+    /* より広い小数点型に代入する */
+    double d;
+    d = l;
+    bar((float)ui);              /* OK (明示的なキャスト) */
+    f = uc;                      /* OK - 情報の損失の可能性がない */
+    return ui + (double)ull;     /* OK (明示的なキャスト) */
+}
+
+/* 例外 */
+
+struct S {unsigned int uib : 3;} s;
+
+void except(){
+    /* 単純な定数が代入されている場合、違反はレポートされないが
+     * 定数式が代入されている場合は違反がレポートされる */
+    float f1 = 300;       /* OK - 単純な定数 */
+    float f2 = 100 + 200; /* 違反 - 定数式 */
+    f1 = s.uib;           /* OK - ビット フィールド */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+3. Origin: Misra Guidelines rule 43
+
+4. SEI CERT C Coding Standard
+   FLP06-C. Convert integers to floating point for floating-point operations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations">https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations</A>
+
+5. SEI CERT C Coding Standard
+   FLP36-C. Preserve precision when converting integral values to floating-
+   point type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type</A>
+
+6. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

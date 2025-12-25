@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+声明具有适当存储时间在 POSIX 线程之间共享的对象 [CERT_C-CON34-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+声明具有适当存储时间在 POSIX 线程之间共享的对象 [CERT_C-CON34-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查使用不合适的存储过程在POSIX线程之间共享对象的情况。
+从一个线程访问另一个线程的栈内存可能会导致无效的内存访问, 
+因为当另一个线程试图访问引用的栈内存是，堆栈框架可能无效。 
+通常共享变量应由通过调用pthread_join(pthread_t thread, void **retval)
+方法进行保护, 这就是线程同步机制。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+规则防止无效的内存访问。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include&lt;stdio.h&gt;
+#include&lt;pthread.h&gt;
+
+void *childThread(void *val) {
+    int *res = (int *) val;
+    printf("Result: %d\n", *res);
+    return NULL;
+}
+
+void createThread(pthread_t *tid) {
+    int val = 1;
+    int result;
+    if ((result = pthread_create(tid, NULL, childThread, &amp;val)) != 0) {
+        /* Handle error */
+    }
+} // VIOLATION
+
+int main(void) {
+    pthread_t tid;
+    int result;
+    createThread(&amp;tid);
+    if ((result = pthread_join(tid, NULL)) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include&lt;stdio.h&gt;
+#include&lt;pthread.h&gt;
+
+/* Declare val as a global static variable */
+int val;
+
+void *childThread(void *val) {
+    /* Correctly prints 1 */
+    int *res = (int *) val;
+    printf("Result: %d\n", *res);
+    return NULL;
+}
+
+void createThread(pthread_t *tid) {
+    val = 1;
+    int result;
+    if ((result = pthread_create(tid, NULL, childThread, &amp;val)) != 0) {
+        /* Handle error */
+    }
+} // NO VIOLATION
+
+int main(void) {
+    pthread_t tid;
+    createThread(&amp;tid);
+    int result;
+    if ((result = pthread_join(tid, NULL)) != 0) {
+        /* Handle error */
+    }
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+CON34-C. Declare objects shared between threads with appropriate storage durations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON34-C.+Declare+objects+shared+between+threads+with+appropriate+storage+durations">https://wiki.sei.cmu.edu/confluence/display/c/CON34-C.+Declare+objects+shared+between+threads+with+appropriate+storage+durations</A>
+
+SEI CERT C Coding Standard
+POS50-C. Declare objects shared between POSIX threads with appropriate storage durations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS50-C.+Declare+objects+shared+between+POSIX+threads+with+appropriate+storage+durations">https://wiki.sei.cmu.edu/confluence/display/c/POS50-C.+Declare+objects+shared+between+POSIX+threads+with+appropriate+storage+durations</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+赋值操作符返回一个 *this 指向的引用；使赋值操作符的返回类型是指向自身 类类型的非常量引用 [CODSTA-CPP-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+赋值操作符返回一个 *this 指向的引用；使赋值操作符的返回类型是指向自身 类类型的非常量引用 [CODSTA-CPP-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则确保赋值操作符的返回类型是一个指向 
+自身类型的非常量引用或返回一个指向左侧
+参数 *this 的引用。 赋值操作符 operator=
+返回一个指向 *this 的引用将使你不用知道其
+在哪里销毁而允许你声明 operator= 的参数
+为一个指向常量类型的引用，这样会比仅
+仅声明为一个引用更安全。 
+参见: CODSTA-CPP-21, CODSTA-CPP-24, MRM-04, MRM-37, MRM-40, MRM-47, OOP-27,
+          OOP-30, OOP-34
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+赋值操作符 operator= 返回一个指向 *this 的引用将
+使你不用知道其在哪里销毁而允许你声明 operator= 
+的参数为一个指向常量类型的引用，这样会比仅仅
+声明为一个引用更安全。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) { }
+    void operator=( A&amp; a ) {         // 违规
+        return;
+    }
+};
+class C {
+public:
+    C( ) { }
+    C operator=( C&amp; c ) {            // 违规
+        C *cp;
+        return *cp;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) { }
+    A&amp; operator=( A&amp; a ) {           // OK
+        return *this;
+    }
+};
+class C {
+public:
+    C( ) { }
+    C&amp; operator=( C&amp; c ) {           // OK
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-2-1. An assignment operator shall return a reference to "this"
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 82
+
+4. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 15
+
+5. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 3, Item 15
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对象的声明应该包含不超过 2 级指针间接引用 [MISRACPP2023-11_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对象的声明应该包含不超过 2 级指针间接引用 [MISRACPP2023-11_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不能对一个类型连续使用超过两个指针声明符。声明中出
+现的任何 typedef-name 都被视为会被其表示的类型所替代。
+使用超过 2 级间接引用将会使代码的可理解性与可读性大大降低。
+因此需要避免这样的写法。" [MISRA C:2012 Rule 18.5]
+
+在声明对象或函数时使用超过 2 级指针间接引用时，此规则会
+报告违规。
+
+在声明中出现的 typedef 被视为会被其表示的类型所替代。
+
+数组类型的函数参数会被认为和指针一样，因为数据可以在
+初始化元素时被转换为指针。
+
+请参阅: CODSTA-05、CODSTA-89、CODSTA-94、CODSTA-95
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可提升代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 不符合规定的代码示例: */
+
+typedef int*** PPINT;
+
+void foo1(){
+    int*** a;  /* 违规 */
+    PPINT b;   /* 违规 */
+}
+
+int*** foo2(); /* 违规 */
+
+void foo3(
+    const char*** p1,     /* 违规 */
+    const char** p2[],    /* 违规 */
+    const char* p3[2][2]  /* 违规 */
+    );
+
+const char*** v1;     /* 违规 */
+char*** v2[10];       /* 违规 */
+
+void (***fp)(); /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 符合规范的代码示例: */
+
+typedef int** PPINT;  /* OK */
+
+void foo1() {
+    int** a;   /* OK */
+    PPINT b;   /* OK */
+}
+
+int** foo2();  /* OK */
+
+void foo3(
+    const char** p1,     /* OK */
+    const char* p2[],    /* OK */
+    const char p3[2][2]  /* OK */
+    );
+
+const char** v1;     /* OK */
+char** v2[10];       /* OK */
+int v3[2][2][2];     /* OK */
+
+void (**fp)(); /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-3. The declaration of objects shall contain no more than two levels of
+   pointer indirection
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-19
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 11.3.2 The declaration of an object should contain no more than two levels of pointer indirection
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.5
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+</PRE>
+</BODY>
+</HTML>

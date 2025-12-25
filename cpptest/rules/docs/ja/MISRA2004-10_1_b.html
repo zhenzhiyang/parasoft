@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数型と浮動小数点型の間の暗黙的変換を使用してはならない [MISRA2004-10_1_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数型と浮動小数点型の間の暗黙的変換を使用してはならない [MISRA2004-10_1_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「整数型から浮動小数点型への変換の結果が正確な表現となっては
+ならない。それは開発者の期待とは一致しない可能性がある。」
+このルールは、整数型の変数/パラメーター/定数/式が暗黙的に
+浮動小数点型に変換されている場合に違反をレポートします。
+
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱と情報の損失の可能性を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void get_double(double d);
+
+float Conv1_int(short s) {
+    float f32a = 1;             /* 違反*/
+    unsigned int u32a;
+
+    f32a = u32a;                /* 違反*/
+    f32a = f32a + u32a;         /* 違反*/
+    f32a = u32a + 2.5f;         /* 違反*/
+    f32a = f32a - 1;            /* 違反*/
+    
+    get_double(s);              /* 違反*/
+    
+    return 0;                   /* 違反*/
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void get_double(double d);
+
+float Conv1_int(short s) {
+    float f32a = 1.0f;             /* OK */
+    unsigned int u32a;
+
+    f32a = (float)u32a;            /* OK */
+    f32a = f32a + (float)u32a;     /* OK */
+    f32a = (float)u32a + 2.5f;     /* OK */
+    f32a = f32a - 1.0f;            /* OK */
+    
+    get_double((double)s);         /* OK */
+    
+    return 0.0f;                   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-5. There shall be no implicit floating-integral conversions
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-5
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+   『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+    MISRA-C 研究会 編
+    2006年 日本規格協会
+
+5. SEI CERT C Coding Standard
+   EXP39-C. Do not access a variable through a pointer of an incompatible type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>\
+
+</PRE>
+</BODY>
+</HTML>

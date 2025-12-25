@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+考虑添加构造函数来初始化 'struct' 结构体成员变量 [INIT-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+考虑添加构造函数来初始化 'struct' 结构体成员变量 [INIT-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+构造函数应该初始化所有成员变量。如果 'struct' 结构体
+没有构造函数，但是又有需要初始化的成员变量，
+将报告一个违规。
+
+请注意对于类 'class'，或者有构造函数但是没有
+初始化所有成员变量的情况，规则将不报告违规。
+应该启用 INIT-06 连同这条规则以确保成员变量被初始化。
+
+参见: INIT-06
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+为静态的或有类或结构体类型的成员变量将会被忽略。
+静态变量不应该在构造函数中被初始化。
+类/结构体变量被假设为通过自身的构造函数进行初始化。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止读取未初始化的变量。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+结构体 'struct' 类型通常用于简单数据聚合
+并且根本没有构造函数，被设计从外部初始化。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A {          // 违规 - 没有构造函数
+    int _x;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A {          // OK - 有一个构造函数
+    A() : _x(0) {}
+    int _x;
+};
+
+// 不报告违规的例子情况:
+struct B {          // OK:
+    static int x;   // 忽略静态变量
+    A _y;           // 忽略类类型的变量
+};
+class C {           // OK - 在类 'class' 上没有违规
+public:
+    int _x;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

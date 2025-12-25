@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用指定不返回的属性声明不返回的函数 [BD-PB-NORETDECL]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用指定不返回的属性声明不返回的函数 [BD-PB-NORETDECL]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+该规则检测是否在没有说明符的情况
+下声明了非返回函数，该说明符指示
+该函数不返回，即：
+	* C 中的说明符 _Noreturn (自 C11)
+	* C++ 中的属性 [[noreturn]] (自 C++11)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2021.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+此规则仅在用于构建给定源文件的语言版本
+允许声明适当的说明符时报告违规，即至少
+是C11或C++11。
+
+使用[[noreturn]属性声明标准
+C++ 库中的以下函数：
+    * std::_Exit,
+    * std::abort,
+    * std::exit, 
+    * std::quick_exit,
+    * std::unexpected, 
+    * std::terminate, 
+    * std::rethrow_exception, 
+    * std::throw_with_nested,
+    * std::nested_exception::rethrow_nested.
+   
+使用 _Noreturn 说明符声明标准
+C 库中的以下函数： 
+    * abort,
+    * exit,
+    * _Exit,
+    * quick_exit,
+    * thrd_exit.
+    
+此规则忽略了 "main" 函数。
+
+参见 BD-PB-NORETURN
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可帮助您确保使用适当的说
+明符声明不返回的函数。这使编译
+器可以优化代码和代码分析器，以
+执行更详细的分析。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+在下面的示例中，"example"函数是
+不可返回的，但是在声明时没有指
+定指示符，表明该函数未返回。
+ 
+#include &lt;stdlib.h&gt;
+
+void example(void) // 违规
+{
+    exit(0);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在此固定代码中，该函数使用标准
+的 "noreturn" 便捷宏声明，该宏扩
+展为 "No Return" 说明符。
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdnoreturn.h&gt;
+
+noreturn void example(void) // 没有违规
+{
+    exit(0);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.3 Section 8 - Rules, 2.3.13 Rule 17.11
+
+C reference
+_Noreturn function specifier 
+<A HREF="https://en.cppreference.com/w/c/language/_Noreturn">https://en.cppreference.com/w/c/language/_Noreturn</A>
+
+C++ reference
+C++ attribute: noreturn 
+<A HREF="https://en.cppreference.com/w/cpp/language/attributes/noreturn">https://en.cppreference.com/w/cpp/language/attributes/noreturn</A>
+
+</PRE>
+</BODY>
+</HTML>

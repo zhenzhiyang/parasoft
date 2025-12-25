@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
++、-、+= および -= 演算子をポインター型の式に適用するべきではない [MISRAC2012-RULE_18_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
++、-、+= および -= 演算子をポインター型の式に適用するべきではない [MISRAC2012-RULE_18_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「配列の添え字構文 ptr[expr] を使用した配列インデックス操作は、ポインター操作より
+明確であり、したがってエラーを起こしにくいため、より望ましい形式です。
+明示的に計算されたポインター値は、意図しない、あるいは無効なメモリ アドレスに
+アクセスする可能性があります。配列のインデックス操作でも、そのような振る舞いの
+可能性はありますが、添え字構文により目視レビューの負荷が軽減できる可能性が
+あります。
+C 言語のポインター算術は、初心者を惑わせる場合があります。 ptr+1 という式は、
+ptr に保持されたアドレスに 1 を加えることと誤解される可能性があります。実際には、
+新しいメモリ アドレスは、ポインターの対象のバイト数に依存します。sizeof  が
+誤って適用された場合、この誤解が予期しない振る舞いにつながる可能性があります。」
+[MISRA C:2012 Rule 18.4]
+
+このルールは、次の演算子のオペランドがポインター型である場合に違反をレポート
+します。
+ +, -, +=, -=
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「ルール 18.2 では、2 つのポインター間の減算は許されます。」
+[MISRA C:2012 Rule 18.4]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意図しない、あるいは無効なメモリ アドレスへのアクセスを防ぐのに役立ちます。
+また、コードの可読性を改善し、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int* ptr)
+{
+    int a[10];
+    int index = 1;
+
+    ptr = a;
+    ptr += 10;             /* 違反 */
+    ptr = ptr + index;     /* 違反 */
+    *( ptr + index ) = 0;  /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int* ptr)
+{
+    int a[10];
+    int index = 1;
+
+    ptr = a;
+    ptr[10] = 0;             /* OK */
+    ptr[index] = 1;          /* OK */
+
+    /* 違反がレポートされない例 */
+    ptr++;                   /* OK */
+    ptr - a;                 /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.4
+
+</PRE>
+</BODY>
+</HTML>

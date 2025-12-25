@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット単位の演算子 ~ 及び &lt;&lt; が、潜在型の unsigned char または unsigned short であるオペランドに適用される場合、その結果は、そのオペランドの潜在型へ直ちにキャストさせる [AUTOSAR-M5_0_10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット単位の演算子 ~ 及び &lt;&lt; が、潜在型の unsigned char または unsigned short であるオペランドに適用される場合、その結果は、そのオペランドの潜在型へ直ちにキャストさせる [AUTOSAR-M5_0_10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「~ および &lt;&lt; 演算子を small integer 型 (unsigned char または unsigned short) に
+適用すると、整数拡張 (integral promotion) の後に演算が実行され、結果に予期しない
+上位ビットが含まれる場合があります。」[MISRA C++:2008]
+
+このルールは、unsigned char または unsigned short 基底型のオペランドに
+ビット演算子 (~ および &lt;&lt;) が適用されており、演算の結果が明示的にオペランド
+の基底型にキャストされていない場合に違反をレポートします。
+
+「『基底型』は整数拡張の影響がなかった場合に式の評価によって得られる
+型と定義されます。」 [MISRA C:2004]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、オペランドが unsigned char または unsigned short 基底型の
+整数定数式の場合には適用されません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「unsigned char または unsigned short 型のオペランドに対して '~' または '&lt;&lt;'
+を使用した結果をただちに同じ基底型のオブジェクトに代入する場合、変換は
+暗黙ですが、このルールの違反ではありません (関数の引数および関数の戻り値
+として使用する場合を含む)。
+[MISRA C++:2008]
+
+#include &lt;stdint.h&gt;
+
+void f(uint8_t p);
+uint8_t f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8 = ~port;  // OK - 例外
+    f(~port);                  // OK - 例外
+    return (port &lt;&lt; 4);        // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+整数拡張による予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8;
+    uint16_t result_16;
+    uint16_t mode;
+
+    result_8 = (~port) &gt;&gt; 4;                 // 違反
+    result_16 = ((port &lt;&lt; 4) &amp; mode) &gt;&gt; 6;   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8;
+    uint16_t result_16;
+    uint16_t mode;
+
+    result_8 = ((uint8_t)(~port)) &gt;&gt; 4;                         // OK
+    result_16 = ((uint16_t)((uint16_t)port &lt;&lt; 4) &amp; mode) &gt;&gt; 6;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-10. If the bitwise operators ~ and &lt;&lt; are applied to an operand with
+   an underlying type of unsigned char or unsigned short, the result shall be
+   immediately cast to the underlying type of the operand
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-10
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10, Rule 10.5
+
+</PRE>
+</BODY>
+</HTML>

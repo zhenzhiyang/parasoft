@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メンバ関数の swap は決して例外を投げてはならない [STL-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メンバ関数の swap は決して例外を投げてはならない [STL-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「最後に残ったのは、「メンバ関数の swap が、なぜ例外を投げてはいけないか」
+についての説明です。それは、強い例外安全性をクラス (やテンプレート) に提供する
+助けになることが、swap の最も有用な役割の 1 つだからです。(中略) そこで重要なのは、
+メンバ関数の swap は決して例外を投げないということです。」
+
+関連ルール
+STL-40、STL-41
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「それは、強い例外安全性をクラス (やテンプレート) に提供する
+助けになることが、swap の最も有用な役割の 1 つだからです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+class WidgetImpl {};
+
+class Widget { 
+public:
+    void swap( Widget&amp; other ) {            // 違反
+        try {
+            using std::swap;
+            swap( pImpl, other.pImpl );
+        } catch(...) {
+            throw;
+        }
+    }
+private:
+    WidgetImpl *pImpl;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+class WidgetImpl {};
+
+class Widget { 
+public:
+    void swap( Widget&amp; other ) {           // OK
+        try {
+            using std::swap;
+            swap( pImpl, other.pImpl );
+        } catch(...) {
+            // something else than "throw;"
+        }
+    }
+private:
+    WidgetImpl *pImpl;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 4 章 25 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

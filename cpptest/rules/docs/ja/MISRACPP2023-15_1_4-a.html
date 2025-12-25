@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非集成体クラスすべての直接の非静的データ メンバーは、コンストラクターの先頭で初期化するべきである [MISRACPP2023-15_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非集成体クラスすべての直接の非静的データ メンバーは、コンストラクターの先頭で初期化するべきである [MISRACPP2023-15_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+オブジェクトはコンストラクターで完全に初期化するべきです。デフォルトの
+メンバー初期化子またはコンストラクター初期化子リストを使用することが
+推奨されます。
+
+このルールは、非集成体クラスにコンストラクターの先頭で初期化されていない
+非静的データ メンバーがある場合に違反をレポートします。
+
+以下のいずれかの場合、データ メンバーはコンストラクターの
+先頭で初期化されています。
+ - データ メンバーにデフォルトのメンバー初期化子がある
+ - コンストラクター初期化子リストでデータ メンバーが初期化されている
+ - データ メンバーの型に明示的なコンストラクターの宣言がある
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、移譲コンストラクターには適用されません。
+
+集成体は、以下の条件を満たすクラスまたは構造体です。
+  - ユーザー定義、明示的または継承されたコンストラクターを持たない
+  - private または protected の非静的データ メンバーを持たない
+  - 仮想関数を持たない
+  - 仮想、private、または protected 基底クラスを持たない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトの作成が成功した後に無効な状態が存在するリスクを低減するのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C1
+{
+public:
+    C1();
+    C1(int i);
+private:
+    int m1;
+    int m2;
+};
+
+C1::C1() : m1(0) {}    // 違反
+C1::C1(int i) {}       // 違反
+
+class C2               // 違反
+{
+public:
+    void f();
+private:
+    int m1;
+    int m2;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C1
+{
+public:
+    C1();
+    C1(int i);
+private:
+    int m1;
+    int m2;
+};
+
+C1::C1() : m1(0), m2(0) {}    // OK
+C1::C1(int i) : C1() {}       // OK
+
+class C2                      // OK
+{
+public:
+    void f();
+private:
+    int m1 = 0;
+    int m2 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   11.6.1 Aggregates
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.1.4 All direct, non-static data members of a class should be initialized before the class object is accessible
+
+</PRE>
+</BODY>
+</HTML>

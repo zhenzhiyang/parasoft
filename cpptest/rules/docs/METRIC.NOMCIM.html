@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Method Calls In Methods [METRIC.NOMCIM]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Method Calls In Methods [METRIC.NOMCIM]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+This metric calculates the number of function (method) invocations in
+a function (method).
+A high number of invocations may indicate that the design is too complex
+and can be simplified by splitting the function into smaller functions.
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+10.4.3
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+
+Invocations via function pointers are included in the total number
+of invocations.
+
+Function calls in lambdas and other code entities within a function body
+are included in the total number of invocations within this function.
+
+This metric does not count:
+- calls to constructors, destructors, or operators.
+- function calls in constructor initialization lists.
+- function calls in nested lambdas (lambdas within lambdas).
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This metric helps you reduce design complexity and improve code readability.
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+Metric      Code
+            
+            int glob1(int i);
+            int glob2(int i);
+            int glob3(int i);
+            
+            typedef int (*tFuncPtr)(int);
+            
+            class Foo
+            {
+            public:
+Total=1         Foo(int i) : _foo1(glob1(i))
+                {
+     +1             _foo2 = glob2(i);
+                }
+            
+                int foo1(int i);
+                int foo2(int i);
+
+Total=2         int foo3(int i) {
+     +1             int k = foo1(i);
+     +1             return k + foo2(i);
+                }
+            
+            private:
+                int _foo1;
+                int _foo2;
+            };
+            
+Total=2     int Foo::foo1(int i)
+            {
+     +2         return foo2(i) + glob1(i);
+            }
+            
+Total=1     int glob1(int i)
+            {
+                tFuncPtr fPtr = glob2;
+     +1         return fPtr(i);
+            }
+            
+Total=2     int glob3(int i)
+            {
+                Foo f(i);
+     +1         f.foo1(i);
+            
+                Foo * fPtr = new Foo(i);
+     +1         fPtr-&gt;foo2(i);
+                delete fPtr;
+                
+                return i;
+            }
+            
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+By Mark Schroeder "A Practical Guide to Object-Oriented Metrics"
+IT Pro, November/December, 1999.
+
+</PRE>
+</BODY>
+</HTML>

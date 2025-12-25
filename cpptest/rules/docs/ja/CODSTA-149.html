@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文の case の間に break 文がない [CODSTA-149]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文の case の間に break 文がない [CODSTA-149]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+switch 文はいくつかの case ラベルとオプションの default ラベルで構成されます。
+通常、ラベルの後の一連のステートメントは break 文で終了します。break 文が
+ない場合、制御フローは switch 文のブロックにある次のラベルにフォールスルー
+します。break 文は必須ではないため、省略してもコンパイル エラーは発生
+しません。break 文の省略が意図的ではない場合、制御フローが意図しない
+ものになる可能性があります。
+
+このルールは、case または default ラベルの間に制御フローを中断する
+ステートメントがない場合に違反をレポートします。以下のものが制御フロー
+を中断するステートメントとして認識されます。
+- break、return
+- exit()、abort()、_Exit()
+- continue、goto、throw (これらのステートメントが switch ラベルの外に制御フローを
+  ジャンプさせる場合)
+
+また、case の最後に置かれた「フォール スルー」コメントも認識されます。
+認識される正規表現: falls?.?thro?u (大文字/小文字は区別されません)
+たとえば、次のコメントが認識されます。
+ 'falls through'、'fall through'、'fall thru'、'FALLS THROUGH'、'FALL THRU'
+
+最後のラベルに対しては、エラーはレポートされません。
+
+関連ルール
+CODSTA-56、CODSTA-64、MISRA2004-15_2
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、制御フローを中断するステートメントが、case/default 文の最後に
+無条件に置かれることを要求しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、論理エラーやアプリケーションの予期しない振る舞いを
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// 違反がレポートされるコードの例
+int foo(int i, int j)
+{
+    int x;
+    switch (i)
+    {
+        case 1:                  // 違反 - break がない
+            x = i + 1;
+        case 2:                  // 違反 - break がない
+            x = i + 2;
+        case 3:                  // 違反 - break がない
+            x = i + 3;
+        default:                 // 違反 - break がない
+            x = 0;
+        case 4:                  // OK (switch 内の最後のラベル)
+            x = i + 3;
+    }
+    return x;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 違反がレポートされないコードの例
+int foo(int i, int j)
+{
+    int x;
+    do
+    {
+        switch (i)
+        {
+            case 0:                     // OK (空のラベル)
+            case 1:                     // OK ("fall through" コメントがある)
+                x = i + 1;
+                // Control falls through
+            case 2:                     // OK ('break' がある)
+                x = i + 2;
+                break;
+            case 3:                     // OK ('return' がある)
+                x = i + 3;
+                if (x &gt; 123) {
+                    return 0;
+                }
+            default:                    // OK ('continue' によって switch を抜ける)
+                continue;
+            case 4:                     // OK (switch 内の最後のラベル)
+                x = i + 3;
+        }
+    } while (x &gt; 0);
+    return x;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-484: Omitted Break Statement in Switch
+   <A HREF="http://cwe.mitre.org/data/definitions/484.html">http://cwe.mitre.org/data/definitions/484.html</A>
+
+2. SEI CERT C Coding Standard
+   MSC17-C. Finish every set of statements associated with a case label with a
+   break statement
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC17-C.+Finish+every+set+of+statements+associated+with+a+case+label+with+a+break+statement">https://wiki.sei.cmu.edu/confluence/display/c/MSC17-C.+Finish+every+set+of+statements+associated+with+a+case+label+with+a+break+statement</A>
+
+</PRE>
+</BODY>
+</HTML>

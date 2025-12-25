@@ -1,0 +1,89 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+永远不要在赋值中混用常量和非常量迭代器 [QT-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+永远不要在赋值中混用常量和非常量迭代器 [QT-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要在赋值中混合 const 和非 const 迭代器
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当混合使用 const 和非 const 迭代器时，您就失去了使用 const 迭代器的好处，
+因为非 const 迭代器可能会分离它所迭代的数据。
+此外，在 const 数据集上使用非 const 迭代器将不起作用，并将导致编译错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QWidget&gt;
+
+void myFunction()
+{
+    QList&lt;int&gt; nonConstList;
+
+    for (QList&lt;int&gt;::ConstIterator it = nonConstList.begin(); ; ) // 违规
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QWidget&gt;
+
+void myFunction()
+{
+    QList&lt;int&gt; nonConstList;
+    const QList&lt;int&gt; constList;
+    for (QList&lt;int&gt;::ConstIterator it = nonConstList.constBegin(); ; )   // OK
+    {
+    }
+
+    for (QList&lt;int&gt;::ConstIterator cit = constList.begin(); ; )          // OK
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

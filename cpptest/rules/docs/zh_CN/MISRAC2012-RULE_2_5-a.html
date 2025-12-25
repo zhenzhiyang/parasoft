@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+源文件不应包含未使用的宏定义 [MISRAC2012-RULE_2_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+源文件不应包含未使用的宏定义 [MISRAC2012-RULE_2_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果定义了宏但未使用，则审核者不清楚
+宏是否多余的还是由于错误留下未使用。"
+[MISRA C:2012 with Technical Corrigendum 2 Rule 2.5]
+
+此规则检测源文件何时包含未使用的宏定义。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不会报告以下内容:
+- 头文件中的宏定义。
+- 后跟 #include 指令的宏定义
+（因为宏可能在包含的文件中使用）。
+
+  #define M1 10       // Not reported - the macro may be used in file.h
+  #include "file.h"
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可读性和效率。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果宏仅用于之前定义的另一个宏的定义中，则此规则报告误报。
+
+   #define M2 M1+1
+   #define M1 10    // A false positive is reported
+   void foo() {
+       int i = M2;
+   }
+
+如果在未定义此宏后使用与宏同名的标识符，则不会触发此规则。
+
+   #define M1 10  // Not reported although the macro is not used
+   #undef M1
+   int M1;
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define M1 10           // Violation
+void foo( void ) {
+    /* M1 is not used */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define COND(x) x       // OK
+
+#ifdef COND
+  #define M1 10         // OK
+#endif
+
+void foo( void ) {
+    int i = M1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 2.5
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.2 Rule 2.5
+
+</PRE>
+</BODY>
+</HTML>

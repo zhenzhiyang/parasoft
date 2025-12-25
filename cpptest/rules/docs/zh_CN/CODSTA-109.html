@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;fenv.h&gt; 提供的功能不应被使用 [CODSTA-109]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;fenv.h&gt; 提供的功能不应被使用 [CODSTA-109]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"标准头文件 &lt;fenv.h&gt; 不应被 #include 包含, 
+并且不应使用指定由&lt;fenv.h&gt;提供的功能。
+用无效参数调用 fesetenv or feupdateenv 函数
+会导致未定义的行为。应小心调用 'fesetround' 函数，
+因为:
+1. 设置四舍五入模式可能会产生非期望的结果，例如，
+   将当前的四舍五入模式设置为向上，并不能保证评估
+   表达式的结果是表达式在实数上的数值的向上近似值。
+2. &lt;math.h&gt;中声明的几个函数的实现被设计为只支持
+   四舍五入：如果在设置了不同的四舍五入模式时调用
+   这些函数，可能无法预测结果。"
+   [MISRA C:2012 Rule 21.12 with Amendment 3]
+
+此规则可以检测下列全局函数的使用:
+- feclearexcept
+- fegetenv
+- fegetexceptflag
+- fegetround
+- feholdexcept
+- feraiseexcept
+- fesetenv
+- fesetexceptflag
+- fesetround
+- fetestexcept
+- feupdateenv
+
+此规则可以检测下列标识符:
+- FE_ALL_EXCEPT
+- FE_DFL_ENV
+- FE_DIVBYZERO
+- FE_DOWNWARD
+- FE_INEXACT
+- FE_INVALID
+- FE_OVERFLOW
+- FE_TONEAREST
+- FE_TOWARDZERO
+- FE_UNDERFLOW
+- FE_UPWARD
+- FENV_ACCESS
+- fenv_t
+- fexcept_t
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在某些情况下，浮点状态标志的值没有被指定，试图
+访问它们可能会导致未定义的行为。'feraiseexcept' 
+函数引发的异常的顺序没有被指定，因此可能导致为某
+种顺序设计的程序无法正常运行。" 
+[MISRA C:2012 Rule 21.12]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;fenv.h&gt;
+
+void foo ( float x, float y )
+{
+    float z;
+
+    feclearexcept ( FE_DIVBYZERO );         // 违规
+
+    z = x / y;
+
+    if ( fetestexcept ( FE_DIVBYZERO ) )    // 违规
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 &lt;fenv.h&gt; 库中定义的函数和标识符。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.12
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.18 Rule 21.12
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.6 Floating-point environment &lt;fenv.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

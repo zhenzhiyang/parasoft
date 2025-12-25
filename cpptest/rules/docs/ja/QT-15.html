@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Q_DECLARE_OPERATORS_FOR_FLAGS はグローバルな名前空間に、 Q_DECLARE_FLAGS は列挙型の名前空間になければならない [QT-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Q_DECLARE_OPERATORS_FOR_FLAGS はグローバルな名前空間に、 Q_DECLARE_FLAGS は列挙型の名前空間になければならない [QT-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+Q_DECLARE_OPERATORS_FOR_FLAGS はグローバルな名前空間に、 
+Q_DECLARE_FLAGS は列挙型の名前空間になければなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+フラグを列挙型のスコープに宣言し、演算子をグローバルなスコープに
+宣言することにより、スコープに制限されたフラグをタイプ セーフな方法で
+OR によって合計することができます。Q_DECLARE_FLAGS または
+Q_DECLARE_OPERATORS_FOR_FLAGS のどちらかが間違ったスコープに
+あると、たとえフラグが正しいスコープにある場合でも、コードのどの場所でも
+OR によって合計することができません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+namespace N
+{
+    enum Value { FirstVal, SecondVal, ThirdVal };
+    namespace M
+    {
+        Q_DECLARE_FLAGS(Values, Value)               // 違反
+        Q_DECLARE_OPERATORS_FOR_FLAGS(Values)        // 違反
+    }
+}
+
+namespace S
+{
+    enum Item { FirstVal, SecondVal, ThirdVal };
+    Q_DECLARE_FLAGS(Items, Item)
+    Q_DECLARE_OPERATORS_FOR_FLAGS(Items)             // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+namespace N 
+{
+    enum Value { FirstVal, SecondVal, ThirdVal };
+    Q_DECLARE_FLAGS(Values, Value)                   // OK
+}
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(N::Values)             // OK
+
+namespace S
+{
+    enum Item { FirstVal, SecondVal, ThirdVal };
+    Q_DECLARE_FLAGS(Items, Item)                     // OK
+}
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(S::Items)              // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列引数を使用して呼び出される関数はポインター型のパラメーターを宣言してはならない [CODSTA-142_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列引数を使用して呼び出される関数はポインター型のパラメーターを宣言してはならない [CODSTA-142_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+配列は関数パラメーターとして渡されると、ポインターに変化します。
+
+この「配列の変質」の問題は、以前からエラーの原因として知られています。
+
+例えば、sizeof() は配列のサイズを返しません。
+
+このルールは、現在の翻訳単位内で、ポインター型の仮引数に配列型の式を
+渡して関数が呼び出されている場合、関数の宣言に対して違反をレポートします。
+
+関連ルール
+CODSTA-142、CODSTA-CPP-55、CODSTA-CPP-55_b、PB-41、PB-41_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+Joint Strike Fighter コーディング規約は、単なる配列ではなく特別な Array クラスを
+使用するよう要求します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+引数としてポインターを受け取る関数に渡された配列が、配列として振る舞う
+かのような印象を与えるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// ルールに違反するコードの例 
+void foo1(int *p);          // 違反 (配列での呼び出し)
+void foo2(int * const &amp; p); // 違反 (配列での呼び出し)
+void bar(int tab1[]) {
+  int tab2[10];
+  foo1(tab1);
+  foo2(tab2);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 違反がレポートされないコードの例
+void foo0(int *p);        // OK (現在の翻訳単位で呼び出されない)
+void foo1(int *p);        // OK (ポインター引数での呼び出し)
+// パラメーター型がポインターではない - このルールではチェックされない
+void foo2(int (&amp;p)[10]);  // OK (パラメーターの型がポインターではない)
+void foo3(int p[]);       // OK (パラメーターの型がポインターではない)
+void bar(int * tab1) {
+  int tab2[10];
+  foo1(tab1);
+  foo2(tab2);
+  foo2(tab2);
+  foo3(tab1);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,188 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+状態を持つ仮想基底クラスは、クラスにアクセスする派生クラスで明示的に宣言する [OOP-39_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+状態を持つ仮想基底クラスは、クラスにアクセスする派生クラスで明示的に宣言する [OOP-39_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+状態を持つ仮想基底クラスは、仮想基底クラスにアクセスする各派生クラスで
+明示的に宣言します。
+
+関連ルール
+OOP-39
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 「状態を持つ」クラスとは、自身で宣言しているか、基底クラスから継承した
+メンバー変数を持つクラスです。
+例:
+  struct A {                // 状態を持つクラス
+    int x;
+  };
+  struct B : public A { };  // 状態を持つクラス
+
+2. このルールでは、クラスに「アクセスする」とは、次のように解釈されます。
+- (コンストラクターを含む) メンバー関数を呼び出している
+- メンバー変数の読み取りまたは設定を行っている (変数のアドレスの取得を含む)
+これらの操作は、this オブジェクトまたはその他のオブジェクトに対して行われる場合があります。
+例:
+  struct A { int x; };  // 状態を持つ
+  struct B : public virtual A { };
+  struct C : public B { // 違反
+    void foo(A a) {
+      ++a.x;          // 'A' アクセスされている
+    }
+  };
+
+3. クラスは、特定の型の仮想基底クラスと非仮想基底クラスの両方を持つことが
+   できます。
+そのような場合、このルールは違反をレポートします。
+例:
+  struct B { int x; }; // 状態のあるクラス
+  struct X : virtual public B { };
+  struct Y : virtual public B { };
+  struct Z : public B { };
+  // 'B' は仮想 (X および Y を通じて)および
+  // 非仮想 (Z を通じて) の両方で継承されている
+  struct A1 : public X, public Y, public Z {  // 違反
+    void foo() {
+      ++X::x; // "++x" は不明確である
+    }
+  };
+
+4. テンプレートの場合、継承を検出し、クラスがアクセスされているかを
+   検出するには、テンプレートおよびクラスにアクセスする関数がインスタンス化
+   される必要があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「状態を持つ仮想基底クラスを、基底クラスが使用されるすべての階層で明示的に
+宣言すると、仮想基底クラス内のデータを排他的に使用できると仮定してはならないこと
+を明確に表せます。」 [JSF AV Rule 88.1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct A {                                // 状態を持つクラス
+    int x;
+    void foo();
+};
+
+struct B : public virtual A {};
+struct C : public B {                     // 違反 ('A')
+    void foo() {
+        ++x;                              // 'A' が使用されている
+    }
+};
+
+struct D : public A {                     // 状態を持つクラス
+    void bar();
+};
+struct E : public virtual D {};
+struct F : public E {                     // 違反 ('D')
+    void foo() {
+        bar();                            // 'D' が使用されている
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A {                                // 状態を持つクラス
+    int x;
+    void foo();
+};
+
+struct B : public virtual A {};
+struct C : public B, public virtual A {   // OK
+    void foo() {                       
+        ++x;                              // 'A' が使用されている
+    }
+};
+
+struct D : public A {                     // 状態を持つクラス
+    void bar();
+};
+struct E : public virtual D {};
+struct F : public E, public virtual D {   // OK
+    void foo() {
+        bar();                            // 'D' が使用されている
+    }
+};
+
+struct G : public B {                     // OK ('A' は使用されていない)
+    void foo() { }
+};
+
+struct H {                                // 状態を持たないクラス
+    void foo();
+};
+struct I : public virtual H {};
+struct J : public I {                     // OK
+    void bar() {
+        foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 88.1
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

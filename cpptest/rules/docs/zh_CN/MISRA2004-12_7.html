@@ -1,0 +1,84 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止对有符号类型使用位操作 [MISRA2004-12_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止对有符号类型使用位操作 [MISRA2004-12_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“对有符号数进行位运算(~, &lt;&lt;, &gt;&gt;, &amp;, ^ 和 |)通常是没有 
+意义的。 比如，会出现这样的问题，对有符号数进行右移运算 
+会将符号位移入数据位，左移运算会将数据位 
+移入符号位。
+术语 underlying type（基本类型）是用来描述通过对
+无整形提升的表达式运算后得到的一种基础
+类型。”
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高了代码的可读性和理解性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo( int x, int y )
+{
+    x = y &gt;&gt; 2;       // 违规
+    x = y &amp; 0x0F;     // 违规
+    return x | 5;     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo( int x, int y )
+{
+    /* 调用程序必须保证x和y是非负数 */
+    x = (unsigned int)y &gt;&gt; 2u;       /* OK */
+    x = (unsigned int)y &amp; 0x0Fu;     /* OK */
+    return (unsigned int)x | 5u;     /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12
+
+2. Origin: Misra Guidelines - Rule 37
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的型変換 (キャスト) を使用してはならない [HICPP-4_2_2-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的型変換 (キャスト) を使用してはならない [HICPP-4_2_2-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「明示的型変換 (キャスト) は、プログラマがコンパイラの型変換による問題を回避する
+場合に使用します。キャストを成功させるには、プログラマは適切にキャストを
+行う必要があります。コンパイラによって回避できるはずの問題が発生する可能性
+があります。たとえば、特定の型のデータが特定のアドレスに配置されていることを
+プロセッサが期待する場合や、特定のプラットフォームではデータ型が元の型とサイズが
+違うためにデータが切り捨てられる場合などです。型が異なるオブジェクトの間での明示的な
+型変換は、たとえ問題がなくても、コードを読んで理解するのが難しくなります。」 [Ellemtel 92]
+
+このルールは、プリミティブ型 (プリミティブ型へのポインターおよび参照を含みます) にキャスト
+している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+基底クラスへのポインターを派生クラスへのポインターに明示的に型変換することができます。
+無名のビットストリームをオブジェクトに変換する場合は、明示的な型変換を使用します。
+一般的に、あるオブジェクトの外部表現を読み込む際に、明示的な型変換が必要に
+なります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードをより明確にし、保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned char foo_uc();
+
+void foo1( ) {
+    signed char sc;
+    sc += (signed char)foo_uc();  // 違反
+}
+
+void foo2(const int* cp) {
+    int pi = (int) cp;            // 違反
+}
+
+void foo3(int p) {
+    double d = (double)p + 10.0;  // 違反 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+可能な限りの手段を講じ、キャストを使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 13 Type Conversions - Rule 43
+
+2. High Integrity C++ Coding Standard
+   4.2.2. Ensure that data loss does not demonstrably occur in an integral
+   expression
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 183
+
+</PRE>
+</BODY>
+</HTML>

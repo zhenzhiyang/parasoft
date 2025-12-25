@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビットフィールドの幅内ですべての列挙値が表現可能であるべきである [CODSTA-305]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビットフィールドの幅内ですべての列挙値が表現可能であるべきである [CODSTA-305]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ビットフィールド型が列挙型であり、ビットフィールドの
+サイズが列挙型のすべての列挙値を表現するのに十分な大きさではない場合
+に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは以下をチェックします。
+* スコープ付きまたはスコープなしの列挙型
+* 基底型が固定された列挙型および固定されていない列挙型
+* 符号付きまたは符号なしの基底型を持つ列挙型
+  (および符号が処理系定義の場合)
+
+列挙型が opaque な列挙型宣言を持ち (列挙型を定義しているが、列挙子を
+定義していない)、翻訳単位で定義が用意されていない場合、ルールは
+ビットフィールドが列挙型の基底型と同じビット数を必要とすると
+仮定します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Line : unsigned char
+{
+    Plain,
+    Dash,
+    Dot
+};
+struct S
+{
+    // Dot を表現できない:
+    Line lineStyle : 1; // 違反
+};
+
+// Opaque な列挙型宣言:
+enum Colors : signed char;
+struct R
+{
+    // すべての Colors 値を表現していない可能性がある:
+    Colors brightColor : 4; // 違反
+};
+
+// 無名のビットフィールド:
+struct Q
+{
+    Line : 1;   // 違反
+    Colors : 1; // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Line : unsigned char
+{
+    Plain,
+    Dash,
+    Dot
+};
+struct S
+{
+    Line lineStyle : 2; // OK
+};
+
+// Opaque な列挙型宣言:
+enum Colors : signed char;
+struct R
+{
+    // char が 8 ビット型であると仮定:
+    Colors brightColor : 8; // OK
+};
+
+// 無名のビット フィールド
+struct Q
+{
+    Line : 2;   // OK
+    Colors : 8; // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.2 A bit-field shall have an appropriate type
+
+</PRE>
+</BODY>
+</HTML>

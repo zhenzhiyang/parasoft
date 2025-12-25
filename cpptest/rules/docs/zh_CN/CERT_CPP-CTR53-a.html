@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用一个不是真实范围的迭代器范围 [CERT_CPP-CTR53-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用一个不是真实范围的迭代器范围 [CERT_CPP-CTR53-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要使用一个不是真实范围的迭代器范围.
+这里有两种常用的方式来使用一个不是真实范围的迭代器范围:
+"第一种方式出现在当两个迭代器划定了指向同一个容器内的范
+围时,但是第一个迭代器实际上并不在第二个之前.第二种常见
+的情况是出现在当迭代器指向不同的容器时."
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了效率并防止了内存泄漏.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void setElem( int elem ) {
+    elem = 1;
+}
+
+void foo( ) {
+    vector&lt;int&gt; coll;
+    vector&lt;int&gt; moll;
+	
+    for_each( coll.begin( ), moll.end( ), setElem );  // 违规    
+    for_each( moll.begin( ), coll.end( ), setElem );  // 违规    
+    for_each( coll.end( ), coll.begin( ), setElem );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void setElem( int elem ) {
+    elem = 1;
+}
+
+void foo( ) {
+    vector&lt;int&gt; coll;
+    for_each( coll.begin( ), coll.end( ), setElem );  // OK       
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Algorithms", Rule 83
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   CTR53-CPP. Use valid iterator ranges
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR53-CPP.+Use+valid+iterator+ranges</A>
+
+</PRE>
+</BODY>
+</HTML>

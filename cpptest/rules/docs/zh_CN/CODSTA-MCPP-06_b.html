@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过使用 delete 关键字来声明拷贝构造以及拷贝赋值运算符，而不是使用私有方法的基类来避免拷贝类 [CODSTA-MCPP-06_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过使用 delete 关键字来声明拷贝构造以及拷贝赋值运算符，而不是使用私有方法的基类来避免拷贝类 [CODSTA-MCPP-06_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+避免类被拷贝的一种方式是将拷贝构造以及拷贝赋值
+运算符声明为私有的纯虚函数，这可以使一些运行时
+错误前移至编译或者链接阶段。在 C++11 中我们可以
+使用 delete 关键字声明该函数不可被实现来替代之前
+的方式。
+
+当私有的拷贝构造以及拷贝赋值运算符没有使用 delete 关键字声明
+时，该规则将报告一条违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的阅读性以及干净度、安全性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class NonCopyable
+{
+private:
+    NonCopyable(const NonCopyable&amp;);
+    NonCopyable&amp; operator=(const NonCopyable&amp;);
+};
+
+class Foo : public NonCopyable                   // 违规
+{
+    // 禁止拷贝
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Foo                                        // OK
+{
+public:
+    Foo(const Foo&amp;) = delete;
+    Foo&amp; operator=(const Foo&amp;) = delete;
+    // 禁止拷贝
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", Chapter 3: "Moving to Modern C++." Item 11
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在基于范围的'for'循环中对自动声明使用显式引用限定符 [CODSTA-MCPP-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在基于范围的'for'循环中对自动声明使用显式引用限定符 [CODSTA-MCPP-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+将变量声明为基于范围的'for'循环的一部分可能会使得在使用复制初始化时更难
+注意到。 这使你容易将原始对象与其副本混淆，并可能导致对副本而不是原始对
+象执行操作。 此外，它可能导致创建容器成员的冗余副本，这会使你的代码效率
+低下。
+
+此规则检测到当基于范围的'for'循环的归纳变量使用'auto'说明符声明且没有显
+式的引用限定符。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码效率，并确保对原始对象而不是副本执行操作。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class S {
+    int m;
+public:
+    S(int i) : m(i) {}
+    void modify(int p) { m = p; }
+};
+
+void f() {
+    std::vector&lt;S&gt; Sv{S(1), S(2), S(3)};
+    for (auto i : Sv) {                       // 违规
+        i.modify(10);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+class S {
+    int m;
+public:
+    S(int i) : m(i) {}
+    void modify(int p) { m = p; }
+};
+
+void f() {
+    std::vector&lt;S&gt; Sv{S(1), S(2), S(3)};
+    for (auto&amp; i : Sv) {                       // OK
+        i.modify(10);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

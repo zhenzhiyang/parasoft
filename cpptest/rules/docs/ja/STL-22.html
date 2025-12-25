@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+出力範囲の大きさを確認する [STL-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+出力範囲の大きさを確認する [STL-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「問題が発生するのは、プログラマはコンテナにオブジェクトを挿入しようと
+「考えているが」、STL にその内容を指定しないときである。通常、次の
+ような形を取る。
+
+ vector&lt;int&gt; values;
+ vector&lt;int&gt; results;
+ transform( values.begin(), values.end(), results.end(), transmogrify);
+
+この例で、transform には、出力先範囲の先頭は results.end() であることが
+指定されている。したがって、values の各要素に対して transmogrify を
+呼び出した結果は、results.end() から書き込まれる。出力先範囲を使うほかの
+アルゴリズムと同様、transform はその結果を書き込むとき、出力先範囲の
+要素に代入を行う。したがって、transform は transmogrify を values[0] に
+適用し、結果を *results.end() に代入する。次に、transmogrify を values[1] に
+適用し、結果を *(results.end()+1) に代入する。このようにしてもエラーになる
+だけである。*results.end() には「オブジェクトはなく」、もちろん
+ *(results.end()+1) にもないためだ！transform の呼び出しが間違っている。
+存在しないオブジェクトに代入するためである。」
+「「results というコンテナの末尾に transform の結果を入れる」と指定する方法は、
+back_inserter を呼び出し、出力先範囲の先頭を指定する反復子を生成することである。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「このようにしてもエラーになるだけである。*results.end() には
+「オブジェクトはなく」、もちろん *(results.end()+1) にもないためだ！
+transform の呼び出しが間違っている。存在しないオブジェクトに代入するためである。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int transmogrify(int x);
+
+void myFunction()
+{
+    vector&lt;int&gt; values;
+    vector&lt;int&gt; results;
+    // put values to vector
+    transform(values.begin(), values.end(),        // 違反
+              results.end(), transmogrify); 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int transmogrify(int x);
+
+void myFunction()
+{
+    vector&lt;int&gt; values;
+    vector&lt;int&gt; results;
+    // put values to vector
+    transform(values.begin(), values.end(),           // OK
+              back_inserter(results), transmogrify); 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 30 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

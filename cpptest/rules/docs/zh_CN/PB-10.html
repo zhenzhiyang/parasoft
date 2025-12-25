@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要以多态方式处理数组 [PB-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要以多态方式处理数组 [PB-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“数组没有得到很好的调整:以多态方式
+处理数组是一种严重的类型错误，编译器
+可能会对此保持沉默。不要掉入陷阱。”
+
+如果派生类对象数组在函数调用中传递给
+基类指针，并被调用函数删除该指针或接
+受该数组的元素，则该规则将报告违反。
+
+参见: PB-57
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止导致代码崩溃。
+数组操作几乎总是涉及指针运算，
+所以数组和多态性不会混合在一起。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class BST {
+public:
+    void cleanBSTArray(BST array[], int numElements)
+    {
+        for (int i = 1; i &lt; numElements; ++i) 
+        {
+            array[i] = array[0];              
+        }                             
+    }                               
+	
+    void deleteArray(BST array[])
+    {
+        delete [] array;
+    }
+};
+
+class BalancedBST: public BST {};
+
+void foo()
+{
+    BalancedBST *p;
+    BST BSTArray[10];
+    BalancedBST bBSTArray[10];
+	
+    p-&gt;cleanBSTArray(bBSTArray, 10);   // Violation
+    p-&gt;deleteArray(bBSTArray);         // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class BST {
+public:
+    void cleanBSTArray(BST array[], int numElements)
+    {
+        for (int i = 1; i &lt; numElements; ++i) 
+        {
+            array[i] = array[0];              
+        }                             
+    }                               
+	
+    void deleteArray(BST array[])
+    {
+        delete [] array;
+    }
+};
+
+class BalancedBST: public BST {};
+
+void foo()
+{
+    BalancedBST *p;
+    BST BSTArray[10];
+    BalancedBST bBSTArray[10];
+	
+    p-&gt;cleanBSTArray(BSTArray, 10);    // OK
+    p-&gt;deleteArray(BSTArray);          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-4. Pointer arithmetic shall not be used with pointers to non-final
+   classes
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 100
+
+4. SEI CERT C++ Coding Standard
+   CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

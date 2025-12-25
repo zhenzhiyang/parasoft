@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトまたは関数が 2 回以上宣言される場合、型は互換性がなければならない [MISRA2012-RULE-8_3_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトまたは関数が 2 回以上宣言される場合、型は互換性がなければならない [MISRA2012-RULE-8_3_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「2 つの型が同じである場合、型の互換性があります。2 つの修飾型が互換であるためには、
+両方が互換性のある型の完全に同一に修飾されたバージョンでなければなりません。
+2 つのポインター型が互換であるためには、両方が同一に修飾され、互換性のある型への
+ポインターでなければなりません。2 つの配列型が互換であるためには、両方が互換性の
+ある要素型で、整数定数式によるサイズの指定がある場合は、同じ定数値でなければ
+なりません。
+2 つの関数型が互換であるためには、両方が互換性のある戻り値を指定しなければなりません。
+さらに、パラメーター型リストがある場合、パラメーターの数や可変引数リストを使用するかが一致
+していなければなりません。対応するパラメーターは互換性のある型でなければなりません。」
+
+このルールは、2 つのオブジェクトまたは関数の宣言に互換性がない場合、違反をレポートします。
+ルールは、同じ型への typedef は互換性があり、signed short/int/long 型は short/int/long 型と
+同じであるとみなします。
+
+関連ルール
+MISRA-2004-8_3_a、MISRA-2004-8_3_b、CODSTA-67
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは C 言語でのみ有効です。
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールの動作は翻訳単位の範囲に限定されます。
+配列型の次元はチェックされません。
+int arr[4]; 
+int arr[5]; /* 違反はレポートされない */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 多くのクラスでは、互換性のない宣言は構文エラーとしてレポートされますs */
+
+int var1;    
+short var1;      /* 違反 */
+
+int var2;      
+const int var2;  /* 違反 */
+
+int* arr;  
+int arr[5];      /* 違反 */
+
+char foo1();              /* 違反 */
+signed char foo1(); 
+
+void foo2(signed int i);  /* 違反 */
+void foo2(unsigned int i);
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+short int var1;  /* OK */
+short var1; 
+
+const int var2;  /* OK */
+const int var2;
+
+int arr[];       /* OK */
+int arr[5];
+
+typedef char char_t;
+char foo1();              /* OK */
+char_t foo1();
+
+void foo2(signed int i);  /* OK */
+void foo2(int i);       
+
+void foo3(int* ap);       /* OK */
+void foo3(int ap[]);   
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.4, Rule 8.3
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+3. Origin: Misra Guidelines rule 26
+
+4. ISO/IEC 9899:1999
+   sections 6.2.7, 6.7.3, 6.7.5.3
+
+5. SEI CERT C Coding Standard
+   DCL40-C. Do not create incompatible declarations of the same function or
+   object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object">https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object</A>
+
+</PRE>
+</BODY>
+</HTML>

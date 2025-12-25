@@ -1,0 +1,247 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数からスローされる可能性があるチェック例外は、関数宣言の直前のコメントで指定する必要がある [EXCEPT-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数からスローされる可能性があるチェック例外は、関数宣言の直前のコメントで指定する必要がある [EXCEPT-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+
+「C++ 言語では、コンパイラは例外を処理することも指定することも強制しないため、
+すべての例外は未チェックです。動的例外指定は誤りが起きやすく非推奨であるため、
+関数宣言とともに C++ コメントを使用してチェック例外を指定する代替メカニズムが
+使われます。これは、Java の例外処理メカニズムに基づくコンセプトです。
+関数 f を解析する場合、静的コード解析は f によって呼び出される関数を解析し、
+f によってキャッチされておらず、f の関数コメントにリストされていないチェック
+例外がスローされていないかを確認する必要があります。」
+[AUTOSAR-A15-4-5]
+
+このルールは、仮想関数または非仮想関数からスローされるチェック例外が関数宣言の
+前のコメントで文書化されていないか、誤って文書化されている場合に違反を
+レポートします。
+
+非仮想関数では、以下の場合に違反がレポートされます。
+- 関数からスローされるチェック例外が関数宣言の前のコメントで指定されていない。
+- 関数宣言の前のコメントで指定されているチェック例外の型が、関数からスローされる例外と
+  異なっている。
+
+仮想関数では、以下の場合に違反がレポートされます。
+- 関数からスローされるチェック例外が関数宣言の前のコメントで指定されていない。
+- オーバーライドされた関数からスローされるチェック例外が、派生クラスの関数宣言の前の
+  コメントで指定されているが、基底クラスの関数宣言の前のコメントでは指定されて
+  いない。
+  注意: 基底クラスのコメントでは、派生クラスのコメントで指定されているチェック例外型の
+  基底のチェック例外型を指定することができます。
+
+ルールは、以下の条件のいずれかを満たす場合に関数がチェック例外をスローすると
+みなします。
+- 関数にどの catch 句でもキャッチされない例外をスローする throw 文が含まれている。
+- 関数に動的例外仕様が含まれている。
+- 関数が別の関数を呼び出しており、呼び出し先の関数の宣言の前にあるコメントで
+  呼び出し先関数がスローするチェック例外が指定されている。
+
+ルールは、関数からスローされるチェック例外は、関数宣言の前のコメントで以下のいずれかの
+アノテーションを使用することによって指定できるとみなします。
+- @throw &lt;TYPE&gt;
+- @throws &lt;TYPE&gt;
+- @exception &lt;TYPE&gt;
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「- チェック例外: 予期され、復帰するのが妥当であるエラーを表すため、
+関数は専用のタグ (例: @throws) を使用して文書化することが期待され、
+呼び出し側はエラーを処理するか (同様に) 文書化する必要があります。
+例外クラス宣言の前に別個のタグ (例: @checkedException) を使用することで、
+例外はチェック例外としてマークされます。」
+- 未チェック例外: 通常、プログラムが復帰できないエラーを表します。ただし、
+未チェック例外が関数によって文書化される場合があります。つまり、スローされる
+例外のすべての事前条件が定義済みで既知である場合です。そのような例外をどこで
+キャッチできるか (main 関数の前など)、また何が適切な処理であるか (プログラムの終了以外など) 
+はコンテキスト次第です。しかし、呼び出し関数側で未チェック例外を文書化することは強制では
+ありません (たとえ呼び出し先関数で文書化されていたとしても)。デフォルトでは、
+関数の前に専用のタグがなければ、(使用されているサードパーティ製ライブラリの例外も含めて) 
+すべての例外が未チェック例外です。」[AUTOSAR 6.15 Exception handling]
+
+ルールは、「チェック例外」とは宣言の前に次のタグによるコメントがある
+例外クラスであると仮定します。
+@checkedException
+
+ルールは、テスト スコープ内のファイルで '@checkedException'、'@throw'、
+'@throws' および '@exception' だけを探します。そのため、解析のスコープによって、
+同一のファイルに対して異なる違反のセットがレポートされる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「ジェネリック コード内では、一般的に、テンプレート引数の操作からスローされる
+可能性がある例外の型を知ることは不可能です。そのため、正確な例外仕様を
+記述できません。したがって、テンプレートにはこのルールは適用されません。」
+[AUTOSAR-A15-4-5]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// @checkedException
+class Exception { };
+
+// @checkedException
+class DerivedException : public Exception { };
+
+// @throw Exception
+void f1()                              // 違反
+{
+    try {
+        throw Exception();
+    } catch (Exception e) {            // Exception' 例外がキャッチされる
+        // ...
+    }
+}
+
+// @throw exception
+void f2()                              // 違反
+{
+    throw Exception();
+}
+
+class Base
+{
+public:
+    virtual void fm1() = 0;            // 違反
+    virtual void fm2(){                // 違反
+        throw Exception();
+    }
+};
+
+class Derived : public Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() {               // 違反
+        throw Exception();
+    }
+    // @throws Exception
+    virtual void fm2() {               // 違反
+        throw DerivedException();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+関数宣言の前のコメントで、適切な型のチェック例外を指定します。
+
+// @checkedException
+class Exception { };
+
+// @checkedException
+class DerivedException : public Exception { };
+
+void f1()                               // OK
+{
+    try {
+        throw Exception();
+    } catch (...) {
+    }
+}
+
+// @throw Exception
+void f2()                               // OK
+{
+    throw Exception();
+}
+
+class Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() = 0;             // OK
+
+    // @throws Exception
+    virtual void fm2(){                 // OK - 'Exception' は
+                                        //       'DerivedException' 型の基底クラス
+        throw Exception();              // OK
+    }
+};
+
+class Derived : public Base
+{
+public:
+    // @throws Exception
+    virtual void fm1() {                // OK
+        throw Exception();
+    }
+
+    // @throws DerivedException
+    virtual void fm2() {                // OK
+        throw DerivedException();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-4-5 Checked exceptions that could be thrown from a function shall
+   be specified together with the function declaration and they shall be
+   identical in all function declarations and for all its overriders.
+
+</PRE>
+</BODY>
+</HTML>

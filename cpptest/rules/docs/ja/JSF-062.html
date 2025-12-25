@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+間接参照演算子 * およびアドレス演算子 &amp; は、型に直接付ける [JSF-062]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+間接参照演算子 * およびアドレス演算子 &amp; は、型に直接付ける [JSF-062]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「int32 *p; という形式は型よりも構文を強調する一方、int32* p; という形式は構文より
+も型を強調します。C++ では、どちらの形式も有効ですが、C++ では型に重きが置かれている
+ことから、 int32* p; のほうが望ましい形式です。」
+
+「伝統的に、C のさまざまな推奨では、* を変数名につけるべきとなっています。
+これは、同じ宣言文でいくつかの変数を宣言したときに間違えられる危険を低減
+できるからです (* 演算子は演算対象の変数に対してだけ適用されます)。
+しかし、このような推奨は、1 つの文で複数の変数を宣言することが推奨されないため、
+無用です。」
+
+このルールは、typedef、変数、名前付きパラメーター、関数の戻り値の型の宣言を
+チェックします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1 つの文で複数の変数を宣言することは推奨されません (FORMAT-33 ルールを参照)。
+
+1 つの文で複数の識別子を宣言する場合は注意が必要です。
+"*" は演算対象の変数に対してだけ適用されます。
+例:
+   int x, *y;  // OK
+上記は x を int 型で、y を int* 型で宣言します。このような宣言は混乱を招きます。
+宣言の意味が変更されるのを防ぐため、このような宣言では、最初に宣言された識別子
+だけに違反がレポートされます。
+   int *x, y;  // 違反
+次のように、個別に識別子を宣言することが推奨されます。
+   int* x;
+   int y;
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+"*" および"&amp;" が型宣言の一部であることを強調します。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    // ポインターが識別子に接続されている
+    int *foo();             // 違反 - 戻り値の型
+
+    // 参照が識別子に接続されている
+    static int&amp;var;         // 違反 - 変数
+};
+
+// ポインターが型に接続されていない
+typedef S ** S_PTR_PTR;     // 違反 - typedef
+
+// ポインターが型に接続されていない
+int *                       // 違反 - 戻り値の型
+S::foo() { }
+
+// 参照が型に接続されていない
+void bar(S_PTR_PTR &amp; p);    // 違反 - パラメーター
+
+// 特殊なケースの例
+
+// 複数の変数が 1 つの宣言文で宣言されている場合、違反がレポートされない
+// (最初の変数を除く)。このような宣言は推奨されない。
+int x1, *p1;                // OK
+int *x2, p2;                // 違反
+
+// "*" または "&amp;" が識別子の直前にある場合にだけ違反がレポートされる。
+// 下記のサンプルでは "p3" 識別子の前に "const" がある。
+int * const p3 = 0;         // OK
+int * const * p4 = 0;       // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    int* foo();             // OK
+    static int&amp; var;        // OK
+};
+typedef S** S_PTR_PTR;      // OK
+int*                        // OK
+S::foo() { }
+void bar(S_PTR_PTR&amp; p);     // OK
+
+// 1 つのステートメントでは 1 つの識別子だけを宣言することが推奨される
+int x1;                     // OK
+int* p1;                    // OK
+
+int * const p3 = 0;         // OK
+int * const* p4 = 0;        // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.[Ellemtel 92] "Programming in C++: Rules and Recommendations"
+  Ellemtel Telecommunication Systems Laboratories, Sweden.
+  from: 6 Style - 6.5 Pointers and References - Rec. 26
+
+2.JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+  Chapter 4.9 Style, AV Rule 62
+
+</PRE>
+</BODY>
+</HTML>

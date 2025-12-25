@@ -1,0 +1,431 @@
+$
+include "coverage_lib.tja";
+\$
+$
+type = COVERAGE_CACHE_BASE_TYPE;
+$
+$if COVERAGE_CACHE_BASE_TYPE == "bit":$
+#define _coverage_data_unit_size 0
+    $type = "char";$
+$else:$
+#define _coverage_data_unit_size sizeof(unsigned $type$)
+$end\$
+$if COVERAGE_CACHE_BASE_TYPE == "bit":$
+$  if COVERAGE_CORRUPTION_DETECTION_ENABLED:$
+#define _coverage_code_size (2 * (1 + ($COV_TAB_SIZE$) / (sizeof(unsigned char) * 8)))
+$  else:$
+#define _coverage_code_size (1 + ($COV_TAB_SIZE$) / (sizeof(unsigned char) * 8))
+$  end\$
+$else:$    
+#define _coverage_code_size ($COV_TAB_SIZE$)
+$end\$
+#define _coverage_func_data_offset $FUNC_DATA_OFFSET$
+
+static unsigned $type$ _coverage_code[_coverage_code_size];
+
+EXTERN_C_LINKAGE_START
+CppTestCoverageInfo __CPTR_cui_$ID$ = 
+{
+    /*id=*/0U,
+    /*externalId=*/$EXTERNAL_ID$, 
+    /*idAssociationWasSent=*/0,
+    /*prev=*/0, 
+    /*covDataUnitSize=*/_coverage_data_unit_size,
+    /*data=*/(unsigned char*)_coverage_code,
+    /*size=*/_coverage_code_size * sizeof($type$), 
+    /*funcDataOffset=*/_coverage_func_data_offset,
+    /*flags=*/0
+$if ENABLE_FAST_COVERAGE:\$
+    | CPPTEST_COVERAGE_FAST_COVERAGE_FLAG
+$end\$
+$if DETECT_CORRUPTION:\$
+    | CPPTEST_COVERAGE_DETECT_CORRUPTION_FLAG
+$end\$
+$if INITIALIZE_BUFFERS:\$
+    | CPPTEST_COVERAGE_INITIALIZE_BUFFERS_FLAG
+$end\$
+};
+EXTERN_C_LINKAGE_END
+
+#define __CPTR_cui &__CPTR_cui_$ID$
+
+$if ENABLE_CONSTEXPR_COVERAGE:\$
+#if __cpp_constexpr >= 200704L
+#define CPPTEST_IF_NOT_CONSTANT_EVALUATED(NAME, RET, ...) \
+    return (__builtin_is_constant_evaluated()) \
+        ? RET \
+        : NAME( __VA_ARGS__); \
+
+constexpr inline unsigned cpptestCoverageFunctionConstexpr(
+        CppTestCoverageInfo* info, unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageFunction, 0, info, funcId);
+}
+
+constexpr inline unsigned cpptestCoverageFunctionCallConstexpr(
+        CppTestCoverageInfo* info, unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageFunctionCall, 0, info, funcId);
+}
+
+constexpr inline unsigned cpptestCoverageStmtConstexpr(
+    unsigned int id, int offset, CppTestCoverageInfo* info, unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageStmt, id, id, offset, info, funcId);
+}
+
+constexpr inline int cpptestCoverageCallConstexpr(
+    unsigned int id, int offset, CppTestCoverageInfo* info, unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageCall, 0, id, offset, info,  funcId);
+}
+
+constexpr inline int cpptestCoverageBlockConstexpr(
+    int id, int offset, CppTestCoverageInfo* info, unsigned int funcCallId,
+    unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageBlock, id, id, offset, info, funcCallId, funcId);
+}
+
+constexpr inline int cpptestCoverageBranchConstexpr(
+    int val, unsigned int id, int offset, CppTestCoverageInfo* info,
+    unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageBranch, val, val, id, offset, info, funcId);
+}
+
+constexpr inline int cpptestCoverageCondConstexpr(
+    int val, int id, int falseOffset, int trueOffset, CppTestCoverageInfo* info,
+    unsigned funcCallId, unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageCond,
+         val, val, id, falseOffset, trueOffset, info, funcCallId, funcId);
+}
+
+constexpr inline int cpptestCoverageDecConstexpr(
+    int val, int id, CppTestCoverageInfo* info, unsigned int funcCallId,
+    unsigned int funcId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestCoverageDec, val, val, id, info, funcCallId, funcId);
+}
+#endif
+$end
+if ENABLE_FAST_COVERAGE:\$
+
+$  if COVERAGE_CACHE_BASE_TYPE == "bit":\$
+#define CPPTEST_GET_SET_BIT_SHIFT 3U
+#define CPPTEST_GET_SET_BIT_MASK  7U
+#define CPPTEST_GET_SET_BIT_SHIFT_D 2U
+#define CPPTEST_GET_SET_BIT_MASK_D  3U
+$    if COVERAGE_CORRUPTION_DETECTION_ENABLED:\$
+#define CPPTEST_COVERAGE_CACHE_SET(DATA, ID) ((DATA)[(ID) >> CPPTEST_GET_SET_BIT_SHIFT_D] |= (17U << ((ID) & CPPTEST_GET_SET_BIT_MASK_D)))
+$    else:\$
+#define CPPTEST_COVERAGE_CACHE_SET(DATA, ID) ((DATA)[(ID) >> CPPTEST_GET_SET_BIT_SHIFT] |= (1U << ((ID) & CPPTEST_GET_SET_BIT_MASK)))
+$    end\$
+$else:\$
+$    if COVERAGE_CORRUPTION_DETECTION_ENABLED:\$
+#define CPPTEST_COVERAGE_CACHE_SET(DATA, ID) (((unsigned $type$ *)(DATA))[(ID)] = (ID + 1))
+$    else:\$
+#define CPPTEST_FAST_COVERAGE_WORD_MASK ~((unsigned $type$) 0)
+#define CPPTEST_COVERAGE_CACHE_SET(DATA, ID) (((unsigned $type$ *)(DATA))[(ID)] = CPPTEST_FAST_COVERAGE_WORD_MASK)
+$    end\$
+$  end$
+
+#define CPPTEST_COVERAGE_AUTO_INIT(INFO) ((INFO)->id ? 0 : (cpptestInitializeCoverageInfo(INFO), 1))
+
+#define cpptestFastCoverageFunction(funcDefId) (CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, _coverage_func_data_offset + funcDefId - 1))
+
+#define cpptestFastCoverageStmt(offset) (CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, offset))
+
+#define cpptestFastCoverageBlock(offset) (CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, offset))
+
+int cpptestFastCoverageCond_$ID$(int val, int falseOffset, int trueOffset)
+{
+    CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, (val ? trueOffset : falseOffset));
+    return val;
+}
+
+#define cpptestFastCoverageCond(val, falseOffset, trueOffset) cpptestFastCoverageCond_$ID$(val, falseOffset, trueOffset)
+
+#define cpptestFastCoverageBranch(offset) (CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, offset))
+
+#define cpptestFastCoverageDec(val, offset) \
+    ((val) ? (cpptestFastCoverageBranch(offset), 1) : (cpptestFastCoverageBranch(offset + 1), 0))
+
+#define cpptestFastCoverageCall(offset) (CPPTEST_COVERAGE_CACHE_SET((__CPTR_cui)->data, offset))
+
+$if ENABLE_CONSTEXPR_COVERAGE:\$
+#if __cpp_constexpr >= 200704L
+
+#define CPPTEST_COVERAGE_AUTO_INIT_CONSTEXPR(INFO) \
+    (__builtin_is_constant_evaluated() \
+        ? 0 \
+        : ((INFO)->id ? 0 : (cpptestInitializeCoverageInfo(INFO), 1)))
+
+constexpr inline int cpptestFastCoverageFunctionConstexpr(int funcDefId)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageFunction, 0, funcDefId);
+}
+
+constexpr inline int cpptestFastCoverageStmtConstexpr(int offset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageStmt, 0, offset);
+}
+
+constexpr inline int cpptestFastCoverageBlockConstexpr(int offset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageBlock, 0, offset);
+}
+
+constexpr inline int cpptestFastCoverageCondConstexpr(
+        int val, int falseOffset, int trueOffset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(
+            cpptestFastCoverageCond, val, val, falseOffset, trueOffset);
+}
+
+constexpr inline int cpptestFastCoverageBranchConstexpr(int offset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageBranch, 0, offset);
+}
+
+constexpr inline int cpptestFastCoverageDecConstexpr(int val, int offset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageDec, val, val, offset);
+}
+
+constexpr inline int cpptestFastCoverageCallConstexpr(int offset)
+{
+    CPPTEST_IF_NOT_CONSTANT_EVALUATED(cpptestFastCoverageCall, 0, offset);
+}
+
+#endif
+$  end
+end
+
+if COVERAGE_FOR_INSTANCES:$
+#ifdef __cplusplus
+namespace CppTest { 
+namespace { 
+
+template <typename T, T u> struct ValueAdapter {};
+
+struct UnknownTypeMaker {};
+
+/* For pointer or reference template constant value */
+struct PointerReferenceAdapter {};
+
+template <typename T, bool HasCppTestMaker> struct Marker
+{
+    // bool t == false;
+    typedef UnknownTypeMaker CppTestMarker;
+};
+
+template <typename T> struct Marker<T, true>
+{
+    typedef ValueAdapter<int, T::cpptest_instance_id> CppTestMarker;
+};
+
+typedef char yes_type[1];
+typedef char no_type[2];
+
+template <typename C> yes_type& test(typename C::CppTestMarker*);
+template <typename C> no_type& test(...);
+
+template <typename T>
+struct MarkerSelector {
+    static const bool hasCppTestMaker = (sizeof(test<T>(0)) == sizeof(yes_type));
+    typedef typename Marker<T, hasCppTestMaker>::CppTestMarker CppTestMarker;
+};
+ 
+/* MarkerSelector adapters start */
+$
+    for simpleType in SIMPLE_TYPE_IDS:
+$
+template <>
+struct MarkerSelector<$simpleType["TYPE"]$> {
+    typedef ValueAdapter< int, $simpleType["ID"]$ > CppTestMarker;
+};
+$
+    end
+\$
+
+template <typename ELEMENT_TYPE, unsigned int SIZE> struct ArrayMarker {};
+template <typename ELEMENT_TYPE, unsigned int SIZE>
+struct MarkerSelector<ELEMENT_TYPE[SIZE]> {
+    typedef ArrayMarker<typename MarkerSelector<ELEMENT_TYPE>::CppTestMarker, SIZE> CppTestMarker;
+};
+
+template <typename T> struct PointerMarker {};
+template <typename T>
+struct MarkerSelector<T*> {
+    typedef PointerMarker<typename MarkerSelector<T>::CppTestMarker> CppTestMarker;
+};
+
+template <typename T> struct RefMarker {};
+template <typename T>
+struct MarkerSelector<T&> {
+    typedef RefMarker<typename MarkerSelector<T>::CppTestMarker> CppTestMarker;
+};
+
+#if __cplusplus >= 201103L
+template <typename T> struct RValMarker {};
+template <typename T>
+struct MarkerSelector<T&&> {
+    typedef RValMarker<typename MarkerSelector<T>::CppTestMarker> CppTestMarker;
+};
+#endif
+
+template <typename T> struct ConstMarker {};
+template <typename T>
+struct MarkerSelector<const T> {
+    typedef ConstMarker<typename MarkerSelector<T>::CppTestMarker> CppTestMarker;
+};
+
+template <typename T> struct VolatileMarker {};
+template <typename T>
+struct MarkerSelector<volatile T> {
+    typedef VolatileMarker<typename MarkerSelector<T>::CppTestMarker> CppTestMarker;
+};
+
+template <typename T>
+struct MarkerSelector<const volatile T> {
+    typedef ConstMarker<VolatileMarker<typename MarkerSelector<T>::CppTestMarker> > CppTestMarker;
+};
+
+template <class Parent, class Member> class PtrToMemberMarker {};
+template <typename Parent, typename Member>
+struct MarkerSelector<Member Parent::*> {
+    typedef PtrToMemberMarker<typename MarkerSelector<Parent>::CppTestMarker, typename MarkerSelector<Member>::CppTestMarker> CppTestMarker;
+};
+
+$
+
+    if MAX_ROUTINE_POINTER_ARGS_COUNT > 0:
+        c = 0;
+        routineArgs = "";
+        sep = "";
+        while c < MAX_ROUTINE_POINTER_ARGS_COUNT:
+            routineArgs += sep + "typename T" + str(c) + " = void";
+            c += 1;
+            sep = ", ";
+        end
+$
+template <$routineArgs$> struct RoutineMarker {};
+$
+
+        c = 0;
+        routineArgs = "";
+        routineParams = "";
+        routineMarks = "";
+        sepP = "";
+        sepA = "";
+        while c < MAX_ROUTINE_POINTER_ARGS_COUNT:
+            routineParams += sepP + "typename T" + str(c);
+            routineMarks += sepP + "typename MarkerSelector<T" + str(c) + ">::CppTestMarker";
+            if c == 0:
+                routineArgs += "T" + str(c) + "(";
+            else:
+                routineArgs += sepA + "T" + str(c);
+                sepA = ", ";
+            end
+            sepP = ", ";
+$
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$)> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$) const> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$) volatile> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$) const volatile> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$...)> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$...) const> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$...) volatile> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+template <$routineParams$>
+struct MarkerSelector<$routineArgs$...) const volatile> {
+    typedef RoutineMarker<$routineMarks$> CppTestMarker;
+};
+
+$
+            c += 1;
+        end
+    end
+
+    if MAX_TEMPLATE_ARGS_COUNT == 0:
+        MAX_TEMPLATE_ARGS_COUNT = 1;
+    end
+    c = 0;
+    sep = "";
+    while c < MAX_TEMPLATE_ARGS_COUNT:
+        varArgs = varArgs + sep + "typename T" + str(c) + " = void";
+        c += 1;
+        sep = ", ";
+    end
+$
+/* MarkerSelector adapters end */
+
+struct TemplateMarker {};
+
+template <$varArgs$>
+struct FunctionMarker
+{
+};
+
+template <int i, int Scope, typename Function>
+struct CoverageMarker
+{
+    static const int funcId;
+    static const int offset;
+};
+
+template <int templateId, int Scope, $varArgs$>
+struct TypeMarker
+{
+    static const int cpptest_instance_id;
+};
+
+$
+    for type in TYPE_IDS:
+        fullArgs = type["FULL_ARGS"];
+        for niceName in type["NICE_NAMES"]:
+$
+/* $niceName$ */
+$       end\$
+$skip$template<>
+$skip$const int CppTest::TypeMarker<$fullArgs$ >::cpptest_instance_id = $type["INSTANCE_ID"]$;
+$   end
+
+    for i in COVERAGE_INSTANCES:
+        fullArgs = i["FULL_ARGS"];
+        for niceName in i["NICE_NAMES"]:\$
+/* $niceName$ */
+$       end \$
+template<>
+const int CppTest::CoverageMarker<$fullArgs$ >::funcId = $i["FUNC_DEF_ID"]$;
+template<>
+const int CppTest::CoverageMarker<$fullArgs$ >::offset = $i["OFFSET"]$;
+
+$   end\$
+
+} // namespace
+} // CppTest
+#endif
+$end\$

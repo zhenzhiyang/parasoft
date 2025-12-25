@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+while 循环和 do-while 循环中的循环计数器本质上不应该具有浮点数据类型 [MISRA2012-RULE-14_1_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+while 循环和 do-while 循环中的循环计数器本质上不应该具有浮点数据类型 [MISRA2012-RULE-14_1_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"循环计数器不能使用浮点类型."
+[MISRA C:2012 Rule 14.1]
+
+"循环计数器定义为对象, 数组元素或结构体成员 
+并且满足如下条件:
+
+1. 具有标量类型;
+
+2. 它的值会在循环实例的每一个迭代里
+   单调变化
+
+3. 在推出循环的表达式中." [MISRA C:2012 Section 8.14]
+
+规则检查浮点类型循环计数器用于 'while'
+或 'do-while' 循环中的情形.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定循环计数器是一个对象，数组元素或结构体成员
+用于 for 循环的第三个部分中的修改 
+或条件语句中. 
+
+规则假定在如下条件下对象被改变:
+- 用于赋值运算符左边的操作数
+- 用于自增或自减运算符的操作数
+- 它传递给函数作为参考 non-const 对象
+- 它的地址传递给函数指针 non-const 对象
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"当使用浮点循环计数器,舍入误差的积累可能
+实际迭代次数与预期不匹配. 
+这可能发生在循环的某一步不是浮点类型的基数
+而是一个大约可以表示的值时." [MISRA C:2012 Rule 14.1]
+
+"即使以浮点值表现循环在一次迭代中似乎
+表现正常, 但它可能给在另一个迭代中给予
+不同的实现." [MISRA C:2012 Rule 14.1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void canModifyObject(float* pf);
+
+void foo()
+{
+    float count1 = 0.0f;
+    while( count1 &lt; 1.0f )     /* Violation */
+    {
+        count1++;
+    }
+
+    while( count1 &lt; 5.0f )     /* Violation */
+    {
+        /* 'count1' can be modified in the function 'canModifyObject' */
+        canModifyObject( &amp;count1 );
+    }
+
+    double count2 = 10.0;
+    do                         /* Violation */
+    {
+        count2 -= 5.0;
+    } while( count2 &gt; 1.0 );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Do not use loop counters with essentially floating type */
+
+/* Examples of correct code */
+void foo()
+{
+    float f = 0.0f;
+    int counter = 0;
+    while( counter &lt; 10 )            /* OK */
+    {
+        f = (float)counter + f;
+        counter++;
+    }
+
+    f = 0.0f;
+    counter = 0;
+    do                               /* OK */
+    {
+        f = (float)counter + f;
+        counter++;
+    } while( counter &lt; 10 );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.1
+   Section 8: Rules, 8.14: Control statement expressions
+
+</PRE>
+</BODY>
+</HTML>

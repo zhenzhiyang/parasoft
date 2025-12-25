@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数应该优先于宏函数的使用 [MISRA2004-19_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数应该优先于宏函数的使用 [MISRA2004-19_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在语言规范的语法和约束条件的允许的
+条件下，函数应该优先于宏函数的使用。
+在大部分情况下，应该用函数代替宏。
+在函数执行参数的类型检查和评估其参数后，
+可以避免出现潜在的多面副作用问题。
+在许多调试系统中，调试步骤执行函数比宏更简单。
+尽管如此，宏依然在有些情况下也可使用。"
+
+该规则报告宏函数的定义违规。
+
+参见：CODSTA-03, CODSTA-37, CODSTA-38
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"当决定使用函数或者宏之前
+有很多因素需要考虑：
+- 使用函数参数和结果的类型检查的优点；
+- C99中内联函数的可用性，
+  虽然内联函数的范围是基于实现定义的；
+- 代码量和执行速度间的权衡；
+- 编译时间的估计是很重要的： 
+  带常量的宏在编译时间的预估上要比对应函数调用
+  可能使用更多；
+- 函数给定的参数是否会出现非法：
+  鉴于函数的参数是一种表达式，宏的参数是文本形式的；
+- 便于理解代码和维护代码。"
+[MISRA C:2012 Dir 4.9]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"虽然宏可以提供比函数更好的速度优势，
+函数则可以提供更安全更健壮的代码逻辑。
+尤其是在参数的类型检查方面，并且宏函数
+会执行多次同样的参数预估。
+[MISRA C++:2008 Rule 16-0-4]
+
+
+缺点：
+
+当宏函数被定义的时候，该规则将报告一个违规，
+即使使用函数去定义该宏是不可能的或不适用的。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define SUM(A,B) ((A)+(B))  /* 违规*/
+
+void foo( int x, int y ) {
+    /* ... */
+    SUM( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int sum( int a, int b ) {    /* OK */
+    return (a + b);
+}
+
+void foo( int x, int y ) {
+    /* ... */
+    sum( x, y );
+    /* ... */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 9 Functions - 9.5 Inline Functions - Rule 35
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.6 Pre-Processing Directives, AV Rule 29
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-4
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.9
+
+5. Misra Guidelines - Rule 93
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.7
+
+7. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 2
+
+8. SEI CERT C Coding Standard
+   PRE00-C. Prefer inline or static functions to function-like macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE00-C.+Prefer+inline+or+static+functions+to+function-like+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE00-C.+Prefer+inline+or+static+functions+to+function-like+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

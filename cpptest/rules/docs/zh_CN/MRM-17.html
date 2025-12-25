@@ -1,0 +1,81 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果一个类定义了 delete[] 操作符的任何重载，就应该提供 plain, in-place, 和 non-throwing 所有三种标准形式的 delete[] 操作符重载 [MRM-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果一个类定义了 delete[] 操作符的任何重载，就应该提供 plain, in-place, 和 non-throwing 所有三种标准形式的 delete[] 操作符重载 [MRM-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个类定义了delete[]操作符的任何重载，就应该提供 plain,  
+in-place,和 non-throwing 所有三种标准形式的 new 操作符重载. 
+如果没有的话，它们就会被隐藏，导致使用你的类的用户无法使用。"
+参考: MRM-16, MRM-15, MRM-14
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免隐藏操作符delete[]的其他重载。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+class MyClass    // 违规 
+{												       
+public:
+	static void operator delete[](void* _Ptr) throw( );
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+class MyClass1   // OK
+{																
+public:
+	static void operator delete[](void* _Ptr) throw( );
+	static void operator delete[](void* _Ptr, const std::nothrow_t&amp;) throw( );
+	static void operator delete[](void*, void*) throw( );
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Class Design and Inheritance", Rule 46
+
+</PRE>
+</BODY>
+</HTML>

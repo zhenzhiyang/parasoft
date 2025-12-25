@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+スライシングを避ける。基底クラスでのコピーの代わりにクローンを使用する [OOP-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+スライシングを避ける。基底クラスでのコピーの代わりにクローンを使用する [OOP-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+オブジェクト スライシングは良くない習慣です。
+オブジェクト スライシングは自動的で不可視です。
+基底クラスでコピーコンストラクタおよびコピー代入
+演算子を無効にすることを考慮します。
+クライアントがポリモーフィックなコピー (complete、 deep) を
+必要とする場合は、仮想 Clone メンバ関数を代替として提供します。
+コピー コンストラクタのある基底クラスは次のようでなければなりません。
+
+class A    
+{
+public:
+    A* Clone() const
+    {
+      A* p = DoClone();
+      assert(typeid(p) == typeid(this));
+      return p;
+    }
+protected:
+    A(A&amp;);
+    virtual A* DoClone() const = 0;
+};
+
+このルールでは次のことをチェックします。
+I) protected のコピー コンストラクタがあるかどうか
+II) DoClone 関数がある場合
+- protected であること
+- const であること
+- 純粋仮想関数であること
+- 基底クラスへのポインタを返すこと
+III) Clone 関数がある場合
+- public であること
+- const であること
+- 基底クラスへのポインタを返すこと
+- DoClone メソッドにより初期化されるローカル変数を持つこと
+- 上記の assert を含むこと
+
+関連ルール
+OOP-01
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+スライシングされたオブジェクトが使用されるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;assert.h&gt;
+#include &lt;typeinfo&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+class A      // 違反 - Clone 関数の定義が誤っている
+{
+
+public:
+    A* Clone() const
+    {
+      A* p = 0;
+      return p;
+    }
+protected:
+    A(A&amp;);
+    virtual A* DoClone() const = 0;
+};
+
+class B      // 違反 - DoClone 関数がない
+{
+
+protected:
+    B(B&amp;);
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;assert.h&gt;
+#include &lt;typeinfo&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+class C      // OK
+{
+
+public:
+    C* Clone() const
+    {
+      C* p = DoClone();
+      assert(typeid(p) == typeid(this));
+      return p;
+    }
+protected:
+    C(C&amp;);
+    virtual C* DoClone() const = 0;
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 54
+
+</PRE>
+</BODY>
+</HTML>

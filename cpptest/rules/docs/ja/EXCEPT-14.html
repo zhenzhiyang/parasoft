@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数の宣言に例外指定がある場合、関数は指定された型の例外だけをスローできる [EXCEPT-14]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数の宣言に例外指定がある場合、関数は指定された型の例外だけをスローできる [EXCEPT-14]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例外指定とともに宣言された関数が、指定されていない型の例外をスローした場合、
+unexpected() 関数が呼び出されます。この関数の振る舞いはプロジェクトでオーバーライド
+できますが、デフォルトでは std::bad_exception 例外がスローされます。
+std::bad_exception が例外指定に含まれていない場合、terminate() が呼び出され、
+実装定義の方法でプログラムが終了することになります。」 [MISRA C++:2008]
+
+ルールは、動的例外仕様がある関数が例外をスローしているか、例外仕様
+によって許可されていない例外をスローする関数を呼び出している場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、ネストされた関数呼び出しを 2 レベルだけチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+一部のコンパイラ ( 中でも Microsoft Visual Studio C++ Compiler) は、
+一部の例外仕様を無視することがあります。これは、使用されるコンパイラ 
+オプションにも依存します。その場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Exception{};
+
+void foo ( )
+{
+    throw ( 21 );
+}
+
+void goo ( ) throw ( Exception )  // 違反
+{
+    foo ( );
+}
+
+void bar ( ) throw ( )            // 違反
+{
+    foo ( );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Exception{};
+
+void foo ( )
+{
+    throw ( 21 );
+}
+
+void goo ( ) throw ( Exception, int ) // OK
+{
+    foo ( );
+}
+
+void bar ( ) throw ( int )            // OK
+{
+    foo ( );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-5-2, Rule 15-5-3
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   15.4 Exception specifications
+   15.5.1 The std::terminate() function
+
+5. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+6. SEI CERT C++ Coding Standard
+   ERR55-CPP. Honor exception specifications
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR55-CPP.+Honor+exception+specifications">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR55-CPP.+Honor+exception+specifications</A>
+
+</PRE>
+</BODY>
+</HTML>

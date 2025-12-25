@@ -1,0 +1,90 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Do not directly set specific Widget attributes that are set by Qt kernel [QT-12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Do not directly set specific Widget attributes that are set by Qt kernel [QT-12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+Do not directly set specific Widget attributes that are set by Qt kernel.
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+Qt uses the widget attributes to signal states to the rest of the framework.
+Altering the attributes which are set by the Qt kernel may have adverse effects,
+and in worst case make your application crash.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QWidget&gt;
+
+class PreviewWindow : public QWidget
+{
+    Q_OBJECT
+
+public:
+    PreviewWindow(QWidget *parent = 0, Qt::WindowFlags flags = 0);
+
+private:
+    Q_DISABLE_COPY(PreviewWindow) 
+};
+
+void updatePreview( Qt::WindowFlags flags )
+{
+    PreviewWindow *previewWindow = new PreviewWindow( 0, flags );
+
+    previewWindow-&gt;setAttribute(Qt::WA_UnderMouse, true);    // Violation
+    previewWindow-&gt;setAttribute(Qt::WA_Disabled, true);      // Violation
+    previewWindow-&gt;setAttribute(Qt::WA_SetPalette, true);    // Violation
+    previewWindow-&gt;setAttribute(Qt::WA_SetCursor, true);     // Violation
+    previewWindow-&gt;setAttribute(Qt::WA_SetFont, true);       // Violation
+    previewWindow-&gt;setAttribute(Qt::WA_Disabled, true);      // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+Do not directly set specific Widget attributes that are set by Qt kernel.
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本型を指す typedef の名前は数字を含むべきである [MISRA2004-6_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本型を指す typedef の名前は数字を含むべきである [MISRA2004-6_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、次の条件を満たす typedef に対して違反をレポートします。
+
+1. typedef が直接的に次の型を指している。
+        float, double, long double
+        float complex, double complex, long double complex
+        short, int, long, long long
+        signed char, unsigned char
+  char 型については、明示的に符号付きまたは符号なしとして宣言された char 型を指す
+  typedef だけがチェックされます (単なる char の typedef はチェックされません)。
+
+2. typedef 名に数字が含まれない。
+
+関連ルール
+MISRA2004-6_3_b, CODSTA-155
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 基本型の typedef を宣言する場合、typedef 名の中に基本型のサイズを指定する
+べきです。このルールは、typedef 名にまったく数字が含まれない場合に違反をレポート
+します。少なくとも 1 つ数字があれば、違反はレポートされません。ルールはその数字が
+基本型のサイズを表しているかどうかをチェックしません。
+例:
+    typedef int my_int;     // 違反 (数字がない)
+    typedef int name_1_2_3; // OK (数字が見つかった)
+
+2. 説明セクションで挙げられた型を直接的に指す typedef だけがチェックされます。
+typedef への typedef は、対象の型を間接的に指していてもチェックされません。
+type. Example:
+    typedef int my_int;             /* 違反 */
+    typedef my_int another_int;     /* OK (チェックされない - typedef への typedef) */
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは名前が bool で始まる typedef に対して違反をレポートしません。常に利用可能とは
+限らないユーザー定義の「ブール」型を定義する場合、そのような typedef を使用できます。
+例:
+    typedef int boolean_type;       /* OK (名前が "bool" で始まる) */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+記憶域のサイズが明確になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef float my_f;             /* 違反 - 数字がない */
+typedef signed char another;    /* 違反 - 数字がない */
+typedef unsigned long a_type;   /* 違反 - 数字がない */
+typedef short my_short;         /* 違反 - 数字がない */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* Correct use of typedef: */
+typedef signed int my_int32;    /* OK */
+typedef signed char int8_t;     /* OK */
+typedef short int s16_t;        /* OK */
+typedef double float64;         /* OK */
+typedef const int cs32_t;       /* OK */
+s16_t foo(                      /* OK */
+        my_int32* p_char)       /* OK */
+{
+    float64 h;                  /* OK */
+    cs32_t z = 1;               /* OK */
+    return 1;
+}
+
+/* Exceptions: */
+typedef char char_t;            /* OK (単なる char) */
+typedef unsigned char BOOL;     /* OK ('bool' 接頭辞で始まる typedef 名 */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.1 Data Abstraction - Port. Rec. 1
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 209
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+5. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.2 Section 7 - Directives, 2.2.1 Directive 4.6
+
+</PRE>
+</BODY>
+</HTML>

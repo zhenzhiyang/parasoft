@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+! 演算子、論理演算子 &amp;&amp; または || のオペランドはブール型でなければならない [AUTOSAR-M5_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+! 演算子、論理演算子 &amp;&amp; または || のオペランドはブール型でなければならない [AUTOSAR-M5_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「通常、これらの演算子のオペランドとしてブール以外の型を使用することは無意味であり、
+意図された処理でもありません。このルールは、論理演算子 (&amp;&amp;、|| および !)
+とビット演算子 (&amp;、| および ~) の混同によって起こりやすいこのような使われ方を
+検出できます。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、名前に 'bool' が含まれ、ポインタをメンバーとする 
+typedef への変換関数の呼び出しがオペランドである場合、違反を
+レポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性が向上します。
+また、論理演算子とビット演算子の取り違いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 誤ったコードの例 */
+void foo(int a, int b, int c, int d, int* ptr)
+{
+    if ( 1 &amp;&amp; ( c &lt; d ) ) {}        // 違反
+    if ( ( a &lt; b ) &amp;&amp; ( c + d ) ){} // 違反
+    if ( a || ( c + d ) ) {}        // 違反
+    if ( !ptr ) {}                  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+void foo(int a, int b, int c, int d)
+{
+    if ( ( a &lt; b ) &amp;&amp; ( c &lt; d ) ){}   // OK
+    if ( ( a == b ) || ( c != d ) ){} // OK
+    if ( !false ) {}                  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-3-1. Each operand of the ! operator, the logical &amp;&amp; or the logical ||
+   operators shall have type bool
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 5, Rule 5-3-1
+
+</PRE>
+</BODY>
+</HTML>

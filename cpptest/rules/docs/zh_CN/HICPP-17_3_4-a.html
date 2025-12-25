@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要创建数组类型的智能指针 [HICPP-17_3_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要创建数组类型的智能指针 [HICPP-17_3_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"用数组新分配的内存必须与数组delete进行处理。
+一个智能的指向数组对象的指针必须在何时传入该信息
+创建的对象。因此，你不能利用std::make_shared构建
+这样一个智能指针。
+
+
+一个std：：数组或std：：向量可以用来代替原始数组类型。
+那使用和性能将非常相似，但将避免额外的处理数组对象时
+需要的复杂性。"[HIC++ v4.0, Rule 17.3.4]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则提高了分配内存的多功能性和有用性。它还
+提高代码的清晰度、质量和安全性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+
+void foo() {
+    std::unique_ptr&lt;int32_t[]&gt; oa_1(new int32_t[10]); // 违规
+    std::shared_ptr&lt;int32_t&gt; ob_1(
+        new int32_t[10],
+        std::default_delete&lt;int32_t[]&gt;()); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+typedef std::vector&lt;int32_t&gt; int_seq;
+
+void foo() {
+    std::array&lt;int32_t, 10&gt; oa_2; // OK
+    std::shared_ptr&lt;int_seq&gt; ob_2(
+        std::make_shared&lt;int_seq&gt;(10, int32_t())); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   17.3.4. Do not create smart pointers of array type
+
+</PRE>
+</BODY>
+</HTML>

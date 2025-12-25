@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'asctime()' および 'asctime_r()' 関数を使用するべきではない [SECURITY-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'asctime()' および 'asctime_r()' 関数を使用するべきではない [SECURITY-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「POSIX Base Specifications [IEEE Std 1003.1:2013] は、 'asctime()' および 'asctime_r()'
+関数について、次のように述べています。
+これらの関数は、古い処理系との互換性のためだけに含められています。
+これらの関数には、結果の文字列が長すぎる場合に未定義の動作があり、
+利用を避けるべきです。出力文字列の長さのオーバーフローを検出しない
+処理系では、出力バッファーがオーバーフローし、アプリケーションがエラーを
+起こしたり、システムのセキュリティ違反の原因になったりする場合があります。
+また、これらの関数はローカライズされた日付および時刻書式をサポート
+していません。これらの問題を避けるため、アプリケーションは分解された
+時刻から 'strftime()' を使用して文字列を生成するべきです。」
+[SEI CERT C Coding Standard]
+
+このルールは、'asctime()' および 'asctime_r()' 関数が使用されている場合に
+違反をレポートします。
+
+関連ルール
+MISRA2004-20_12、MISRA2004-20_12_b、MISRA2004-20_12_c
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「C 規格の付属書 K は 'asctime_s()' も定義しており、これを asctime() の
+安全な代替物として使用できます。」[SEI CERT C Coding Standard]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;time.h&gt;
+void f1 ( void )
+{
+    struct tm * timeinfo;
+    char* str_time;
+    char* buf;
+
+    str_time = asctime ( timeinfo );         // 違反
+    str_time = asctime_r ( timeinfo, buf );  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'asctime()' および 'asctime_r()' 関数を削除するか、'asctime_s()' 関数で
+置き換えます。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC33-C. Do not pass invalid data to the asctime() function
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC33-C.+Do+not+pass+invalid+data+to+the+asctime%28%29+function">https://wiki.sei.cmu.edu/confluence/display/c/MSC33-C.+Do+not+pass+invalid+data+to+the+asctime%28%29+function</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.27.3.1 The asctime function
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,208 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカルでない静的オブジェクトが、異なる翻訳単位で、特別な順序で初期化されると仮定してはいけない [JSF-214]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカルでない静的オブジェクトが、異なる翻訳単位で、特別な順序で初期化されると仮定してはいけない [JSF-214]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「そのような「ローカルでない静的オブジェクト」のうち 1 つが、別の
+翻訳単位の「ローカルでない静的オブジェクト」を初期化するために
+使われていた場合、初期化は行われないかもしれないのです。と言うのは、
+「異なる翻訳単位にあるローカルでない静的オブジェクト」の初期化の順番は
+決められていないからです。」
+「幸い、プログラムのデザインを少し変えるだけで、この問題は、完全に回避できます。
+「ローカルでない静的オブジェクト」を、それぞれ適当な関数の中に移動し、
+その関数に対する static なオブジェクト (その関数内でキーワードの static を
+付けて定義するオブジェクト) にすればよいのです。そして、それらの関数自身は、
+その static オブジェクトへの参照を戻すようにします。static オブジェクトを
+利用するときには、対応する関数を呼び出すようにすればよいのです。
+これはつまり、「ローカルでない静的オブジェクト」を「ローカルな static オブジェクト」に
+直すということです。」
+
+「静的なオブジェクトとは、生成されてからプログラムが終了するまで存在し
+続けるものです。したがって、スタックオブジェクトとヒープオブジェクトは
+今の話と関係ありません。ここで言う「ローカルでない静的オブジェクト」とは、
+グローバルなオブジェクト、名前空間をスコープとするオブジェクト、クラス内で
+static 宣言されたオブジェクト、そしてファイル内で static 宣言されたオブジェクト
+のことです。関数内で static 宣言された変数は、(関数にとってローカルなので)
+ローカルな静的オブジェクトとよびます。」
+
+このルールは、ある翻訳単位内にあるローカルでない静的オブジェクトが
+別の翻訳単位で定義された別のローカルでない静的オブジェクトによって
+初期化されている場合に違反をレポートします。
+以下のオブジェクトの使用がチェックされます。
+- 変数の初期化子で直接的に使用
+- クラス/構造体型変数のコンストラクター内
+- 初期化子で呼び出されている関数内 (2 階層の関数呼び出しがチェックされます)
+関連ルール
+OOP-08
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+sizeof で使用されている変数は除外されます。sizeof は変数の値ではなく、
+型を使用するため、変数が初期化されているかどうかは問題になりません。
+変数のアドレスの取得は許可されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「C++ には、「関数に対する static なオブジェクト (ローカルな static 
+オブジェクト) は、「その関数の呼び出しで、制御が最初にその定義に
+達したときに、初期化される」という規則があります。上の方法がうまく
+いくのは、この規則によって初期化が保証されているからです。そのため、
+「ローカルでない静的オブジェクトへの直接アクセス」を「ローカルな static
+オブジェクトへの参照を戻す関数の呼び出し」に置き換えれば、オブジェクトは
+正しく初期化されることになるのです。さらに、「対応する関数を呼び出さ
+なければ、使わない static オブジェクトの生成と破棄が行われない」という
+利点もあります。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class FileSystem{
+public:
+    int foo1();
+};
+
+// オブジェクト 'tfs' は翻訳単位内で定義されていない
+extern FileSystem tfs;
+
+class Directory {
+public:
+    Directory();
+};
+
+// オブジェクト 'tfs' がコンストラクターで使用されている
+Directory::Directory(){
+    int d = tfs.foo1();
+}
+
+// オブジェクト 'tfs' はここで初期化されていない可能性がある
+Directory tempDir;     // 違反
+
+// examples of incorrect code:
+extern int x;
+int y = x;             // 違反
+
+extern const int xc;
+const int yc = xc;     // 違反
+
+extern int ex;
+int mode(){
+    int k = ex;
+    return k;
+}
+int ey = mode();       // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class FileSystem{
+public:
+    int foo1();
+};
+
+// オブジェクト 'tfs' は自身の関数に移動され、
+// static 宣言されている
+FileSystem&amp; tfs(){
+    static FileSystem fs;
+    return fs;
+}
+
+class Directory {
+public:
+    Directory();
+};
+
+// 関数 'tfs' がコンストラクターで使用されている
+Directory::Directory(){
+    int d = tfs().foo1();
+}
+
+// オブジェクト'tempDir' が自身の関数に移動された
+// where it is declared static
+Directory&amp; tempDir(){
+    static Directory td;         // OK
+    return td;
+} 
+
+// 正しいコードの例
+static int x;
+int y = x;                       // OK
+
+extern const int xc;
+const int xc = 0;
+const int yc = xc;               // OK
+
+int ex;
+int mode(){
+    int k = ex;
+    return k;
+}
+int ey = mode();                 // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 1 章 4 項
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 214
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. SEI CERT C++ Coding Standard
+   DCL56-CPP. Avoid cycles during initialization of static objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL56-CPP.+Avoid+cycles+during+initialization+of+static+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL56-CPP.+Avoid+cycles+during+initialization+of+static+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

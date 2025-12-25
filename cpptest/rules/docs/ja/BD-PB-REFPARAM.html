@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パラメーターが NULL の可能性がない場合、参照で渡す [BD-PB-REFPARAM]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パラメーターが NULL の可能性がない場合、参照で渡す [BD-PB-REFPARAM]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「パラメーターをポインターで渡しているということは、NULL の可能性があることを
+示唆します。NULL の可能性がない場合 (非オプション パラメーターである場合)、
+ポインターではなく参照で渡すべきです。NULL の可能性があるパラメーターだけを
+ポインターで渡します。」
+[AUTOSAR A8-4-10]
+
+このルールは、関数のパラメーターがポインターで渡されており、間接参照の
+前に NULL かどうかがチェックされていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、以下の場合には違反をレポートしません。
+- 関数が virtual
+- パラメーターが配列として使用される
+- パラメーターに対してポインター演算が行われる
+- パラメーターが関数パラメーター
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+関数のパラメーターをポインターで渡すと、NullPointerException が発生する可能性があります。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Null ポインター例外を防ぐのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ 
+#include &lt;cstdint&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+
+// 非準拠: 非オプション パラメーターがポインターで渡されている
+int32_t Sum(const std::vector&lt;int32_t&gt; *v) { // VIOLATION
+    return std::accumulate(v-&gt;begin(), v-&gt;end(), 0);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+次のコードでは、パラメーターは参照で渡されており、NULL になる可能性がありません。
+
+#include &lt;cstdint&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+
+// 準拠: 非オプション パラメーターが参照で渡されている
+int32_t Sum(const std::vector&lt;int32_t&gt; &amp;v) { // 違反ではない
+    return std::accumulate(v.begin(), v.end(), 0);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A8-4-10 A parameter shall be passed by reference if it can't be NULL
+
+</PRE>
+</BODY>
+</HTML>

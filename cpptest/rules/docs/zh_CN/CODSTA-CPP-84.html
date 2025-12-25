@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在类的作用域中声明的标识符不应该隐藏在全局或命名空间范围内声明的标识符 [CODSTA-CPP-84]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在类的作用域中声明的标识符不应该隐藏在全局或命名空间范围内声明的标识符 [CODSTA-CPP-84]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个标示符在一个内部范围内声明并且它跟在外部 
+作用域中已经存在的标示符使用同样的名称，那么最里面的
+作用域 "隐藏" 外面那个。这可能导致开发人员的困惑。"
+
+如果一个声明在类范围的标示符隐藏了一个声明在一个全局或 
+命名空间范围的标示符，该规则将报告一个违规。
+
+请参阅: CODSTA-CPP-83、CODSTA-CPP-85、MISRA2004-5_2_a、MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+隐藏标识符的名称可能会导致错误和混乱。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int var;
+void foo();
+
+class A {
+public:
+    int var;    // 违规
+    void foo(); // 违规
+
+    void use(){
+        this-&gt;var = var; // 赋值一个变量给它自己
+        foo();           // 成员函数的调用
+    }
+};
+
+namespace N {
+    int nvar;
+    void nfoo();
+}
+
+using namespace N;
+
+class B {
+    int nvar;    // 违规
+    void nfoo(); // 违规
+
+    void use(){
+        nvar = 100; // 成员变量已修改
+        nfoo();     // 成员函数的调用
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int var;
+void foo();
+
+class A {
+public:
+    int m_var;    // OK - 成员变量的名称已更改
+    void m_foo(); // OK - 成员函数的名称已更改
+
+    void use(){
+        this-&gt;m_var = var; // 赋值全局变量给成员
+        foo();             // 全局函数的调用
+    }
+};
+
+namespace N {
+    int nvar;
+    void nfoo();
+}
+
+class B {
+    // 来自命名空间的标识符需要使用作用域操作符
+    int nvar;    // OK
+    void nfoo(); // OK
+
+    void use(){
+        N::nvar = 100; // 命名空间变量已修改
+        nfoo();        // 成员函数的调用
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+</PRE>
+</BODY>
+</HTML>

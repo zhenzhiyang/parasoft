@@ -1,0 +1,84 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在指针上使用 static_cast [JSF-183_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在指针上使用 static_cast [JSF-183_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向动态对象的指针不要使用 static_cast: 安全的替换方式是使用 
+ dynamic_cast 来反射到指定对象. 考虑使用dynamic_cast来替换static_cast，
+并且你就不需要记忆何时static_cast是安全的何时是危险的。 "
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则改进代码的安全性和可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B {};
+class D : public B {};
+
+void foo( B* pb, D* pd ) {
+    B* pb2 = static_cast&lt;B*&gt;( pd );     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B {};
+class D : public B {};
+
+void foo( B* pb, D* pd ) {
+    B* pb2 = dynamic_cast&lt;B*&gt;( pd );     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 93
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 183
+
+</PRE>
+</BODY>
+</HTML>

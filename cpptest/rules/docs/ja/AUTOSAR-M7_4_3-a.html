@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アセンブリ言語はカプセル化して C/C++ 関数で分離しなければならない [AUTOSAR-M7_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アセンブリ言語はカプセル化して C/C++ 関数で分離しなければならない [AUTOSAR-M7_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+アセンブリ言語命令が必要な場合、命令をカプセル化し、アセンブラ関数または
+C/C++ 関数で隔離しなければなりません。
+
+1 つの関数でアセンブリ言語命令と C/C++ コードを使用している場合、
+このルールは違反をレポートします。
+
+関連ルール: MISRA2004-2_1
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、1 つの関数中にアセンブリ言語命令と C/C++ コードがあるマクロの
+使用を許可しません。 
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+アセンブリ言語コードをカプセル化して隔離することは、移植性に役立ちます。
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define ASM_NOP asm ( "NOP" )
+#define ASM_MOV asm ( "mov eax, 01h" )
+
+void fn1 (int i)             /* 違反 */
+{
+    if(i &gt; 0)
+    {
+        asm ( "NOP" );      
+    }
+    else
+    {
+        asm ( "mov eax, 01h" );
+    }
+}
+
+void fn2 (int i)            /* 違反 */
+{
+    if(i &gt; 0)
+    {
+        ASM_NOP;            /* マクロ中のアセンブラ コード */
+    }
+    else
+    {
+        ASM_MOV;            /* マクロ中のアセンブラ コード */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+inline void asm_nop()       /* OK - アセンブラ以外のコードが関数中にない */
+{
+    asm ( "NOP" );
+}
+
+void asm_mov()              /* OK - アセンブラ以外のコードが関数中にない */
+{
+    asm ( "mov eax, 01h" );
+}
+
+void fn2 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        asm_nop();          /* インライン関数中のアセンブラ コード - 推奨 */
+    }
+    else
+    {
+        asm_mov();          /* 関数中のアセンブラ コード */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-4-3. Assembly language shall be encapsulated and isolated
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-4-3
+
+</PRE>
+</BODY>
+</HTML>

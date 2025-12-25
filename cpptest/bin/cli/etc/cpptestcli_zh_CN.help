@@ -1,0 +1,242 @@
+一般用法:
+  cpptestcli [options]
+
+典型用法:
+  cpptestcli -config <CONFIG_URL> -compiler <COMPILER_ID> <INPUT_SCOPE>
+
+示例:
+   cpptestcli -config "builtin://Recommended Rules" -compiler vc_8_0 -module . -trace make clean all
+  cpptestcli -config "builtin://MISRA C" -compiler ghs_5_0 -module . -input cpptest.bdf
+  cpptestcli -config "user://Rules" -compiler gcc_5 -- gcc -Iinclude ATM.cxx
+
+许可授权:
+  为了配置许可授权， 修改 <INSTALL_DIR>/cpptestcli.properties
+  或者创建一个包含下面设置的新配置文件:
+
+  * 网络许可证 (通过 Parasoft DTP 服务器):
+    cpptest.license.use_network=true
+    dtp.url=[url]
+    dtp.user=[user]
+    dtp.password=[password]
+
+  * 本地许可证 (通过许可证密钥):
+    cpptest.license.use_network=false
+    cpptest.license.local.password=[password]
+
+    为了获取机器码， 包含 -machineId 开关的方式来运行 CLI:
+    > cpptestcli -machineId
+    
+关于文档和教程请查阅 manuals/cpptest_user_guide.pdf 
+
+选项:
+
+  测试配置:
+  ====================
+  
+  -config <CONFIG_URL>
+     指定运行的测试配置。
+     <CONFIG_URL> 是一个配置的名称 (包含"builtin://" 或者 "user://"
+     前缀) 或指向本地文件的路径。
+     使用 -list-configs 获取所有可用配置的列表 (<CONFIG_URL>)
+     示例:
+       -config "builtin://Recommended Rules"
+
+  -list-configs
+     打印可用的测试配置。
+     可以用来为 -config 选项获取有效的 <CONFIG_URL> 值配置选项。
+
+  编译器配置:
+  ========================
+  
+  -compiler <COMPILER_ID>
+     指定用于分析 C / C++ 代码的编译器配置。
+     这应反映的是原来用于构建被测试代码的编译器。
+     使用 -list-compilers 获得支持的编译器列表 (<COMPILER_ID>)。 
+     使用 -detect-compiler 基于编译器命令来检测 <COMPILER_ID>。
+     示例:
+       -compiler gcc_3_4
+
+  -detect-compiler <COMPILER_COMMAND>[;<COMPILER_COMMAND_2>]
+     基于指定的编译器命令来检测编译器配置。
+     <COMPILER_COMMAND> 可以是编译器可执行文件的名称 (包含 / 不包含路径)。
+     同时可以指定多个命令(以分号分隔)。
+     可以用来为 -compiler 选项获取有效的 <COMPILER_ID> 值。
+     示例:
+       -detect-compiler gcc
+
+  -list-compilers
+     打印可用的编译器配置。
+     可以用来为 -compiler 选项获取有效的 <COMPILER_ID> 值。
+  
+  输入范围:
+  =============
+  注意: 连同编译器可执行文件，编译器选项，构建环境等等，
+  <INPUT_SCOPE> 提供了被测试文件的列表。
+  
+  -trace <BUILD_COMMAND>
+     通过运行原始的构建来收集 <INPUT_SCOPE>。
+     <BUILD_COMMAND> 应该是一个启动构建过程的命令，因此所有
+     被测试文件都已经处理了 (编译)。在构建过程中收集的 <INPUT_SCOPE>
+     数据都存储在 "cpptest.bdf" 中在以后重新使用。
+     参见: -input, -module.
+     示例:
+       -trace make clean all
+     
+  -input <BUILD_DATA_FILE | PROJECT_FILE>
+     从构建数据文件 (.bdf) 或其他项目定义文件中
+     收集 <INPUT_SCOPE>。
+     <BUILD_DATA_FILE> 是一个指向现有 .bdf 文件的路径。它可以通过 -trace
+     选项或使用独立版 cpptestscan/cpptesttrace 工具程序来创建。
+     <PROJECT_FILE> 是一个指向项目定义文件的路径。目前， Microsoft
+     Visual Studio 项目和解决方案 (.vcproj, .vcxproj, .sln) 都是支持。
+     另外，当指定 Microsoft Visual Studio 项目或解决方案
+     可以提供配置和平台来收集相关数据:
+     <PROJECT_FILE>@<CONFIGURATION>|<PLATFORM>
+     参见: -trace, -module.
+     示例:
+       -input cpptest.bdf
+       -input MyProject.vcproj
+       -input MySolution.sln
+       -input "MySolution.sln@Release|Win32"
+     
+  -- <COMPILE_COMMAND>
+     从编译命令中收集 <INPUT_SCOPE>。
+     <COMPILE_COMMAND> 应该是一个完整的编译命令行，包括编译器
+     可执行文件，编译器选项和源文件。
+     这个选项应该指定在 cpptestcli 命令行的最后，
+     这样在 "--" 之后的所有值被看做是编译器命令。
+     示例:
+        -- gcc -Iinclude ATM.cxx
+  
+  -module [<MODULE_NAME>=]<MODULE_ROOT_DIRECTORY>
+     指定模块根目录和相关模块的名称。
+     如果没有指定 <MODULE_NAME>， 将会使用目录的名称作为
+     模块名称。
+     使用这个选项，可以为来自 .bdf 文件的 C/C++ 源文件定义
+     一个模块结构:
+     - 位于 <MODULE_ROOT_DIRECTORY> (或任何子目录) 的源文件
+       将属于模块 <MODULE_NAME>
+     - 位于 <MODULE_ROOT_DIRECTORY> (或任何子目录) 的头文件
+       将属于模块 <MODULE_NAME>
+     - 只有当头文件 (被测试源文件所包含的) 跟源文件属于相同的
+       模块时才会被测试 
+     可以多次指定这个选项 - 多个模块也可以
+     定义一次 (例如， 来自一个单独 .bdf 中的文件可以被拆分为不同
+     的模块)。
+     这个选项在测试 Microsoft Visual Studio 项目 /
+     解决方案 (.vcproj, .vcxproj, .sln) 时不起作用。
+     参见: -trace, -input.
+     示例:
+        -module MyProject=/home/project/src
+        -module ../Module1
+        -module .
+  
+  -resource <RESOURCE>
+     根据指定 <RESOURCE> 限制输入范围 - 只有匹配 <RESOURCE>
+     的文件才会被测试。 <RESOURCE> 可以是:
+     - 文件路径 (只有选中的文件才会被测试)
+     - 目录路径 (只有来自选中目录的文件才会被测试)
+     - 文件名称 (只有具有选中名称的文件才会被测试)
+     这个选项可以被多次指定 - 可以定义多个资源。
+     参见: -include, -exclude.
+     示例:
+        -resource /home/cpptest/examples/ATM/ATM.cxx
+        -resource /home/cpptest/examples/ATM
+        -resource ATM.cxx
+  
+  -include <INCLUDE_FILE_PATH>
+  -exclude <EXCLUDE_FILE_PATH>
+     使用 include/exclude 过滤器来限制输入范围 - 只有被指定包括的文件
+     (如果指定了 <INCLUDE_FILE_PATH>) 和没有被排除的
+     (如果指定了 <EXCLUDE_FILE_PATH>) 才会被测试。
+     <INCLUDE_FILE_PATH>, <EXCLUDE_FILE_PATH> 是指向一个文件的绝对路径。
+     ('*' 被认为是通配符)。
+     这个选项可以被多次指定。 包含(或排除)文件的列表也可以在
+     一个 .lst 扩展名的文本文件中指定
+     在 .lst 文件中的每一行被认为是一个单独的条目。
+     参见: -resource.
+     示例:
+        -include /home/project/src/ATM.cxx
+        -include /home/project/CustomIncludes.lst
+        -exclude /home/project/src/*.cxx
+        -exclude /home/project/MyExcludes.lst
+
+  
+  报告:
+  ===========
+  
+  -report <HTML_REPORT_LOCATION>
+     指定 HTML 报告文件的位置。
+
+  -publish
+     上传生成的报告到 DTP 服务器。
+
+  自定义配置:
+  ====================== 
+  
+  -settings <CUSTOM_CONFIG_FILE>
+  -localsettings <CUSTOM_CONFIG_FILE>
+  -ls <CUSTOM_CONFIG_FILE>
+     从文件中读取自定义配置。
+     <CUSTOM_CONFIG_FILE> 应该是一个存在的配置文件(.properties)，
+     文件内容应该具有<KEY>=<VALUE> 条目。 这个选项可以被多次指定
+     (前面具有相同键值的条目将被覆盖)。
+     参见 -property, -list-settings.
+     示例:
+       -settings CompanyWideConfig.properties
+       -ls UserLevelConfig.properties
+     
+  -property <KEY>=<VALUE>
+     设置自定义配置条目。
+     这个选项可以被多次指定 (前面具有相同键值的条目
+     将被覆盖)。
+     参见 -settings.
+     示例:
+       -property cpptest.report.csv.enabled=true   
+
+  -show-settings
+     打印当前的设置和自定义。
+          
+  -psrc <CUSTOM_PSRC_FILE>
+     为  C/C++test 设置高级的配置选项。
+     <CUSTOM_PSRC_FILE> 应该是一个存在的配置文件，
+     文件包含 Parasoft 技术支持提供的内容。
+     示例:
+       -psrc advanced_options.psrc
+  
+  其他:
+  ======
+
+  -workspace <WORKSPACE_LOCATION>
+     为  C/C++test 数据文件指定根位置。
+     在这个位置中，将创建增量数据目录 (.cpptest),
+     其他测试运行特定的文件同样也会存储在那里 (例如 cpptest.bdf,
+     reports 等等。) 如果没有指定， 将使用 <WORKING_DIR>。 
+     
+     注意事项: 同时只允许一个 C/C++test CLI 的实例运行在特定的
+     <WORKSPACE_LOCATION>。
+     
+     示例:
+       -workspace /home/qa/workspace_for_project1
+  
+  -showdetails
+     增加输出详细信息。
+  
+  -quiet
+     减少输出详细信息。
+  
+  -machineid
+     打印机器码。
+
+  -fail
+     如果报告有任何发现，则返回非零退出代码表示命令失败。
+     
+  -encodepass <PLAIN_PASSWORD>
+     为给定密码生成一个编码版本。
+  
+  -version
+     打印版本信息。  
+       
+  -help
+     打印这个帮助。
+     

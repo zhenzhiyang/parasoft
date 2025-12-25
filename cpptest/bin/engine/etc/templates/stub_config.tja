@@ -1,0 +1,179 @@
+$
+
+
+def constructor_config(rout):
+   global B, E, CPPTEST_STUB_CPTR_CALL, CPPTEST_STUB_CPTR_CALL_FULL,
+    CPPTEST_STUB_CPTR_PARAM, CPPTEST_STUB_CPTR_PARAM_SINGLE,
+    CPPTEST_STUB_INIT_LIST_PARAM, CPPTEST_DUMMY_TYPE,
+    CPPTEST_SAFE_DUMMY_TYPE, CPPTEST_AUTO_DUMMY_TYPE;
+
+   ID = rout["ID"];$
+#if defined(CPPTEST_ENABLE_ALL_STUBS)
+# define CPPTEST_STUB_$ID$
+# define CPPTEST_USER_STUB_$ID$
+#endif
+#define $rout["CTOR_STUB_PARAM_NAME"]$ $CPPTEST_DUMMY_TYPE$$rout["CTOR_STUB_PARAM_COMA"]$
+#define $rout["CTOR_SAFE_STUB_PARAM_NAME"]$ $CPPTEST_SAFE_DUMMY_TYPE$$rout["CTOR_STUB_PARAM_COMA"]$
+#define $rout["CTOR_AUTO_STUB_PARAM_NAME"]$ $CPPTEST_AUTO_DUMMY_TYPE$$rout["CTOR_STUB_PARAM_COMA"]$
+#if defined(CPPTEST_STUB_$ID$) && !defined(CPPTEST_UNDEFINED_$ID$)
+# if defined(CPPTEST_SAFE_STUB_$ID$)
+#  define CPPTEST_STUB_CPTR_INSTANCE_$ID$ CppTest_Safe_Dummy_Instance
+# elif defined(CPPTEST_AUTO_STUB_$ID$)
+#  define CPPTEST_STUB_CPTR_INSTANCE_$ID$ CppTest_Auto_Dummy_Instance
+# else
+#  define CPPTEST_STUB_CPTR_INSTANCE_$ID$ CppTest_Dummy_Instance
+# endif
+
+# define $CPPTEST_STUB_CPTR_PARAM$$ID$ CPPTEST_STUB_CPTR_INSTANCE_$ID$,
+$  if rout["WITH_INITIALIZER_LIST"]:\$
+# define $CPPTEST_STUB_INIT_LIST_PARAM$$ID$(...) CPPTEST_STUB_CPTR_INSTANCE_$ID$,{__VA_ARGS__}
+$  end\$
+# define $CPPTEST_STUB_CPTR_PARAM_SINGLE$$ID$ CPPTEST_STUB_CPTR_INSTANCE_$ID$
+# define $CPPTEST_STUB_CPTR_CALL$$ID$ $B$(CPPTEST_STUB_CPTR_INSTANCE_$ID$)$E$
+# define $CPPTEST_STUB_CPTR_CALL_FULL$$ID$ $B$(CPPTEST_STUB_CPTR_INSTANCE_$ID$)$E$
+#else
+# define $CPPTEST_STUB_CPTR_PARAM$$ID$
+$  if rout["WITH_INITIALIZER_LIST"]:\$
+# define $CPPTEST_STUB_INIT_LIST_PARAM$$ID$(...) __VA_ARGS__
+$  end\$
+# define $CPPTEST_STUB_CPTR_PARAM_SINGLE$$ID$
+# define $CPPTEST_STUB_CPTR_CALL$$ID$
+# define $CPPTEST_STUB_CPTR_CALL_FULL$$ID$ ()
+
+# if defined(CPPTEST_UNDEFINED_$ID$)
+#  if defined(CPPTEST_SAFE_STUB_$ID$)
+#   undef $rout["CTOR_SAFE_STUB_PARAM_NAME"]$
+#   define $rout["CTOR_SAFE_STUB_PARAM_NAME"]$
+#  elif defined(CPPTEST_AUTO_STUB_$ID$)
+#   undef $rout["CTOR_AUTO_STUB_PARAM_NAME"]$
+#   define $rout["CTOR_AUTO_STUB_PARAM_NAME"]$
+#  else
+#   undef $rout["CTOR_STUB_PARAM_NAME"]$
+#   define $rout["CTOR_STUB_PARAM_NAME"]$
+#  endif
+# endif
+#endif
+$
+end
+
+def implictOperator(rout, indent):
+   if rout["NUMBER_OF_OPERANDS"] == 2: \$
+#$indent$ define $rout["IMPLICT_OPERATOR_STUB_CALL_NAME"]$(a, b) ((a) $rout["OPERATOR"]$ (b))
+$   elif rout["IS_PREFIX_OPERATOR"]: \$
+#$indent$ define $rout["IMPLICT_OPERATOR_STUB_CALL_NAME"]$ $rout["OPERATOR"]$
+$   else: $
+#$indent$ define $rout["IMPLICT_OPERATOR_STUB_CALL_NAME"]$(a, b) ((a)$rout["OPERATOR"]$)
+$   end
+end
+
+def section(rout, id, stubName):\$
+#  define $rout["STUB_CALL_NAME"]$ $stubName$
+#  define $rout["STUB_ADL_CALL_NAME"]$ $rout["UNMANGLED_NAME"]$
+$ if rout["CAN_USE_ORIG_NAME_FOR_STUB"]:
+   global STUB_AS_ORIGINAL_REPLACEMENT;
+   if STUB_AS_ORIGINAL_REPLACEMENT:
+       always = "|| 1";
+   else:    
+       always = "";
+   end    
+\$
+#  if defined(CPPTEST_UNDEFINED_$id$) $always$
+#   define $stubName$ $rout["NAME"]$
+$  if rout["IMPLICT_OPERATOR"]: \$
+$   implictOperator(rout, "  ")\$
+#  else
+#   define $rout["IMPLICT_OPERATOR_STUB_CALL_NAME"]$ $stubName$
+$  end \$
+#  endif
+$ else:\$
+$  if rout["IMPLICT_OPERATOR"]: \$
+#  define $rout["IMPLICT_OPERATOR_STUB_CALL_NAME"]$ $stubName$
+$  end \$
+$ end\$
+$end
+
+def function_config(rout):
+   global CPPTEST_STUB_OP_PARAM, CPPTEST_STUB_OP_CALL;
+   ID = rout["ID"];
+\$
+#if defined(CPPTEST_ENABLE_ALL_STUBS)
+# define CPPTEST_STUB_$ID$
+# define CPPTEST_USER_STUB_$ID$
+#endif
+#if defined(CPPTEST_STUB_$ID$)
+# if defined(CPPTEST_SAFE_STUB_$ID$)
+$      section(rout, ID, rout["SAFE_STUB_NAME"]);\$
+# elif defined(CPPTEST_AUTO_STUB_$ID$)
+$      section(rout, ID, rout["AUTO_STUB_NAME"]);\$
+# else
+$      section(rout, ID, rout["STUB_NAME"]);\$
+# endif
+$  if rout["IS_NEW_OP"]:\$
+# if defined(CPPTEST_UNDEFINED_$ID$)
+#  define $CPPTEST_STUB_OP_PARAM$$ID$
+#  define $CPPTEST_STUB_OP_CALL$$ID$
+# else
+#  define $CPPTEST_STUB_OP_PARAM$$ID$ CppTest_Dummy_Instance,
+#  define $CPPTEST_STUB_OP_CALL$$ID$ (CppTest_Dummy_Instance)
+# endif
+$  end\$
+#else
+# define $rout["STUB_CALL_NAME"]$ $rout["NAME"]$
+# define $rout["STUB_ADL_CALL_NAME"]$ $rout["UNMANGLED_NAME"]$
+$ if rout["IMPLICT_OPERATOR"]: 
+    implictOperator(rout, "");
+  end 
+  if rout["IS_NEW_OP"]:\$
+# define $CPPTEST_STUB_OP_PARAM$$ID$
+# define $CPPTEST_STUB_OP_CALL$$ID$
+$  end\$
+#endif
+$end
+
+def template_function_config(rout):
+   ID = rout["ID"];
+\$
+
+#if defined(CPPTEST_STUB_$ID$)
+# if defined(CPPTEST_SAFE_STUB_$ID$)
+#  define $rout["SAFE_STUB_NAME"]$ $rout["NAME"]$
+# elif defined(CPPTEST_AUTO_STUB_$ID$)
+#  define $rout["AUTO_STUB_NAME"]$ $rout["NAME"]$
+# else
+#  define $rout["STUB_NAME"]$ $rout["NAME"]$
+# endif
+#endif
+$end
+
+for rout in CONSTRUCTORS:
+  constructor_config(rout);
+end
+
+for rout in ROUTINES:
+  if rout["TEMPLATE_INSTANCE"] != 0:
+    template_function_config(rout);
+  else:
+    function_config(rout);
+  end
+end
+
+for var in VARIABLES:
+   ID = var["ID"];$
+#if defined(CPPTEST_STUB_$ID$) || CPPTEST_ENABLE_ALL_STUBS
+# if defined(CPPTEST_UNDEFINED_$ID$)
+#   define $var["STUB_NAME"]$ $var["NAME"]$
+#endif   
+#endif   
+$
+end
+
+for specHeader in SPECIALIZATION_HEADERS:
+   ID = specHeader["ID"];$
+#if defined(CPPTEST_UNDEFINED_$ID$)
+# define $specHeader["SPECIALIZATION_HEADER_NAME"]$ template<>
+#else
+# define $specHeader["SPECIALIZATION_HEADER_NAME"]$
+#endif
+$
+end
+$

@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果标识符指的是一个类型，它不应也指向同一范围内的对象或函数 [AUTOSAR-A2_10_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果标识符指的是一个类型，它不应也指向同一范围内的对象或函数 [AUTOSAR-A2_10_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"为了 C 语言的兼容性，在 C++ 语言中有可能一个
+名称指向一个类型和一个对象或者一个类型和函数。
+这可能会导致混乱。" [MISRA C++:2008 Rule 2-10-6]
+
+"一个类名或枚举名称可以被一个在同一作用域的对象， 
+函数，或者枚举成员所隐藏。如果一个类或枚举名称和一个 
+对象，函数，枚举成员在同一个作用域中(以任何顺序)
+声明同样的名称，那么这个类或枚举名称将会被隐藏，
+无论这个对象，函数，或枚举成员的名称是否可见。" [ISO/IEC 14882]
+
+如果在同一个局部范围中声明的类型 (类/结构体/
+联合类型或枚举)和一个对象，一个函数或一个枚举
+常量具有相同的名称，规则将报告一个违规。
+
+如果在一个函数体的相同模块中声明的标示符，则是在
+相同的局部范围内声明的标示符。在模块中声明的匿名
+联合体的成员被检测为声明在这个模块中的标示符
+
+规则既不检测函数参数 (它们的范围跟函数体中声明
+的标示符的范围是不一样的) 也不检测声明在 for 循环
+的初始化语句中和 if, while, for, 和 switch 语句的
+条件中的变量 (它们的范围跟在这些语句之后的模块中
+声明的标示符的范围是不一样的). 
+
+参见: CODSTA-CPP-83, CODSTA-CPP-84, CODSTA-CPP-85, MISRA2004-5_2_a,
+          MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性并且防止混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1() {
+    class A1 {      // 违规 - 'A1' 也指向函数
+        int m1;
+    };
+
+    int A1();       // 违规 - 'A1' 也指向类
+
+    struct S1 {     // 违规 - 'S1' 也指向匿名
+                    //             联合类型的成员
+        int m1;
+    };
+
+    union {
+        int S1;     // 违规 - 'S1' 也指向结构体
+    };
+
+    struct S2 {     // 违规 - 'S2' 也指向对象
+        int m1;
+    } S2;           // 违规 - 'S2' 也指向结构体
+
+    enum E1 {       // 违规 - 'E1' 也指向枚举常量
+        E1          // 违规 - 'E1' 也指向枚举类型
+    };
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1(int i) {
+    class A1 {        // OK - 'A1' 不指向声明在局部范围
+                      //      的任何对象，函数或枚举常量
+        int m1;
+    };
+
+    int a1();         // OK - 'a1' 不指向声明在局部范围
+                      //      的任何类型
+
+    {
+        int A1;       // OK - 对象声明在内部局部范围
+    };
+
+    if(i &gt; 0){
+        class a1{};   // OK - 类型声明在内部局部范围
+    };
+    
+    for(int GN1 = 0; GN1 &gt; 10; GN1++) {  // OK - 不检测声明
+                                         // 在 for 的初始化语句的变量
+        class GN1{};                     // OK - 类型声明在跟 GN1 
+                                         // 对象不同的范围
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-6. A class or enumeration name shall not be hidden by a variable,
+   function or enumerator declaration in the same scope.
+
+2. ISO/IEC 14882 Programming languages -- C++
+   3.3 Declarative regions and scopes
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-6
+
+</PRE>
+</BODY>
+</HTML>

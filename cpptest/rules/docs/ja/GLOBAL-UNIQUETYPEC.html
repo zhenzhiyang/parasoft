@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+タグ名は一意の識別子でなければならない [GLOBAL-UNIQUETYPEC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+タグ名は一意の識別子でなければならない [GLOBAL-UNIQUETYPEC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「タグ名はすべての名前空間および翻訳単位で一意でなければなりません。
+タグのすべての宣言は同じ型を指定する必要があります。
+同一のタグの複数の完全な宣言は、ヘッダー ファイルでタグが宣言され、複数の
+ソース ファイルにそのヘッダー ファイルがインクルードされる場合にだけ
+許されます。」
+[MISRA C:2012]
+
+このルールは、クラス、構造体、共用体、列挙子の名前が重複している、または他
+の識別子として再利用されている場合に違反をレポートします。
+
+このルールは、すべての名前空間でタグ名が一意であるかどうかをチェックするため、
+C のコードに対して使用することを推奨します。C++ のコードでは、識別子の修飾子を
+考慮する GLOBAL-UNIQUETYPE ルールを使用することを推奨します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一で完全にリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「タグは、関連付けられた typedef 名と同じ名前を使用できます。」
+[MISRA C:2012]
+
+typedef struct S                            /* OK */
+{
+  int mbr1;
+  int mbr2;
+} S;                                        /* OK */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱と未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは以下の識別子をチェックしません。
+- マクロ
+- ネストされたブロック内で宣言された関数
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.c' および 'test2.c' だけが含まれている
+
+/* test1.c */
+struct S {};                                /* 違反 */
+union U {};                                 /* 違反 */
+
+void foo1() {
+    struct S s_;
+    enum E { E1 };                          /* 違反 */
+}
+
+/* test2.c */
+struct S {};                                /* 違反 */
+
+void foo2() {
+    struct S s_;
+    typedef int U;                          /* 違反 */
+    float E;                                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test.h'、'test1.c' および 'test2.c' だけが含まれている
+
+/* test.h */
+struct S {};                                /* OK */
+union U {};                                 /* OK */
+
+/* test1.c */
+#include "test.h"
+
+void foo1() {
+    struct S s_;
+    enum E { E1 };                          /* OK */
+}
+
+/* test2.c */
+#include "test.h"
+
+void foo2() {
+    struct S s_;
+    typedef int I;                          /* OK */
+    float F;                                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.7
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,229 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+从格式字符串中排除未经净化的用户输入 [APSC_DV-002520-j]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+从格式字符串中排除未经净化的用户输入 [APSC_DV-002520-j]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测可能被污染的数据用作字符串格式化函数中的格式字符串参数的情况。
+
+当受污染的数据作为格式字符串赋值给以下函数之一时,就会触发此规则：
+
+    * printf(const char*, ...)
+    * fprintf(FILE*, const char*, ...)
+    * sprintf(char*, const char*, ...)
+    * snprintf(char*, size_t, const char*, ...)
+    * vprintf(const char*, va_list)
+    * vfprintf(FILE*, const char*, va_list)
+    * vsprintf(char*, const char*, va_list)
+    * vsnprintf(char*, size_t, const char*, va_list)    
+    * wprintf(const wchar_t*, ...)
+    * fwprintf(FILE*, const wchar_t*, ...)
+    * swprintf(wchar_t*, size_t, const wchar_t*, ...)
+    * vfwprintf(FILE*, const wchar_t*, va_list)
+    * vswprintf(wchar_t*, size_t, const wchar_t*, va_list)
+    * vwprintf(const wchar_t*, va_list)
+
+此规则可以参数化 (参见参数)。
+    
+    
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"当攻击者可以修改外部控制的格式字符串时,这可能导致缓冲区溢出,拒绝服务或数据表示问题。"
+[CWE-134]
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认
+为哪些数据源是受污染数据源。可以指定
+以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和 来自 MFC 的 CFile)
+   * 低级输入 (Windows API, POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点函数的参数
+   * 网络
+   * 套接字
+
+“验证方法” 参数允许您指定可以验证受污
+染数据的方法。该规则假设，如果调用某个
+验证方法，则参数、目标对象和返回值都是
+良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁
+用，则规则不认为该方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明
+方法的类型的完全限定名。您可以对任何类型中
+声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中
+配置的信息将应用于在给定类的子类中定义的
+具有指定名称的方法。请注意，这适用于实例
+和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将
+清除调用它的对象。
+- "返回已验证数据" - 如果启用，该方法将清
+除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。
+   列出由逗号分隔从1开始的参数索引，或使用
+   '*' 指定所有已清除的方法参数。
+  
+“不要考虑受受污染的数字数据” 参数允许您
+指定规则如何处理数字数据。如果启用了此
+规则，则该规则假定数值数据(包括原始数据
+类型和对象)不会受到污染，即使它来自不可
+信的源。
+
+“报告未经验证的违规” 参数允许您启用或禁
+用报告未经验证的违规。如果启用，数据流分
+析不会检查是否可以从函数的开始处到达冲突
+的路径。在复杂的情况下，当限制分析深度使
+流分析无法完成违反验证过程时，启用该参数
+可能很有用，但它可能导致报告误报。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可帮助您防止信息泄漏和拒绝服务的攻击。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void test(FILE* f)
+{
+	char text[50];
+    fread(text, sizeof(char), 50, f); /* Read text from a file */
+	fprintf(stderr, text); /* String format injection */
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void test(FILE* f)
+{
+	char text[50];
+    fread(text, sizeof(char), 50, f); /* Read text from a file */
+	fprintf(stderr, "%s", text); /* No string format injection */
+}
+
+
+</PRE>
+<STRONG>
+教育与培训
+</STRONG>
+<PRE>
+
+我们的教育合作伙伴可提供有关此漏洞和预防性最佳实践的其他培训。
+请与您的 Parasoft 支持团队联系，以获取有关如何访问这些资源的更多信息。
+<A HREF="https://app.hackedu.com/link/98df364f-95df-493b-bb19-a0f01fbbf36b">https://app.hackedu.com/link/98df364f-95df-493b-bb19-a0f01fbbf36b</A>
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+OWASP API Security Top 10-2019
+API8-Injection
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+CWE-134: Use of Externally-Controlled Format String
+<A HREF="https://cwe.mitre.org/data/definitions/134.html">https://cwe.mitre.org/data/definitions/134.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-1 Inputs from independent components shall be validated.
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002400: The application must restrict the ability to launch Denial of Service (DoS) attacks against itself or other information systems.
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 "else" 语句块中不应存在不可达代码 [GJB8114-R_1_8_1_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 "else" 语句块中不应存在不可达代码 [GJB8114-R_1_8_1_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"该规则查找任何情况下不可到达的代码，
+并且可以在编译阶段识别。可以访问但一直未执行的代码，该规则不检
+查 (例如，防错性程序代码)。 如果没有控制流路径的入口指向那部分代码，
+代码即为不可到达的。"
+
+如果if-else结构中条件内部的'if'语句总是为真，并且'else'语句包含
+不可到达的代码，将报告违规。
+
+参见: MISRA2004-13_7 (group)
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+帮助避免无用的代码。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则仅检查如下的总是为真的条件:
+- 等号运算符 '==' 的两边是相同变量
+- 不为0的常量数字
+- 等号或关系运算符的两个操作数都是常量数字
+- 逻辑运算符 '||' 直接操作数是上述之中的一种
+
+  //不会检查的情况 
+
+  typedef struct S {int mem;} ST;
+  void foo2(int i){
+      ST st;
+  
+      if(st.mem == st.mem) {     // 不检查的表达式
+    
+      } else {
+          i++;                   // 不可到达代码
+      }
+  
+      if((2-2) &lt;= 1 || i &gt; 0) {  // 不检查的表达式
+    
+      } else {
+          i++;                   // 不可到达代码
+      }
+  }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int i){
+    if(i == i) {
+        // ...   
+    } else {        // 违规
+        i++;        // 不可到达代码
+    }
+  
+    if(1) {
+        // ...
+    } else {        // 违规
+        i++;        // 不可到达代码
+    }
+  
+    if(0 &lt;= 1) {
+        // ...
+    } else {        // 违规
+        i++;        // 不可到达代码
+    }
+  
+    if(0 &lt;= 1 || i &gt; 0) {
+        // ...
+    } else {        // 违规
+        i++;        // 不可到达代码
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// Examples of correct code
+void foo1(int i){
+    if(i == 0) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i &lt;= 1 || i &gt; 5) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 14
+
+2. Origin: Misra Guidelines - Rule 52
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 186
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-1
+
+5. GJB8114 5.8.1.1 准则 R-1-8-1
+
+</PRE>
+</BODY>
+</HTML>

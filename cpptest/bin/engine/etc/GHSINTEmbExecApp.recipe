@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run application on GHS INTEGRITY embedded target (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This recipe may need customization, review:${EOL} - the debug server name (&quot;dbserv&quot; property),${EOL} - the debug host name (&quot;host&quot; property),${EOL} - the debug connection port(&quot;dbserv&quot; property),${EOL} - the INTEGRITY kernel location (&quot;kernel&quot; property),${EOL} - the MULTI board setup script (&quot;script&quot; property)."
+        />
+
+        <SetProperty key="grun_opts" value="" uiEditable="true" displayName="&apos;grun&apos; options" />
+        <SetProperty key="dbserv" value="isimppc" uiEditable="true" displayName="Debug Server Name" />
+        <SetProperty key="dbserv_opts" value="" uiEditable="true" displayName="Debug Server Options" />
+        <SetProperty key="host" value="localhost" uiEditable="true" displayName="Debug Host Name" />
+        <SetProperty key="port" value="2220" uiEditable="true" displayName="Debug Connection Port" />
+        <SetProperty key="kernel" value="C:\ghs\int1104\bin\sim800\kernel" uiEditable="true" displayName="INTEGRITY Kernel" />
+        <SetProperty key="script" value="" uiEditable="true" displayName="MULTI board setup script (.mbs)" />
+        <SetProperty key="dbserv_timeout" value="180" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:script}" notEquals="">
+
+        <SetProperty key="script_opt" value="setup=&quot;${cpptestproperty:script}&quot;" />
+
+    </ConditionalExecution>
+
+    <ConditionalExecution value="${cpptestproperty:dbserv_timeout}" notEquals="">
+
+        <SetProperty key="dbserv_timeout_opt" value="-timeout=&quot;${cpptestproperty:dbserv_timeout}&quot;" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <!-- in case there's something wrong with grun-ning following simpler command is left to consider (but no scripting or timeout is possible) -->
+        <!--SetProperty key="kernel_cmd" value="${cpptestproperty:dbserv} &quot;${cpptestproperty:kernel}&quot;" /-->
+        <SetProperty key="kernel_cmd" value="grun ${cpptestproperty:grun_opts} ${cpptestproperty:dbserv_timeout_opt} ${cpptestproperty:script_opt} ${cpptestproperty:dbserv} ${cpptestproperty:dbserv_opts} -- &quot;${cpptestproperty:kernel}&quot;" />
+        <SetProperty key="run_cmd" value="multi -nodisplay -preload &quot;${cpptest:testware_loc}/${project_name}.mod&quot; -connect=&quot;rtserv2 ${cpptestproperty:host}:${cpptestproperty:port}&quot;" />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <PrecompileStep />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}"/>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_kernel"
+            label="Starting kernel process..."
+            runInBackground="true"
+            commandLine="${cpptestproperty:kernel_cmd}"
+            workingDir="${cpptest:testware_loc}"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running application..."
+            runInBackground="true"
+            commandLine="${cpptestproperty:run_cmd}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <FileSynchronizeStep
+            fileSync="${cpptest:testware_loc}/cpptest_results.tlog"
+            fileInactiveTimeout="10000"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution timeout="10000">
+        <ClearTempCoverageData />
+        <TerminateProcessStep id="run_tests" />
+        <TerminateProcessStep id="run_kernel" />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

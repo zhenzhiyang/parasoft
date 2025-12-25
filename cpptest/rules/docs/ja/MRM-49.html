@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+データ アイテムへのポインターまたはある程度の処理を行うデストラクターのあるクラスには、コピー コンストラクターおよびコピー代入演算子を宣言しなければならない [MRM-49]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+データ アイテムへのポインターまたはある程度の処理を行うデストラクターのあるクラスには、コピー コンストラクターおよびコピー代入演算子を宣言しなければならない [MRM-49]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトにデータ要素へのポインターがある場合、オブジェクトをコピーすると
+どうなるべきでしょうか? ポインター自体をコピーして、2 つの異なるオブジェクト参照が
+同じデータ アイテムを指すようにするべきでしょうか、それとも、参照されるデータを
+コピーするべきでしょうか? デフォルトの振る舞いは、ポインターのコピーです。しかし、
+この振る舞いが意図に沿わない場合も多くあります。」
+
+「通常、ある程度の処理を行うデストラクターは、何らかの形でリソースのクリーンアップ
+を行います。そのため、代入演算時にクリーンアップを実行する必要がある可能性が
+高いでしょう。」
+
+「解決策は、コピー コンストラクターとコピー代入演算子の両方を宣言することです。」
+
+関連ルール
+MRM-04、MRM-05、MRM-37、MRM-38、MRM-40、MRM-47、MRM-48
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「クライアントがコピーを作成できてはならない場合は、コピー コンストラクター
+およびコピー代入演算子を private として宣言 (定義はなし) できます。こうすると、
+これらの関数がクライアントから呼び出されたり、コンパイラによって生成
+されるのを防ぐことができます。」
+ルールは、明示的に空ではない本体が定義されている場合、コンストラクターは
+ある程度の処理を行うとみなします。
+
+データ メンバーへのポインターを持つ共用体型は、データ型へのポインターと
+同様に扱われます。
+
+コードを見直した結果、デフォルトのコピー コンストラクターおよびコピー代入演算子
+で充分であり、同じメソッドを手で書くよりもよいとわかった場合、このルールの違反を
+抑制できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「コピーおよび代入時にリソースが適切に管理されることを保証します。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A                     // 違反
+{
+public:
+    A();
+private:
+    int* ptr;               // データへのポインター
+};
+
+class B                     // 違反
+{
+public:
+    ~B() { release(); }     // 処理を行うデストラクター
+private:
+    void release();
+};
+
+union U {
+    // データへのポインター (またはメンバーを持つ共用体型のメンバーなど) を含む
+    int *p1;
+    long *p2;
+};
+struct C {                  // 違反
+    U u;                    // データへのポインターと同様に扱われる
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A                  // OK
+{
+public:
+    A();
+private:
+    A(const A&amp; o) { copyPtr(o.ptr); }
+    A&amp; operator=(const A&amp; o) { copyPtr(o.ptr); }
+    void copyPtr(int* p);
+    int* ptr;
+};
+
+class B                // OK
+{
+public:
+    ~B() { release(); }
+private:
+    void release();
+    // コピー コンストラクターおよびコピー代入演算子が private 宣言されている
+    B(const B&amp;);
+    B&amp; operator=(const B&amp;);
+};
+
+union U {
+    // データへのポインター
+    //  (またはメンバーを持つ共用体型のメンバーなど) を含む
+    int *p1;
+    long *p2;
+};
+struct C {                  // OK
+    U u;
+    C(const C&amp;);
+    C&amp; operator=(const C&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 76
+
+</PRE>
+</BODY>
+</HTML>

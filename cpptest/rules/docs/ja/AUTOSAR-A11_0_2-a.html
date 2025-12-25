@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+構造体には、public データ メンバーだけを含めるべきであり、基底であったり継承を行ったりするべきではない [AUTOSAR-A11_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+構造体には、public データ メンバーだけを含めるべきであり、基底であったり継承を行ったりするべきではない [AUTOSAR-A11_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「構造体として定義された型は、(1) public データ メンバーだけを提供しなければ
+なりません。(2) 特別なメンバー関数またはメソッドを提供してはなりません。
+(3) 他の構造体またはクラスの基底となってはいけません。(4) 別の構造体
+またはクラスを継承してはいけません。」[AUTOSAR A12-4-2]
+
+このルールは、構造体の関数、非 public メンバー、別のクラスまたは構造体からの
+継承をチェックします。また、構造体を別のクラスまたは構造体の基底として使用して
+いないかをチェックします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+サンプル コード
+
+#include &lt;cstdint&gt;
+
+struct D              // 違反- 構造体に private/protected メンバーがある
+{
+public:
+  std::int32_t x;
+
+protected:
+  std::int32_t y;
+
+private:
+  std::int32_t z;
+};
+
+struct F : public D   // 違反 - 構造体は別の構造体を継承している
+{
+    int a;
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、構造体とクラスの区別を明確にするのに役立ちます。
+また、一部のコーディング標準へのコンプライアンスを達成するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class D              // OK
+{
+public:
+  std::int32_t x;
+
+protected:
+  std::int32_t y;
+
+private:
+  std::int32_t z;
+};
+
+struct F              // OK
+{
+    int a;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A11-0-2. A type defined as struct shall: (1) provide only public data
+   members, (2) not provide any special member functions or methods, (3) not
+   be a base of another struct or class, (4) not inherit from another struct
+   or class
+
+</PRE>
+</BODY>
+</HTML>

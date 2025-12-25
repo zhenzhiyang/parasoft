@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不允许指针类型和整数类型之间进行类型转换 [MISRACPP2023-8_2_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不允许指针类型和整数类型之间进行类型转换 [MISRACPP2023-8_2_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当指针被转换为整数时，所需的整数大小是由实现定义的。
+指针和整数类型之间的转换应尽可能避免，但在寻址内存映
+射的寄存器或其他硬件特定功能时，可能不可避免。" 
+[MISRA C++:2008]
+
+此规则检测指针类型的表达式是否被显式转换为整数类型。
+
+
+例外:
+
+此规则假定 UINT_PTR、INT_PTR、uintptr_t 和 intptr_t 
+是整数类型，它们能够保存指针并允许向其投射指针。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1(int *pint) {
+    int32_t si = (int32_t)pint;       // 违规
+    uint32_t ui = (uint32_t)pint;     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1(int *pint) {
+    intptr_t si = (intptr_t)pint;     // OK
+    uintptr_t ui = (uintptr_t)pint;   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.3 Type Conversions - Port. Rec. 7
+
+2. AUTOSAR C++14 Coding Guidelines
+   M5-2-9. A cast shall not convert a pointer type to an integral type
+
+3. <A HREF="http://www.codeproject.com/system/64BitOSAndPortingIssues.asp">http://www.codeproject.com/system/64BitOSAndPortingIssues.asp</A>
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-9
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.8 An object pointer type shall not be cast to an integral type other than std::uintptr_t or std::intptr_t
+
+7. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.7 A cast should not convert a pointer type to an integral type
+
+8. Misra Guidelines rule 45
+
+9. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11, Rule 11.3
+
+</PRE>
+</BODY>
+</HTML>

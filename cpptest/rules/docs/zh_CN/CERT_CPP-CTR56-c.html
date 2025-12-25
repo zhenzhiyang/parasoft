@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+没有处理数组为多态 [CERT_CPP-CTR56-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+没有处理数组为多态 [CERT_CPP-CTR56-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"不要通过与对象的动态指针类型不同的静态指针类型删除数组对象。
+通过指向不正确类型的指针删除数组会导致未定义的行为。" 
+[SEI CERT C++ Coding Standard, EXP51-CPP]
+
+"指针算法不考虑多态对象的大小，试图对多态对象值执行指针算法
+会导致未定义的行为。" 
+[SEI CERT C++ Coding Standard, CTR56-CPP]
+
+这条规则会检测当指向派生类对象数组的指针首先被强制转换为指向
+基类的指针，然后作为操作数传递给 delete[] 运算符，或在指
+针算术运算中使用的情况。
+(例如, "ptr + x", "ptr - x", "ptr[i]").
+ 
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"试图通过不正确的静态类型破坏多态对象数组是未定义的行为。在实
+际使用中，潜在的后果包括程序执行异常和内存泄漏。" 
+[SEI CERT C++ Coding Standard, EXP51-CPP]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+参数 "报告未验证的违规" 可能报告更多违规，但是也可能导致
+更多的误报。在这种模式下，数据流分析将不会检查是否能从函数
+的开始到达违规的路径。在一些复杂的情况下，受限的分析深度可
+能会阻止数据流分析完成违规验证程序。如果发生这种情况，则只
+能在打开此参数情况下找到违规。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则可以帮助您避免未定义的行为(参见安全相关性)。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+在这个不兼容的代码示例中，创建了一个派生对象数组，
+指针存储在'Base *'中。
+
+struct Base {
+  virtual ~Base() = default;
+};
+
+struct Derived final : Base {};
+
+void f() {
+   Base *b = new Derived[10];
+   // ...
+   delete [] b;	// 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复上面的代码示例，请将指针的类型更改为 'Derived *'。
+
+struct Base {
+  virtual ~Base() = default;
+};
+
+struct Derived final : Base {};
+
+void f() {
+   Derived *b = new Derived[10];
+   // ...
+   delete [] b;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+EXP51-CPP. Do not delete an array through a pointer of the incorrect type
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP51-CPP.+Do+not+delete+an+array+through+a+pointer+of+the+incorrect+type">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP51-CPP.+Do+not+delete+an+array+through+a+pointer+of+the+incorrect+type</A>
+
+SEI CERT C++ Coding Standard
+CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-0-4 Pointer arithmetic shall not be used with pointers to non-final classes
+
+</PRE>
+</BODY>
+</HTML>

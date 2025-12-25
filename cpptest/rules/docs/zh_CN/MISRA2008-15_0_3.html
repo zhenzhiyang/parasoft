@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用 goto 或 switch 开关语句将控制传递到 try 或 catch 模块中 [MISRA2008-15_0_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用 goto 或 switch 开关语句将控制传递到 try 或 catch 模块中 [MISRA2008-15_0_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果程序使用 goto 或 switch 开关语句将控制传递
+到 try 或 catch 块中，那么程序是不规范的；然而，
+并非所有的编译器会发布一个诊断消息。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则检测不是所有的编译器都会报告的错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* The code is compilable with MSVC 6.0 */
+class Exception{};
+void f ( int i )
+{
+    if ( 10 == i )
+    {
+        goto Label_10;
+    }
+    switch ( i )
+    {
+        case 1:
+            try
+            {
+                Label_10: // 违规
+                case 2:   // 违规
+                    break;
+            }
+            catch ( Exception e )
+            {
+            }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* The example of correct code */
+class Exception{};
+void f ( int i )
+{
+    if ( 10 == i )
+    {
+        goto Label_10;
+    }
+    switch ( i )
+    {
+        case 1:   // OK
+            try
+            {
+                  // ... 
+            }
+            catch ( Exception e )
+            {
+            }
+        case 2:   // OK
+            break;
+    }
+    Label_10:     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-0-3. Control shall not be transferred into a try or catch block using a
+   goto or a switch statement
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-0-3
+
+</PRE>
+</BODY>
+</HTML>

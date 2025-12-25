@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+副作用がある関数の呼び出しは適切なコンテキストでだけ使用する [JSF-204_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+副作用がある関数の呼び出しは適切なコンテキストでだけ使用する [JSF-204_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「副作用がある単一の演算子は、以下のコンテキストでだけ使用します。
+- 単独で
+- 代入の右辺
+- 条件
+- 関数呼び出しで副作用のある唯一の引数式として
+- ループの条件
+- switch 条件
+- 連結された演算の一部として」
+
+このルールは、副作用がある関数が上記のいずれでもないコンテキストで
+呼び出されている場合に違反をレポートします。
+
+このルールは、次の副作用を検出します。
+- 外部オブジェクト (グローバル変数など) の変更
+- ポインターまたは参照として渡されたオブジェクトの変更
+- volatile オブジェクトの使用
+- new、delete または throw 文の使用
+- 副作用があることが知られている関数の呼び出し。例: abort()、fprintf()
+- 上記の式のいずれかを含む関数の呼び出し (3 レベルまでの関数の呼び出しが
+  チェックされます)
+
+「定数式が伴う副作用は容認されます。」
+
+関連ルール
+CODSTA-102
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ルールは、不明確、誤解を招く、あいまい、または未指定または未定義の
+振る舞いにつながる式での副作用を禁止します。」
+
+式の中の副作用が隠ぺいされるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int global;
+volatile int* pv;
+int fun_nobody(int, int);
+
+int fun_side_eff1(int* r){
+    *r = 10;
+    return *r;
+}
+
+int fun_side_eff2(){
+    global++;
+    return global;
+}
+
+int fun_side_eff3(){
+    return (*pv &gt; 0);
+}
+
+void example(int p, int* ptr){
+    int i, j;
+
+    i = fun_side_eff1(ptr) + p;           // 違反
+
+    if(fun_side_eff2() &gt; i){}             // 違反
+
+    fun_nobody(i, fun_side_eff3());       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int global;
+volatile int* pv;
+int fun_nobody(int, int);
+
+int fun_side_eff1(int* r){
+    *r = 10;
+    return *r;
+}
+
+int fun_side_eff2(){
+    global++;
+    return global;
+}
+
+int fun_side_eff3(){
+    if(*pv &gt; 0)
+        return 1;
+}
+
+void example(int p, int* ptr){
+    int i, j, k;
+
+    // 関数の呼び出しを別の式に移動する
+    i = fun_side_eff1(ptr);   // OK
+    i += p;                   // OK
+
+    // 追加の変数を使用する
+    j = fun_side_eff2();      // OK
+    if(j &gt; i){}               // OK
+
+    k = fun_side_eff3();      // OK
+    fun_nobody(i, k);         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

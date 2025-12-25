@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的なメモリ順序引数として 'memory_order_seq_cst' だけを使用するべきである [MISRAC2012-RULE_21_25-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的なメモリ順序引数として 'memory_order_seq_cst' だけを使用するべきである [MISRAC2012-RULE_21_25-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「memory_order 列挙型は、詳細な通常 (非 atomic) メモリ同期処理を指定し、
+操作の順序を規定できます。
+列挙定数は次のとおりです: memory_order_relaxed、
+memory_order_consume、memory_order_acquire、memory_order_release、
+memory_order_acq_rel、memory_order_seq_cst」
+[ISO/IEC 9899:2011]
+
+「末尾が '_explicit' ではない関数は、対応する '_explicit' 関数の 
+memory_order 引数に 'memory_order_seq_cst' を指定した場合と
+同じ意味を持ちます。」 [ISO/IEC 9899:2011]
+
+'memory_order_seq_cst' 列挙子は、atomic 型のデフォルトのメモリ順序として
+言語規格に定義されています。この順序を使用すると、atomic 操作を行う標準
+ライブラリ関数の明示的なメモリ順序引数として他の引数を使用した場合に発生
+する可能性がある未定義の動作が発生しません。
+
+以下の関数が、'memory_order_seq_cst' 以外のメモリ順序引数を
+使用して呼び出されている場合に違反をレポートします。
+- atomic_store_explicit,
+- atomic_load_explicit,
+- atomic_exchange_explicit,
+- atomic_compare_exchange_strong_explicit,
+- atomic_compare_exchange_weak_explicit,
+- atomic_fetch_add_explicit,
+- atomic_fetch_sub_explicit,
+- atomic_fetch_or_explicit,
+- atomic_fetch_xor_explicit,
+- atomic_fetch_and_explicit,
+- atomic_flag_test_and_set_explicit,
+- atomic_flag_clear_explicit,
+- atomic_thread_fence,
+- atomic_signal_fence
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdint.h&gt;
+
+typedef struct S
+{
+    uint8_t a;
+    uint8_t b;
+} TS;
+_Atomic TS ast;
+
+void f1()
+{
+    TS lst = {2, 3};
+    atomic_init(&amp;ast, lst);
+    lst = atomic_load_explicit(&amp;ast, memory_order_relaxed); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdint.h&gt;
+
+typedef struct S
+{
+    uint8_t a;
+    uint8_t b;
+} TS;
+_Atomic TS ast;
+
+void f1()
+{
+    TS lst = {2, 3};
+    atomic_init(&amp;ast, lst);
+    lst = atomic_load(&amp;ast);                                // OK
+    lst = atomic_load_explicit(&amp;ast, memory_order_seq_cst); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.12 Rule 21.25
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.17 Atomics &lt;stdatomic.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

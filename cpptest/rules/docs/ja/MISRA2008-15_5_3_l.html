@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+例外をスローしないよう宣言された関数から例外をスローしてはならない [MISRA2008-15_5_3_l]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+例外をスローしないよう宣言された関数から例外をスローしてはならない [MISRA2008-15_5_3_l]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「noexcept、noexcept(true)、noexcept (true 条件) と宣言されている関数が例外を
+スローした場合、ただちに std::terminate() が呼び出されます。
+std::terminate() が呼び出される前にコール スタックがアンワインドされるかどうかは
+処理系定義です。」[AUTOSAR C++14, A15-4-2]
+
+このルールは、例外をスローしないと宣言されている関数から例外がスローされている
+場合に違反をレポートします。
+
+また、デストラクターのように、例外をスローしないと暗黙的に宣言されている関数の
+違反もレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「例外仕様が宣言されている関数が、仕様に含まれていない型の例外をスローすると、
+関数 unexpected() が呼び出されます。」
+[MISRA C++:2008, Rule 15-5-2]
+
+例外をスローしないと宣言されている関数から例外をスローすると、未定義の動作に
+つながる可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を防ぐのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ 
+#include &lt;stdexcept&gt;
+
+void foo() noexcept
+{
+    throw std::runtime_error("Error"); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+次のコードでは、関数宣言は関数が例外をスローすることを許可しています。
+
+#include &lt;stdexcept&gt;
+
+void foo() noexcept(false)
+{
+    throw std::runtime_error("Error"); // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A15-4-2 If a function is declared to be noexcept, noexcept(true) or noexcept(&lt;true condition&gt;), then it shall not exit with an exception
+
+SEI CERT C++ Coding Standard
+ERR50-CPP. Do not abruptly terminate the program
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+High Integrity C++ Coding Standard
+15.3.2 Ensure that a program does not result in a call to std::terminate
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 15, Rule 15-5-2
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 15, Rule 15-5-3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 18.5.1 A noexcept function should not attempt to propagate an exception to the calling function
+
+</PRE>
+</BODY>
+</HTML>

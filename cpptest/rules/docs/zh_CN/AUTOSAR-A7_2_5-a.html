@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Case 语句的标签应该使用枚举类型而不是使用整数类型(和常量) [AUTOSAR-A7_2_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Case 语句的标签应该使用枚举类型而不是使用整数类型(和常量) [AUTOSAR-A7_2_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果需要从有限的数据中做选择，则应使用枚举类型替代
+整数类型（以及常量）。" [JSF]
+
+该规则可以检测整数类型或常量是否被用作 case 标签。
+
+
+例外：
+
+1. "此规则不用于包含用作 case 标签的字符常量(例如 'A', 'B'
+   等)。" [JSF]
+
+2. 该规则只报告包含至少一个以 enum 类型作为索引的 case 标签
+   的 'switch' 语句；例如，它不会检测这种情况：
+
+enum E{Ok, Repeat, Error};
+enum E convert(int n){
+  enum E e = Ok;
+  switch(n){
+    case 0:                   // OK
+      e = Ok;
+      break;
+    case 1:                   // OK
+      e = Repeat;
+      break;
+    default:
+      e = Error;
+      break;
+  }
+  return e;
+}
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以帮助你加强调试，提高可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Colors
+{
+    RED = 1,
+    BLUE = 2,
+    GREEN = 3
+};
+static const int BLACK = 4;
+void foo(Colors col)
+{
+  switch(col)
+  {
+   case RED:                  // OK
+       break;
+   case BLUE:                 // OK
+       break ;
+   case GREEN:                // OK
+       break;
+   case BLACK:                // 违规
+       break;
+   default:
+      break;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Colors
+{
+    RED = 1,
+    BLUE = 2,
+    GREEN = 3,
+    BLACK = 4
+};
+void foo(Colors col)
+{
+  switch(col)
+  {
+   case RED:                  // OK
+       break;
+   case BLUE:                 // OK
+       break ;
+   case GREEN:                // OK
+       break;
+   case BLACK:                // OK
+       break;
+   default:
+      break;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-2-5. Enumerations should be used to represent sets of related named
+   constants
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.18 Constants, AV Rule 148
+
+</PRE>
+</BODY>
+</HTML>

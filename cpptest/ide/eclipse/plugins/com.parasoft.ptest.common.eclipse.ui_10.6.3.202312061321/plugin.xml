@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.0"?>
+<plugin>
+   <extension-point id="languagesUI" name="Languages UI" schema="schema/languagesUI.exsd"/>
+   <extension-point id="syntaxColoringFactories" name="Syntax Highlighting Source Viewer Factory" schema="schema/syntaxColoringFactories.exsd"/>
+   <extension-point id="applicationToolsUI" name="Application Tools UI" schema="schema/applicationToolsUI.exsd"/>
+   <extension-point id="pageExporters" name="Preference Page Exporters"/>
+   <extension-point id="showHelpActions" name="show tool help extension point"/>
+   <extension-point id="helpContextProviders" name="Help contexts providers" schema="schema/helpContextProviders.exsd"/>
+   <extension-point id="preferencesExtensionUIProviders" name="Configuration Preference Page Extensions"/>
+
+   <extension point="com.parasoft.ptest.common.eclipse.core.applicationExtensionPoints">
+      <applicationExtensionPoint id="languagesUI"/>
+      <applicationExtensionPoint id="applicationToolsUI"/>
+      <applicationExtensionPoint id="pageExporters"/>
+      <applicationExtensionPoint id="showHelpActions"/>
+      <applicationExtensionPoint id="helpContextProviders"/>
+      <applicationExtensionPoint
+         id="preferencesExtensionUIProviders"
+         pointId="preferencesExtensionUIProviders">
+      </applicationExtensionPoint>
+   </extension>   
+
+    <!-- UUIApplication initializer -->
+
+   <extension point="com.parasoft.ptest.common.eclipse.core.moduleInitializers">
+      <initializer
+         initializerId="com.parasoft.xtest.common.eclipse.ui.EclipseUIAppInitializer"
+         initializableId="com.parasoft.xtest.common.uuiapplication.init"
+         class="com.parasoft.ptest.common.eclipse.ui.internal.CommonUIPlugin$EclipseUIAppInitializer"
+         mode="ui"
+         name="EclipseUIAppInitializer"/>
+
+      <initializer
+          initializerId="com.parasoft.ptest.common.services.XtestUIServicesInitializer"
+          initializableId="com.parasoft.ptest.common.xtestservices.init"
+          class="com.parasoft.ptest.common.services.XtestUIServicesInitializer"
+          mode="ui"
+          name="XtestUIServicesInitializer"/>
+   </extension>
+   
+   <extension
+         point="com.parasoft.ptest.common.eclipse.ui.applicationToolsUI">
+      <applicationToolUI
+            class="com.parasoft.ptest.common.ui.XtestGenericToolUI"
+            id="com.parasoft.xtest.common.eclipse.ui.applicationToolUI">
+      </applicationToolUI>
+   </extension>
+
+   <extension point="com.parasoft.ptest.common.eclipse.core.startupJobs">
+       <startupJob
+           startupJobId="com.parasoft.ptest.common.telemetry.TelemetryQuestionStartupJob"
+           class="com.parasoft.ptest.common.telemetry.TelemetryQuestionStartupJob"
+           order="9"
+           name="TelemetryQuestionStartupJob"/>
+       <startupJob
+           startupJobId="com.parasoft.ptest.common.eula.EulaQuestionStartupJob"
+           class="com.parasoft.ptest.common.eula.EulaQuestionStartupJob"
+           order="9"
+           name="EulaQuestionStartupJob"/>
+   </extension>
+
+   <extension
+         point="org.eclipse.ui.preferencePages">
+      <page
+            category="com.parasoft.xtest.XtestPreferences"
+            class="com.parasoft.ptest.common.eclipse.ui.preferencepage.mail.EclipseMailSettingsPreferencePage"
+            id="com.parasoft.xtest.common.mail.MailSettingsPreferencePage"
+            name="%Page.MailSettings.name"/>
+      <page
+            category="com.parasoft.xtest.XtestPreferences"
+            class="com.parasoft.ptest.common.eclipse.ui.preferencepage.console.EclipseConsolePreferencesUI"
+            id="com.parasoft.xtest.common.eclipse.ui.preferencepage.console.EclipseConsolePreferencesUI"
+            name="%Page.Console.name"/>
+      <page
+            category="com.parasoft.xtest.XtestPreferences"
+            class="com.parasoft.ptest.common.eclipse.ui.preferencepage.EclipseParallelPreferencesUI"
+            id="com.parasoft.xtest.common.eclipse.ui.preferencepage.EclipseParallelPreferencesUI"
+            name="%Page.Parallel.name"/>
+      <page
+            category="com.parasoft.xtest.XtestPreferences"
+            class="com.parasoft.ptest.common.eclipse.ui.preferencepage.oidc.EclipseOidcPreferencePageUI"
+            id="com.parasoft.xtest.common.oidc.OidcPreferencePage"
+            name="%Page.Oidc.name"/>
+        <page
+            category="com.parasoft.xtest.XtestPreferences"
+            class="com.parasoft.ptest.common.eclipse.ui.authors.EclipseAuthorsPreferencePage"
+            id="com.parasoft.ptest.common.authors.AuthorsPreferencePage"
+            name="%Page.authors"/>
+   </extension>
+   
+   <extension point="com.parasoft.ptest.common.eclipse.ui.pageExporters">
+       <pageExporter
+          exporterId="com.parasoft.xtest.common.mail.MailSettingPreferenceExporter"
+          pageId="com.parasoft.xtest.common.mail.MailSettingsPreferencePage"/>
+       <pageExporter
+          exporterId="com.parasoft.xtest.common.oidc.OidcPreferencesExporter"
+          pageId="com.parasoft.xtest.common.oidc.OidcPreferencePage"/>
+       <pageExporter
+          exporterId="com.parasoft.ptest.common.openai.OpenAIPreferencesExporter"
+          pageId="com.parasoft.ptest.common.openai.OpenAIPreferencePage"/>
+        <pageExporter
+            exporterId="com.parasoft.ptest.common.authors.AuthorsPreferencesExporter"
+            pageId="com.parasoft.ptest.common.authors.AuthorsPreferencePage"/>
+   </extension>
+
+    <!-- =========================================================================== -->
+    <!-- org.eclipse.ui.activities -->
+    <!-- =========================================================================== -->
+    <extension point="org.eclipse.ui.activities">
+    
+       <!-- activities -->  
+       <activity id="com.parasoft.xtest.test" name="Parasoft Test Activity"/>
+       <activity id="com.parasoft.xtest.languageExtensions" name="Language Extensions Activity"/>
+       <activity id="com.parasoft.xtest.languageAndFunctionalExtensions" name="Language and Functional Extensions Activity"/>
+       <activity id="com.parasoft.xtest.ruleWizard" name="RuleWizard Activity"/>
+       <activity id="com.parasoft.xtest.deprecated" name="Parasoft Test Deprecated Activity"/>
+    
+       <!-- bind contributions to activities -->
+       
+       <!-- Parasoft Test Activity -->
+       <!-- Pages: 
+             - Quality Tasks
+             - Reports
+             - E-mail Notifications
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          pattern="com\.parasoft\.ptest\.results\.eclipse\.ui\/com\.parasoft\.ptest\.results\..*PreferencePage">
+       </activityPatternBinding>
+
+       <!-- Page: 
+             - Issue Tracking Tags
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.common.eclipse.ui/com.parasoft.xtest.common.eclipse.ui.preferencepage.issuetracking.EclipseIssueTrackingTagsPreferencePage">
+       </activityPatternBinding>
+       
+       <!-- Page: 
+             - Scope and Authorship
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.checkers.eclipse.ui/com.parasoft.xtest.checkers.eclipse.ui.internal.EclipseScopeComputationPreferencesUI">
+       </activityPatternBinding>
+       
+       <!-- Page: 
+             - Authorship Mapping
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.checkers.eclipse.ui/com.parasoft.xtest.checkers.eclipse.ui.internal.EclipseAuthorshipMappingPreferencesUI">
+       </activityPatternBinding>
+
+       <!-- Page: 
+             - Authors
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.common.eclipse.ui/com.parasoft.ptest.common.eclipse.ui.authors.EclipseAuthorsPreferencePage">
+       </activityPatternBinding>
+
+       <!-- Property Page: 
+             - Scope Settings
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.checkers.eclipse.ui/com.parasoft.xtest.checkers.eclipse.ui.internal.EclipseExcludedResourcesPropertyPage">
+       </activityPatternBinding>
+
+       <!-- Property Page: 
+             - Parasoft Category
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.test"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.checkers.eclipse.ui/com.parasoft.xtest.XtestProperties">
+       </activityPatternBinding>
+       
+       
+
+       <!-- Language Extenions Activity -->
+
+       <!-- Coverage -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageExtensions"
+          pattern="com\.parasoft\.ptest\.coverage\.eclipse\..*/.*">
+       </activityPatternBinding>
+
+       <!-- ObjectsRepository -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageExtensions"
+          pattern="com\.parasoft\.ptest\.objectsrepository\.eclipse\..*/.*">
+       </activityPatternBinding>
+       
+       <!-- TestCaseEditor -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageExtensions"
+          pattern="com\.parasoft\.ptest\.testcaseeditor\.eclipse\..*/.*">
+       </activityPatternBinding>
+
+       <!-- Page: 
+             - Parallel Preference Page
+       -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageExtensions"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.common.eclipse.ui/com.parasoft.xtest.common.eclipse.ui.preferencepage.EclipseParallelPreferencesUI">
+       </activityPatternBinding>
+
+       <!-- Requirements View -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageExtensions"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.requirements.eclipse.ui/com.parasoft.xtest.requirements.RequirementsView">
+       </activityPatternBinding>
+
+       <!-- Language and Functional Extenions Activity -->
+
+       <!-- OIDC Preference Page -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageAndFunctionalExtensions"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.common.eclipse.ui/com.parasoft.xtest.common.oidc.OidcPreferencePage">
+       </activityPatternBinding>
+       
+       <!-- Test Case Explorer -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageAndFunctionalExtensions"
+          isEqualityPattern="true"
+          pattern="com.parasoft.ptest.testcases.eclipse.ui/com.parasoft.xtest.testcases.eclipse.ui.TestCasesView">
+       </activityPatternBinding>
+
+       <!-- Suppressions -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.languageAndFunctionalExtensions"
+          pattern="com\.parasoft\.ptest\.suppressions\.eclipse\..*/.*">
+       </activityPatternBinding>
+
+       <!-- Parasoft RuleWizard Activity -->
+
+       <!-- RuleWizard Menu Action -->
+       <activityPatternBinding
+          activityId="com.parasoft.xtest.ruleWizard"
+          pattern="com\.parasoft\.ptest\.checkers\.eclipse\.ui/..*RuleWizardMenu">
+       </activityPatternBinding>
+
+   </extension>
+
+    <!-- =========================================================================== -->
+    <!-- org.eclipse.ui.startup -->
+    <!-- =========================================================================== -->
+   <extension point="org.eclipse.ui.startup">
+      <startup class="com.parasoft.ptest.common.eclipse.ui.internal.CommonUIEarlyStartup"/>
+   </extension>
+   
+   <!-- Team subscriber listener notifies about subscriber resource synchronization changes --> 
+   <extension point="com.parasoft.ptest.common.eclipse.core.teamResourceProxy">
+       <teamResourceProxy 
+       	   id="subscriberListeners"
+       	   mode="ui" 
+       	   proxyClass="com.parasoft.ptest.common.eclipse.ui.application.team.TeamSubscriberListener"/>
+   </extension>
+   
+   <!-- ============================================================== -->
+   <!-- org.eclipse.ui.preferencePages -->
+   <!-- ============================================================== -->
+   <extension point="org.eclipse.ui.preferencePages">
+      <page
+         category="com.parasoft.xtest.XtestPreferences"
+         class="com.parasoft.ptest.common.eclipse.ui.preferencepage.issuetracking.EclipseIssueTrackingTagsPreferencePage"
+         id="com.parasoft.xtest.common.eclipse.ui.preferencepage.issuetracking.EclipseIssueTrackingTagsPreferencePage"
+         name="%Page.IssueTrackingTags"/>
+   </extension>
+   
+   <!-- ============================================================== -->
+   <!-- org.eclipse.ui.popupMenus                                      -->
+   <!-- ============================================================== -->
+   
+   <!-- Test Center popup menu contribution should be registered for 
+        all known editor types. Several plugins add actions to this 
+        menu so when editing menu also change corresponding elements 
+        in following plugins that uses TestCenterResourceMenu.
+   -->
+   
+   <extension point="org.eclipse.ui.popupMenus">
+
+      <viewerContribution
+            targetID="#TextEditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action 
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction" 
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator" 
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+            <viewerContribution
+            targetID="#CompilationUnitEditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action 
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction" 
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator" 
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+
+      </viewerContribution>
+            <viewerContribution
+            targetID="org.eclipse.core.runtime.xml.source.EditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction"
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator"
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+      <viewerContribution
+            targetID="org.eclipse.wst.css.core.csssource.source.EditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction"
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator"
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+            <viewerContribution
+            targetID="org.eclipse.jst.jsp.core.jspsource.source.EditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction"
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator"
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+            <viewerContribution
+            targetID="org.eclipse.wst.html.core.htmlsource.source.EditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction"
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator"
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+            <viewerContribution
+            targetID="#CEditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action 
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction" 
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator" 
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+      <viewerContribution
+            targetID="#WREditorContext" 
+            id="com.parasoft.xtest.common.eclipse.ui.TextEditorContribution">
+         <menu
+               label="%Menu.TestCenter.label"
+               path="additions"
+               id="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu">
+            <separator name="testSeparator"/>
+            <separator name="addSeparator"/>
+            <separator name="jtestSubmenu"/>
+            <separator name="ctestSubmenu"/>
+            <separator name="authorSeparator"/>
+         </menu>
+         <action 
+               label="%Menu.AuthorAtLineAction.label" 
+               icon="icons/user.png"
+               class="com.parasoft.ptest.common.eclipse.ui.actions.AuthorAtLineAction" 
+               menubarPath="com.parasoft.xtest.common.eclipse.ui.TestCenterResourceMenu/authorSeparator" 
+               id="com.parasoft.xtest.common.eclipse.ui.actions.AuthorAtLineAction"
+         />
+      </viewerContribution>
+    </extension>
+</plugin>

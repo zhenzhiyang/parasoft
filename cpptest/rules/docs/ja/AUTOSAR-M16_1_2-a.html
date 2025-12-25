@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての #else、#elif、#endif 前処理指令は、それに関連する #if 指令または #ifdef 指令と同じファイル内に存在しなければならない [AUTOSAR-M16_1_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての #else、#elif、#endif 前処理指令は、それに関連する #if 指令または #ifdef 指令と同じファイル内に存在しなければならない [AUTOSAR-M16_1_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ブロックのインクルードとエクスクルードが一連の前処理指令で制御される場合、
+関連する指令が 1 つのファイルにないと、混乱を招くおそれがあります。
+このルールは、ファイル中の #if/ifdef/ifndef 前処理指令の数が #endif の数と
+一致するかどうかをチェックします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの構造を改善し、保守上の問題を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 違反 */
+
+/* file.c */
+#if defined(X)
+  /*...*/
+#elif defined(Y)
+  /*...*/
+#include "file.h"
+  /*...*/
+
+/* file.h */
+#else
+  /*...*/
+#ifdef C
+  /*...*/
+#endif
+  /*...*/
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* OK */
+
+/* file.c */
+#if defined(X)
+  /*...*/
+#elif defined(Y)
+  /*...*/
+#else
+  #include "file.h"
+  /*...*/
+#endif
+
+/* file.h */
+
+#ifdef C
+  /*...*/
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-1-2. All #else, #elif and #endif pre-processor directives shall reside
+   in the same file as the #if or #ifdef directive to which they are related
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-1-2
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.1.2 All #else, #elif and #endif preprocessor directives shall reside in the same file as the #if, #ifdef or #ifndef directive to which they are related
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.14
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.17
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

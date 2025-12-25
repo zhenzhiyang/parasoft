@@ -1,0 +1,201 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过用局部静态对象替换非局部静态对象来避免跨越编译单元的初始化顺序问题 [JSF-214]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过用局部静态对象替换非局部静态对象来避免跨越编译单元的初始化顺序问题 [JSF-214]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果在一个编译单元中非局部静态对象的初始化使用了
+在另一个编译单元中的一个非局部静态对象，它使用的对象
+可以是未初始化的，因为定义在不同编译单元中的非局部
+静态对象初始化的相对顺序是不确定的。
+幸好一个小的设计更改完全消除了这个问题。
+所有需要做的就是在这个定义静态的地方移动每个非局部静态对象到它们自己的函数中，
+这些函数返回它们包含的对象引用。
+然后客户端调用这些函数而不是指向这些对象。
+换句话说，非局部静态对象被局部静态对象所取代。"
+
+"一个静态对象是存在于从它被构造出来到程序结束的
+时间中。基于堆和栈的对象被排除在外。包括的有
+全局对象，定义在命名空间范围的对象，在类内部
+中声明的静态对象，在函数内部中声明的静态对象，
+和在文件范围中声明的静态对象。在函数内部的静态对象被称为
+局部静态对象(因为它们是函数本地的)，另外一种静态对象
+就被称为非局部静态对象。"
+
+如果在一个编译单元中的一个非局部静态对象
+使用定义在不同编译单元的另外的一个非局部
+静态对象初始化，则该规则将报告违规。
+该规则检查一个对象是否用在:
+- 直接在变量的初始化器中
+- 在变量类/结构体类型的构造函数中
+- 在一个调用初始化器的函数中 (检查两层函数调用)
+
+参见: OOP-08
+
+
+例外:
+
+用在 sizeof 中的变量除外。因为 sizeof 没有
+使用变量的值，而是类型，所以这个变量
+未被初始化并没有关系。
+允许取变量的地址。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在 C++ 语言中建立的这种方法确保了局部静态对象被初始化，
+因为当在调用该函数的过程中首先遇到的是局部静态对象的定义。
+所以如果你使用返回局部静态对象的引用的函数来替代直接访问
+非局部静态对象。能够保证你取回来的引用将指向初始化的对象。
+除此以外，如果你没有调用一个函数来模拟一个非局部静态对象，
+你永远不会承担构造和析构这个对象的成本，这些东西不能被认为
+是真正的非局部静态对象。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class FileSystem{
+public:
+    int foo1();
+};
+
+// 对象“tfs”在翻译单元extern文件系统tfs中未定义;
+
+class Directory {
+public:
+    Directory();
+};
+
+// 对象“tfs”在构造函数中使用
+Directory::Directory(){
+    int d = tfs.foo1();
+}
+
+// 对象“tfs”可能没有在这里初始化
+Directory tempDir;     // 违规
+
+// 错误代码示例:
+extern int x;
+int y = x;             // 违规
+
+extern const int xc;
+const int yc = xc;     // 违规
+
+extern int ex;
+int mode(){
+    int k = ex;
+    return k;
+}
+int ey = mode();       // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class FileSystem{
+public:
+    int foo1();
+};
+
+// 对象“tfs”被移动到它自己的函数中,
+// 在那里它被声明为静态
+FileSystem&amp; tfs(){
+    static FileSystem fs;
+    return fs;
+}
+
+class Directory {
+public:
+    Directory();
+};
+
+// 函数“tfs”在构造函数中使用
+Directory::Directory(){
+    int d = tfs().foo1();
+}
+
+// 对象“tempDir”被移动到它自己的函数中，
+//在那里它被声明为静态
+Directory&amp; tempDir(){
+    static Directory td;         // OK
+    return td;
+} 
+
+// 正确代码示例:
+static int x;
+int y = x;                       // OK
+
+extern const int xc;
+const int xc = 0;
+const int yc = xc;               // OK
+
+int ex;
+int mode(){
+    int k = ex;
+    return k;
+}
+int ey = mode();                 // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 214
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. SEI CERT C++ Coding Standard
+   DCL56-CPP. Avoid cycles during initialization of static objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL56-CPP.+Avoid+cycles+during+initialization+of+static+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL56-CPP.+Avoid+cycles+during+initialization+of+static+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

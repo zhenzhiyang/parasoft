@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+list および標準連想コンテナで remove アルゴリズムを使用しない [STL-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+list および標準連想コンテナで remove アルゴリズムを使用しない [STL-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「消去オプションは注意して選択しよう
+
+連続メモリコンテナ (vector、deque、または string) がある場合、
+erase と remove の慣用的用法を使う方法が最も優れている。
+
+c.erase( remove(c.begin(), c.end(), 1963), c.end());
+
+この方法は list でも使用できるが、list のメンバ関数 remove を使った
+方が効果的である。
+
+c. remove(1963);
+
+c が標準連想コンテナ (つまり、set、multiset、または multimap) である
+場合、remove の名前が付いた関数は使用できない。標準連想コンテナには
+remove という関数はなく、remove アルゴリズムを使うとコンテナの値が
+上書きされ、コンテナを破損する可能性がある」
+
+このルールは、list および標準連想コンテナに対し、remove を使用することを
+禁じます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの効率が向上し、データ破壊の可能性を予防します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+bool goo( int x );
+
+void foo( ) {
+    list&lt;int&gt; list_int;
+
+    list_int.erase( remove( list_int.begin( ),                     // 違反
+                            list_int.end( ), 1963 ), list_int.end( ) );      
+    list_int.erase( remove_if( list_int.begin( ),                  // 違反
+                               list_int.end( ),  goo ), list_int.end( ) );   
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+bool goo( int x );
+
+void foo( ) {
+    list&lt;int&gt; list_int;
+
+    list_int.remove( 1963 );    // OK
+    list_int.remove_if( goo );  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 1 章  第 9 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット フィールドは明示的な unsigned 汎整数型または列挙型でなければならない [CODSTA-96]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット フィールドは明示的な unsigned 汎整数型または列挙型でなければならない [CODSTA-96]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ビット フィールドは明示的な unsigned 汎整数型または列挙型でなければなりません。
+単なる (明示的な signed または unsigned ではない) char、short、int、long 型は実装定義であり、
+signed の場合も unsigned の場合もあります。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+wchar_t および bool 型をビット フィールド型として使用することは禁止されています。
+ISO/IEC 14882:2003 は、基底表現を signed または unsigned として明示的に定義
+していません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ビット フィールドを明示的に unsigned として宣言すると、予期しない符号の拡張や
+オーバーフローを防ぐことができます」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed int SINT;
+
+struct S
+{
+    char         b1:2;  /* 違反 */
+    short        b2:2;  /* 違反 */
+    int            :2;  /* 違反 */
+    signed long  b4:2;  /* 違反 */
+    SINT         b5:2;  /* 違反 */
+    bool         b6:2;  /* 違反 */
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef unsigned int UINT;
+typedef enum E {
+    E1, E2
+} ET;
+
+
+struct S
+{
+    unsigned char  b1:2;  /* OK */
+    unsigned short b2:2;  /* OK */
+    unsigned int     :2;  /* OK */
+    unsigned long  b4:2;  /* OK */
+    UINT           b5:2;  /* OK */
+    ET             b6:2;  /* OK */
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   9.2.1. Declare bit-fields with an explicitly unsigned integral or
+   enumeration type
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.20 Unions and Bit Fields, AV Rule 154
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,239 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 void 関数の戻り値をチェックする [BD-PB-CHECKRET]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 void 関数の戻り値をチェックする [BD-PB-CHECKRET]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+﻿説明
+このルールは、通常は戻り値をチェックするコードで、メソッドの戻り値をチェックして
+いない場合に違反をレポートします。以下の処理が戻り値のチェックとみなされます。
+- 戻り値を条件文で使用している (if、switch、while など)
+- 戻り値を &gt;、&lt;, &gt;=、&lt;=、!=、== 演算子を使用した二項式で使用している 
+- 戻り値を検証メソッドにパラメーターとして渡している
+
+以下の処理が戻り値の使用とみなされます。
+- 戻り値を非検証メソッドにパラメーターとして渡している
+- ポインターの間接参照、フィールドへのアクセス、メソッドの呼び出しなど
+
+以下の場合、戻り値がチェックされていないとみなされます。
+- チェックする前に使用されている
+- 使用されていない
+- まったくチェックされていない
+
+このルールは、1 つのメソッドのスコープでだけ動作します。そのため、戻り値をさらに
+戻り値として返している場合、チェック済みとも未チェックともみなされません。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+戻り値がチェックされていない場合、攻撃者は関数を失敗させたり、その他の方法で予期
+しない値を返すよう強制できる場合があります。これにより、プログラマが前提とする
+ソフトウェアの状態が不可能になる場合があります。たとえば、プログラムが関数を
+呼び出して特権を削除しているが、戻り値をチェックして特権が正常に削除されたか
+どうかを確認していない場合に、プログラムがより高い権限で実行され続けるケースなどです。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未チェックの範囲しきい値] : いつ違反がレポートされるかを指定します。この範囲は、
+メソッドが呼び出された回数に対する戻り値がチェックされた回数の割合を表します。
+デフォルトのしきい値は 0.2 です。実際の割合がしきい値を下回る場合、違反がレポート
+されます。
+
+[検証関数] : パラメータを使用すると、戻り値をチェックするのに使用する関数を指定できます。
+リストされた関数のいずれかにパラメーターとして値を渡すと、返された値はチェック済みである
+とみなされます。
+
+以下は [検証関数] テーブルの列の説明です。これらの列を使用して関数のさまざまな
+特徴を指定します。
+
+* [有効] : この列を使用すると、定義した関数の一部を一時的に無効化できます。
+
+* [完全修飾型名または名前空間 (ワイルドカード)] : この列には、関数が宣言されている
+型または名前空間の完全修飾名を入力します。
+  すべての型または名前空間で宣言されている関数、または型および名前空間の外で
+  宣言されているグローバル関数を指定するには、'*' を使用します。
+
+* [関数名 (ワイルドカード)] : この列には、関数の名前を指定します。
+
+* [+ サブクラスの定義] : 現在の行の設定が、指定されたクラスのサブ
+  クラスで定義された指定された名前の関数にも適用されるかどうかを指定します。
+  インスタンス関数および非インスタンス関数の両方に適用されることに注意してください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メソッドの戻り値をチェックすると、クラッシュやその他の意図しない振る舞いに
+つながる予期しない状態や条件を防ぐことができます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int function_with_error_code() {
+  int ret;
+  //...
+  return ret;
+}
+
+void handle_error();
+
+void usual_function_1() {
+    int rv = function_with_error_code();
+    if (rv == -1) {
+        handle_error();
+    }
+}
+
+void usual_function_2() {
+    if (function_with_error_code()) {
+        handle_error();
+    }
+}
+
+void usual_function_3() {
+    int rv = function_with_error_code();
+    if (rv &lt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_4() {
+    if (function_with_error_code() &gt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_5() {
+    int rv;
+    if ((rv = function_with_error_code()) &gt; 0) {
+        handle_error();
+    }
+}
+
+void unusual_function() {
+    function_with_error_code(); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int function_with_error_code() {
+  int ret;
+  //...
+  return ret;
+}
+
+void handle_error();
+
+void usual_function_1() {
+    int rv = function_with_error_code();
+    if (rv == -1) {
+        handle_error();
+    }
+}
+
+void usual_function_2() {
+    if (function_with_error_code()) {
+        handle_error();
+    }
+}
+
+void usual_function_3() {
+    int rv = function_with_error_code();
+    if (rv &lt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_4() {
+    if (function_with_error_code() &gt; 0) {
+        handle_error();
+    }
+}
+
+void usual_function_5() {
+    int rv;
+    if ((rv = function_with_error_code()) &gt; 0) {
+        handle_error();
+    }
+}
+
+int unusual_function() {
+    int rv = function_with_error_code();
+    if(rv == -1){
+        handle_error();
+    }
+    return rv;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-252: Unchecked Return Value
+<A HREF="http://cwe.mitre.org/data/definitions/252.html">http://cwe.mitre.org/data/definitions/252.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.7
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if-else 文の 2 つのブランチに (プリプロセス後の状態で) 同一のコードがある [PB-67]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if-else 文の 2 つのブランチに (プリプロセス後の状態で) 同一のコードがある [PB-67]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+if 文のボディと、対応する else 文のボディの両方で同じコードが使用されている
+場合、実装のエラーであるか、if-else 構造が不要である可能性があります。
+
+このルールは、プリプロセス後の 'if-else' 文の両方のブランチが
+同一である場合、違反をレポートします。
+
+関連ルール
+OPT-40_a、OPT-40_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはプリプロセス後のコードをチェックします。そのため、以下のように処理されます。
+- 同じコードに展開されるマクロは同一とみなされます。
+- 空白、コメント、プリプロセッサ ディレクティブは無視されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、誤りの可能性を検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo1(int i, int j) {
+    if(i &gt; 10) {            // 違反
+        return 10*i + j;
+    } else {
+        return 10*i + j;
+    }
+}
+
+#define NUMBER_1 32
+#define NUMBER_2 32
+
+int foo2(int i, int j) {
+    if(i &gt; 10) {            // 違反 - プリプロセス後の状態で同じコード
+        return NUMBER_1;
+    } else {
+        return NUMBER_2;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo1a(int i, int j) {
+    if(i &gt; 10) {            // OK - ブランチのコードが異なる
+        return 10*i + j;
+    } else {
+        return 20*i + j;
+    }
+}
+
+int foo1b(int i, int j) {   // OK - 不要な 'if-else' を削除した
+    return 10*i + j;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

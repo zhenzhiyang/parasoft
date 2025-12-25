@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+遵守基本复杂度为 4 的限制 [METRICS-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+遵守基本复杂度为 4 的限制 [METRICS-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+本规则鉴定由于基本复杂度
+不符合用户定义的规定.
+如果一个函数的基本复杂度大于4, 将会报错.
+
+基本复杂度量化可以指出程序非结构化的程度.
+
+按照下列公式结算:
+  EC = 非结构化判定的个数 + 1
+通过判定我们指定每一种情况发生;
+  - 'if', 'for', 'while', 'do-while', 'case'
+  - 出现在 'if', 'for', 'while', 'do-while'条件语句中的条件表达式 'a?b:c' 
+  - 出现在'if', 'for', 'while', 'do-while'条件语句中的逻辑运算符 '&amp;&amp;' and '||' 
+通过非结构化的判定, 我们指定条件跳转进来或跳出到其他判定, 例如.. 
+在 'if'中的'goto'又跳转到'switch'中,
+或者'while'语句中的'return'又跳转到'for'中.  
+如果一个判定语句中包含了非结构化的判定,那么它本身也成了非结构化的判定.
+
+参见: METRICS-18, METRICS-28, METRICS-29, METRICS-34, METRICS-35
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则不考虑异常处理('catch').
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"结构化程序设计通过限制性使用容易的分析和分解的控制结构
+来避免不可维护的"没有逻辑性的代码" ."
+
+通过比较圈复杂度和基本复杂度,可以发现一些复杂
+但结构良好的功能,这就意味着他们可以被重构.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void Example(int x, int y) /* 违规: 基本复杂度为8 */
+{
+    for(;x || y;) {                     // +2
+        switch (x*y) {
+            case 1:                     // +1
+                while (--x &gt; 0) {  // +1
+                    if (x % y) {        // +1
+                        return;
+                    }
+                }
+                if (x &gt; y) {            // +1
+                    goto OUT;
+                }
+                break;
+            case 2:                     // +1
+                do {
+                    x++;
+                } while (x &amp;&amp; y &amp;&amp; (x * y &lt; 100));
+                break;
+        }
+        OUT:
+        if (y) {
+            ++y;
+        }
+    }
+    if (y) {
+        goto END;
+    }
+    END:
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+本规则是一个信息规则,报告出每个函数实现
+的基本复杂度.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. A Complexity Measure
+   Thomas J. McCabe
+   308 IEEE TRANSACTIONS ON SOFTWARE ENGINEERING, VOL. SE-2, NO.4, DECEMBER 1976
+
+2. Structured Testing: A Testing Methodology Using the Cyclomatic Complexity Metric
+   NIST Special Publication 500-235   
+   Chapter 10 Essential Complexity
+   <A HREF="http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037">http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037</A>
+
+</PRE>
+</BODY>
+</HTML>

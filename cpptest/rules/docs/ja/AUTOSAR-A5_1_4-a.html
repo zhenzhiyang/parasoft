@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカル オブジェクトを参照でキャプチャするラムダを返してはならない [AUTOSAR-A5_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカル オブジェクトを参照でキャプチャするラムダを返してはならない [AUTOSAR-A5_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ラムダがローカル変数またはパラメーターを参照でキャプチャすると、外側のスコープ
+からオブジェクトを変更できるようになります。
+
+キャプチャされた参照は、存在する変数を指し示す場合にだけ有効です。
+元の変数がスコープを外れた後に参照キャプチャのラムダを使用すると、結果は
+未定義です。
+
+このルールは、ローカル変数またはパラメーターを参照でキャプチャするラムダが
+関数から返されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ リークにつながる恐れがあるダングリング参照を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+auto returnLambda(){
+    int var = 2;
+    return [&amp;var]() {             // 違反
+    	var += 2;
+    	return var;
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+auto returnLambda(){
+    int var = 2;
+    return [var]() {              // OK
+    	int varL = var + 2;
+    	return varL;
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-4. A lambda expression object shall not outlive any of its reference-
+   captured objects
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.8.2 A function must not return a reference or a pointer to a local variable with automatic storage duration
+
+3. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+4. SEI CERT C++ Coding Standard
+   EXP61-CPP. A lambda object must not outlive any of its reference captured
+   objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

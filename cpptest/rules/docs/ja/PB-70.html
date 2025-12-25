@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+列挙型を潜在型とする式は、列挙型の列挙子に対応する値だけを持つことができる [PB-70]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+列挙型を潜在型とする式は、列挙型の列挙子に対応する値だけを持つことができる [PB-70]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「算術型または列挙型の式は、明示的に列挙型に変換できます。値が列挙型の
+列挙値の範囲内であれば、値は変わりません。そうでない場合、結果の
+列挙値は未指定です。」 [ISO/IEC 14882:2003]
+
+このルールは、算術型または列挙型の式が別の列挙型に変換されている
+場合に違反を検出します。ルールは変換後の式の値をチェックせず、
+すべての式に列挙子に対応していない値が含まれる可能性があると
+みなします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「列挙型に変換する場合、確実にルールに準拠する方法は、switch 文を
+使用することです。」[MISRA C++:2008 Rule 7-2-1]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未指定の振る舞いを避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum eResult {OK = 0, ERR_1, ERR_2, ERR_UNKNOWN};
+
+eResult getError( int i )
+{
+    eResult res = (eResult)i; // 違反
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum eResult {OK = 0, ERR_1, ERR_2, ERR_UNKNOWN};
+
+eResult getError( int i )
+{
+    eResult res = OK;
+    switch(i)
+    {
+    case 0:
+        res = OK;           // OK
+        break;
+    case 1:
+        res = ERR_1;        // OK
+        break;
+    case 2:
+        res = ERR_2;        // OK
+        break;
+    default:
+        res = ERR_UNKNOWN;  // OK
+        break;
+  }
+  return res;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-2-1. An expression with enum underlying type shall only have values
+   corresponding to the enumerators of the enumeration
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 7, Rule 7-2-1
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   5.2.9 Static cast
+
+4. SEI CERT C++ Coding Standard
+   INT50-CPP. Do not cast to an out-of-range enumeration value
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/INT50-CPP.+Do+not+cast+to+an+out-of-range+enumeration+value">https://wiki.sei.cmu.edu/confluence/display/cplusplus/INT50-CPP.+Do+not+cast+to+an+out-of-range+enumeration+value</A>
+
+</PRE>
+</BODY>
+</HTML>

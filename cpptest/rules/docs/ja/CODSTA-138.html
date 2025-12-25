@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+組み込みの代入演算子の結果を使用するべきではない [CODSTA-138]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+組み込みの代入演算子の結果を使用するべきではない [CODSTA-138]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、代入演算子の結果が使用されている場合に違反をレポートします。
+代入は、独立した (最上位の) 式であるべきです。
+
+単純代入演算子 (=) および複合代入演算子 (*=、/=、%=、+=、-=、&gt;&gt;=、&lt;&lt;=、&amp;=、ˆ=、|=) の
+両方がチェックされます。
+
+組み込み代入演算子だけがチェックされます。C++ のオーバーロードされた演算子
+(operator= など) はチェックされません。
+
+関連ルール
+CODSTA-102、MISRA-046_b、MISRA2004-12_2_a、MISRA2004-13_1、PB-02
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+次の場合、違反はレポートされません。
+- 最上位のカンマ演算子
+  i = 0, j = 0, k = 0;       // OK
+  x + (i = 0, j = 0, k = 0); // 違反
+- 最上位の 'for' 文の初期化およびインクリメントセクション
+  for ( i = 0; ; i = 0 );    // OK
+  for (; i = 0; );           // 違反
+  for (;; i + (j = 0) );     // 違反
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「単純型であれ複合型であれ、代入演算子を他の算術演算子と組み合わせて使用することは、
+次の理由から推奨されません。
+- コードの可読性が著しく損なわれる。
+- ステートメントに追加の副作用を付け加えるため、ステートメントが未定義の振る舞いを
+  避けることがより困難になる。」
+ [MISRA C:2012 Rule 13.4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// ルールに違反するコードの例
+
+int g;
+int foo(int i)
+{
+  int j[ i = 10 ];      // 違反
+  foo( i += 1 );        // 違反
+  if( i &lt; 0 || (i = g));// 違反
+  while(i = 10);        // 違反
+  g = i = 2;            // 違反
+  sizeof(i &lt;&lt;= 2);      // 違反
+  return i *= 2;        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int g;
+int foo(int i)
+{
+  // 通常、ルールに準拠するコードは独立した代入文を使用する
+  i = 2;
+  g = i;
+  if( i &lt; 0 || g)
+    i = g;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.2. Do not rely on the sequence of evaluation within an expression
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.18.2 The result of an assignment operator should not be used
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.4
+
+</PRE>
+</BODY>
+</HTML>

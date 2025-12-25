@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+移動元オブジェクトの値に依存しない [BD-PB-SUBSEQMOVE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+移動元オブジェクトの値に依存しない [BD-PB-SUBSEQMOVE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、以前に std::move 関数の呼び出しへのパラメーターとして使用された
+引き数の使用を違反として検出します。
+「オブジェクトの型が指定済みの状態であると文書化されている場合を除いて、
+移動元オブジェクトの値に依存してはいけません。」
+[SEI CERT C++ Coding Standard EXP63-CPP. Do not rely on the value of a moved-from
+object]
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「オブジェクトが有効な状態であることが保証されるいっぽうで、未指定の値に依存する
+ことは、未指定の動作につながります。動作を文書化する必要がないため、これがプログラムの
+異常な動作や移植性の問題を引き起こす可能性があります。」
+[SEI CERT C++ Coding Standard EXP63-CPP. Do not rely on the value of a moved-from
+object]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[安全な型] パラメーターを使用すると、std::move 関数に渡された後の状態が指定済みで
+あることが保証された型を指定できます。
+
+[参照渡しされた関数引数が moved-from 状態の場合に違反をレポートする] パラメーターは、
+lvalue 参照で渡された関数引数が 'std::move' 関数の呼び出しでパラメーターとして使用され、
+メソッドを抜ける時点で moved-from 状態のままである場合に違反をレポートします。
+このパラメーターは、メソッドを抜けた後に変数が使用されるのを防ぐのに役立ちます。
+これは危険の可能性がある動作です。
+
+パラメーターが rvalue 参照で渡される場合には違反がレポートされないことに注意してください。
+この場合、このパラメーターはデフォルトで無効化されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+std::move 関数の呼び出しの結果として起こる可能性がある未指定の値が
+使用されるのを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+ 
+void g(std::string v) {
+    std::cout &lt;&lt; v &lt;&lt; std::endl;
+}
+ 
+void f1() {
+    std::string s;
+    for (unsigned i = 0; i &lt; 10; ++i) {
+        s.append(1, static_cast&lt;char&gt;('0' + i));    // 違反
+        g(std::move(s));
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+std::move への引数を後で使用しないようにします。
+#include &lt;iostream&gt;
+
+void g(std::string v) {
+    std::cout &lt;&lt; v &lt;&lt; std::endl;
+}
+ 
+void f1() {
+    for (unsigned i = 0; i &lt; 10; ++i) {
+        std::string s(1, static_cast&lt;char&gt;('0' + i)); // 違反ではない
+        g(std::move(s));
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 28.6.3 An object shall not be used while in a potentially moved-from state
+
+SEI CERT C++ Coding Standard
+EXP63-CPP. Do not rely on the value of a moved-from object
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP63-CPP.+Do+not+rely+on+the+value+of+a+moved-from+object">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP63-CPP.+Do+not+rely+on+the+value+of+a+moved-from+object</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A12-8-3 Moved-from object shall not be read-accessed
+
+</PRE>
+</BODY>
+</HTML>

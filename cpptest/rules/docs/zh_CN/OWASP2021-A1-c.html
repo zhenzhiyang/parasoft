@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+确保成功地放弃特权 [OWASP2021-A1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+确保成功地放弃特权 [OWASP2021-A1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"POSIX setuid()函数具有复杂的语义和平台特定的行为。
+由于这种复杂的行为，所需的权限下降有时可能会失败。
+这可能是危险的，具体取决于上述特权更改的顺序。" [CERT-POS37-C]
+
+当删除超级用户权限后，没有显式地检查权限放弃时，会触发此规则。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当包含对setuid（getuid（））的调用的'if'语句（1）
+不直接跟随包含对setuid（0）的调用的'if'语句（2）时，
+该规则仅检测特定模式 与-1。
+
+/* Permanently drop privileges */
+if (setuid(getuid()) != 0) {                         // (1)
+  /* Handle error */
+}
+
+if (setuid(0) != -1) {                               // (2)
+  /* Privileges can't be restored, handle error */
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果权限放弃条件未被检查，程序中的任何缺陷可能会导致与
+更特权的用户或组帐户相对应的意外的系统损害。" [CERT-POS37-C]
+
+此规则可帮助您确保特权放弃成功，从而防止由于分配/释放root权限而导致的安全问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo1()
+{
+    /* ... */
+    /* Permanently drop privileges */
+    if (setuid(getuid()) != 0) {                  /* 违规 */
+    	/* Handle error */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo1()
+{
+    /* ... */
+    /* Permanently drop privileges */
+    if (setuid(getuid()) != 0) {                  /* OK */
+    	/* Handle error */
+    }
+
+    /* If the setuid(0) call succeeds after (supposedly) dropping privileges
+     * permanently, then the privileges were not dropped as intended. */
+    if (setuid(0) != -1) {
+    	/* Handle error */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS37-C. Ensure that privilege relinquishment is successful
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS37-C.+Ensure+that+privilege+relinquishment+is+successful">https://wiki.sei.cmu.edu/confluence/display/c/POS37-C.+Ensure+that+privilege+relinquishment+is+successful</A>
+
+2. OWASP Top 10 2017
+   A5-Broken Access Control
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html">https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html</A>
+
+3. OWASP Top 10-2021
+   A01:2021 - Broken Access Control
+   <A HREF="https://owasp.org/Top10/A01_2021-Broken_Access_Control/">https://owasp.org/Top10/A01_2021-Broken_Access_Control/</A>
+
+4. 2022 CWE Weaknesses On the Cusp
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-269: Improper Privilege Management
+   <A HREF="https://cwe.mitre.org/data/definitions/269.html">https://cwe.mitre.org/data/definitions/269.html</A>
+
+</PRE>
+</BODY>
+</HTML>

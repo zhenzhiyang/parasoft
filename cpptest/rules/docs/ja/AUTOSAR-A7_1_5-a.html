@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'auto' 指定子を過度に使用しない [AUTOSAR-A7_1_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'auto' 指定子を過度に使用しない [AUTOSAR-A7_1_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「auto 指定子を使用すると、型推測の結果が予期しないものになる可能性があり、
+したがって、開発者の混乱を招くおそれがあります。ほとんどの場合、auto 
+指定子を使用すると、コードの可読性が減少します。」
+
+以下の場合は auto 指定子の使用が許されることに注意してください。
+1. 関数呼び出しまたは非基本型の初期化子によって初期化される変数を
+   宣言する場合。このような場合に auto 指定子を使用して暗黙的な型推測を
+   行うと、予期しない暗黙的な変換が起こらないようにできます。また、このような
+   場合、明示的な型宣言はコードの可読性に寄与しません。
+2. auto パラメーターを持つジェネリック ラムダ式を宣言する場合
+3. 後置戻り値型構文を使用するテンプレート関数を宣言する場合」
+[AUTOSAR A7-1-5]
+
+ルールは、'auto' 指定子が以下のものに使用されている場合に違反をレポートします。
+- 関数呼び出しによって直接初期化されない基本型の変数の宣言
+- 非 テンプレート関数の宣言
+- 後置戻り値型構文がないテンプレート関数の宣言
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない型推測の結果を防ぎ、コードの可読性を向上させるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+auto i = 1;                                        // 違反
+auto pi = 3.14;                                    // 違反
+
+template &lt;typename T, typename U&gt;
+auto foo(T t, U u)                                 // 違反
+{
+    return t + u;
+}
+
+auto bar() -&gt; int { return 1; }                    // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'auto' 指定子を適切な基本型に置き換えるか、テンプレート関数に後置戻り値型
+構文を付加します。
+
+int i = 1;                                         // OK
+double pi = 3.14;                                  // OK
+
+template &lt;typename T, typename U&gt;
+auto foo(T t, U u) -&gt; decltype(t + u)              // OK
+{
+    return t + u;
+}
+
+int bar() { return 1; }                            // OK
+
+/* examples of correct code */
+
+double getPi();
+auto pi = getPi();                                 // OK
+
+class C {
+public:
+    C(int) {}
+};
+
+auto c = C(1);                                     // OK
+
+auto ptr = new int;                                // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-5 The auto specifier shall not be used apart from following cases:
+   (1) to declare that a variable has the same type as return type
+       of a function call,
+   (2) to declare that a variable has the same type as initializer
+       of non-fundamental type,
+   (3) to declare parameters of a generic lambda expression,
+   (4) to declare a function template using trailing return type syntax.
+
+</PRE>
+</BODY>
+</HTML>

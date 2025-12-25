@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.0"?>
+<plugin>
+   
+   <extension-point id="cppExtensionProvider" name="%ExtensionPoint.extensionsProvider" schema=""/>
+   <extension-point id="cppProblemMarkersFinders" name="%ExtensionPoint.problemMarkersFinders" schema=""/>
+   <extension-point id="cppPreferenceExtractors" name="%ExtensionPoint.preferenceExtractors" schema="schema/preferenceExtractors.exsd"/>
+   <extension-point id="cppExternalLanguageAdapters" name="%ExtensionPoint.externalLanguageAdapters" schema=""/>
+   <extension-point id="cppCustomImporters" name="Custom importer" schema=""/>
+   <extension point="com.parasoft.ptest.common.eclipse.core.applicationExtensionPoints">
+		<applicationExtensionPoint id="cppExtensionProvider"/>
+	    <applicationExtensionPoint id="cppProblemMarkersFinders"/>
+        <applicationExtensionPoint id="cppPreferenceExtractors"/>
+		<applicationExtensionPoint id="cppExternalLanguageAdapters"/>
+		<applicationExtensionPoint id="cppCustomImporters"/>
+		
+   </extension>	
+
+    	<extension point="com.parasoft.ptest.common.eclipse.core.applicationTools">
+		<applicationTool
+			id="com.parasoft.xtest.application.api.cpp"
+			class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.CppApplicationTool"/>
+	</extension>
+   
+   <extension point="com.parasoft.ptest.common.eclipse.core.languages">
+      <language
+	     id="cpp"
+         class="com.parasoft.xtest.language.api.cpp.CppLanguage"
+	     file_extensions="cpp,cxx,cc,c"/>
+   </extension> 
+
+   <extension point="com.parasoft.ptest.checkers.eclipse.core.checkerLanguages">
+      <checkerLanguage language="cpp"
+         context="com.parasoft.xtest.checkers.api.cpp.CppContext"
+         params="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.cli8.CppCliParameters"
+         workspaceSetup="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.cli8.CppCliWorkspaceSetup"
+         order="10"/>
+   </extension>         
+ 
+   <!-- Result markers - start -->
+   <extension point="com.parasoft.ptest.results.eclipse.core.resultMarkers">
+   <resultMarker
+      resultMarkerId="CppStandardsResultMarker"
+      toolId="3"
+      resultId="ICodingStandardsViolation"
+      type="com.parasoft.xtest.checkers.eclipse.core.cpp.resultsMarkerStandards"/>
+   </extension>	
+
+   <extension
+      id="resultsMarkerStandards"
+      name="%Markers.standards"
+      point="org.eclipse.core.resources.markers">
+         <super type="org.eclipse.core.resources.textmarker"/>
+	     <super type="org.eclipse.core.resources.problemmarker"/>
+    	 <persistent value="true"/>
+    </extension>
+     
+   <extension point="com.parasoft.ptest.results.eclipse.core.resultMarkers">
+   <resultMarker
+   	  resultMarkerId="CppExecutionResultMarker"
+      toolId="3"
+      resultId="IExecutionViolation"
+      type="com.parasoft.xtest.checkers.eclipse.core.cpp.resultsMarkerExecution"/>
+   </extension>	
+    
+   <extension
+      id="resultsMarkerExecution"
+      name="%Markers.execution"
+      point="org.eclipse.core.resources.markers">
+         <super type="org.eclipse.core.resources.textmarker"/>
+	     <super type="org.eclipse.core.resources.problemmarker"/>
+    	 <persistent value="true"/>
+   </extension>	    
+   <!-- Result markers - end -->
+    
+<!-- ============================================================== -->
+<!-- com.parasoft.ptest.checkers.eclipse.core.checkers -->
+<!-- ============================================================== -->
+   
+   <extension
+         point="com.parasoft.xtest.checkers.eclipse.core.cpp.cppPreferenceExtractors">
+      <preferenceExtractor
+            class="com.parasoft.xtest.checkers.api.cpp.preferences.EmptyExtractor"
+            name="EmptyExtractor"
+            cppPreferenceExtractorId="EmptyExtractor"/>
+   </extension>
+   <extension
+         point="com.parasoft.xtest.checkers.eclipse.core.cpp.cppPreferenceExtractors">
+      <preferenceExtractor
+            class="com.parasoft.xtest.checkers.api.cpp.preferences.MakeExtractor"
+            cppPreferenceExtractorId="MakeExtractor"
+            default="true"
+            name="MakeExtractor"/>
+   </extension>
+   <extension
+         point="com.parasoft.xtest.checkers.eclipse.core.cpp.cppPreferenceExtractors">
+      <preferenceExtractor
+            class="com.parasoft.xtest.checkers.api.cpp.preferences.OptionsDirExtractor"
+            name="OptionsDirExtractor"
+            cppPreferenceExtractorId="OptionsDirExtractor"/>
+   </extension>
+   
+   <extension point="com.parasoft.ptest.checkers.eclipse.core.checkers">
+      <checker
+            category="com.parasoft.xtest.checkers.api.scope"
+            configPreferences="com.parasoft.ptest.checkers.api.scope.ScopePreferences"
+            id="com.parasoft.xtest.checkers.eclipse.core.cpp.scope"
+            languages="cpp"
+            runnable="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.CppExtendableScopeRunnable"
+            toolId="3"/>
+   </extension>
+   	
+<!-- ============================================================== -->
+<!-- com.parasoft.ptest.results.eclipse.core.resultsLayout -->
+<!-- ============================================================== -->
+    
+    <extension point="com.parasoft.ptest.results.eclipse.core.resultsLayout">
+       <layout
+       		resultsLayoutId="CpptestResultsLayout"
+            class="com.parasoft.ptest.results.api.violationstree.categoryprovider.DefaultResultsLayoutProvider"
+            name="C++test Default Layout"
+            defaultPriority="50">
+       </layout>
+    </extension>
+    <extension
+          point="com.parasoft.ptest.checkers.eclipse.core.configSettings">
+       <configSettings
+             builtinConfigsToolDirRelative="configs/builtin"
+             builtinConfigs="$nl$/configs/"
+             activeSettings="com.parasoft.xtest.checkers.api.cpp.CppActiveConfigSettings"
+             id="com.parasoft.xtest.checkers.eclipse.core.cpp.configSettings"
+             tool="c++test">
+       </configSettings>
+    </extension>
+    <extension
+          point="com.parasoft.ptest.common.eclipse.core.languageModels">
+       <languageModel
+             class="com.parasoft.xtest.language.api.cpp.models.CppLanguageModelProvider"
+             id="com.parasoft.xtest.checkers.eclipse.core.cpp.commonModels">
+       </languageModel>
+    </extension>
+    
+        <!-- Cpp configs preference store initializer extender  -->
+    <extension point="com.parasoft.ptest.common.eclipse.core.localsettingsStoreInitializerExtenders">
+        <localsettingsStoreInitializerExtender
+            id="checker.preferences.c++test"
+            class="com.parasoft.xtest.checkers.api.cpp.preferencepage.CppConfigurationsStoreInitializerExtender" />
+    </extension>
+
+    <!-- packages tree provider -->
+    <!--extension point="com.parasoft.ptest.results.eclipse.core.packagesTreeProvider">
+        <packagesTreeProvider 
+            providerId="com.parasoft.xtest.checkers.api.cpp.CppPackagesTreeProvider"
+            class="com.parasoft.xtest.checkers.api.cpp.CppPackagesTreeProvider">
+        </packagesTreeProvider>      
+    </extension-->
+
+    <!-- Traceability report -->
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="html_ut_details"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLReportTransformer"
+          xsl_file="html_traceability_ecl.xsl"
+          name="%Report.UTDetails"
+          extensions="html"/>
+    </extension>   
+
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="sarif"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLStandardReportTransformer"
+          xsl_file="sarif.xsl"
+          name="%Report.SARIF"
+          extensions="sarif"/>
+    </extension>   
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="sarif-azure"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLStandardAzureReportTransformer"
+          xsl_file="sarif.xsl"
+          name="%Report.SARIF_AZURE"
+          extensions="sarif"/>
+    </extension>   
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="sast-gitlab"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLStandardReportTransformer"
+          xsl_file="sast.xsl"
+          name="%Report.SAST_GITLAB"
+          extensions="sast"/>
+    </extension>   
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="sast-gitlab-v14"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLStandardReportTransformer"
+          xsl_file="sast_v14.xsl"
+          name="%Report.SAST_GITLAB_V14"
+          extensions="sast"/>
+    </extension>   
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="cppunit"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLReportTransformer"
+          xsl_file="cppunit.xsl"
+          extensions="xml"
+          name="%Report.cppunit"/>
+    </extension>
+    <extension point="com.parasoft.ptest.results.eclipse.core.reportTransformer">
+       <resultLocationUtil
+          reportTransformerId="sate"
+          class="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.EclipseCppXSLReportTransformer"
+          xsl_file="sate.xsl"
+          extensions="xml"
+          name="%Report.sate"/>
+    </extension>
+    
+     <!-- Cpp license preference page provider -->
+    <extension point="com.parasoft.ptest.common.eclipse.core.licenseModuleProviders">
+        <licenseModuleProvider
+            id="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.CppLicenseModuleProvider"
+            provider="com.parasoft.xtest.checkers.eclipse.core.cpp.internal.CppLicenseModuleProvider"/>
+    </extension>
+</plugin>

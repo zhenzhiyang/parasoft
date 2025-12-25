@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタの連想コンテナに対する比較の種類を指定する [STL-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタの連想コンテナに対する比較の種類を指定する [STL-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「ポインタの連想コンテナに対する比較の種類を指定しよう」
+
+「ポインタの標準連想コンテナを作成するときは、コンテナが
+ポインタの値順にソートされることに常に注意しなければならない
+ことである。ほとんどの場合、そのままでは要求を満たさないため、
+独自のファンクタ クラスを作成し、比較型として利用する必要がある。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+void myFunction()
+{
+    set&lt;string*&gt; ssp;                     // 違反
+    ssp.insert(new string("Anteater"));
+    ssp.insert(new string("Wombat"));
+    ssp.insert(new string("Lemur"));
+    ssp.insert(new string("Penguin"));
+ 
+    set&lt;string*&gt;::const_iterator i;
+    
+    for (i = ssp.begin(); i != ssp.end();++i)
+        cout &lt;&lt; *i &lt;&lt; endl;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+struct StringPtrLess:
+public binary_function&lt;const string*, const string*,bool&gt; 
+{ 
+    bool operator()(const string *ps1, const string *ps2) const
+    {
+        return *ps1 &lt; *ps2;
+    }
+};
+
+void myFunction2()
+{
+    set&lt;string*, StringPtrLess&gt; ssp;       // OK
+    ssp.insert(new string("Anteater"));
+    ssp.insert(new string("Wombat"));
+    ssp.insert(new string("Lemur"));
+    ssp.insert(new string("Penguin"));
+    
+    set&lt;string*, StringPtrLess&gt;::const_iterator i;
+    
+    for (i = ssp.begin(); i != ssp.end();++i)
+        cout &lt;&lt; **i &lt;&lt; endl;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 3 章  第 20 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

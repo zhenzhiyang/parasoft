@@ -1,0 +1,183 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+有状态的虚拟类应该在每个访问该类的衍生类中进行显式地声明 [JSF-088.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+有状态的虚拟类应该在每个访问该类的衍生类中进行显式地声明 [JSF-088.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+有状态的虚拟类应该在每个访问该类的衍生类中进行
+显式地声明。
+
+参考: OOP-39
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 一个 'stateful'类是一个类，它的成员函数要不是直接声明的
+要不就是从一个基类继承的。例如：
+  struct A {                // 有状态的类
+    int x;
+  };
+  struct B : public A { };  // 有状态的类
+
+2. 该规则理解的通过'访问'一个类：
+- 调用一个成员函数 (包括构造函数)
+- 设置或者读取成员变量 (包括获取变量的变量)
+这些操作可以在 "this"对象上或者其他任何对象上完成。
+例如：
+  struct A { int x; };  // Stateful
+  struct B : public virtual A { };
+  struct C : public B { // Violation
+    void foo(A a) {
+      ++a.x;          // 'A' accessed
+    }
+  };
+
+3. 一个类可以同时具有给定类型的虚拟的和非虚拟的基类。
+这种情况下该规则仍然会报告违规。例如：
+  struct B { int x; }; // Stateful class
+  struct X : virtual public B { };
+  struct Y : virtual public B { };
+  struct Z : public B { };
+  // 'B' is inherited both virtually (through X and Y)
+  // and non-virtually (through Z)
+  struct A1 : public X, public Y, public Z {  // Violation
+    void foo() {
+      ++X::x; // "++x" is ambiguous
+    }
+  };
+
+4. 在模板的情况下，要检查继承以及检查类是否能访问的，
+模板和访问类的函数必须实例化。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在层次结构（使用该类）的每个级别上显式地声明
+有状态的虚拟类，值得指出的是，不应对独占使用虚
+拟类中的数据作出任何的假设。" [JSF AV Rule 88.1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A {                                // Stateful class
+    int x;
+    void foo();
+};
+
+struct B : public virtual A {};
+struct C : public B {                     // Violation ('A')
+    void foo() {
+        ++x;                              // 'A' used
+    }
+};
+
+struct D : public A {                     // Stateful class
+    void bar();
+};
+struct E : public virtual D {};
+struct F : public E {                     // Violation ('D')
+    void foo() {
+        bar();                            // 'D' used
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A {                                // Stateful class
+    int x;
+    void foo();
+};
+
+struct B : public virtual A {};
+struct C : public B, public virtual A {   // OK
+    void foo() {                       
+        ++x;                              // 'A' used
+    }
+};
+
+struct D : public A {                     // Stateful class
+    void bar();
+};
+struct E : public virtual D {};
+struct F : public E, public virtual D {   // OK
+    void foo() {
+        bar();                            // 'D' used
+    }
+};
+
+struct G : public B {                     // OK ('A' not used)
+    void foo() { }
+};
+
+struct H {                                // Not a stateful class
+    void foo();
+};
+struct I : public virtual H {};
+struct J : public I {                     // OK
+    void bar() {
+        foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 88.1
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

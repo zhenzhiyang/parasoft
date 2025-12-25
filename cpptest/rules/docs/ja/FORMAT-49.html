@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+変数宣言中のローカル変数名は括弧で囲むべきではない [FORMAT-49]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+変数宣言中のローカル変数名は括弧で囲むべきではない [FORMAT-49]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「式文と宣言に関する文法には曖昧さがあります。一番左の副式として
+関数スタイルの明示的な変換を含む式文は、最初の宣言子が ( で始まる
+宣言と区別がつかない場合があります。この場合、文は宣言です。」
+ [ISO/IEC 14882:2017]
+
+このルールは、変数の宣言で括弧に囲まれたローカル変数名を違反として
+レポートします。
+
+関連ルール
+FORMAT-48, PB-79
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは宣言された変数の名前だけが括弧に囲まれている場合にのみ
+違反をレポートします。
+
+ルールは明示的な初期化子がある変数をチェックしません。
+
+ルールは関数マクロを使用して変数を宣言しており、変数名がマクロ引数と
+して使用されている場合に違反をレポートします。
+
+#define DECL(var) int var
+
+void f() {
+  DECL(i);   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+変数名が括弧で囲まれた変数宣言は式に似ています。このルールは、
+コードの可読性を改善し、宣言と式の取り違いを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S1 {
+    int ms1;
+};
+
+S1 s1;
+
+void f1() {
+    S1(s1);         // 違反
+}
+
+void f2() {
+    int(i1);        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+不要な括弧を宣言から削除します。
+
+struct S1 {
+    int ms1;
+};
+
+S1 s1;
+
+void f1() {
+    S1 s2 = s1;     // OK
+}
+
+void f2() {
+    int i1 = 0;     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   9.8 Ambiguity resolution
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.1 Block scope declarations shall not be visually ambiguous
+
+3. SEI CERT C++ Coding Standard
+   DCL53-CPP. Do not write syntactically ambiguous declarations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL53-CPP.+Do+not+write+syntactically+ambiguous+declarations</A>
+
+</PRE>
+</BODY>
+</HTML>

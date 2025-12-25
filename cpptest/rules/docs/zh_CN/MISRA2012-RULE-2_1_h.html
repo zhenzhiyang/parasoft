@@ -1,0 +1,253 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免不可访问的方法 [MISRA2012-RULE-2_1_h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免不可访问的方法 [MISRA2012-RULE-2_1_h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这一规则检查无法访问的函数或是函数的执行条件无法访问的情况。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+无法访问或无法执行的函数被认为是死代码，这表明代码存在一些
+质量或者安全方面的问题需要修复。
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"针对只能被无法访问的函数调用的函数报告违规"。
+将该选项设置为 true 可以启用无法访问函数的传递性。
+启用后，被无法访问的函数调用的函数也会报告违规。
+       该选项默认设置为 false。 
+        
+"对非成员函数报告违规:" 组定义非成员函数的规则行为。
+
+"有外部链接"
+启用该选项，规则将会对无法访问的外部链接函数报告违规。
+       该选项默认设置为 false。 
+        
+"有内部链接"。 
+启用该选项，规则将会对无法访问的内部链接函数报告违规。
+        该选项默认设置为 true。
+
+"对成员函数报告违规:" 组定义了关于成员函数的规则行为 
+
+"有公共访问权"
+如果设置为 "true"，此规则将针对无法访问的公共成员函数触发。
+    该选项默认设置为 false。
+
+"有受保护的访问权"
+如果设置为 "true"，此规则将针对无法访问的受保护成员函数触发。
+    该选项默认设置为 true。
+    
+"有私人访问权"
+如果设置为 "true"，此规则将针对无法访问的私有成员函数触发。
+    该选项默认设置为 true。
+   
+"忽略模板类中的方法"。
+如果启用该选项，无法访问的模板类中的函数将不会触发
+违规。即使没有调用，这些类中的虚函数也会被实例化。
+    该选项默认设置为 false。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+无法访问的函数表明该函数中存在缺陷或质量问题。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+如下是触发违规的一个示例:
+在以下代码中，开发人员将代码复制并粘贴到 switch 语句中，而忘记更改方法名称。
+
+#include &lt;iostream&gt;
+using namespace std;
+
+class SimpleCalculatorBad {
+private:
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int substract(int a, int b) {
+        return a - b;
+    }
+
+    int multiply(int a, int b) {
+        return a * b;
+    }
+
+    int divide(int a, int b) { // 违规: 无法访问的方法
+        return a / b;
+    }
+
+public:
+    void runCalculation() {
+        int a, b, result;
+        char operation;
+
+        cin &gt;&gt; a &gt;&gt; operation &gt;&gt; b;
+
+        switch (operation) {
+        case '+':
+            result = add(a, b);
+            break;
+        case '-':
+            result = substract(a, b);
+            break;
+
+        case '*':
+            result = multiply(a, b);
+            break;
+
+        case '/':
+            result = multiply(a, b);
+            break;
+        }
+
+        cout &lt;&lt; result &lt;&lt; endl;
+    }
+};
+
+int main() {
+    SimpleCalculatorBad * calculator = new SimpleCalculatorBad();
+    calculator-&gt;runCalculation();
+    delete calculator;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+
+class SimpleCalculatorFixed {
+private:
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int substract(int a, int b) {
+        return a - b;
+    }
+
+    int multiply(int a, int b) {
+        return a * b;
+    }
+
+    int divide(int a, int b) { // 没有违规
+        return a / b;
+    }
+
+public:
+    void runCalculation() {
+        int a, b, result;
+        char operation;
+
+        cin &gt;&gt; a &gt;&gt; operation &gt;&gt; b;
+
+        switch (operation) {
+        case '+':
+            result = add(a, b);
+            break;
+        case '-':
+            result = substract(a, b);
+            break;
+
+        case '*':
+            result = multiply(a, b);
+            break;
+
+        case '/':
+            result = divide(a, b); // 已修复
+            break;
+        }
+
+        cout &lt;&lt; result &lt;&lt; endl;
+    }
+};
+
+int main() {
+    SimpleCalculatorFixed * calculator = new SimpleCalculatorFixed();
+    calculator-&gt;runCalculation();
+    delete calculator;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+CWE-561: Dead Code
+<A HREF="http://cwe.mitre.org/data/definitions/561.html">http://cwe.mitre.org/data/definitions/561.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 2.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.2.4 Functions with limited visibility should be used at least once
+
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC07-C. Detect and remove dead code
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

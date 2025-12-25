@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数内のステートメント数に対する関数内と関数の前のコメント ブロック数との割合は &gt; 0.2 でなければならない [METRICS-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数内のステートメント数に対する関数内と関数の前のコメント ブロック数との割合は &gt; 0.2 でなければならない [METRICS-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、関数ボディ内のコメント ブロック数 (BCOM) および関数の前のコメント
+ブロック数 (BCOB) が、関数内のステートメント数 (STMT) の 2 割以下の場合、
+違反をレポートします。
+    (BCOM + BCOB)/STMT &lt;= 0.2 /* 違反 */
+
+以下のステートメントがカウントされます。
+asm、break、continue、do...while、empty、for、goto、if、return、
+switch、while および最上位の式
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性と保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 1 ブロック */
+/* 1 ブロック */
+
+int comm /* 違反 - 関数 comm には 20 個のステートメントと
+            4 ブロックのコメントがある - COMF = 0.2
+            2 ブロック */
+(
+    unsigned short s
+)
+{
+    int i;
+
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    else        /* 3 ブロック */
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;   /* 4 ブロック */
+    if (s &gt; 0){
+       i = 3;
+       i = 5;
+    }
+    else
+       i = 4;
+    return i;
+} 
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 1 ブロック */
+/* 1 ブロック */
+
+int comm1 /* OK - 関数 comm には 20 個のステートメントと
+            10 ブロックのコメントがある - COMF = 0.5
+            2 ブロック */
+(
+   unsigned short s /* 3 ブロック */
+                    /* 4 ブロック */
+)
+{
+    int i;
+
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;   /* 5 ブロック */
+    /* 6 ブロック */
+    else        /* 7 ブロック */
+       i = 4;
+    if (s &gt; 0)
+    	/* 8ブロックblock */
+    	/* 8 ブロック */
+    	/* 8 ブロック */ i = 3;
+    else
+       i = 4;
+    if (s &gt; 0)
+       i = 3;
+    /* 9 ブロック */
+    else
+       i = 4;
+    if (s &gt; 0){
+       i = 3;
+       i = 5;
+    }
+    else
+       i = 4;
+    return i;
+}/* 10 ブロック */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+HIS Source Code Metriken, version 1.3.1
+Metrik "COMF"
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,223 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー元バッファーのサイズをチェックしていない、疑わしい strcpy の使用 [CODSTA-143]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー元バッファーのサイズをチェックしていない、疑わしい strcpy の使用 [CODSTA-143]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「バッファーが保持できるより大きいデータをバッファーに入れようとしたり、バッファーの
+境界外のメモリ領域にデータを入れようとした場合、バッファー オーバーフロー状態が
+発生します。最も単純なエラーで、バッファー オーバーフローの最も一般的な原因でもあるのが、
+コピーされるデータの大きさを制限せずにバッファーをコピーするという「古典的」な
+ケースです」[CWE-120]
+
+strcpy 関数には潜在的な危険があります。2 番目の引数によって指定される
+データがコピー先バッファーに収まるサイズであることを確認せずに
+データをコピーしている場合、攻撃者が 2 番目のパラメーターの内容に影響を与える
+ことが可能なとき、結果としてバッファー オーバーフロー状態が発生する可能性があり
+ます。
+
+コピー元の文字列がコピー先バッファーに収まることを確認する方法の 1 つは、
+コピー元バッファーのサイズに基づいてコピー先バッファーを作成することです。
+もう 1 つの方法は、コピー元バッファーとコピー先バッファーのサイズを計算し、
+両者を比較することです。どちらの方法でも、コピー元バッファーのサイズを計算する
+必要があります。サイズの計算ステップがない場合、バッファーのサイズが不適切で
+ある可能性があります。このルールは、そのような疑わしいコード パターンに対して
+違反をレポートします。
+
+このルールは、strcpy(dst, src) の呼び出しの前に、strlen(src) または sizeof(src) の
+呼出しがないコード パターンを検出します。src 引数が expr.c_str() パターンに一致する
+場合、expr.length() および expr.size() の呼び出しも src のサイズをチェックする方法として
+認識します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールはサイズが計算されているかどうかだけをチェックします。計算された
+    サイズが適切に使用されているかどうかはチェックしません。
+
+  void foo1 ( char* src )
+  {
+    char dst[ 10 ];
+    if ( strlen ( src ) &gt; 100 )  {
+      strcpy ( dst, src );    // OK (ただし必ずエラーにつながる)
+    }
+  }
+
+2. フローは無視されます。ルールは、必要とされるサイズの計算が前の行にあるか
+    どうかだけをチェックします。
+
+  void foo2 ( char* src )
+  {
+    char dst[ 10 ];
+    if ( 0 ) {
+      if ( strlen ( src ) &gt; 100 ); // strlen を検出
+    }
+    if ( strlen ( src ) &lt; 5 ) {    // strlen を検出
+      // ...
+    } else {
+      strcpy ( dst, src );         // OK
+    }
+  }
+
+3. ルールは、サイズの計算と strcpy の呼び出しの間に、コピーされるバッファーが
+    変更されるかどうかはチェックしません。
+
+  void foo3 ( char* src1, char *src2 )
+  {
+    char dst[ 10 ];
+
+    if ( strlen ( src1 ) &lt; 10 ) {  // strlen の検出
+      src1 = src2;                 // 変更やその他の使用は無視される
+      strcpy ( dst, src1 );        // OK
+    }
+  }
+
+4. 明示的な文字列に関して、コピー元およびコピー先の両方が既知の場合でも、
+   ルールはサイズの計算を要求します。
+
+  void foo4 ()
+  {
+    char dst[ 10 ];
+
+    strcpy ( dst, "hello" );     // 違反
+
+    if ( sizeof ( "hello" ) &lt;= sizeof ( dst ) ) {
+      strcpy ( dst, "hello" );    // OK
+    }
+  }
+
+5. 式の場合、ルールは完全に一致する形式の式だけをサポートします。
+    式が異なっていると、たとえ意味が同じでも、ルールは式を比較しません。
+
+  void foo5 ( char* src )
+  {
+    char dst[ 10 ];
+
+    if ( strlen ( src + 2 + 3 ) &lt; 5 ) {
+      // "src + 2 + 3" は "src + 5" と異なっている
+      strcpy ( dst, src + 5 );    // 違反
+    }
+  }
+
+6. 同一行内での順序は無視されます。サイズの計算が strcpy と同じ行にある場合、
+   ルールは違反をレポートしません。
+
+  void foo6 ( char* src )
+  {
+    char dst[ 10 ];
+    strcpy ( dst, src ); strlen ( src );    // OK
+  }
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+潜在的なバッファー オーバーフローを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;malloc.h&gt;
+void foo ( char* src1, char* src2 )
+{
+  char dst1[ 10 ];
+  char * dst2 = ( char* ) malloc ( 10 );
+
+  strcpy ( dst1, src1 );      // 違反
+  strcpy ( dst2, src2 );      // 違反
+}
+
+// C++ code:
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+void bar ( char *dst, std::string &amp; src )
+{
+  strcpy ( dst, src.c_str ( ) );    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;malloc.h&gt;
+void foo ( char* src1, char* src2 )
+{
+  char dst1[ 10 ];
+  char * dst2 = ( char* ) malloc ( strlen ( src2 ) + 1 ); // strlen が使用されている
+
+  if ( strlen ( src1 ) &gt; 5 ) {  // strlen が使用されている
+    return;
+  }
+
+  strcpy ( dst1, src1 );      // OK - strlen が前に呼び出されている
+  strcpy ( dst2, src2 );      // OK - strlen が前に呼び出されている
+}
+
+// C++ code:
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+void bar ( char *dst, std::string &amp; src )
+{
+  size_t s = src.length ( );
+  strcpy ( dst, src.c_str ( ) );    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+   <A HREF="https://cwe.mitre.org/data/definitions/119.html">https://cwe.mitre.org/data/definitions/119.html</A>
+
+</PRE>
+</BODY>
+</HTML>

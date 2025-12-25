@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シフト演算子の右辺のオペランドをチェックする際、適切な整数精度を使用する [CERT_C-INT35-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シフト演算子の右辺のオペランドをチェックする際、適切な整数精度を使用する [CERT_C-INT35-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語の整数型にはサイズと精度があります。サイズはオブジェクトの使用する
+バイト数を指し、任意のオブジェクトまたは型に対して sizeof 演算子を使用して
+求められます。整数型の精度は、値を表現するために使用されるビット数を指し、
+符号やパディング ビットを含みません。パディング ビットは整数のサイズには影響しますが、
+精度には影響しません。従って、整数のサイズから精度を推定すると、値が大きすぎ、
+型の数値範囲を誤って仮定する結果になる可能性があります。コードで整数型の
+適切な精度を使用するべきであり、特に、パディング ビットを使用するアーキテクチャや、
+規格に厳密に準拠する (つまり移植可能な) プログラムでは、sizeof 演算子を使用
+して整数型の精度を計算するべきではありません。」" [CERT-INT35-C]
+
+ルールは、以下の条件すべてにあてはまる場合に違反をレポートします。
+- オペランドが sizeof の乗算を含む式と整数型の変数が if 条件内で比較されている。
+- この変数がシフト演算子の右辺のオペランドとして使用されている。
+- シフト演算子の左辺のオペランドの型が、sizeof 演算子のオペランドの型と同一
+  である。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、整数型のサイズと精度が異なるビット数を使用するシステムで
+誤ったシフト演算を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;limits.h&gt;
+
+unsigned int pow2(unsigned int exp) {
+    if (exp &gt;= sizeof(unsigned int) * CHAR_BIT) {    /* 違反 */
+        /* エラー処理 */
+    }
+    /* ... */
+    return 1 &lt;&lt; exp;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;limits.h&gt;
+
+/* セット ビット数を返す */
+size_t popcount(uintmax_t num) {
+    size_t precision = 0;
+    while (num != 0) {
+        if (num % 2 == 1) {
+            precision++;
+        }
+        num &gt;&gt;= 1;
+    }
+    return precision;
+}
+
+#define PRECISION(umax_value) popcount(umax_value)
+unsigned int pow2(unsigned int exp) {
+    if (exp &gt;= PRECISION(UINT_MAX)) {                 /* OK */
+        /* エラー処理 */
+    }
+    /* ... */
+    return 1 &lt;&lt; exp;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT35-C. Use correct integer precisions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT35-C.+Use+correct+integer+precisions">https://wiki.sei.cmu.edu/confluence/display/c/INT35-C.+Use+correct+integer+precisions</A>
+
+</PRE>
+</BODY>
+</HTML>

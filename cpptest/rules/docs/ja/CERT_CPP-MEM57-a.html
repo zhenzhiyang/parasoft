@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オーバーアラインされた型ではデフォルトの new 演算子の使用を避ける [CERT_CPP-MEM57-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オーバーアラインされた型ではデフォルトの new 演算子の使用を避ける [CERT_CPP-MEM57-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「new 式によって呼び出されるデフォルトのアロケーション関数であるグローバル
+な new 演算子は、C++ 言語規格 [ISO/IEC 14882-2014] では、指定されたサイズの
+任意のオブジェクトを表現できるよう適切にアラインされた十分な大きさの領域を
+割り当てると規定されていますが、期待されるアラインメントは関数のインターフェイスに
+含まれていないため、プログラムが確実に期待できるのは、せいぜい、処理系によって
+定義されたデフォルトの new 演算子によって割り当てられた領域が、基本的な
+アラインメントを持つオブジェクトに合わせてアラインされていることだけです。
+特に、より厳しいアラインメントの要求がある型やオーバーアラインされた型の
+オブジェクトの領域を使用するのは安全ではありません。」
+[CERT-MEM57-CPP]
+
+このルールは、デフォルトの new 演算子またはオーバーロードされたグローバルな
+new 演算子がオーバーアラインされた型に対して使用されている場合に違反を
+レポートします。ルールに準拠するための解決策は、オーバーロードされたメンバー
+演算子 new を使用することです。
+ルールは、宣言に alignas 指定子が含まれている型をオーバーアラインされた型と
+みなします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「オーバーアラインされた型のオブジェクトの領域を取得するために
+デフォルトの new 演算子を使用しないようにします。デフォルトの new を使用
+すると、オブジェクトが誤ってアラインされた場所に作成される可能性が
+あり、これには未定義の動作があるため、たとえ他の場合ではアラインが誤っている
+アクセスでも許容することがわかっているアーキテクチャでも、オブジェクトに
+アクセスしたときに異常終了を引き起こす可能性があります。」
+[CERT-MEM57-CPP]
+
+異常終了につながる未定義の動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct alignas(32) S {
+    char arr[8];
+};
+
+void f1() {
+    S* ps = new S;     // 違反
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+struct alignas(32) S {
+    char arr[8];
+    void *operator new(size_t nbytes);
+};
+
+void f1() {
+    S* ps = new S;     // OK
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   MEM57-CPP. Avoid using default operator new for over-aligned types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM57-CPP.+Avoid+using+default+operator+new+for+over-aligned+types">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM57-CPP.+Avoid+using+default+operator+new+for+over-aligned+types</A>
+
+</PRE>
+</BODY>
+</HTML>

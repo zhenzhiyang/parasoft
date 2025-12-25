@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+类不能多次继承其它类，除非是虚拟继承 [OOP-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+类不能多次继承其它类，除非是虚拟继承 [OOP-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“多重继承比单次继承复杂。它能造成新的模糊不清的
+问题，并且可能需要虚拟继承。当您在处理一个基类型
+衍生类具有多条路径的继承层次结构的时候，您都会遇
+到是否需要对基类型中的数据成员为每条路径进行冗余
+复制的问题.”
+参见：OOP-07，OOP-06，OOP-05，OOP-04
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+“多重继承仅仅意味着从多个基类型进行集成，但是在
+具有更高级的基类型的层次结构中发现多重继承（MI）
+就不正常了。这种情况可能导致被称作“致命的多重继
+承菱形（deadly MI diamond）”(..)的问题。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class PreBase {};
+class Base: public PreBase {};
+class Empty {};
+class Intermediate: public Base, public Empty  {};
+class NonEmpty: public PreBase {};
+
+class MyClass:public Intermediate, public NonEmpty, public Empty{}; // Violation
+class MyClass2:public Intermediate, protected Empty {};             // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class PreBase {};
+class Base: public virtual PreBase {};
+class Empty {};
+class Intermediate: public virtual Base, public virtual Empty  {};
+class NonEmpty: public virtual PreBase {};
+
+class MyClass: public Intermediate, public NonEmpty, public Empty {};  // OK
+class MyClass2: public Intermediate, protected Empty {};               // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 40
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,197 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+释放之前清除敏感数据 [CERT_C-MEM03-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+释放之前清除敏感数据 [CERT_C-MEM03-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检测释放之前未清除敏感数据的情况。
+规则必须参数化以定义敏感数据； 见参数。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.1
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+“当密码或加密密钥等敏感数据未从内存中删除时
+，它可能会暴露给使用“堆检查”攻击的攻击者，
+该攻击使用内存转储或其他方法读取敏感数据”。
+[CWE-244]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“清除数据功能”参数允许您指定
+可以清理敏感数据的功能。
+填写以下列以配置功能。
+- '启用' - 启用或禁用清除功能。 如果禁用，
+      则该规则不清除该函数处理的数据。
+- '完全限定类型名称或命名空间（通配符）' 
+-  指定声明函数的类型的完全限定名称。 
+      您可以将"*"用于以任何类型声明的函数。
+- '函数名称（通配符）' - 指定函数的名称。
+- '+ 子类中的定义' - 如果启用，则当前行中
+     配置的信息适用于在给定类的子类中定义的具
+     有指定名称的函数。 请注意，这适用于实例和非实例函数。
+- '返回清除数据' - 如果启用，该函数将清除其返回值。
+- '清除参数' - 指定函数清除哪些函数参数。 列出以
+     逗号分隔的基于 1 的参数索引或使用“*”指定清除所有函数参数。
+      默认情况下，以下函数被视为是清除其处理的数据:
+ - 'memset*'
+   '释放函数' 参数允许您指定释放函数功能。
+       当敏感数据作为参数传递给其中列出的函数之一时，
+       该规则会触发。
+        填写以下列以配置其他释放函数。
+- '启用' - 启用或禁用释放函数。 
+      如果禁用，则该规则不会将该函数视为释放函数。
+- '完全限定的类型名称或命名空间（通配符）' 
+- 指定声明函数的类型的完全限定名称。 您可以将"*"用
+    于以任何类型声明的函数。
+- '函数名称（通配符）' - 指定函数的名称。
+- "+ 子类中的定义" - 如果启用，则当前行
+     中配置的信息适用于在给定类的子类中定义
+     的具有指定名称的函数。 注意，这适用于实
+     例和非实例函数。
+- '释放的参数' - 指定哪些函数参数被释放。
+     列出基于 1 的参数索引，以逗号分
+     隔或使用"*"指定应检查所有函数参数。
+      默认情况下，该规则检查以下函数的参数:
+- "free" 函数 
+- "realloc" 函数 
+
+“敏感变量”参数允许您指定规则认为敏感的变量名称。
+填写以下列配置敏感变量:
+- '启用' - 启用或禁用敏感变量。 如果禁用，则规则
+     不视变量是敏感的。
+- '全限定变量名（通配符）' - 指定变量的完全限定
+     名称。 您可以使用 "*"来指定所有变量都被视为敏感变量。
+默认情况下，以下变量名被视为敏感:
+- '*[Pp]assword*'
+- '*[Pp]asswd*'
+ 
+“敏感函数”参数允许您指定规则视为敏感的函数。
+- '启用' - 启用或禁用敏感函数。 如果禁用，则
+     规则不会将该功能视为敏感功能。
+- '完全限定的类型名称或命名空间（通配符）' 
+- 指定声明函数的类型的完全限定名称。 您可以将 "*" 
+    用于以任何类型声明的函数。
+- '函数名称（通配符）' - 指定函数的名称。
+- '+ 子类中的定义' - 如果启用，则当前行中配
+     置的信息适用于在给定类的子类中定义的具有指
+     定名称的函数。注意，这适用于实例和非实例函数。
+- ''this' 对象敏感' - 如果启用，该函数会使调
+      用它的对象变得敏感。
+- '返回敏感数据' - 如果启用，该函数使其返回值敏感。
+- '敏感参数' - 指定函数对哪些函数参数敏感。 列出
+     基于 1 的参数索引，以逗号分隔或使用 "*"指定所
+     有函数参数都是敏感的。
+默认情况下，以下函数被认为是敏感的:
+- '*[Pp]assword*'
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止敏感数据暴露给潜在的攻击者。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的例子中，存放敏感数据（密码）的内存在没有先清除数据的情况下被取消分配。
+
+#include &lt;stdlib.h&gt;
+
+char* getPassword();
+
+void test()
+{
+    char *password = getPassword();
+     
+    /* Process password... */
+
+    free(password);   // VIOLATION
+    password = NULL;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+该代码可以通过在内存去分配前清除密码来修复。
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* getPassword();
+
+void test()
+{
+    char *password = getPassword();
+     
+    /* Process password... */
+
+    /* Clear password */
+    memset((volatile char*)password, '\0', strlen(password));
+
+    free(password);   // NO VIOLATION
+    password = NULL;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+MEM03-C. Clear sensitive information stored in reusable resources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM03-C.+Clear+sensitive+information+stored+in+reusable+resources">https://wiki.sei.cmu.edu/confluence/display/c/MEM03-C.+Clear+sensitive+information+stored+in+reusable+resources</A>
+
+CWE-226: Sensitive Information in Resource Not Removed Before Reuse
+<A HREF="http://cwe.mitre.org/data/definitions/226.html">http://cwe.mitre.org/data/definitions/226.html</A>
+
+CWE-244: Improper Clearing of Heap Memory Before Release ('Heap Inspection')
+<A HREF="http://cwe.mitre.org/data/definitions/244.html">http://cwe.mitre.org/data/definitions/244.html</A>
+
+</PRE>
+</BODY>
+</HTML>

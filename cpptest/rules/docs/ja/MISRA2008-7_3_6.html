@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ヘッダー ファイルで using ディレクティブおよび using 宣言 (クラス スコープまたは関数スコープの using 宣言を除く) を使用してはならない [MISRA2008-7_3_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ヘッダー ファイルで using ディレクティブおよび using 宣言 (クラス スコープまたは関数スコープの using 宣言を除く) を使用してはならない [MISRA2008-7_3_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「using 宣言は using 宣言が現れる宣言区域に名前を導入します。
+その名前は別の場所で宣言されたエンティティの同義語です。」
+ [ISO/IEC 14882:2003]
+「using ディレクティブは、using ディレクティブが現れる場所のスコープで、
+以降、指定された名前空間内の名前を使えるようにします。」
+[ISO/IEC 14882:2003]
+
+using ディレクティブまたは using 宣言 (クラス スコープまたは関数
+スコープの using 宣言を除く) をヘッダー ファイルで使用すると、
+ヘッダー ファイルのインクルードの順序がプログラムの振る舞いに影響を
+与えます。
+
+このルールは、ヘッダー ファイルにクラスまたは関数スコープ以外の 
+using ディレクティブまたは using 宣言がある場合に違反を検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ヘッダー ファイルのインクルードの順序がプログラムの振る舞いに影響を
+与えないようにすることが重要です。」[MISRA C++:2008 Rule 7-3-6]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. このルールは、テンプレート内の 'using' ディレクティブを検出しません。
+
+// file.h
+namespace NS1 { }
+template &lt;class T&gt;
+void func1() {
+    using namespace NS1; /* 違反はレポートされない */
+}
+void instance() {
+    func1&lt;int&gt;();
+}
+
+2. このルールは、グローバルな名前空間を参照する using 宣言を
+   検出しません。
+
+// file.h
+void foo();
+using ::foo; /* 違反はレポートされない */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file.h
+namespace NS1
+{
+    void func1();
+}
+
+namespace NS2
+{
+    void func2();
+}
+using namespace NS1; // 違反
+using NS2::func2;    // 違反
+
+void bar1() {
+    func2();
+}
+
+// file.cpp
+#include "file.h"
+
+void bar2() {
+    func2();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// file.h
+namespace NS1
+{
+    void func1();
+}
+
+namespace NS2
+{
+    void func2();
+}
+
+void bar1() {
+    using NS2::func2; // OK
+    func2();
+}
+
+// file.cpp
+#include "file.h"
+
+using namespace NS1;  // OK
+void bar2() {
+    func1();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-3-6. Using-directives and using-declarations (excluding class scope or
+   function scope using-declarations) shall not be used in header files
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   7.3.3 The using declaration
+   7.3.4 Using directive
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 7, Rule 7-3-6
+
+</PRE>
+</BODY>
+</HTML>

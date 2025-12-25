@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数へのポインターとそれ以外の型との間で変換を行ってはならない [MISRA2012-RULE-11_1_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数へのポインターとそれ以外の型との間で変換を行ってはならない [MISRA2012-RULE-11_1_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数へのポインターは、互換性のある型の関数へのポインターとの間でだけ
+変換を行うものとします」
+
+関数へのポインターと以下のいずれかの間で変換を行うと、未定義の振る舞いが
+発生します。
+  - オブジェクトへのポインター
+  - 不完全型へのポインター
+  - void *
+[MISRA C:2012 Rule 11.1]
+
+このルールは、関数ポインターと関数ポインター以外の型との間で (暗黙的または
+明示的に) 変換が行われている場合に違反をレポートします。
+
+以下の場合に暗黙的な変換が検出されます。
+- 代入式
+- 比較式
+- 初期化 (単純な変数または配列のみ)
+- 関数への引数渡し
+- 関数からの戻り値
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、C 言語に対してだけ有効です。C++ 言語での関数ポインターの
+変換は、CODSTA-62 ルールによってチェックされます。
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「null ポインター定数は、関数へのポインターに変換できます」
+C 言語規格では、null ポインターは、値 0 を持つ整数定数式または void * への
+キャスト式として定義されています。
+
+「関数へのポインターは、void に変換できます。戻り値の void へのキャストは、
+このルールに適合します」
+
+「関数型は、暗黙的に関数型へのポインターに変換できます。このような変換は、次の
+場合に一般的に行われます。
+  - 関数が直接に呼び出された場合。つまり、呼び出される関数を表す関数識別子を使用する場合
+  - 関数が関数ポインターに代入されたとき」
+[MISRA C:2012 Rule 11.1]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef void (*FP)(int n);
+void f (FP);
+
+void foo (void* vptr)
+{
+    FP fp;
+    int i;
+    int* ptr;
+    struct S* sp;
+  
+    /* 誤ったコードの例 */  
+    i = fp;                 /* 違反 */
+    ptr = (int*)fp;         /* 違反 */
+    f(sp);                  /* 違反 */
+    fp = (FP)vptr;          /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define NULL (void*)0
+
+typedef void (*FP)(int n);
+void f (int n);
+
+void foo (void* vptr)
+{
+    FP fp1;
+    void (*fp2)(int n);  
+    int (*fp3)();  
+
+    /* 正しいコードおよび例外の例 */  
+    fp1 = fp2;              /* OK - 互換性のある型 */
+    fp1 = f;                /* OK - 互換性のある型 */
+    fp1 = 0;                /* OK - 例外 */
+    fp1 = NULL;             /* OK - 例外 */
+    (void)( fp3( ) );       /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.2.2 Function calls, 6.5.4 Cast operators
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

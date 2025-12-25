@@ -1,0 +1,236 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+異なるロック間でグローバル変数を使用しない [MISRAC2012-DIR_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+異なるロック間でグローバル変数を使用しない [MISRAC2012-DIR_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、クリティカル セクションでグローバル変数が使用される回数を
+チェックします。通常、グローバル変数は同じ mutex のセットを保持する
+クリティカルセクションで使用されます。
+そのようにグローバル変数を使用しているが、後でクリティカル セクションの外や
+別のロック オブジェクトのセットでグローバル変数を使用している場合、同期せずに
+変数がアクセスされる可能性があり、アプリケーションが不正な状態になる場合が
+あります。
+ 
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+メソッド単位で変数の使用がカウントされます。そのため、1 つのメソッドの、
+1 つのクリティカル セクションで、1 つの変数が複数回にわたって使用された場合、
+1 回の使用としてカウントされます。
+
+int index;
+pthread_mutex_t* mutex;
+
+void Foo()
+{
+    index = 12;
+    lock(mutex);
+    index++;
+    //...
+    if(index &gt; 12){
+        //...
+    }
+    unlock(mutex);
+    
+    index = 0;
+}
+
+上のサンプルでは、変数 index は 2 回使用されたと認識されます。
+1 回目はクリティカル セクション外の使用です。2 回目は mutex オブジェクトを保持する
+クリティカル セクション内での使用です。
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+ [クリティカル セクションで禁止された使用範囲] : 違反をレポートする使用率のしきい
+値を指定します。
+デフォルト値は 30% です。たとえば、変数が 1 つのメソッド内で 10 回使用されるとします。
+7 回は同じロック オブジェクトのセットを保持するクリティカル セクション内で使用し、3 回は
+クリティカル セクションの外、または別のロック オブジェクトのセットを保持するクリティカルセクションで使用された場合、
+変数使用の共通パターン (70% が同じ方法で使用されている) があるため、違反がレポート
+されます。しかし、別の方法で変数が使用されていることで、30% を超えないケースもあり
+ます。
+
+[使用されているロック オブジェクトにかかわらず、クリティカル セクションでの使用とセクション外での使用を比較する] : 
+ロック オブジェクトのチェックを行うかどうかを指定します。
+ルールはすべてのクリティカル セクション内での変数の使用をカウントし、クリティカル
+セクション外での使用回数と比較します。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+グローバル変数に同期されていないアクセスが行われるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+int variable;
+
+void foo()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 0) {
+        variable = 1;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Bar()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 1) {
+        variable = 2;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Baz() 
+{
+    if (variable == 2) { // 違反
+        variable = 3;    // 違反
+    }
+}
+
+void Qux()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 3) {
+        variable = 0;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+int variable;
+
+void foo()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 0) {
+        variable = 1;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Bar()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 1) {
+        variable = 2;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Baz() 
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 2) {
+        variable = 3;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Qux()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 3) {
+        variable = 0;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.1 Section 7 - Directives, Dir 5.1
+
+High Integrity C++ Coding Standard
+18.2.2 Synchronize access to data shared between threads using a single lock
+
+SEI CERT C Coding Standard
+CON43-C. Do not allow data races in multithreaded code 
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON43-C.+Do+not+allow+data+races+in+multithreaded+code">https://wiki.sei.cmu.edu/confluence/display/c/CON43-C.+Do+not+allow+data+races+in+multithreaded+code</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

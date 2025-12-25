@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build test executable for VxWorks (RTP) - Socket Channel (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <SetProperty key="host" value="127.0.0.1" uiEditable="true" displayName="Host machine" />
+        <SetProperty key="tlog_port" value="2567" uiEditable="true" displayName="Socket port for test results" />
+        <SetProperty key="clog_port" value="2568" uiEditable="true" displayName="Socket port for coverage results" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerWithSocketsGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            resultsHost="${cpptestproperty:host}"
+            testLogPort="${cpptestproperty:tlog_port}"
+            covLogPort="${cpptestproperty:clog_port}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" additionalFlags="-DCPPTEST_USE_UNIX_SOCKET_COMMUNICATION" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.vxe"/>
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

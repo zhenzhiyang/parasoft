@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+例外フレンドリーではない関数は noexcept でなければならない [MISRACPP2023-18_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+例外フレンドリーではない関数は noexcept でなければならない [MISRACPP2023-18_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、以下のいずれかが暗黙的または明示的に noexcept ではない
+場合に違反をレポートします。
+* デストラクター
+* 例外としてスローされるオブジェクトのコピー コンストラクター
+* ムーブ コンストラクター
+* ムーブ代入演算子
+* "swap" という名前の関数
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+多くのデストラクターはデフォルトで noexcept であるため、明示的な noexcept
+指定子は必要ありません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、コンパイラによって生成された、または削除されたメンバー関数 (デフォルトの関数を含む) には
+適用されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+例外がスローされたことで予期しない状態に置かれたオブジェクトから発生する
+処理系定義の動作または意図しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+  ~C1() noexcept( false ) {} // 違反 - デストラクター
+};
+
+class C2{
+public:
+  C2(C2&amp;&amp; other) {} // 違反 - ムーブ コンストラクター
+  C2 &amp; operator=(C2&amp;&amp; other) { return *this; } // 違反 - ムーブ代入
+}; 
+
+void swap( C2 &amp;, C2 &amp; ){} // 違反 - swap という名前の関数
+
+class Exception1
+{
+public:
+  Exception1() = default;
+  Exception1(const Exception1&amp;) {} // 違反 - コピー コンストラクター
+};
+
+void foo1()
+{
+  throw Exception1{}; // このクラスのオブジェクトをスローすると、
+                      // コピー コンストラクターが違反になる
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+  ~C1() {} // OK - デストラクターはデフォルトで noexcept
+};
+
+class C2{
+public:
+  C2(C2&amp;&amp; other) noexcept {} // OK
+  C2 &amp; operator=(C2&amp;&amp; other) noexcept { return *this; } // OK
+}; 
+
+void swap( C2 &amp;, C2 &amp; ) noexcept {} // OK
+
+class Exception1
+{
+public:
+  Exception1() = default;
+  Exception1(const Exception1&amp;) noexcept = default; // OK
+};
+
+void foo1()
+{
+  throw Exception1{}; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.4.1 Exception-unfriendly functions shall be noexcept
+
+</PRE>
+</BODY>
+</HTML>

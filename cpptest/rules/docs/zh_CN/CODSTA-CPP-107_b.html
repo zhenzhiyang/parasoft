@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+比较运算符应为具有相同参数类型和 noexcept 的非成员函数 [CODSTA-CPP-107_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+比较运算符应为具有相同参数类型和 noexcept 的非成员函数 [CODSTA-CPP-107_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“由于比较是一项基本操作，因此永远不应该抛出
+一个异常。”[AUTOSAR A13-5-5]
+
+此规则检测何时将比较运算符声明为如下：
+- 未声明为 “noexcept” 的非成员函数
+-参数类型不同的非成员函数
+
+该规则检查以下运算符： '==', '!=', '&lt;', '&lt;=', '&gt;', and '&gt;='.
+
+
+另参见: CODSTA-CPP-107
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码可读性并符合编码标准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B
+{
+};
+
+class C : public B
+{
+private:
+  int m;
+public:
+  friend bool operator &gt;(C const &amp; lhs, C const &amp; rhs )           // Violation
+  {
+    return lhs.m == rhs.m;
+  }
+  friend bool operator ==(C const &amp; lhs, B const &amp; rhs ) noexcept // Violation
+  {
+    return lhs.m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B
+{
+};
+
+class C : public B
+{
+private:
+  int m;
+public:
+  friend bool operator &gt;(C const &amp; lhs, C const &amp; rhs )  noexcept // OK
+  {
+    return lhs.m == rhs.m;
+  }
+  friend bool operator ==(C const &amp; lhs, C const &amp; rhs ) noexcept // OK
+  {
+    return lhs.m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-5. Comparison operators shall be non-member functions with identical
+   parameter types and noexcept
+
+</PRE>
+</BODY>
+</HTML>

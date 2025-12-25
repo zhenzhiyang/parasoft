@@ -1,0 +1,181 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+goto 语句引用的任何标签都应声明在同一个块中，或包含 goto 语句的任何块中 [MISRA2012-RULE-15_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+goto 语句引用的任何标签都应声明在同一个块中，或包含 goto 语句的任何块中 [MISRA2012-RULE-15_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+随意使用 goto 语句将导致程序难以理解和分析，
+而对于C++也会导致程序出现未预期的行为。
+
+然而，在很多情况下完全禁止 goto 语句需要标记的介
+绍来确保正确的控制流，这些标记可能比代替
+的goto语句本身更加难以理解。
+
+所以，除不导致语义与开发者期望相反的情况下使用 goto 以外，
+其它情况都是不允许的。跳进嵌套块是不允许的，因为这可能
+导致产生复杂的流程图。
+
+如果 goto 语句用于跳入嵌套块或者跳入另一个没有嵌入当前块
+的块 (直接或间接)，该规则将报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. For the purposes of this rule, a switch-clause that does not consist
+of a compound statement is treated as if it were a block. For example:
+  void f1 ( int k ) {
+    switch ( k ) {
+      case 0:
+        goto L1;  /* Non-compliant */
+        [...]
+      case 1:
+        /* This 'case' is treated as a 'block' even if not a compound block */
+        L1: [...]
+    }
+  }
+MISRA C:2012 is explicit about disallowing such jumps.
+MISRA C++:2008 does not discuss such cases, but as such jumps lead to complex
+flow graphs and result in semantics contrary to developer expectations, we
+believe such code is against intention of the standard and should not be used.
+
+2. "C99 is more restrictive when variably modified types are used. An attempt to
+make a jump from outside the scope of an identifier with a variably modified
+type into such a scope results in a constraint violation."
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+阻止跳入块或者嵌套块，能帮助最小化代码复杂性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int f1 ( void )
+{
+    int j;
+    goto L1;  /* Violation - jump into nested block */
+
+    for ( j = 0; j &lt; 10 ; ++j )
+    {
+        /* ... */
+    L1:
+        return j;
+    }
+}
+void f2 ( int k )
+{
+  if ( k &gt; 0 )
+  {
+    goto L; /* Violation: target block does not enclose current block */
+  }
+  if ( k &lt; 0 )
+  {
+    L:
+    ++k;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int f1 ( void )
+{
+    int j = 0;
+	
+    for ( j = 0; j &lt; 10 ; ++j )
+    {
+        goto L1; /* OK - jump into outside block */
+        /* ... */
+    }
+
+    L1:
+    return j;
+}
+void f2 ( int k )
+{
+  while ( k &lt; 0 )
+  {
+    int j = k * 2;
+    while ( j &lt; 10 )
+    {
+      if ( k &gt; 0 )
+      {
+        goto L; /* OK: target block encloses current block (indirectly) */
+      }
+    }
+    L:
+    ++k;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-6-1. Any label referenced by a goto statement shall be declared in the
+   same block, or in a block enclosing the goto statement
+
+2. High Integrity C++ Coding Standard
+   6.3.1. Ensure that the label(s) for a jump statement or a switch condition
+   appear later, in the same or an enclosing block
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-6-1
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.6.2 A goto statement shall reference a label in a surrounding block
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 15.3
+
+</PRE>
+</BODY>
+</HTML>

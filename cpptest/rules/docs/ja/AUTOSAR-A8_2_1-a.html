@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typename キーワードが戻り値型の前にある場合、後置戻り値型構文を使用する [AUTOSAR-A8_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typename キーワードが戻り値型の前にある場合、後置戻り値型構文を使用する [AUTOSAR-A8_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「後置戻り値型を使用する場合、関数戻り値型のルックアップは関数宣言子と同じ
+スコープから開始されます。そのため、多くの場合、'typename' キーワードと共に
+完全修飾された戻り値型を指定する必要はなくなります。」
+[High Integrity C++]
+
+このルールは、以下の条件を満たすテンプレート関数を違反としてレポートします。
+- テンプレート関数の戻り値型が型テンプレート仮引数または非型テンプレート
+  仮引数の値に依存している
+- 戻り値型の前に明示的に 'typename' キーワードが使用されている
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、戻り値型がネストされた複合型であり、戻り値型でテンプレート仮引数
+が使用されていないにもかかわらず、前に明示的な 'typename' キーワードが
+付いている場合に違反をレポートします。この場合、戻り値型の前の 'typename' 
+キーワードは余分です。
+
+template &lt;typename T&gt;
+class A
+{
+public:
+    struct S1 {int m1;};
+    int m3;
+};
+
+template &lt;typename T&gt;
+typename A&lt;int&gt;::S1 f1(T*){ A&lt;int&gt;::S1 s1; return s1; }       // 違反
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt;
+struct S1
+{
+    struct S2 {int m1;};
+    typedef int TINT;
+
+    S1&lt;T&gt;::TINT f2(T t);
+};
+
+template &lt;typename T&gt;
+typename S1&lt;T&gt;::S2 f1(T t){ typename S1&lt;T&gt;::S2 s2; return s2; }  // 違反
+
+template &lt;typename T&gt;
+typename S1&lt;T&gt;::TINT S1&lt;T&gt;::f2(T t){ return 0; }                 // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+後置戻り値型構文を使用します。
+
+template &lt;typename T&gt;
+struct S1
+{
+    struct S2 {int m1;};
+    typedef int TINT;
+
+    S1&lt;T&gt;::TINT f2(T t);
+};
+
+template &lt;typename T&gt;
+auto f1(T t) -&gt; typename S1&lt;T&gt;::S2 { typename S1&lt;T&gt;::S2 s2; return s2; }  // OK
+
+template &lt;typename T&gt;
+auto S1&lt;T&gt;::f2(T t) -&gt; TINT { return 0; }                                 // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.7. Use a trailing return type in preference to type disambiguation
+   using typename
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-2-1. When declaring function templates, the trailing return type
+   syntax shall be used if the return type depends on the type of parameters.
+
+</PRE>
+</BODY>
+</HTML>

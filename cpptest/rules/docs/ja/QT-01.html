@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての QObject のサブクラスに、Q_OBJECT マクロがなければならない [QT-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての QObject のサブクラスに、Q_OBJECT マクロがなければならない [QT-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+すべての QObject のサブクラスに、Q_OBJECT マクロがなければ
+なりません。そうでなければ、Qt メタ タイプ システムは
+そのクラスを処理できません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Q_OBJECT マクロやメタ オブジェクト コードなしに QObject を
+基本クラスとして使用することも可能ですが、Q_OBJECT を使用しなければ、
+シグナルやスロットの他、プロパティ、クラス名、継承検証、国際化、動的
+QObject キャストなど、メタ タイプに基づくすべての機能が使用できません。 
+メタ オブジェクト システムから見ると、メタ コードのない QObject の
+サブクラスは、メタ オブジェクト コードを持つ一番近い祖先に相当します。
+たとえば、QMetaObject::className() は実際のクラス名ではなく、祖先の
+クラス名を返します。また、次のように動的キャスト関数を使用すると、
+祖先のクラス型にキャストすることしかできません。
+    T qobject_cast ( QObject * object )
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+class QFigure: public QObject
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+class QCircle: public QFigure       // 違反 - Q_OBJECT マクロがない
+{
+private:
+    Q_DISABLE_COPY(QCircle)
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+class QFigure: public QObject
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+class QCircle: public QFigure       // OK
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QCircle)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

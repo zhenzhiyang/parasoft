@@ -1,0 +1,171 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+システム間でデータを送信する場合は正しいバイト順序を使用する [BD-PB-BYTEORD]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+システム間でデータを送信する場合は正しいバイト順序を使用する [BD-PB-BYTEORD]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「システム アーキテクチャが異なれば、使用されるバイト オーダーも、リトル エンディアン (下位バイトが先)
+かビッグ エンディアン (上位バイトが先) かが異なります。エンディアンが異なるシステム間でデータを
+転送する場合、データを解釈する前にプログラマがバイト オーダーを変換する必要があります。
+ntohs()、ntohl()、htons() および htonl() 関数は、ネットワーク バイト オーダー (ビッグ エンディアン) と
+ホストのバイト オーダーの間で転送を行うのに使用できます。」
+[SEI CERT C Coding Standard, POS39-C. Use the correct byte ordering when transferring data 
+between systems]
+
+このルールは、適切な関数である htonl()、htons()、ntohl()、または ntohs() を使用せずにシステム間でデータが
+転送されている場合に違反をレポートします。以下の場合に違反がレポートされます。
+- 送信関数を呼び出す前に htonl() または htons() を呼び出していない
+- 受信関数にバッファーとして渡された変数を使用する前に ntohl() または ntohs() を呼び出していない
+
+ルールは、uint16_t および uint32_t 型のバッファーに適用されます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「ntohs()、ntohl()、htons() および htonl() は、C 言語規格には含まれず、従って、非 POSIX システム
+への移植性は保証されません」
+[SEI CERT C Coding Standard, POS39-C. Use the correct byte ordering when transferring data 
+between systems]
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+データを解釈する前にバイト オーダーを逆にしていない場合、誤った結果を出力するなど、
+意図しないプログラムの動作や、プログラムの誤動作が起こる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[ループの中で配列の要素の少なくとも 1 つが変換されている場合、すべての要素が
+変換されているとみなす] パラメーターがオンの場合、ルールはループの中で配列の
+要素の少なくとも 1 つが変換されている場合、すべての要素が変換されているとみなします。
+このパラメーターがオンの場合、配列の要素の一部だけしかループの中で変換されていない
+とき、ルールは正しく違反をレポートできない可能性があります。
+「サンプルコード」セクションの test2 関数を参照してください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+不正なバイト オーダーを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+ssize_t recv(int sockfd, void *buf, size_t len, int flags);
+
+void test(int sock)
+{
+	uint32_t num;
+	if (recv(sock, (void*) &amp;num, sizeof(uint32_t), 0) &lt; (int) sizeof(uint32_t)) {
+		/* エラー処理 */
+	}
+	printf("We received %u from the network!\n", (unsigned int) num);// 違反
+}
+
+次のサンプルは、[ループの中で配列の要素の少なくとも 1 つが変換されている場合、すべての要素を
+変換することを検討する] オプションがオフの場合、違反がレポートされます。
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+ssize_t send(int sockfd, const void *buf, size_t len, int flags);
+
+void test2(int sock, uint16_t buf[], int x)
+{
+	if(x &gt; 0) {
+		for (int i = 0; i &lt; x; i++) {
+			buf[i] = htons(buf[i]);
+		}
+		send(sock, (const SOCKET_BUF_TYPE *)buf, sizeof(buf), 0);	// パラメーターがオフの場合違反
+	}	 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+ntohl (network to host long) 関数を使用します。
+
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+/* #include &lt;sys/socket.h&gt; */
+size_t recv(int sockfd, void *buf, size_t len, int flags);
+
+/* #include &lt;arpa/inet.h&gt; */
+uint32_t ntohl(uint32_t netlong);
+
+void test(int sock)
+{
+	uint32_t num;
+	if (recv(sock, (void*) &amp;num, sizeof(uint32_t), 0) &lt; (int) sizeof(uint32_t)) {
+		/* エラー処理 */
+	}
+	num = ntohl(num);
+	printf("We received %u from the network!\n", (unsigned int) num);// 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+POS39-C. Use the correct byte ordering when transferring data between systems
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS39-C.+Use+the+correct+byte+ordering+when+transferring+data+between+systems">https://wiki.sei.cmu.edu/confluence/display/c/POS39-C.+Use+the+correct+byte+ordering+when+transferring+data+between+systems</A>
+
+</PRE>
+</BODY>
+</HTML>

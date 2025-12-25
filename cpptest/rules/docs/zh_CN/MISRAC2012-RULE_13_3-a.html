@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+包含递增(++)或递减(--)运算符的完整表达式应该没有其他潜在的附带后果 [MISRAC2012-RULE_13_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+包含递增(++)或递减(--)运算符的完整表达式应该没有其他潜在的附带后果 [MISRAC2012-RULE_13_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“不建议将递增与递减运算符与其他运算符
+结合使用，因为:
+    -严重影响代码的可读性
+    -在一个潜在的未定义的行为的声明中引入了额外的副作用
+将递增与递减运算符与其他运算符
+隔离使用更清楚” [MISRA C:2012]
+
+“访问不稳定的对象，修改对象，修改文件，
+或调用执行这些操作的函数都会引入执行
+环境状态变化的副作用。”[ISO/IEC 9899:1999]
+
+如果使用了完整的表达式++或——运算符，
+且至少存在一个具有副作用的其他操作，则该规则将报告违反。
+该规则假定每个函数调用(隐式或显式)
+都会产生副作用。
+
+参见: MISRA2004-12_13
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+“对于这个规则来说，函数调用被认为是
+一个副作用。完整表达式的所有子表达式
+都被视为是为本规则的目的而计算的，即
+使指定为未被标准计算。”[MISRA C:2012]
+
+在c++代码中，规则不会报告操作符++和操作符
+——函数调用的违规情况。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止了未定义的行为，提高了代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    a = ++b + c--;             /* Violation */
+    
+    if (a++ &gt; fooint(2))       /* Violation */
+    {
+        //...
+    }
+    
+    c = fooint(--b);           /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    ++b;                       /* OK */
+    a = b + c;
+    c--;                       /* OK */
+    
+    ++a;                       /* OK */
+    if (a &gt; fooint(2))         /* OK */
+    {
+        //...
+    }
+    
+    b--;                       /* OK */
+    c = fooint(b);             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.3
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+   5.1.2.3 Program execution
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

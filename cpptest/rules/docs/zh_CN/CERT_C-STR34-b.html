@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在赋值给较大的整型之前将字符强制转换为 unsigned char 类型 [CERT_C-STR34-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在赋值给较大的整型之前将字符强制转换为 unsigned char 类型 [CERT_C-STR34-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+对于 char 类型定义为与有符号 signed char 具有相同范围、表示形式和行为的实现，
+当将字符值赋给有符号整数变量时进行符号扩展。 对于字符代码 255 十进制，此符号
+扩展导致值 -1 被分配给与 EOF 无法区分的整数。
+
+在将有符号字符数据分配或转换为更大的有符号整数类型之前将其转换为无符号字符是
+一种合规的解决方案。
+
+此规则检测何时将定义为与有符号字符具有相同范围、表示和行为的普通字符类型的表
+达式分配给更大的整数大小。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"这条规则仅适用于字符数据可能包含可以解释为负数的值的情况。例如，如果 char 类型
+由二进制补码 8 位值表示，则任何大于 +127 的字符值都将被解释 作为负值。" [CERT-STR34-C]
+
+这条规则假定纯 'char' 类型仅用于字符值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止可能导致错误计算结果的转换。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void get_int(int p);
+
+int foo(char ch, char* pch)
+{
+    int a = ch;                    /* 违规 */
+    int c;
+    if(pch &amp;&amp; *pch) {
+        c = (int)*pch;             /* 违规 */
+        get_int(*pch);             /* 违规 */
+    }
+    return ch;                     /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void get_int(int p);
+
+int foo(char ch, char* pch)
+{
+    int a = (unsigned char)ch;        /* OK */
+    int c;
+    if(pch &amp;&amp; *pch) {
+        c = (unsigned char)*pch;      /* OK */
+        get_int((unsigned char)*pch); /* OK */
+    }
+    return (unsigned char)ch;         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,192 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+程序不应超过（c90）标准规定的编译限制 [MISRA2012-RULE-1_1_a_c90]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+程序不应超过（c90）标准规定的编译限制 [MISRA2012-RULE-1_1_a_c90]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"程序不应超过其实现的编译
+限制. 最小编译单元限制是由
+编程标准实现的但是实现的同时可能会提供更高的限制."
+[MISRA C:2012 Rule 1.1]
+
+规则检查当超过 C90 标准制定的最小编译单元的情况:
+- 12 指针、数组和函数声明符(在任意组合)修改
+  算术、结构、联合或不完整输入声明
+- 一个函数定义中包含 31 个参数 
+- 一个内部标识符中的 31 个字符
+- 在外部标识符中定义 31 个字符 (在标准中的限制
+   是 6, 规则默认设置为 31)
+- 在一个块的范围中声明了 127 个标识符
+- 一个单独的枚举中声明了 127 个枚举常量
+- 对象大小为 32767 bytes 
+- 一个函数调用中有 31 个参数
+-  switch 语句中有 257 个 case 分支 (不包括任何嵌套
+   switch 语句)
+- 15 级嵌套的复合语句, 迭代控制结构,
+  和选择控制结构
+- 结构体和共同体中有 127 个成员
+- 在一个单独的结构声明列表中有 15 级结构或共同体
+ 定义
+- 一个编译单元中有 511 个外部标识符
+
+另参见: CODSTA-174_b_c90
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果需要的话，可以使用 Rule Wizard 改变默认的限制.
+这些限制在 Python 方法中定义为 'defineLimits'.
+例如, 如果你需要增加限制中的字符数量
+到 127, 改变如下定义:
+
+  # characters in an internal identifier
+  Limit_InternalIdentifierNameLength = 31
+
+ to:
+  # characters in an internal identifier
+  Limit_InternalIdentifierNameLength = 127
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为同时增加代码可读性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* Violation - More than 511 external identifiers in one translation unit */
+extern int e1;
+/* ... */
+extern int e512();
+
+/* More than 31 characters in an external identifier */
+int i2345678901234567890123456789012;      /* Violation */
+
+/* More than 32767 bytes in an object */
+char a1[32768];                            /* Violation */
+
+/* More than 12 pointer declarators */
+typedef int************* P12INT;           /* Violation */
+
+/* More than 31 parameters in one function definition */
+void foo1(int p1, /* ... */int p16/* ... */, int p32)   /* Violation */
+{
+    /* More than 31 characters in an internal identifier */
+    int i2345678901234567890123456789012;  /* Violation */
+
+    /* More than 127 identifiers with block scope declared in one block */
+    {                                      /* Violation */
+        int i1;
+        /* ... */
+        int i128;
+    }
+
+    /* More than 257 case labels for a switch statement */
+    switch(p1) {                           /* Violation */
+        case 1:
+        /* ... */
+        case 258:
+          ;
+    }
+
+    if(p1 &gt; 0) {
+        /* ... */
+      /* More than 15 nesting levels of compound statements, iteration
+       * control structures, and selection control structures */
+        if(p16) {
+            /* ... */
+        }
+    }
+}
+
+void foo2( void ) {
+    /* More than 31 arguments in one function call */
+    foo(1, /* ... */ 32 );
+}
+
+/* More than 127 enumeration constants in a single enumeration */
+enum E {                                   /* Violation */
+    E1,
+    /* ... */
+    E128
+};
+
+/* More than 127 members in a single structure or union */
+struct S1 {                                /* Violation */
+    int m1;
+    /* ... */
+    struct S2 {
+        /* ... */
+        /* More than 15 levels of nested structure or union
+         * definitions in a single struct-declaration-list */
+        struct S16 {                       /* Violation */
+            int m16;
+        } s16;
+    } s128;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要超过编译限制.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 1.1
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   5.2.4.1 Translation limits
+
+</PRE>
+</BODY>
+</HTML>

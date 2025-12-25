@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免调用可以由编译器优化的内存设置函数 [CERT_C-MSC06-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免调用可以由编译器优化的内存设置函数 [CERT_C-MSC06-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则构成了死存储的内存设置函数的调用可能会被优化编译器从生成的二进制代码中删除的情况。
+
+该规则将以下函数识别为内存设置函数:
+
+&lt;string.h&gt;
+    void * memset(void * out_buf, int, size_t)
+    void * memcpy(void * out_buf, void *, size_t)
+
+&lt;winnbase.h&gt; (Windows API)
+    void ZeroMemory(PVOID  out_buf, SIZE_T)
+
+为避免报告违规，通常建议使用安全版本的内存设置函数或确保在设置后访问内存。
+
+内存设置函数的安全版本示例:
+
+&lt;string.h&gt; (since C11, Annex K)
+    errno_t memset_s(void * out_buf, rsize_t, int, rsize_t)
+	
+&lt;winbase.h&gt; (Windows API)
+    PVOID SecureZeroMemory(PVOID out_buf, SIZE_T)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2022.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+当内存设置函数的调用可能被优化编译器删除时，无法准确检测所有可能
+的情况，因此规则可能存在以下情况:
+* 即使编译器不会删除调用，也会报告违规 
+* 即使编译器将删除调用，也不报告违规
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+内存设置函数通常用于覆盖包含敏感或机密
+数据的内存内容。 如果编译器在其优化过程
+中删除了对内存设置函数的调用，则即使在
+缓冲区被释放/解除分配后，数据仍保留在
+内存中。 “如果这些数据包含敏感的密码信
+息，那么攻击者可以读取密码并使用该信息
+绕过保护机制。" [CWE-14]
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则可帮助您避免敏感数据的泄漏。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void example()
+{
+	char password[100];
+
+	// [...] Calculate and use password
+
+	// Attempt to zero memory
+	memset(password, '\0', 100); // VIOLATION
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void repair()
+{
+	char password[100];
+
+	// [...] Calculate and use password
+
+	// Zero memory
+	memset_s(password, '\0', 100); // NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+MSC06-C. Beware of compiler optimizations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC06-C.+Beware+of+compiler+optimizations">https://wiki.sei.cmu.edu/confluence/display/c/MSC06-C.+Beware+of+compiler+optimizations</A>
+
+CWE-14: Compiler Removal of Code to Clear Buffers
+<A HREF="http://cwe.mitre.org/data/definitions/14.html">http://cwe.mitre.org/data/definitions/14.html</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+消去目的で reverse_iterator の基底 iterator を使用する場合は注意が必要である [STL-20]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+消去目的で reverse_iterator の基底 iterator を使用する場合は注意が必要である [STL-20]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「reverse_iterator の基底 iterator の使い方を理解しよう」
+
+「reverse_iterator の base メンバ関数は「対応する」iterator を
+返す、というのは正確ではないことがこれで明らかになっただろう。
+挿入の目的に関しては正しいが、消去の目的に関しては正しくない。
+reverse_iterator を iterator に変換するときは、取得した iterator で
+何を行うかを決めておくことが重要である。使用目的がわかって
+はじめてその iterator が必要なものかどうかを判断できる。
+
+reverse_iterator の ri が指定する位置での消去をエミュレートするには、
+ri.base() の「直前の」位置で消去する。消去する目的に関する限り、
+ri と ri.base() は「等価ではなく」、ri.base() は ri に対応する iteraotr
+「ではない」。」
+
+このルールは、erase の呼び出しで基底 iteraotr を使用しており、
+基底 iterator に対しインクリメント/デクリメント演算子が実行されていない
+場合、警告メッセージをレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の結果を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void foo()
+{
+	vector&lt;int&gt; v;
+	list&lt;int&gt; li;
+	vector&lt;int&gt;::reverse_iterator ri = find(v.rbegin(), v.rend(), 3);
+	list&lt;int&gt;::reverse_iterator ri2 = find(li.rbegin(), li.rend(), 3);
+	
+        v.reserve(5);
+	for(int i = 1;i &lt;= 5;++i){
+		v.push_back(i);
+		li.push_back(i);
+	}
+	
+	v.erase(ri.base());     // 違反	
+	li.erase(ri2.base());   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;algorithm&gt;
+
+using namespace std;
+
+void foo()
+{
+	vector&lt;int&gt; v;
+	list&lt;int&gt; li;
+	vector&lt;int&gt;::reverse_iterator ri = find(v.rbegin(), v.rend(), 3);
+	list&lt;int&gt;::reverse_iterator ri2 = find(li.rbegin(), li.rend(), 3);
+	
+        v.reserve(5);
+	for(int i = 1;i &lt;= 5;++i){
+		v.push_back(i);
+		li.push_back(i);
+	}
+	
+	v.erase((--ri).base()); // OK
+	li.erase(--ri2.base()); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 4 章  第 28 項
+
+</PRE>
+</BODY>
+</HTML>

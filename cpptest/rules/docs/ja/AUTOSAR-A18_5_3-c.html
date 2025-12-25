@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的に割り当てられたリソースを適切に割り当て解除する [AUTOSAR-A18_5_3-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的に割り当てられたリソースを適切に割り当て解除する [AUTOSAR-A18_5_3-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「プレーンな形式の new および delete 式と配列形式を混在させていはいけません。
+配列が new 式を使用して割り当てられた場合、配列形式の delete 式を使用して
+割り当て解除するべきであり、逆についても同様です。」
+[AUTOSAR A18-5-3]
+
+リソースは対応する割り当て解除関数で解放するべきです。
+このルールは、動的に割り当てられたリソースが不適切に割り当て解除されている
+場合に違反をレポートします。
+
+次のリストは、ルールが適切とみなす割り当て関数と割り当て解除関数の対応です。
+    * operator new() / new - operator delete() / delete
+    * operator new[]() / new[] - operator delete[]() / delete[]
+    * std::malloc() - std::free()
+    * std::calloc() - std::free()
+    * std::realloc() - std::free()
+    * std::aligned_alloc() - std::free()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「ポインター値を不適切な割り当て解除関数に渡すと、未定義の動作につながる
+可能性があります。」[CERT-MEM51-CPP]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を避けるのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+
+void example() {
+    int *array = new int[10];
+    delete array;             // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+
+void example() {
+    int *array = new int[10];
+    delete[] array;           // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+MEM51-CPP. Properly deallocate dynamically allocated resources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A18-5-3 The form of the delete expression shall match the form of the new expression used to allocate the memory.
+
+High Integrity C++ Coding Standard
+5.3.3 Ensure that the form of delete matches the form of new used to allocate the memory
+
+</PRE>
+</BODY>
+</HTML>

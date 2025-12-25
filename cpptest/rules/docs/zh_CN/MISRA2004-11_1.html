@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+除了整数类型外不允许其他类型和函数指针进行类型转换 [MISRA2004-11_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+除了整数类型外不允许其他类型和函数指针进行类型转换 [MISRA2004-11_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"函数指针转换为其他类型的指针会导致未知异常。 这意味着函数指针会转化为整型指针（或由整型指针转化）。 涉及函数指针的其他类型转换也都是不允许的。"
+如果两个函数指针指向同一个函数，完全是同一个类型，本规则允许这样的转换，不报告违规。 
+作为整型，本规则检测如下类型： bool, char, short,
+int, long, long long, wchar_t 和 typedef 自定义的类型（以上述类型为基础）。 
+
+
+例外:
+
+允许将空指针常量 (void*) 赋给函数指针。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防未知行为和数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 错误代码示例 */
+typedef void (*PF1)(int);
+typedef int  (*PF2)(void);
+typedef void (*PF3)(int, int);
+int (*pfg)(float);
+int retINT();
+
+PF1 foo()
+{
+    PF1 pf1;
+    PF2 pf2;
+    PF3 pf3;
+    int* ptr_int;
+
+    pf1 = pf2;          /* 违规 */
+    pf1 = pf3;          /* 违规 */
+    pf1 = pfg;          /* 违规 */
+    pf1 = retINT;       /* 违规 */
+    ptr_int = pf1;      /* 违规 */
+    pf1 = (void*)pf2;   /* 违规 */
+    pf1 = (PF1)ptr_int; /* 违规 */
+    return pf2;         /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+#define NULL (void*)0
+
+typedef int INT;
+typedef void (*PF1)(int);
+typedef void (*PF2)(INT);
+typedef void (*PF3)(const int);
+void (*pfg)(int);
+void retVOID(int);
+
+PF1 foo(int i)
+{
+    PF1 pf1;
+    PF2 pf2;
+    PF3 pf3 = NULL;     /* OK */
+    int* ptr_int;
+
+    pf1 = pf2;          /* OK */
+    pf1 = pf3;          /* OK */
+    pf1 = pfg;          /* OK */
+    pf1 = retVOID;      /* OK */
+    pf1 = i;            /* OK */
+    i = pf2;            /* OK */
+    pf1 = (PF1)pf2;     /* OK */
+    return pf2;         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11
+
+</PRE>
+</BODY>
+</HTML>

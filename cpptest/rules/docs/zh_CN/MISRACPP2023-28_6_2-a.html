@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应使用 'std::forward' 函数来转发转发引用 [MISRACPP2023-28_6_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应使用 'std::forward' 函数来转发转发引用 [MISRACPP2023-28_6_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'std::move' 函数将 rvalue 引用无条件转换为 rvalue，而当且仅当参数
+使用 rvalue 进行初始化时，'std::forward' 函数才会执行同样的转换。
+由于转发引用可能与 lvalue 或 rvalue 绑定，因此应使用 'std::forward'
+将转发引用转发给其他函数" [AUTOSAR A18-9-2] 。
+
+当转发引用作为参数传递给 'std::forward' 以外的函数时，此规则会检测到
+相应情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+转发引用是函数参数，它被声明为对 cv-unqualified 函数模板参数的 rvalue
+引用。
+
+就此规则而言，'auto&amp;&amp;' 类型的参数也被视为转发引用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于提高代码的一致性和清晰度。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+template&lt;class T&gt;
+void f1(T&amp;&amp; arg)
+{
+    foo(arg);                   // 违规
+}
+
+auto a1 = [](auto&amp;&amp; x) {
+    foo(std::move(x));          // 违规
+};
+
+C retC();
+
+void instance(C c)
+{
+    f1(retC());
+    a1(retC());
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以使用 'std::forward' 函数传递转发引用来修复代码。
+
+#include &lt;utility&gt;
+class C { };
+
+void foo(C&amp; c){}
+void foo(C&amp;&amp; c){}
+
+template&lt;class T&gt;
+void f1(T&amp;&amp; arg)
+{
+  foo(std::forward&lt;T&gt;(arg));             // OK
+}
+
+auto a1 = [](auto&amp;&amp; x) {
+    foo(std::forward&lt;decltype(x)&gt;(x));   // OK
+};
+
+C retC();
+
+void instance(C c)
+{
+    f1(retC());
+    a1(retC());
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-9-2. Forwarding values to other functions shall be done via:
+   (1) std::move if the value is an rvalue reference,
+   (2) std::forward if the value is forwarding reference.
+
+2. High Integrity C++ Coding Standard
+   17.3.2. Use std::forward to forward universal references
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 28.6.2 Forwarding references and std::forward shall be used together
+
+4. Scott Meyers,
+   "Effective Modern C++: 42 Specific ways to improve your use C++11 and C++14",
+   O'Reilly, Copyright 2015, Chapter 5:
+   "Rvalue References, Move Semantics, and Perfect Forwarding", Item 25
+
+</PRE>
+</BODY>
+</HTML>

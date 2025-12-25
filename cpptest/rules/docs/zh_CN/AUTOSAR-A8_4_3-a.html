@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 'cheap to copy' 类型的参数应该通过引用来传递 [AUTOSAR-A8_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 'cheap to copy' 类型的参数应该通过引用来传递 [AUTOSAR-A8_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+通过引用而不是通过值来传递大型对象可避免复制和创建不必要的临时对象。
+
+此规则可以检测是否有不属于 'cheap to copy' 类型的参数被声明。
+
+参见: CODSTA-CPP-108, OPT-14
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"在本规则中，'cheap to copy' 被定义为一个不超过两个字
+的 trivially copyable 类型（即指针）。"
+[AUTOSAR A8-4-7]
+
+此规则假定一个字的大小为32位。
+
+根据 C++17 标准中对 'trivially copyable' 类型的定义来
+检测 'trivially copyable' 类型。
+
+
+例外:
+
+由于 C++ 的类型系统以及 QString、RWCString 和 CString 
+是隐式共享的，它们可以被当作 ints 或其他基本类型。
+
+该规则不报告智能指针的违规行为：scoped_ptr, scoped_array, 
+unique_ptr, shared_ptr, shared_array, auto_ptr, intrusive_ptr 
+和 weak_ptr。如果函数做了一些专门针对智能指针的操作，那么它们应该通过值传递。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S        // 类型不是 'cheap to copy'
+{
+    int arr[4];
+};
+
+int func(const S s);          // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S       // 类型不是 'cheap to copy'
+{
+    int arr[4];
+};
+
+int func(const S&amp; s);         // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-3. Common ways of passing parameters should be used
+
+</PRE>
+</BODY>
+</HTML>

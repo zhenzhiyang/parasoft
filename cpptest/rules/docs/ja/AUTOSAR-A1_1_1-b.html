@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー コンストラクターを宣言する場合は、コピー代入演算子を宣言するべきである (逆の場合も同様に) [AUTOSAR-A1_1_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー コンストラクターを宣言する場合は、コピー代入演算子を宣言するべきである (逆の場合も同様に) [AUTOSAR-A1_1_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コピー コンストラクターまたはコピー代入演算子を宣言する場合、もう一方も宣言します。
+
+2 つのメソッドは似た働きをします。たとえば、一方で特定のタスクを実行するよう設計
+した場合、他方もそのタスクを実行する必要がある可能性が高いでしょう。同様に、一方を
+private 宣言してコピーを無効にする場合、おそらく他方も private 宣言する必要があるでしょう。
+
+
+関連ルール
+MRM-40_b、MRM-37、MRM-38、MRM-47、MRM-48、MRM-49、OOP-27
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、両方のメソッドが似た方法で宣言されている場合、違反をレポート
+しません。たとえば、一方が private として宣言され、他方が public として宣言されて
+いる場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ管理の問題を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {       // 違反- コピー コンストラクターがない
+public:
+    A&amp; operator=( const A&amp; f ) {
+        return *this;
+    }
+};
+
+struct B {       // 違反 - 代入演算子がない
+private:
+    B( B&amp; );
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {       // OK - 両方が宣言されている
+public:
+    A&amp; operator=( const A&amp; ) {
+        return *this;
+    }
+    A( const A&amp; );
+};
+
+struct B {       // OK - 両方が宣言されている
+public:
+    B&amp; operator=( const B&amp; );
+private:
+    B( B&amp; );
+};
+
+struct C {       // OK - どちらも宣言されていない
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.3 Implicit declaration of copy functions
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.3 Implicit declaration of copy functions
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for循环的循环计数器不能是浮点类型 [MISRAC2012-RULE_14_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for循环的循环计数器不能是浮点类型 [MISRAC2012-RULE_14_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+"循环计数器不应为浮点类型."
+[MISRA C:2012 Rule 14.1]
+
+"循环计数器定义为对象, 数组元素或结构体成员 
+并且满足如下条件:
+
+1. 具有标量类型;
+
+2. 它的值会在循环实例的每一个迭代里
+   单调变化
+
+3. 在推出循环的表达式中." [MISRA C:2012 Section 8.14]
+
+规则检查在 'for'循环中使用浮点类型作为
+循环计数器的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定循环计数器是一个对象，数组元素或结构体成员
+用于for循环的第三个部分中的修改 
+或条件语句中. 
+
+规则假定在如下条件下对象被改变:
+- 用于赋值运算符左边的操作数
+- 用于自增或自减运算符的操作数
+- 它传递给函数作为参考non-const对象
+- 它的地址传递给函数指针non-const对象
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"当使用浮点循环计数器,舍入误差的积累可能
+实际迭代次数与预期不匹配. 
+这可能发生在循环的某一步不是浮点类型的基数
+而是一个大约可以表示的值时." [MISRA C:2012 Rule 14.1]
+
+"即使以浮点值表现循环在一次迭代中似乎
+表现正常, 但它可能给在另一个迭代中给予
+不同的实现." [MISRA C:2012 Rule 14.1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void canModifyObject(double* pf);
+
+void foo()
+{
+    float vf;
+    for (vf = 0.0f; vf &lt; 1.0f; vf += 0.01f);       /* Violation */
+
+    double vd = 10.0f;
+    /* 'vd' can be modified in the function 'canModifyObject' */
+    for(; vd &gt; 1.0f; canModifyObject( &amp;vd )) { }   /* Violation */
+
+    float farr[] = { 0.1f, 0.2f, 0.3f };
+    for(farr[0] = 0; farr[0] &lt; 1; farr[0]++);      /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 不要使用浮点类型循环计数器 */
+
+/* Examples of correct code */
+void foo()
+{
+    float f = 0.0f; 
+    int counter;
+    for (counter = 0;  counter &lt; 128; counter++)    /* OK */
+    {
+        f = (float)counter + f;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.1
+   Section 8: Rules, 8.14: Control statement expressions
+
+</PRE>
+</BODY>
+</HTML>

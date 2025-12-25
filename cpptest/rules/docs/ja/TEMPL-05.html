@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+テンプレート グローバル関数で、ネストされた依存名を指定するには typename を使用する [TEMPL-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+テンプレート グローバル関数で、ネストされた依存名を指定するには typename を使用する [TEMPL-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「ネストされた依存型名を指定するときには typename を使う。ただし、
+派生クラスを定義するときの基底クラスの指定と、初期化子リスト内での
+基底クラスの指定では、typename を使わない。」
+
+関連ルール
+TEMPL-04
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「ネストされた依存名は、一般に、コンパイル時に問題を引き起こします。」
+「「テンプレート内にあるネストされた依存名は、特に指示されていなければ、
+型名とは解釈されない」というルールがあるのです。つまり、何もしなければ、
+ネストされた依存名は、型名とは解釈されないのです。」
+「一般的なルールは簡単です。テンプレート内でネストされた依存名を使うときには、
+いつも、typename を頭に付ければよいのです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+template&lt;class T&gt;
+class Base {
+public:
+    class Nested {
+    public:
+        Nested( int a );
+        Nested( );
+        void foo( );
+    };
+};
+
+template&lt;typename T&gt;
+class Derived2: public Base&lt;T&gt;::Nested {
+public:
+    explicit Derived2( int x ): Base&lt;T&gt;::Nested( x ) {
+        Base&lt;T&gt;::Nested temp;                            // 違反
+        temp.foo( );
+    }
+};
+
+void test( ) {
+    Derived2&lt;int&gt; obj(1);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+template&lt;class T&gt;
+class Base {
+public:
+    class Nested {
+    public:
+        Nested( int a );
+        Nested( );
+        void foo( );
+    };
+};
+
+template&lt;typename T&gt;
+class Derived2: public Base&lt;T&gt;::Nested {
+public:
+    explicit Derived2( int x ): Base&lt;T&gt;::Nested( x ) {
+        typename Base&lt;T&gt;::Nested temp;                    // OK
+        temp.foo( );
+    }
+};
+
+void test( ) {
+    Derived2&lt;int&gt; obj(1);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 7 章 42 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

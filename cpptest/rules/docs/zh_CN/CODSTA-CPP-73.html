@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在循环体语句中被修改的循环计数器以外的循环控制变量应该是布尔类型的 [CODSTA-CPP-73]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在循环体语句中被修改的循环计数器以外的循环控制变量应该是布尔类型的 [CODSTA-CPP-73]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在循环体语句中被修改的循环计数器以外的循环控制变量
+应该是布尔类型的。
+循环控制变量是任何出现在 for 始化语句，
+判定条件或表达式中的变量。
+循环计数器是一个循环控制变量，即:
+- 初始化在，或先于，for 初始化语句：并且
+- 在条件中相关运算符的操作数：并且
+- 在表达式中被修改。
+循环控制变量通常用于提前终止一个 for 循环。
+如果使用布尔值来实现这个目的，
+那么代码更容易理解。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设，如果一个对象作为非const
+对象的引用传递给函数(除了通用引用)，
+或者它的地址作为指向非const对象的指
+针传递给函数(除了通过函数指针调用的
+函数)，则该对象被修改。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int x, unsigned int u8a, bool flag)
+{
+    for ( x = 0; ( x &lt; 10 ) &amp;&amp; ( u8a != 3U ); ++x )
+    {
+        u8a = 5;                         // 违规
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int x, unsigned int u8a, bool flag)
+{
+    for ( x = 0; ( x &lt; 10 ) &amp;&amp; flag; ++x )
+    {
+        u8a = 5;                         // OK
+        flag = u8a != 3U;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-5-6. A loop-control-variable other than the loop-counter which is
+   modified in statement shall have type bool
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-5-6
+
+</PRE>
+</BODY>
+</HTML>

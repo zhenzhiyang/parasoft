@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用作非 constexpr 非局部变量初始值设定项的函数应为 noexcept [MISRACPP2023-18_4_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用作非 constexpr 非局部变量初始值设定项的函数应为 noexcept [MISRACPP2023-18_4_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当用于直接初始化具有静态或线程存储期的 non-constexpr、non-local
+变量 (显式或隐式) 的函数或构造函数不是 noexcept 时，此规则将报告
+相应情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免因对象初始值抛出的异常而意外调用 std::terminate，
+这些对象初始值可能在启动 main 函数前就已构建，从而导致无法捕获这些
+异常。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C() {}                      // 不是 noexcept
+};
+ 
+int f() {}                    // 不是 noexcept
+
+C c;                          // 违规
+int x1 = f();                 // 违规
+int x2 = 1 + f();             // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C() noexcept {}
+};
+ 
+int f() {}
+
+C c;                          // OK - 构造函数不是 noexcept
+
+void g() {
+  int x1 = f();               // OK - g() 的调用方有机会捕获
+                              // 由初始化抛出的异常
+  static int x2 = 1 + f();    // OK - 由于初始化将在首次调用 g() 时进行，
+                              // g() 的调用方有机会
+                              // 捕获异常
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.4.1 Exception-unfriendly functions shall be noexcept
+
+</PRE>
+</BODY>
+</HTML>

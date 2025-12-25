@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+封装可以在循环中伪唤醒的函数 [CERT_C-CON36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+封装可以在循环中伪唤醒的函数 [CERT_C-CON36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+使用适当的函数暂停线程的执行。等待线程
+只有在被通知条件谓词为 true 之后才继续执行。
+条件谓词是由函数的变量构造的表达式，该变
+量必须为 true，才能允许线程继续运行执行。
+
+当在检查条件谓词的“if”块中调用暂停和
+恢复线程的函数时，条件谓词仅在收到通知后
+才被检查。因此，如果通知是虚假的或恶意的，
+线程就会提前唤醒。由于这个原因,建议使用
+循环，以确保在调用之前和之后检查条件谓词。
+
+此规则检测当以下函数在任何循环(while, do-while, for)之外被调用时：
+cnd_wait(), cnd_timedwait(), cond_wait(),
+cond_timedwait(), cond_reltimedwait(), pthread_cond_wait(),
+pthread_cond_timedwait(), pthread_cond_reltimedwait_np(),
+std::condition_variable::wait(), std::condition_variable::wait_for(),
+std::condition_variable::wait_until().
+
+该规则不验证循环是否包含正确的条件。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+异常
+</STRONG>
+<PRE>
+
+" std::condition_variable::wait()函数有
+一个重载的表单，它接受一个表示谓词的函数对象。
+这种形式的wait()的行为就好像它的实现是
+while (!pred()) wait(lock); "
+[CERT-CON54-CPP]
+
+这个解决方案对于wait_for()和wait_until()函数也是有效的。
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern bool until_finish(void);
+extern std::mutex m;
+extern std::condition_variable condition;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    condition.wait(lk, []{ return until_finish(); });      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止了无限期的阻塞和拒绝服务攻击
+(试图使计算机资源对其预期用户不可用)。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern std::mutex m;
+extern std::condition_variable condition;
+
+struct CondPred* pred;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    if (pred == nullptr) {
+        condition.wait(lk);                // Violation
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern std::mutex m;
+extern std::condition_variable condition;
+
+struct CondPred* pred;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    while (pred == nullptr) {
+        condition.wait(lk);                // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON36-C. Wrap functions that can spuriously wake up in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON36-C.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/c/CON36-C.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop</A>
+
+2. SEI CERT C++ Coding Standard
+   CON54-CPP. Wrap functions that can spuriously wake up in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON54-CPP.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON54-CPP.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop</A>
+
+</PRE>
+</BODY>
+</HTML>

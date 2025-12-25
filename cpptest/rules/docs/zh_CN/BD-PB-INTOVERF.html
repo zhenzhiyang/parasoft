@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免整数溢出 [BD-PB-INTOVERF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免整数溢出 [BD-PB-INTOVERF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+当一个整数值增加到一个太大以至于不能存储在相关表示中的值时,
+就会发生整数溢出或环绕.
+当这种情况发生时,值可能会变成一个非常小的或负数.
+例如: INT_MAX + 1
+
+当整数值降级到太小而无法存储在关联表示形式中的值时,也会发生类似的情况.
+发生这种情况时,该值可能会转换成为非常大的或正数.
+例如: INT_MIN - 1
+
+虽然这可能是在依赖转换,
+如果转换出现意外，可能会造成严重后果.
+
+当整数算术运算中发生溢出或
+将整数值转换为更窄的类型或在有符号和无符号类型之间时,
+此规则将报告违规。
+
+
+参见 PB-66_a, PB-66_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+已弃用
+此规则已弃用，并且已被 BD-PB-INTDL, BD-PB-INTUB, BD-PB-INTVC 和 BD-PB-INTWRAP 所取代。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+例外
+默认情况下,
+如果在将整数强制转换为至少与操作数类型相同大小的类型时发生溢出,
+或者强制转换的值为-1时发生溢出,则不会报告违规。
+参见 "攻击模式" 参数。
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+意外的整数溢出有时会触发可用于执行任意代码的缓冲区溢出,
+并导致内存损坏.这通常不在程序的隐式安全策略的范围内。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"攻击模式"——当启用时,
+如果整数被强制转换为至少与操作数类型相同大小或
+被强制转换的值为-1时发生溢出,也会报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+意外的整数溢出通常会导致未定义的行为,
+从而导致崩溃。在涉及循环索引变量的溢出的情况下,
+无限循环的可能性也很高。
+
+意外的整数溢出可能非常危险,
+因为计算的（不正确）值可用于多个敏感区域,例如:
+- 任何指针算术的整数操作数，包括数组索引
+- 一个可变长度数组的声明的赋值表达式
+- 方括号 [] 前的后缀表达式或数组对象的元素的下标指定的方括号 [] 中的表达式
+- 类型为 size_t 或 rsize_t 的函数参数(例如,内存分配函数的参数)
+- 重要的安全代码
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一些触发违规的例子:
+
+void test_arithmetic()
+{
+    signed char c = 100;
+    signed char d = 100;
+    signed char e = c + d; // VIOLATION (200 overflows SCHAR_MAX(128))
+}
+
+short test_cast_(int x)
+{
+    return x; // VIOLATION (123000 overflows SHRT_MAX(32767))
+}
+
+void test_cast()
+{
+    test_cast_(123000);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+通过在算术运算/强制转换之前检查值或使用更宽的类型，确保代码中不会发生溢出.
+
+</PRE>
+</BODY>
+</HTML>

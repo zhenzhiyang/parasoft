@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Essential Complexity の制限 1 を守る [METRICS-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Essential Complexity の制限 1 を守る [METRICS-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、Essential Complexity に関するユーザー定義の要件を満たしていない
+メソッドを検出します。
+関数の Essential Complexity が 1 を超える場合に違反をレポートします。
+
+Essential Complexity メトリクスは、ソフトウェアがどの程度構造化されていないかを定量化します。
+
+このメトリクスは、次の式に従って計算されます。
+  EC = 構造化されていない判断の数 + 1
+判断には以下のものが含まれます。
+  - 'if'、'for'、'while'、'do-while'、'case'
+  - 'if'、'for'、'while'、'do-while' 条件中の条件式 'a?b:c'
+  - 'if'、'for'、'while'、'do-while' 条件中の論理演算子 '&amp;&amp;' および '||'
+構造化されていない判断とは、他の判断文の中へ、または他の判断文の中からの条件付きジャンプを
+指します。
+例:'switch' 中の 'if' 中の 'goto' または
+'for' 中の 'while' 中の 'return'
+構造化されていない判断を含む判断文も構造化されていないとみなされます。
+
+関連ルール
+METRICS-18、METRICS-28、METRICS-29、METRICS-33、METRICS-34、METRICS-35
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは例外の処理 ('catch') を判断とみなしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「構造化プログラミングは、使用する制御構造を容易に解析と分解が可能なものだけに制限することで
+保守性の低い『スパゲッティ コード』を防ぎます」
+
+Essential Complexity と Cyclomatic Complexity を比較することで、構造化されているが複雑なメソッドを
+発見できます。そのようなメソッドはリファクタリングすることができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void Example(int x, int y) /* 違反: Essential Complexity = 8  */
+{
+    for(;x || y;) {                     // +2
+        switch (x*y) {
+            case 1:                     // +1
+                while (--x &gt; 0) {       // +1
+                    if (x % y) {        // +1
+                        return;
+                    }
+                }
+                if (x &gt; y) {            // +1
+                    goto OUT;
+                }
+                break;
+            case 2:                     // +1
+                do {
+                    x++;
+                } while (x &amp;&amp; y &amp;&amp; (x * y &lt; 100));
+                break;
+        }
+        OUT:
+        if (y) {
+            ++y;
+        }
+    }
+    if (y) {
+        goto END;
+    }
+    END:
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+このルールは通知ルールであり、Essential Complexity が 1 より高い関数の実装に
+対して違反をレポートします。
+
+/* Essential Complexity = 1 のサンプル  */
+int Repair(int x, int y)    /* OK */
+{
+    int ret = 0;
+    if (x &gt; y) {
+        ret = x;
+    } else if (y &lt; x ){
+        ret = y;
+    } else {
+        goto END;
+    }
+    //...
+    END:
+    return ret;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. A Complexity Measure
+   Thomas J. McCabe
+   308 IEEE TRANSACTIONS ON SOFTWARE ENGINEERING, VOL. SE-2, NO.4, DECEMBER 1976
+
+2. Structured Testing: A Testing Methodology Using the Cyclomatic Complexity Metric
+   NIST Special Publication 500-235   
+   Chapter 10 Essential Complexity
+   <A HREF="http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037">http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037</A>
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 3.2 Code Size and Complexity, AV Rule 3
+
+</PRE>
+</BODY>
+</HTML>

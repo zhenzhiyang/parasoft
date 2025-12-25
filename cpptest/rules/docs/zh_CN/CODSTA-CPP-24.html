@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用任何虚的赋值操作符。赋值操作符不能返回常量 T&amp; [CODSTA-CPP-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用任何虚的赋值操作符。赋值操作符不能返回常量 T&amp; [CODSTA-CPP-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"避免使用任何虚的操作符。"
+如果你需要使用虚操作符，推荐使用命 
+名函数替代(例如 virtual void Assign(const &amp;T))。 "不要返回 const T&amp; 。 
+尽管这样写能够预防出现比如 (a=b)=c 这样的奇怪代码， 它的 
+缺点是：你不能将 T 对象放到标准容器中； 
+容器需要赋值返回 T&amp; 。"
+参见: CODSTA-CPP-02, CODSTA-CPP-21, MRM-04, MRM-37, MRM-40, MRM-47, OOP-27,
+          OOP-30, OOP-34
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规范提高代码安全性并改进良好的编码风格。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    virtual int&amp; operator=(const int&amp;); // 违规
+    const A&amp; operator=(const A&amp;);       // 违规
+};
+
+template&lt;class T&gt; class B {
+public:
+    virtual T&amp; operator=(const T&amp;);     // 违规
+    const B&lt;T&gt;&amp; operator=(B&lt;T&gt;&amp;);       // 违规
+};
+
+template&lt;class T&gt; class C {
+public:
+    const C&lt;T&gt;&amp; operator=(const C&lt;T&gt;&amp;); // 违规
+    virtual T&amp; operator=(T&amp;);           // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const int&amp; operator=(const int&amp;);   // OK
+    A&amp; operator=(const A&amp;);             // OK
+};
+
+template&lt;class T&gt; class B {
+public:
+    T&amp; operator=(const T&amp;);             // OK
+    B&lt;T&gt;&amp; operator=(B&lt;T&gt;&amp;);             // OK
+};
+
+template&lt;class T&gt; class C {
+public:
+    C&lt;T&gt;&amp; operator=(const C&lt;T&gt;&amp;);       // OK
+    T&amp; operator=(T&amp;);                   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 55
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

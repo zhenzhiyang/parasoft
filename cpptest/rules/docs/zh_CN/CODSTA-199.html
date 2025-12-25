@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用断言 [CODSTA-199]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用断言 [CODSTA-199]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“断言宏将诊断测试放入程序中;它扩展为
+一个 void 表达式。执行时，如果表达式(应该
+具有标量类型)为 false(即，比较后等于0)，
+则断言宏将写入关于失败的特定调用的信息
+(包括参数的文本、源文件的名称、源行号，
+封装函数的名称--后者分别是标准错误流上
+预处理宏__FILE__和__LINE__的值和标识
+符__func__)的值，格式为实现定义格式。
+然后调用 abort 函数。”[ISO/IEC 9899:2011]
+
+“如果程序员的意图是在断言失败的情况下
+适当地清理，那么应该在可能的情况下用
+静态断言替换运行时断言。当断言基于运行
+数据时，断言应该替换为实现所采用的错误
+策略的运行时检查。”[CERT-ERR06-C]
+
+此规则检测测试代码中“assert()”的每次使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+始于：
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则报告代码中“assert()”的每次使用，
+包括用户定义的函数和宏。
+
+int assert(float a, float b);                    // Violation
+
+int foo(float x, float y) {
+   int i = assert(x, y);                         // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止意外行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+
+void foo(int x) {
+    assert(x &lt; 0);                               // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用断言
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ERR06-C. Understand the termination behavior of assert() and abort()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152296">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152296</A>
+
+2. 2019 CWE Weaknesses On the Cusp
+   CWE-617: Reachable Assertion
+   <A HREF="https://cwe.mitre.org/data/definitions/617.html">https://cwe.mitre.org/data/definitions/617.html</A>
+
+</PRE>
+</BODY>
+</HTML>

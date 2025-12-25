@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+実行境界を越えて例外をスローしてはならない [CERT_CPP-ERR59-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+実行境界を越えて例外をスローしてはならない [CERT_CPP-ERR59-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「実行境界の両方の側が同じ ABI を使用して例外を処理している場合にだけ、
+実行境界を越えて例外をスローします。」[CERT-ERR59-CPP]
+
+「実行境界は、異なるコンパイラによってコンパイラされたコード間の区切りです...
+たとえば、関数がヘッダー ファイルで宣言されているが、実行時にロードされるライブラリ内で
+定義されている場合があります。この場合、実行モジュールの呼び出し側とライブラリの
+関数実装の間に実行境界があります。このような境界は、ABI とも呼ばれます。」
+[CERT-ERR59-CPP]
+
+アプリケーションが外部ライブラリで定義されている関数を呼び出す場合、ライブラリと
+アプリケーションは別のコンパイラでコンパイルされた可能性があります。
+
+このルールは、例外をスローする可能性がある関数が try ブロック内で呼び出されており、
+その関数が外部ライブラリ内で定義されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、次の場合に関数がアプリケーションとは別のコンパイラでコンパイルされた
+可能性があるライブラリに定義されているとみなします。
+a) 関数がテスト プロジェクト外のヘッダーで宣言されている
+b) 関数の定義が関数の呼び出しを含む翻訳単位内に存在しない
+
+このルールは、実行境界の 2 つの側で異なる ABI を使用して例外処理を行う場合にだけ
+適用するべきです。
+
+ルールはテスト スコープ内の宣言と定義を解析します。
+そのため、解析スコープによって、同じファイルを解析してもレポートされる
+指摘事項は異なる場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ライブラリとアプリケーションが別々の ABI に従っている場合にプログラムの
+異常な実行を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// lib.h
+void foo() throw(int);
+
+// file.cpp
+#include "lib.h"
+
+void goo() {
+    try {
+        foo();                       // 違反
+    } catch (int &amp;e) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// lib.h
+int foo() throw();
+
+// file.cpp
+#include "lib.h"
+
+void goo() {
+    int ret = foo();                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-1-5. Exceptions shall not be thrown across execution boundaries
+
+2. SEI CERT C++ Coding Standard
+   Do not throw an exception across execution boundaries
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR59-CPP.+Do+not+throw+an+exception+across+execution+boundaries">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR59-CPP.+Do+not+throw+an+exception+across+execution+boundaries</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+SIGNAL 和 SLOT 宏中的方法必须存在 [QT-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+SIGNAL 和 SLOT 宏中的方法必须存在 [QT-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+SIGNAL 和 SLOT 宏中的方法必须存在（参数必须匹配）且它们必须
+标记为 Q_SLOTS 或 Q_SIGNALS。这里我们有一个简单的例子，其中
+我们尝试输出一个再见消息，注意连接中位置的名称与声明不匹配。 
+该示例将编译并运行，但不会产生预期结果。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"Q_SLOTS" 和 "Q_SIGNALS" 相当于 "slots" 和 "signals"。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+Qt的信号和槽机制非常强大，因为它在运行时提供信号和槽之间的
+动态连接。 这支持灵活的脚本化和动态用户界面的开发，但需要付
+出代价：如果信号和槽连接在编译时无效，编译器将不会发出警告。 
+你将在运行时收到警告，这通常为时已晚。 
+此规则在代码分析时强制执行信号和槽连接的有效性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyWidget: public QWidget
+{
+    Q_OBJECT
+public:
+    MyWidget( char* initText ) { qDebug() &lt;&lt; initText; }
+public slots:
+    void showGoodByeMessage() { qDebug() &lt;&lt; "GoodBye"; }
+private:
+    Q_DISABLE_COPY(MyWidget)
+};
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+
+    MyWidget w1( "New MyWidget" );
+    MyWidget w2( "New MyWidget" );
+
+    w1.show();
+    w2.show();
+
+    // Violation showGoodBye() is not slot method
+    QObject::connect(&amp;app, SIGNAL(lastWindowClosed()),
+                     &amp;w1, SLOT(showGoodBye()));
+
+    return app.exec();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QtGui&gt;
+
+class MyWidget: public QWidget
+{
+    Q_OBJECT
+public:
+    MyWidget( char* initText ) { qDebug() &lt;&lt; initText; }
+public slots:
+    void showGoodByeMessage() { qDebug() &lt;&lt; "GoodBye"; }
+private:
+    Q_DISABLE_COPY(MyWidget)
+};
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+
+    MyWidget w1( "New MyWidget" );
+    MyWidget w2( "New MyWidget" );
+
+    w1.show();
+    w2.show();
+
+    // OK
+    QObject::connect(&amp;app, SIGNAL(lastWindowClosed()),
+                     &amp;w1, SLOT(showGoodByeMessage()));
+
+    return app.exec();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

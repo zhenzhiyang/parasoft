@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ユーザ定義コンストラクタを提供することにより、クラス メンバの初期化を明示的にする [INIT-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ユーザ定義コンストラクタを提供することにより、クラス メンバの初期化を明示的にする [INIT-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールはクラス型の変数が適切に初期化されていることを確認するため、
+ユーザ定義コンストラクタが提供されているかどうかをチェックします。
+クラスに 1 つもコンストラクタを記述しない場合、コンパイラはデフォルトで
+パブリック コンストラクタを作成します。
+このルールは 1 つもコンストラクタが定義されていない場合にエラーを検出
+します。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、直接的に初期化されていない非静的メンバー変数を少なくとも 1 つ
+持つクラスだけをチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、クラスの初期化が明示的に行われ、特にポインタに対して
+コンパイラが不適切なメンバの初期化を行うことを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+    public:
+        static int s;
+        int a;
+};
+int main() 
+{
+    A a;     // 変数
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+    public:
+        A() : a(0) { }
+    private:
+        static int s;
+        int a;
+};
+
+// ルールが違反をレポートしない例
+class B
+{
+    private:
+        static int s;
+        int b = 0;          // C++11
+};
+
+int main() 
+{
+    A a;   // OK
+    B b;   // OK
+    return 0;
+} 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

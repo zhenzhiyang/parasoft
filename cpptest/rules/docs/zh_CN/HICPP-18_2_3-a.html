@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在线程间共享不稳定的数据 [HICPP-18_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在线程间共享不稳定的数据 [HICPP-18_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+线程同步时 "volatile" 修饰语经常导致混淆.  
+修饰符与线程同步语义无关并且从未与此相关. 
+它的目的是提示编译器某些优化可能不像预期那样工作，
+并且每次检查变量的值都必须从内存中获取. 这些变量
+不能缓存在寄存器中，因为它可以被其他未知的源
+(例如，硬件开关)更改.
+
+"声明volatile关键字的变量不能保障同步的如下
+要求:
+  a. 原子性
+  b. 可见性
+  c. 有序性"
+
+[HIC++ v4.0, Rule 18.2.3]
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止竞态条件和同步混淆, 从而改善
+代码质量和安全性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;unistd.h&gt;
+class DataWrapper {
+  public:
+    DataWrapper() : flag(false), data(0) {}
+
+    void incrementData() {
+        while (flag == 0) {
+            sleep(1000);
+        }
+        flag = true;
+        ++data;
+        flag = false;
+    }
+
+  private:
+    mutable volatile bool flag; // Violation
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    DataWrapper() : data(0) {}
+    void incrementData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        ++data;
+    }
+
+  private:
+    /*
+       Using mutex locks or atomic variables is the safe way to communicate
+       between threads.
+    */
+    mutable std::mutex mut; // OK
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.2.3. Do not share volatile data between threads
+
+</PRE>
+</BODY>
+</HTML>

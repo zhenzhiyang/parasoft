@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在有效的类型以及成员上使用 offsetof() [CERT_CPP-EXP59-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在有效的类型以及成员上使用 offsetof() [CERT_CPP-EXP59-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+
+"宏 offsetof(类型,成员标志符)在本国际标准中接受一组受限制的类型参数。如果
+类型不是标准布局类,则结果是未定义的。表达式 offsetof(类型,成员标志符)永远
+不会取决于类型,当且仅当类型是依赖的时时候,它是依赖于值的。将 offsetof 宏应用于作为
+静态数据成员或函数成员的字段的结果是未定义的。" [ISO/IEC 14882-2014]
+
+当发生以下情况时,此规则会进行检测:
+- 将非标准布局类类型传递给 offsetof()宏
+- 位字段数据成员,静态数据成员或函数成员作为成员标志符传递给 offsetof() 宏
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定标准布局类是一个:
+- 没有非标准布局类类型的非静态数据成员的类
+- 没有虚拟函数的类
+- 没有虚拟基类的类
+- 对所有非静态数据成员具有相同的访问控制的类
+- 没有非标准布局基类的类
+- 具有仅在类层次结构中的一个类中声明的非静态数据成员的类
+- 没有与第一个非静态数据成员相同类型的基类的类
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果转换单元在不同的命名空间中包含多个具有相同名称的类,则该规则可能会报告传递
+给 offsetof() 宏的类型的误报。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+
+//非标准布局类
+struct C {
+    virtual void foo() {}
+    int i;
+};
+
+struct D {
+    static int j;
+};
+
+void foo() {
+    size_t off1 = offsetof(C, i);                         // 违规
+    size_t off2 = offsetof(D, j);                         // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+
+struct C {
+    virtual void foo() {}
+    struct Inner {
+        int i;
+    } inner;
+};
+
+struct D {
+    int j;
+};
+
+void foo() {
+    size_t off1 = offsetof(C::Inner, i);                  // OK
+    size_t off2 = offsetof(D, j);                         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   EXP59-CPP. Use offsetof() on valid types and members
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP59-CPP.+Use+offsetof%28%29+on+valid+types+and+members">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP59-CPP.+Use+offsetof%28%29+on+valid+types+and+members</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   18.2 Types
+
+</PRE>
+</BODY>
+</HTML>

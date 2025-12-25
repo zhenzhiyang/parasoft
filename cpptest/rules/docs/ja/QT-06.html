@@ -1,0 +1,74 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+QThread に Idle または Critical 優先度を設定しない。High/Low/Med だけを使用する [QT-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+QThread に Idle または Critical 優先度を設定しない。High/Low/Med だけを使用する [QT-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+QThread に Idle または Critical 優先度を設定してはなりません。
+High/Low/Med だけを使用します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Idle および Critical を設定すると、ライブロックまたはスタベーションを
+引き起こす可能性があります。
+スレッドの優先度の昇格を許可しない OS もあるので、結果はプラットフォーム
+に依存します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+void myFunction( QThread* qt1, QThread* qt2 ) {
+    qt1-&gt;start( QThread::IdlePriority );           // 違反
+    qt2-&gt;setPriority( QThread::IdlePriority );     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtGui/QtGui&gt;
+
+void myFunction( QThread* qt1, QThread* qt2 ) {
+    qt1-&gt;start( QThread::NormalPriority );         // OK
+    qt2-&gt;setPriority( QThread::InheritPriority );  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

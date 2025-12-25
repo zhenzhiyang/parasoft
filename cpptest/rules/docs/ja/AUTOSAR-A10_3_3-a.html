@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+final クラスに仮想関数を導入しない [AUTOSAR-A10_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+final クラスに仮想関数を導入しない [AUTOSAR-A10_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラスを final 宣言することは、そのクラスを継承できないことを
+明示的に表します。クラス内で仮想関数を宣言することは、継承クラス内で
+その関数をオーバーライドできることを表すので、矛盾しています。」
+[AUTOSAR A10-3-3]
+
+「クラスを final 宣言すると、そのクラスは基底クラスとして使用できないため、
+リーフ クラスであることが明示されます。したがって、そのようなクラスに
+仮想関数を導入しても、派生クラスでオーバーライドされることは絶対にないため、
+仮想関数の導入は冗長です。」[HIC++ v4.0, Rule 9.1.5]
+
+ルールは final クラスで仮想関数が宣言されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、final クラスで宣言された仮想関数が、final 宣言されている
+基底クラスからの関数をオーバーライドしている場合は、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と一貫性を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+  public:
+    virtual void foo();                   // OK
+};
+
+class Derived final : public Base {
+  public:
+    void foo() override;                  // 違反
+    virtual void bar();                   // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+  public:
+    virtual void foo();                   // OK
+};
+
+class Derived final : public Base {
+  public:
+    void foo() final;                     // OK
+    void bar();                           // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-3-3. Virtual functions shall not be introduced in a final class
+
+2. High Integrity C++ Coding Standard
+   9.1.5. Do not introduce virtual functions in a final class
+
+</PRE>
+</BODY>
+</HTML>

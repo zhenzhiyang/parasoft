@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パラメーターの型を 'std::shared_ptr' または 'std::unique_ptr' への rvalue 参照として宣言しない [AUTOSAR-A8_4_12-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パラメーターの型を 'std::shared_ptr' または 'std::unique_ptr' への rvalue 参照として宣言しない [AUTOSAR-A8_4_12-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::unique_ptr は、以下として関数に渡す必要があります。
+ (1) 関数が所有権を引き受けることを表現する場合、コピーとして
+ (2) 関数が管理対象オブジェクトを置き換えることを表現する場合、lvalue 参照として」
+[AUTOSAR A8-4-12]
+
+「std::shared_ptr は、以下として関数に渡す必要があります。
+ (1) 関数が所有権を共有することを表現する場合、コピーとして
+ (2) 関数が管理対象オブジェクトを置き換えることを表現する場合、lvalue 参照として」
+ (3) 関数が参照カウントを維持し続けることを表現するには、const lvalue 参照
+     として」[AUTOSAR A8-4-13]
+
+このルールは、関数パラメーターの型が 'std::unique_ptr' または 'std::shared_ptr' 型への
+rvalue 参照である場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「呼び出された関数内で、'std::unique_ptr' の rvalue 参照が 'std::unique_ptr' オブジェクトに
+ムーブされる場合、'std::unique_ptr' を rvalue 参照で渡すことで所有権を移行することが
+できます。」[AUTOSAR A8-4-12]
+
+このルールは、'std::unique_ptr' への rvalue 参照型の引数が 'std::move' 関数の
+呼び出しの引数として使用されている場合、違反をレポートしません。
+
+#include &lt;memory&gt;
+
+void foo(std::unique_ptr&lt;int&gt;&amp;&amp; rval) {             // OK - 例外
+    std::unique_ptr&lt;int&gt; v(std::move(rval));
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの明確さと可読性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、関数のパラメーター型は 'std::unique_ptr' への rvalue 参照および
+'std::shared_ptr' への rvalue 参照です。
+
+#include &lt;memory&gt;
+
+void foo(std::shared_ptr&lt;int&gt;&amp;&amp; rval) {             // 違反
+};
+
+void bar(std::unique_ptr&lt;int&gt;&amp;&amp; rval) {             // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+スマート ポインターへの rvalue 参照を raw ポインターに置き換えます。
+
+void foo(int* p) {                                 // OK
+};
+
+void bar(int* p) {                                 // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12 A std::unique_ptr shall be passed to a function as:
+   (1) a copy to express the function assumes ownership
+   (2) an lvalue reference to express that the function replaces the managed object.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-13 A std::shared_ptr shall be passed to a function as:
+   (1) a copy to express the function shares ownership
+   (2) an lvalue reference to express that the function replaces the managed object
+   (3) a const lvalue reference to express that the function retains a reference count.
+
+</PRE>
+</BODY>
+</HTML>

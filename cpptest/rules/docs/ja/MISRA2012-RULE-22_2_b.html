@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+無効なポインタを使用してリソースを解放してはならない [MISRA2012-RULE-22_2_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+無効なポインタを使用してリソースを解放してはならない [MISRA2012-RULE-22_2_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、無効なポインターを使用してリソースを解放しようとしている場合、
+違反をレポートします。リソースの解放に使用されているポインターが以下の
+いずれかである場合、違反がレポートされます。
+
+   * 文字列定数へのポインター
+   * 整数定数からポインター型へのキャストによって取得されたポインター (ワイルド ポインター)
+   * パラメーター変数、ローカル変数、グローバル変数、静的変数に適用されたアドレス演算によって
+     取得されたパラメーター (非ヒープ メモリのリソースを解放しようとしている)
+   * 割り当てられたチャンクの先頭を指していないポインター
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+このルールによって処理されるリソースのタイプは、次のテスト コンフィギュレーション セクションで参照/編集できます。
+[静的解析] -&gt; [フロー解析の詳細設定] -&gt; [リソース]
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+#define SIZE 100
+
+int buffer[SIZE];
+
+void process(int size)
+{
+    int* data = buffer;
+    if (size &gt; SIZE) {
+        data = (int*)malloc(size*sizeof(int));
+    }
+    /* do something with the data buffer */
+    free(data);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+#define SIZE 100
+
+int buffer[SIZE];
+
+void process(int size)
+{
+    int* data = buffer;
+    if (size &gt; SIZE) {
+        data = (int*)malloc(size*sizeof(int));
+    }
+    /* do something with the data buffer */
+    if (size &gt; SIZE) {
+        free(data);
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.2
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.13
+
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+MEM34-C. Only free memory allocated dynamically
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM34-C.+Only+free+memory+allocated+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM34-C.+Only+free+memory+allocated+dynamically</A>
+
+</PRE>
+</BODY>
+</HTML>

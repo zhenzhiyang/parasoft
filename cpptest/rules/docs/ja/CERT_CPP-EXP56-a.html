@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+別の言語リンケージで関数を呼び出さない [CERT_CPP-EXP56-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+別の言語リンケージで関数を呼び出さない [CERT_CPP-EXP56-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数を呼び出すとき、呼び出しで使われている関数型の言語リンケージと
+関数定義の言語リンケージが一致していない場合の動作は未定義です。
+たとえば、言語リンケージ指定のミスマッチは、呼び出し規約やその他の ABI の
+ミスマッチによって呼び出しスタックを破壊する可能性があります。
+呼び出される関数の定義の言語リンケージに一致しない言語リンケージを持つ
+型を使用して関数を呼び出してはいけません。この制約は、C++ プログラム
+内で呼び出される関数と、C++ プログラム外からの関数呼び出しに使用される
+関数ポインターの両方に適用されます。」[CERT-EXP56-CPP]
+
+このルールは、関数/関数へのポインターが別の言語リンケージを持つ型の関数/
+関数へのポインターに代入またはキャストされている場合に違反をレポート
+します。
+ルールは C および C++ 言語リンケージのミスマッチだけを検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「言語リンケージ指定の組み合わせ、ランタイム プラットフォーム、コンパイラ
+処理系が、関数呼び出しの実行時の動作に影響を与えない場合、異なる言語
+リンケージを使用して関数を呼び出すことが許されます。」
+[CERT-EXP56-CPP]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+「関数を呼び出すとき、呼び出しで使われている関数型の言語リンケージと
+関数定義の言語リンケージが一致していない場合の動作は未定義です。」
+ [CERT-EXP56-CPP]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+extern "C" int fc1(int) { return 1; }     // fc1 は C リンケージを持つ
+int fcpp1(int) { return 1; }              // fcpp1 は C++ リンケージを持つ
+
+int (*fp1)(int) = fc1;                    // 違反
+extern "C" int (*fp2)(int) = fcpp1;       // 違反
+
+extern "C" void fc2( int(*)(int) );
+extern "C++" int fcpp2(int);
+void f1() {
+    fc2( fcpp2 );                         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+extern "C" {
+    int fc1(int) { return 1; }
+    int (*fp1)(int) = fc1;                // OK
+}
+int fcpp1(int) { return 1; }
+int (*fp2)(int) = fcpp1;                  // OK
+
+extern "C" void fc2( int(*)(int) );
+extern "C++" int fcpp2(int);
+extern "C" int foo_wrapper(int i) { return fcpp2(i); }
+void f1() {
+    fc2( foo_wrapper );                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   EXP56-CPP. Do not call a function with a mismatched language linkage
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP56-CPP.+Do+not+call+a+function+with+a+mismatched+language+linkage">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP56-CPP.+Do+not+call+a+function+with+a+mismatched+language+linkage</A>
+
+</PRE>
+</BODY>
+</HTML>

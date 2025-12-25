@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数の出口は最大でも 1 つでなくてはならない [CODSTA-91]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数の出口は最大でも 1 つでなくてはならない [CODSTA-91]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+関数の出口は最大でも 1 つでなくてはなりません。
+このルールは、exit、abort および標準ライブラリ stdlib.h の _Exit の呼び出しを
+関数の出口として認識します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int i)
+{
+    if (i == 0) {
+        return 0;        /* 違反 */
+    } else if (i == 1) {
+        return 1;        /* 違反 */
+    } else {
+        return 2;        /* 違反 */
+    }
+}
+
+void foo2(int* a)
+{
+    if (a == 0) {
+        return;  /* 違反 - 関数の最後に 2 つ目の出口がある */
+    }
+    *a = 10; 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(int i)
+{
+    int result = 0;
+    if (i == 0) {
+        result = 0;
+    } else if (i == 1) {
+    	result = 1;
+    } else {
+    	result = 2;
+    }
+    return result;   /* OK */
+}
+
+void foo2(int* a)
+{
+    if (a != 0) {
+        *a = 10;    /* OK */
+    } 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. HIS Source Code Metriken, version 1.3.1
+Metrik "RETURN"
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準の符号付き整数型および標準の符号なし整数型の名前を使用するべきではない [MISRACPP2023-6_9_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準の符号付き整数型および標準の符号なし整数型の名前を使用するべきではない [MISRACPP2023-6_9_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+基本の数値型は、格納サイズがマシン依存であるため、直接使用するべきでは
+ありません。
+
+このルールは、基本の数値型 'char' (明示的に 'unsigned' または 'signed' として
+宣言されている)、'short'、'int'、'long' および 'long long' が使用されている
+場合に違反をレポートします。
+
+関連ルール
+MISRA2004-6_3、MISRA2004-6_3_b、MISRA-013、CODSTA-155
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、プレーンな 'char' 型に対しては違反をレポートしません。
+プレーンな 'char' 型は、対応する型が &lt;cstdint&gt; ヘッダーにありません。
+この型は CODSTA-223_b ルールによって検出されます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+'main' 関数の戻り値の型として、また 'main' 関数のパラメーターの型として
+基本の整数型を使用することは許容されます。
+
+'typedef' または 'using' 宣言では基本の整数型の使用が許容されます。
+
+後置演算子のパラメーターは 'int' 型を使用する必要があるため、
+'int' 型の使用が許容されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+格納サイズが不明確な整数型が使用されるのを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+short int foo(                      // 違反
+        short* v_short,             // 違反
+        long&amp; r_long)               // 違反
+{
+    unsigned u;                     // 違反
+    const int z = 1;                // 違反
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+基本の数値型を &lt;cstdint&gt; の特定の長さの型に置き換えます。
+
+#include &lt;cstdint&gt;
+
+std::int16_t foo(                   // OK
+        std::int16_t* v_short,      // OK
+        std::int64_t&amp; r_long)       // OK
+{
+    std::uint32_t u;                // OK
+    const std::int32_t z = 1;       // OK
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.9.2 The names of the standard signed integer types and standard unsigned integer types should not be used
+
+</PRE>
+</BODY>
+</HTML>

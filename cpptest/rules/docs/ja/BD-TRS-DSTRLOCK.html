@@ -1,0 +1,171 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+他のスレッドの mutex を破壊しない [BD-TRS-DSTRLOCK]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+他のスレッドの mutex を破壊しない [BD-TRS-DSTRLOCK]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、ロックを使用している可能性があるすべてのスレッドが終了したことを確認せずにロックを破壊
+している場合に違反をレポートします。
+スレッドが終了したかを確認するために呼び出されるユーザー定義関数のリストでルールをパラメータライズ
+する必要があります。リストを指定しない場合、ロック破壊関数が使用されるたびに違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+一部の関数は、ロック破壊関数の単純なラッパーとして定義され、ロックを使用するすべてのスレッドが終了したかを
+確認しない場合があります。ラッパーをロック破壊関数として定義したテスト コンフィギュレーションで、独自の
+マルチスレッド API を定義しないかぎり、このようなラッパーに対しても違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「ロックされている mutex を破壊すると、無効な制御フローやデータ破壊につながる可能性があります。」
+SEI CERT C Coding Standard,
+CON31-C. Do not destroy a mutex while it is locked
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[すべてのスレッドが終了したことを確認する関数] パラメーターを使用すると、ロックを使用するすべてのスレッドが
+終了したかをチェックする関数のリストを指定できます。ロックを破壊する前にこれらの関数の 1 つが呼び出されている
+場合、違反はレポートされません。
+
+以下はテーブルの列に関する説明です。
+
+* [有効] 列を使用すると、定義済みの関数のフロー解析を一時的に無効にすることができます。
+
+* [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+* [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+* [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、データ破壊やデータの完全性に対する侵害を防ぎ、適切な制御フローを維持するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t theLock;
+int data;
+ 
+int cleanupAndFinish(void) {
+    int result;
+   
+    if ((result = pthread_mutex_destroy(&amp;theLock)) != 0) { // 違反
+        /* エラー処理 */
+    }
+    data++;
+    return data;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+ロックを破壊する前にすべてのスレッドが終了したかを確認する関数を追加することで、
+サンプルを修正できます。
+
+#include &lt;pthread.h&gt;
+
+void wait_for_all_threads_to_finish();
+
+pthread_mutex_t theLock;
+int data;
+ 
+int cleanupAndFinish(void) {
+    int result;
+   
+    wait_for_all_threads_to_finish();
+    if ((result = pthread_mutex_destroy(&amp;theLock)) != 0) { // 違反ではない
+        /* Handle error */
+    }
+    data++;
+    return data;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+POS48-C. Do not unlock or destroy another POSIX thread's mutex,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex">https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex</A>
+
+SEI CERT C++ Coding Standard
+CON50-CPP. Do not destroy a mutex while it is locked
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON50-CPP.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON50-CPP.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+</PRE>
+</BODY>
+</HTML>

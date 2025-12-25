@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可疑的动态内存分配参数 [PB-60]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可疑的动态内存分配参数 [PB-60]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则将会报告一个违规，如果检测到以下的模式：
+    malloc( strlen(e + 1) )
+
+'e'是一些表达式。这个代码在字符串指针上加1而且
+分配比一个字符串少一个字节的长度。这是可疑的，因为
+这个与常用的模式相似：
+    malloc( strlen(e) + 1 )
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果你是真的先要使用第一种模式，一个等值的表达式
+(假设不是一个0长度的字符串)将不会导致这个违规的是：
+   malloc( strlen(e) - 1 )
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止因为分配不到足够内存导致的内存问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void foo(const char a[], int i){
+    int* ptr1 = (int*)malloc(strlen(a + 1));     // 违规
+    int* ptr2 = (int*)malloc(strlen("str" + 1)); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void foo(const char a[], int i){
+    int* ptr1 = (int*)(malloc(strlen(a) - 1));     // OK
+    int* ptr2 = (int*)malloc(strlen("str") + 1);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

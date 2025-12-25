@@ -1,0 +1,206 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要从一个流中交替地输入和输出，却没有间隔刷新或定位调用 [AUTOSAR-A27_0_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要从一个流中交替地输入和输出，却没有间隔刷新或定位调用 [AUTOSAR-A27_0_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"当一个文件使用更新模式打开时 [...]，输入和输出都可以在相关的 stream 文件流上执行。
+然而，输出之后不得直接紧跟输入，而在中间没有调用 fflush 函数或者文件定位函数 (fseek,
+fsetpos, 或者 rewind); 同样输入之后不得直接紧跟输出，而在中间没有调用文件定位函数，
+除非输入操作遇到文件尾的情况。"
+[ISO/IEC 9899:2017]
+
+这条规则检测当一个读取函数后面紧跟一个写入函数，或者一个写入函数后面紧跟一个读取函数，
+而在这些调用中间没有调用定位函数的情况。
+
+写入函数的列表:
+	int fprintf(FILE* stream, const char* format, ...)
+	int fputs(const char* str, FILE* stream)
+	int fputc(int character, FILE* stream)
+	int putc(int character, FILE* stream)
+	size_t fwrite(const void* ptr, size_t size, size_t count, FILE* stream)
+	ostream&amp; ostream::operator&lt;&lt;()
+	
+读取函数的列表:
+	int fscanf(FILE* stream, const char* format, ...)	
+	char* fgets(char* str, int num, FILE* stream)
+	int fgetc(FILE* stream)
+	int getc(FILE* stream)
+	size_t fread(void* ptr, size_t size, size_t count, FILE* stream)
+	istream&amp; istream::operator&gt;&gt;()
+	std::getline(istream&amp; stream, basic_string&amp; out);
+	std::getline(istream&amp; stream, basic_string&amp; out, CharT delim)
+	
+定位函数的列表:
+	int fseek(FILE* stream, long int offset, int origin)
+	int fsetpos(FILE* stream, const fpos_t* pos)
+	void rewind(FILE* stream)
+	pos_type pubseekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which = ios_base::in | ios_base::out)
+	pos_type pubseekpos(pos_type pos, std::ios_base::openmode which = std::ios_base::in | std::ios_base::out)
+    basic_istream&amp; seekg(pos_type pos)
+    basic_istream&amp; seekg(off_type off, std::ios_base::seekdir dir)
+    pos_type tellg()
+    basic_ostream&amp; seekp(pos_type pos)
+    basic_ostream&amp; seekp(off_type off, std::ios_base::seekdir dir)
+    pos_type tellp()
+	
+A list of the positioning functions proper for the input operation performed second:
+    int fflush(FILE* stream)
+    
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则有助于避免未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+enum { BUFFERSIZE = 32 };
+
+extern void initialize_data(char *data, size_t size);
+
+void func(const char *file_name) {
+    char data[BUFFERSIZE];
+    char append_data[BUFFERSIZE];
+    FILE *file;
+
+    file = fopen(file_name, "a+");
+    if (file == NULL) {
+        /* Handle error  */
+    }
+
+    initialize_data(append_data, BUFFERSIZE);
+
+    if (fwrite(append_data, 1, BUFFERSIZE, file) != BUFFERSIZE) {
+        /* Handle error */
+    }
+    if (fread(data, 1, BUFFERSIZE, file) &lt; BUFFERSIZE) {	// 违规
+        /* Handle there not being data */
+    }
+
+    if (fclose(file) == EOF) {
+        /* Handle error */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在调用写入函数和读取函数之间调用一个定位函数。
+
+#include &lt;stdio.h&gt;
+
+enum { BUFFERSIZE = 32 };
+extern void initialize_data(char *data, size_t size);
+
+void func(const char *file_name) {
+    char data[BUFFERSIZE];
+    char append_data[BUFFERSIZE];
+    FILE *file;
+
+    file = fopen(file_name, "a+");
+    if (file == NULL) {
+        /* 处理错误 */
+    }
+
+    initialize_data(append_data, BUFFERSIZE);
+    if (fwrite(append_data, BUFFERSIZE, 1, file) != BUFFERSIZE) {
+        /* 处理错误 */
+    }
+
+    if (fseek(file, 0L, SEEK_SET) != 0) {
+        /* 处理错误 */
+    }
+
+    if (fread(data, BUFFERSIZE, 1, file) != 0) {	// 没有违规
+        /* 处理无数据问题 */
+    }
+
+    if (fclose(file) == EOF) {
+        /* 处理错误 */
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 30.0.2 Reads and writes on the same file stream shall be separated by a positioning operation
+
+SEI CERT C Coding Standard
+FIO39-C. Do not alternately input and output from a stream without an intervening flush or positioning call
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO39-C.+Do+not+alternately+input+and+output+from+a+stream+without+an+intervening+flush+or+positioning+call">https://wiki.sei.cmu.edu/confluence/display/c/FIO39-C.+Do+not+alternately+input+and+output+from+a+stream+without+an+intervening+flush+or+positioning+call</A>
+
+SEI CERT C++ Coding Standard
+FIO50-CPP. Do not alternately input and output from a file stream without an intervening positioning call
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO50-CPP.+Do+not+alternately+input+and+output+from+a+file+stream+without+an+intervening+positioning+call">https://wiki.sei.cmu.edu/confluence/display/cplusplus/FIO50-CPP.+Do+not+alternately+input+and+output+from+a+file+stream+without+an+intervening+positioning+call</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-3 Alternate input and output operations on a file stream shall not be used without an intervening flush or positioning call
+
+ISO/IEC 9899:2017 Programming languages -- C
+7.21.5.3 The fopen function
+
+</PRE>
+</BODY>
+</HTML>

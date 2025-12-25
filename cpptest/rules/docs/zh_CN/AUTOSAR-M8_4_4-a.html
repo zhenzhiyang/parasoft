@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+函数标识符只能与前面的  '&amp;' 一起使用，或者与括号中的参数列表一起使用，参数列表可以是空的 [AUTOSAR-M8_4_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+函数标识符只能与前面的  '&amp;' 一起使用，或者与括号中的参数列表一起使用，参数列表可以是空的 [AUTOSAR-M8_4_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果开发者写的是 'if( f )'，那么就不清楚其意图是
+测试函数的地址是否为 NULL，还是应该调用函数 f()，
+而括号被无意中省略了。使用 &amp;(address-of) 操作符可
+以解决这种模糊。"[MISRA C++:2008]
+
+该规则可以检测函数标识符前面没有&amp;（address-of）运
+算符，后面也没有括号的情况。
+
+
+例外:
+
+"通过引用传递功能，或将其分配给引用对象并不违反此规则。" 
+[MISRA C++:2008]
+
+该规则不会报告对以下标识符的违反，这些标识符表示在'std'
+命名空间中定义的标准C ++库中的函数：
+boolalpha, noboolalpha, dec, hex, oct, endl, ends, fixed, 
+scientific, flush,internal, left, right, noshowbase, showbase, 
+noshowpoint, showpoint, noshowpos,showpos, noskipws, skipws, 
+nounitbuf, nouppercase, uppercase, unitbuf, ws
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"函数标识符可以隐式转换为指向函数的指针。在某些情况下，
+这可能会导致程序格式正确，但是与开发人员的期望相反。" 
+[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+extern void f ( void );
+
+void foo()
+{
+    if ( 0 == f )      // 违规
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+extern int f ( void );
+
+void foo()
+{
+    if ( 0 == &amp;f )    // OK
+    {
+        // ...
+    }
+
+    if ( 0 == f() )   // OK
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M8-4-4. A function identifier shall either be used to call the function or
+   it shall be preceded by &amp;
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 8, Rule 8-4-4
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+4. Origin: Misra Guidelines - Rule 85
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.14 Rule 17.12
+
+</PRE>
+</BODY>
+</HTML>

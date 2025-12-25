@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+传递给函数的参数个数必须与函数定义的参数一致 [CERT_C-DCL20-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+传递给函数的参数个数必须与函数定义的参数一致 [CERT_C-DCL20-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"若指向被调函数的表达式有一个包含标准体的类型
+传递的参数的数量要和函数本身的参数数量一致。
+若指向被调用函数的表达式不包含标准体类型，（……）
+若传入参数数量和函数定义数量不同，
+该行为会不被认为未定义。"
+
+该规则会将一下情况以违规报告：
+传入函数的参数数量
+与函数定义时的参数数量不一致。
+
+若函数既没有原型体（函数申明中
+同时申明参数的类型）也没有具体定义，
+那么该违规将不进行报告。但是，
+我们还是强烈建议在调用函数前将其明确定义。(详见规则 MISRA2004-8_1_b).
+
+另请参阅： MISRA2004-8_1_b, MISRA2004-8_4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则仅对C语言生效。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可避免未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 很多情况下传递给函数的参数格式
+ * 和函数定义的参数不一致会被标识为语法错误。 */
+
+void foo1(void);
+void foo2(int);
+void foo3();
+void foo4();
+
+void myFunction(int p)
+{
+    foo1(1);     /* Violation - declaration does not have parameters */
+    foo2(2, p);  /* Violation - declaration has 1 parameter */
+    foo3(1);     /* Violation - implicit declaration does not have parameters */
+    foo4(1);     /* OK - 'foo4' does not have neither prototype nor definition */
+}
+
+void foo3(){}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 很多情况下传递给函数的参数格式
+ * 和函数定义的参数不一致会被标识为语法错误。 */
+
+void foo1(void);
+void foo2(int);
+void foo3(int);
+void foo4(void);
+
+void myFunction(int p)
+{
+    foo1();     /* OK */
+    foo2(0);    /* OK */
+    foo3(1);    /* OK */
+    foo4();     /* OK */
+}
+
+void foo3(int){}
+void foo4(void){}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16
+
+2. Misra Guidelines - Rule 78
+
+3. ISO/IEC 9899: 1990, 6.3.2.2 Function calls
+
+4. SEI CERT C Coding Standard
+   DCL20-C. Explicitly specify void when a function accepts no arguments
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL20-C.+Explicitly+specify+void+when+a+function+accepts+no+arguments">https://wiki.sei.cmu.edu/confluence/display/c/DCL20-C.+Explicitly+specify+void+when+a+function+accepts+no+arguments</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能声明非成员作为 std::swap 的重载 [STL-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能声明非成员作为 std::swap 的重载 [STL-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在一般情况下， 重载函数模板是好的，但是 std 是一个特殊的
+命名空间， 并且管理它的规则也是特殊的。 在 std 中完全特化模板
+是没有问题的， 但是添加新的模板到 std 却不是很好的做法。
+那应该怎么样做呢? 我们仍然需要一个方式来让其他人员调用 swap 并得到
+我们更有效的特定的模板版本。 答案很简单，我们仍然声明一个
+非成员 swap 来调用成员 swap， 我们只是不要声明非成员
+为一个特化或重载 std::swap。"
+参见: STL-40, STL-42
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检测到正在试图重载 std::swap。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"违法这条规则的程序当然可以编译和运行，但是
+它们的行为将是不确定的。如果你希望你的软件具有
+可预测的行为，你最好不要添加新的东西到 std 中。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template&lt;typename T&gt;
+class WidgetImpl {};
+
+template&lt;typename T&gt;
+class Widget {
+public:
+    void swap( Widget&lt;T&gt;&amp; other ) {
+        using std::swap;
+        swap(pImpl, other.pImpl );
+    }
+private:
+    WidgetImpl&lt;T&gt; *pImpl;
+};
+
+namespace std {
+    template&lt;typename T&gt;
+    void swap( Widget&lt;T&gt;&amp; a, Widget&lt;T&gt;&amp; b ) {  // 违规
+        a.swap( b );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+namespace WidgetStuff {
+    template&lt;typename T&gt;
+    class WidgetImpl {};
+
+    template&lt;typename T&gt; 
+    class Widget { 
+    public:
+        void swap( Widget&lt;T&gt;&amp; other ) {
+            using std::swap;
+            swap( pImpl, other.pImpl );
+        }
+    private:
+        WidgetImpl&lt;T&gt; *pImpl;
+    };
+
+    template&lt;typename T&gt;
+    void swap( Widget&lt;T&gt;&amp; a, Widget&lt;T&gt;&amp; b ) {  // OK
+        a.swap( b );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 25
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

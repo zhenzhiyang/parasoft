@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同じ配列の要素を指していない 2 つのポインターを減算しない [CERT_CPP-CTR54-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同じ配列の要素を指していない 2 つのポインターを減算しない [CERT_CPP-CTR54-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、同じ配列の要素を指していない 2 つのポインターを減算している場合に
+違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2020.2
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+同じ配列の要素を指していないポインターを減算すると、未定義の動作が発生する
+可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[アグレッシブ モード] が有効な場合、ルールは減算されているポインターが
+同じ配列の要素を指しているかどうかを検証できず、レポートされる違反が
+誤検出である可能性がある場合も違反をレポートします。このパラメーターを
+オンにすると、より多くのバグを検出できますが、誤検出の数も増える可能性があります。
+このパラメーターがオフの場合、減算されているポインターが同じ配列の要素を
+指していないと確実に判断できる場合にだけ違反がレポートされます。
+このオプションは、デフォルトではオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+同じ配列の要素を指していないポインターの減算によって起こる可能性がある
+未定義の動作を避けるのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    return 0 &lt; (test - r) &amp;&amp; (test - r) &lt; (std::ptrdiff_t)n; // 違反 x2
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    auto *cur = reinterpret_cast&lt;const unsigned char *&gt;(r);
+    auto *end = reinterpret_cast&lt;const unsigned char *&gt;(r + n);
+    auto *testPtr = reinterpret_cast&lt;const unsigned char *&gt;(test);
+  
+    for (; cur != end; ++cur) {
+        if (cur == testPtr) {
+            return true;
+        }
+    }
+    return false;
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1. Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-17. Subtraction between pointers shall only be applied to pointers that address elements of the same array
+
+High Integrity C++ Coding Standard
+3.5.1 Do not make any assumptions about the internal representation of a value or object
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-17
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.2
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.2 Subtraction between pointers shall only be applied to pointers that address elements of the same array
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 17, Rule 17.2
+
+SEI CERT C Coding Standard
+ARR36-C. Do not subtract or compare two pointers that do not refer to the same array
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array">https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

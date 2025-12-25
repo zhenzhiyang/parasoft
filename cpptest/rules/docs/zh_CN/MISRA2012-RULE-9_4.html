@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+对象的元素不得多次初始化 [MISRA2012-RULE-9_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+对象的元素不得多次初始化 [MISRA2012-RULE-9_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"聚合初始化器不应包含两个引用同一子对象的指示符。聚合初始化器
+不应允许当前对象隐式初始化一个在初始化器列表中已经被初始化的
+元素。" [MISRA C:2012 Amendment 4]
+
+这个规则检测到一个数组元素或结构或联合的成员多次初始化的情况。
+元素可以通过指定的初始化器进行多次初始化。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则适用于C99标准。
+“这个规则适用于对象和子对象的初始化器。”
+[MISRA C:2012 Rule 9.4]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在使用指定的初始化器时需要小心，因为对象元素的初始化可能会
+不经意地重复。C标准规定，在语法上最后一个初始化器所产生的值
+将被使用，它优先于该元素的任何前面的初始化器。标准没有指定
+是否对覆盖的初始化器进行评估，因此也没有指定初始化表达式中
+是否有任何副作用发生。" [MISRA C:2012 Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+该规则不检查以下情况:
+- 初始化器有三个以上的嵌套层，例如:
+
+  typedef struct {
+    int ms1;
+    int ms2;
+  }TS;
+
+  TS arr[2][3][4] = { { { {.ms1 = 1, .ms1 = 1} } } }; /* 未违规 */
+
+- 在复合字面量中使用的初始化器，例如：
+
+  int *p = (int [4]){2, [0] = 4};  /* 未违规 */
+
+- 初始化嵌套类型成员的初始化程序，例如：
+
+  struct S1 {
+    int a1;
+    union {
+      int b1;
+      short b2;
+    };
+    int a2;
+  };
+  struct S1 s1 = {.a1 = 0, .b1 = 1, .b1 = 2, .a2 = 3 };  /* 未违规 */
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int a1[ 2 ] = { [ 0 ] = 1, [ 0 ] = 2 };                /* 违规 */
+float a2[ 2 ][ 2 ] = { 1, 2, 1, [ 0 ][ 0 ] = 2 };      /* 违规 */
+
+struct S
+{
+    int  m1;
+    char m2;
+};
+
+struct S s2 = { 1, 'a', .m1 = 1 };                     /* 违规  */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int a1[ 2 ] = { [ 0 ] = 1, 2 };                        /* OK */
+float a2[ 2 ][ 2 ] = { [ 0 ][ 0 ] = 1, 2, 1, 2 };      /* OK */
+
+struct S
+{
+    int  m1;
+    char m2;
+};
+
+struct S s1 = { 1, 'a'};                     /* OK */
+struct S s2 = {.m1 = 1, .m2 = 'a'};          /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 9.4
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 3.1.6 Rule 9.4
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.8 Initialization
+
+</PRE>
+</BODY>
+</HTML>

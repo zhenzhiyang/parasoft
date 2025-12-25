@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+条件変数は最大で 1 つの mutex 変数と関連付ける [MISRA2012-RULE-22_19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+条件変数は最大で 1 つの mutex 変数と関連付ける [MISRA2012-RULE-22_19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「pthread_cond_wait() および pthread_cond_timedwait() は、引数として
+条件変数およびロックされた mutex を受け取ります。これらの関数は mutext の
+ロックを解除し、条件変数にシグナルが送られると、mutex を再度ロックして返します。
+あるスレッドが特定の条件変数および mutex を待機している間、他のスレッドは、
+同じ mutex を引数として渡していれば、同じ条件変数を待つしかありません。」
+[CERT-POS53-C]
+
+ルールは、以下の複数の呼び出しが、引数として同じ条件変数を受け取っているが、
+異なる mutexを受け取っている場合に違反をレポートします。
+- cnd_wait() および/または cnd_timedwait()
+- pthread_cond_wait() および/または pthread_cond_timedwait()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内のファイルで行われている cnd_wait()、cnd_timedwait()、
+pthread_cond_wait() および pthread_cond_timedwait() 関数の呼び出しを解析します。
+従って、解析スコープの違いによって、同じファイルに対して、異なる違反のセットが
+レポートされる場合があります。
+
+ルールは、テスト スコープ内のすべてのファイルを対象とします。そのため、
+システム アーキテクチャを反映したテスト スコープを使用することが重要です
+(たとえば、単一の完全なリンク可能モジュールに対応するテスト スコープを定義するのが
+適切である場合があります)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+同じ条件変数に対する次の関数の並列処理で複数の mutex が使用されている場合に起こる、
+未定義の振る舞いを防ぐのに役立ちます。
+- cnd_wait() および/または cnd_timedwait()
+- pthread_cond_wait() および/または pthread_cond_timedwait()
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは、引数としてパラメーターのアドレス、ローカル変数、または
+グローバル変数を受け取る cnd_wait()、cnd_timedwait()、pthread_cond_wait() 
+または pthread_cond_timedwait()関数だけをチェックします。
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t m_mutex1;
+pthread_mutex_t m_mutex2;
+
+struct S {
+    pthread_cond_t m_cv1;
+}so;
+
+void foo1() {
+    pthread_cond_wait(&amp;so.m_cv1, &amp;m_mutex1);  // 違反はレポートされない
+}
+
+void foo2() {
+    pthread_cond_wait(&amp;so.m_cv1, &amp;m_mutex2);  // 違反はレポートされない
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex1;
+pthread_mutex_t mutex2;
+
+pthread_cond_t cv;
+
+void foo1() {
+    pthread_cond_wait(&amp;cv, &amp;mutex1);  // 違反
+}
+
+void foo2() {
+    pthread_cond_wait(&amp;cv, &amp;mutex2);  // 違反 - 同一の変数 'cv' と
+}                                     // 異なる mutex 'mutex2'
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t mutex1;
+pthread_mutex_t mutex2;
+
+pthread_cond_t cv;
+
+void foo1() {
+    pthread_cond_wait(&amp;cv, &amp;mutex1);  // OK
+}
+
+void foo2() {
+    pthread_cond_wait(&amp;cv, &amp;mutex1);  // OK - 同一の変数 'cv' と
+}                                     // 同一の mutex 'mutex1'
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.14 Rule 22.19
+
+2. SEI CERT C Coding Standard
+   POS53-C. Do not use more than one mutex for concurrent waiting operations
+   on a condition variable
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS53-C.+Do+not+use+more+than+one+mutex+for+concurrent+waiting+operations+on+a+condition+variable">https://wiki.sei.cmu.edu/confluence/display/c/POS53-C.+Do+not+use+more+than+one+mutex+for+concurrent+waiting+operations+on+a+condition+variable</A>
+
+</PRE>
+</BODY>
+</HTML>

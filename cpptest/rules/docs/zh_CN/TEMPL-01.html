@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+从模板中分离出参数无关的代码 [TEMPL-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+从模板中分离出参数无关的代码 [TEMPL-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当你正在编写一个函数并且你意识到这个函数实现的
+一部分是和另外一个函数的实现本质上是相同的，
+你会只是复制这段代码吗? 当然不是，你会从这两个
+函数中分离出共同的代码，并把其放在第三个函数中，
+然后让这两个函数调用这个新的函数。当编写模板的时候，
+你应该做相同的分析， 会避免同样方式的重复，但是这有
+点不同。 在非模板代码中，重复是明显的: 你可以看到
+在两个函数或两个类中有重复的代码。 在模板代码中，
+重复是隐式的: 这里只有一个模板源代码的拷贝，所以
+当一个模板被多次实例化时你需要让自己能够察觉可能替代
+的重复代码。 如果你具有非类型模板参数的类， 请考虑
+创建具有相同函数的基类， 但是从继承的类中作为一个 
+额外的参数非类型模板参数。"
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止可能隐含的代码重复。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+template&lt;typename T&gt; 
+class SquareMatrixBase { 
+protected:
+    void invert( std::size_t matrixSize );
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix: private SquareMatrixBase&lt;T&gt; { // 违规 (no foo()
+                                                  // in SquareMatrixBase)
+public:
+    void foo( );
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix2 {                             // 违规 (no base class)
+public:
+    void foo( );
+    void invert( );
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+template&lt;typename T&gt;
+class SquareMatrixBase {
+protected:
+    void invert( std::size_t matrixSize );
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix: private SquareMatrixBase&lt;T&gt; {
+private:
+    using SquareMatrixBase&lt;T&gt;::invert;
+public:
+    void invert( ) { this-&gt;invert(n); }        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 7, Item 44
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

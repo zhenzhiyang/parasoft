@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非配列型を扱うポインタにポインタ算術を適用してはならない [PB-51]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非配列型を扱うポインタにポインタ算術を適用してはならない [PB-51]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ポインタ算術は配列または配列要素を指すポインタだけに適用しなければならなければ
+なりません」
+「配列または配列要素を指していないポインタに対して加算または減算 (インクリメント
+およびデクリメントを含む) を行っている場合、その動作は未定義です。」
+
+関連ルール
+MISRA2004-17_1
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、ポインターに null または非配列型の変数のアドレスが代入されている
+場合、配列または配列要素を指していないと見なします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 誤ったコードの例 */
+void func(int* ptr1, int a[5]){
+    int i;
+    int* ptr2 = 0;
+    int* ptr3;
+    ptr1 = &amp;i;
+
+    ptr1++;          /* 違反 */
+    ptr3 = ptr2 + 1; /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+void func(int* ptr1, int a[5]){
+    int i;
+    int* ptr2 = &amp;a;
+    int* ptr3 = &amp;a[3];
+
+    ptr1++;          /* OK - ptr1 may points to whatever */
+    ptr1 = ptr2 + 1; /* OK - ptr2 points to an array */
+    ptr3++;          /* OK - ptr3 points to an array element */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+ MISRA-C 研究会 編
+ 2006年 日本規格協会
+
+2. SEI CERT C Coding Standard
+   ARR37-C. Do not add or subtract an integer to a pointer to a non-array
+   object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR37-C.+Do+not+add+or+subtract+an+integer+to+a+pointer+to+a+non-array+object">https://wiki.sei.cmu.edu/confluence/display/c/ARR37-C.+Do+not+add+or+subtract+an+integer+to+a+pointer+to+a+non-array+object</A>
+
+</PRE>
+</BODY>
+</HTML>

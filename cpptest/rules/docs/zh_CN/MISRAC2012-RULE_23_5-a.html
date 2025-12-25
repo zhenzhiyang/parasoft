@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+泛型选择不应依赖于隐式指针类型转换 [MISRAC2012-RULE_23_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+泛型选择不应依赖于隐式指针类型转换 [MISRAC2012-RULE_23_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"泛型选择的控制表达式在将其类型与关联列表中的
+任何条目进行比较之前会进行值转换，但这是应用于
+其类型的唯一转换。然后，它只能完全匹配关联，或
+选择默认关联。"[MISRA C:2012 Amendment 3]
+
+"此规则适用于在为控制表达式选择默认关联时，该
+控制表达式的类型在其他上下文中（例如，作为参数
+传递给函数时）可以隐式转换为关联列表中显式列出
+的另一种类型。" [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"此规则仅适用于基于指针类型的选择。基于算术类
+型的选择永远不会违反此规则。"[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void handle_pi (int *);
+void handle_cpi (int const *);
+void handle_any (void *);
+
+#define handle_pointer(X) (_Generic ((X) \
+ , void*: handle_any                     \
+ , int const *: handle_cpi               \
+ , default: handle_any) (X))
+
+void f1()
+{
+    int mi;
+    handle_pointer (&amp;mi);                 // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+可以通过向泛型关联添加正确的类型来修复代码。
+
+void handle_pi (int *);
+void handle_cpi (int const *);
+void handle_any (void *);
+
+#define handle_pointer(X) (_Generic ((X) \
+ , void*: handle_any                     \
+ , int *: handle_pi                      \
+ , int const *: handle_cpi               \
+ , default: handle_any) (X))
+
+void f1()
+{
+    int mi;
+    handle_pointer (&amp;mi);                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.5
+
+</PRE>
+</BODY>
+</HTML>

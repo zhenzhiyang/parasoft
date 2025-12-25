@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+null ポインター定数としてリテラルのゼロ (0) ではなく NULL を使用する [MISRAC2012-RULE_11_9-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+null ポインター定数としてリテラルのゼロ (0) ではなく NULL を使用する [MISRAC2012-RULE_11_9-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+リテラルの 0 は、null ポインター定数としても整数としても使用できます。
+開発者の意図を明確にするために、null ポインター定数として NULL マクロ
+を使用し、整数のゼロには 0 を使用します。
+
+「値 0 がある整数定数式は、次の文脈で出現する場合、マクロ NULL の
+拡張から派生されなければなりません。
+  - ポインターに代入される値として
+  - 他のオペランドがポインターである == または != 演算子のオペランドとして
+  - 3 番目のオペランドがポインターである ?: 演算子の 2 番目のオペランドとして
+  - 2 番目のオペランドがポインターである ?: 演算子の 3 番目のオペランドとして」
+[MISRA C:2012 Rule 11.9]
+
+リテラルの 0 がポインターに代入されている行、またはポインターと比較されている行で、
+NULL トークンが使用されていない場合、このルールは違反をレポートします。
+
+関連ルール: CODSTA-CPP-63
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. このルールは、プリプロセスされたコードをオリジナルのソース コードと比較することで
+動作します。そのため、マクロの使用によって結果の精度が制限されることがあります。詳細に
+ついては「デメリット」を参照してください。
+
+
+2. 「(void *)0 の形式の null ポインター整数は、NULL から展開されていてもいなくても
+許可されます。
+実装によって提供されるマクロ NULL の使用は、たとえ値 0 の整数定数式に展開する場合でも、
+常に許可されます。」
+[MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「0 ではなく NULL を使用すると、null ポインター定数が意図されたことが明確になります。」
+[MISRA C:2012 Rule 11.9]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. マクロの使用は、結果の精度を制限する場合があります:
+    #define NULL 0
+    #define PTR_CHECK(x) if ((x) == NULL) return;
+    void foo ( int * p, int * q ) {
+        /* 違反がレポートされます。なぜなら、プリプロセスされたコード中で
+         * リテラルの 0 がポインターと比較されていますが、オリジナルのソース コードの
+         * この行には NULL トークンがないからです */
+        PTR_CHECK(p);    /* 違反がレポートされる */
+    }
+
+2. 整数定数式はサポートされません。違反はレポートされません。例:
+    void f1 ( int * p ) {
+        p = 1 - 1;  /* 違反はレポートされない */
+    }
+
+3. オブジェクトの初期化はサポートされません。違反はレポートされません。例:
+    struct S {
+        int *p;
+    };
+    void f1 ( void ) {
+        struct S p = { 0 }; /* 違反はレポートされない */
+    }
+
+4. 1 つの行で複数の null ポインター定数を使用すると、結果の精度が制限される
+ことがあります。
+    #define NULL 0
+    void foo ( int * p, int * q ) {
+        /* 次の行に NULL があるため、
+         * たとえ呼び出しの第 1 引数も NULL を使用するべきであっても、
+         * ルールは違反をレポートしません。*/
+        foo(0, NULL);  /* 違反はレポートされない */
+    }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define MY_NULL 0
+#define CALL_FUNC(x) (getptr( (x) ))
+void getptr(int*);
+
+int* foop1(int* p1)
+{
+    int* v1 = 0;  /* 違反 */
+    p1 = MY_NULL; /* 違反 */
+    if(0 == v1);  /* 違反 */
+    CALL_FUNC(0); /* 違反 */
+
+    /* "?:" の第 2 および第 3 オペランドとしてリテラルの 0 が使用されていて、
+     * 他のオペランドはポインター型である */
+    p1 ? 0 : p1;  /* 違反 */
+
+    return 0;     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define NULL 0
+#define CALL_FUNC(x) (getptr( (x) ))
+void getptr(int*);
+
+int* foop1(int* p1)
+{
+    int* v1 = NULL;     /* OK */
+    p1 = NULL;          /* OK */
+    if((void*)0 == v1); /* OK */
+    CALL_FUNC(NULL);    /* OK */
+    p1 ? (void*)0 : p1; /* OK */
+    return NULL;        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.9
+
+</PRE>
+</BODY>
+</HTML>

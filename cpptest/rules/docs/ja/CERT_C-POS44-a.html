@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'pthread_kill'、'pthread_sigqueue'、および 'tgkill' 関数を使用してスレッドにシグナルを送信するべきではない [CERT_C-POS44-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'pthread_kill'、'pthread_sigqueue'、および 'tgkill' 関数を使用してスレッドにシグナルを送信するべきではない [CERT_C-POS44-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「キャッチされないシグナルを送信してスレッドを終了させてはいけません。
+なぜなら、個々のスレッドではなくプロセス全体を終了させてしまうからです。」
+[CERT-POS44-C]
+
+シグナルの処理はプロセスレベルです。対応するハンドラーが準備
+されていない場合、シグナル 'stop'、'continue'、'terminate' の処理が
+プロセス全体に影響を与える可能性があります。
+
+ルールは、スレッドに次のシグナルを送信する関数が使用されている
+場合に違反をレポートします。
+pthread_kill()、pthread_sigqueue()、tgkill()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プロセスが途中で終了されたことによる処理系定義または未定義の動作を
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;signal.h&gt;
+#include &lt;pthread.h&gt;
+
+void* func(void *foo) {
+    /* スレッドの実行 */
+}
+
+int main(void) {
+    int result;
+    pthread_t thread;
+
+    if ((result = pthread_create(&amp;thread, NULL, func, 0)) != 0) {
+        /* エラー処理 */
+    }
+
+    /* シグナルがプロセス全体を終了させる */
+    if ((result = pthread_kill(thread, SIGTERM)) != 0) {      /* 違反 */
+        /* エラー処理 */
+    }
+
+    /* プロセスが終了するため、このポイントに到達しない
+       at pthread_kill() */
+
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;signal.h&gt;
+#include &lt;pthread.h&gt;
+
+void* func(void *foo) {
+    /* スレッドの実行 */
+}
+
+int main(void) {
+    int result;
+    pthread_t thread;
+
+    if ((result = pthread_create(&amp;thread, NULL, func, 0)) != 0) {
+        /* エラー処理 */
+    }
+
+    /* プロセスは終了しない */
+    if ((result = pthread_cancel(thread)) != 0) {             /* OK */
+        /* エラー処理 */
+    }
+
+    /* このポイントは到達可能 */
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  SEI CERT C Coding Standard
+    POS44-C. Do not use signals to terminate threads
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS44-C.+Do+not+use+signals+to+terminate+threads">https://wiki.sei.cmu.edu/confluence/display/c/POS44-C.+Do+not+use+signals+to+terminate+threads</A>
+
+</PRE>
+</BODY>
+</HTML>

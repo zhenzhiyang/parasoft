@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当使用 fork 和文件描述符时避免竞争条件 [BD-TRS-FORKFILE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当使用 fork 和文件描述符时避免竞争条件 [BD-TRS-FORKFILE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+bd_trs_说明
+"在对子进程进行forking时，将文件描述符复制到子进程中，从而导致
+文件上的并发操作。同一文件上的并发操作可以导致以不确定的顺序读取或
+写入数据，从而创建竞态条件和不可预知的行为。"
+[SEI CERT C Coding Standard, POS38-C. 当使用 fork 和
+file descriptor 时注意竞态条件]
+
+当文件同时被父进程和用fork()函数创建的子进程访问时报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+防止用 fork() 函数创建新进程时产生竞态条件。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个会触发违规的例子:
+
+#include &lt;sys/types.h&gt;
+#include &lt;fcntl.h&gt;
+
+/* #include &lt;unistd.h&gt; */
+ssize_t read(int fd, void *buf, size_t count);
+pid_t fork(void);
+
+void bad(char* filename) {
+	char c;
+	pid_t pid;
+	int fd = open(filename, O_RDWR);
+	pid = fork();
+	if (pid == -1) {
+		/* Handle error */
+	}
+	if (pid == 0) { /*child*/
+		read(fd, &amp;c, 1); // VIOLATION
+	} else { /*parent*/
+		read(fd, &amp;c, 1); // VIOLATION
+	}
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在子进程中关闭并重新打开描述符。
+
+#include &lt;sys/types.h&gt;
+#include &lt;fcntl.h&gt;
+
+/* #include &lt;unistd.h&gt; (POSIX) */
+pid_t fork(void);
+
+void repair(char* filename) {
+	char c;
+	pid_t pid;
+	int fd = open(filename, O_RDWR);
+	pid = fork();
+	if (pid == -1) {
+		/* Handle error */
+	}
+	if (pid == 0) { /*child*/
+		close(fd);
+		fd = open(filename, O_RDWR);
+		read(fd, &amp;c, 1);
+	} else { /*parent*/
+		read(fd, &amp;c, 1);
+	}
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+POS38-C. Beware of race conditions when using fork and file descriptors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS38-C.+Beware+of+race+conditions+when+using+fork+and+file+descriptors">https://wiki.sei.cmu.edu/confluence/display/c/POS38-C.+Beware+of+race+conditions+when+using+fork+and+file+descriptors</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

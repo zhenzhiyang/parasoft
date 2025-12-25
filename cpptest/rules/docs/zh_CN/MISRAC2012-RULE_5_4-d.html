@@ -1,0 +1,180 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+宏的名称应该有别于其他当前定义的宏的名称(c99) [MISRAC2012-RULE_5_4-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+宏的名称应该有别于其他当前定义的宏的名称(c99) [MISRAC2012-RULE_5_4-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+"本条规则要求，在定义宏时, 其命名应该与以下内容 
+区分开来:
+- 当前正在定义的其他宏的命名; 以及
+- 它们的参数.
+
+同时要求同一宏的参数命名之间要彼此区分开来
+但并不要求不同宏之间的参数名必须
+区分开来.
+
+区别的定义取决于所使用的C语言的实现
+版本
+-在C99中最少要求前 63个字符
+区分开来." [MISRA C:2012 Rule 5.4]
+
+规则检查下列情形:
+- 宏命名与其参数名相同 
+ (或命名的前63个字符相同) ;
+- 同一宏的参数之间命名相同
+ (或命名的前63个字符相同).
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"长宏标识符可能会影响代码的可读性. 尽管有许多
+代码自动生成系统能够产生长的标识符, 仍然有必要
+使它们的长度保持在合理的限度内."
+[MISRA C:2012 Rule 5.4]
+
+规则假定宏标识符只在下列两种情形下定义:
+
+1. 已经由e #define 定义. 定义必须
+   是无条件的. 例如:
+   #ifdef UNIX
+   #  define MACRO1 1
+   #  define MACRO2 2
+   #else
+   #  define MACRO1 -1
+   #endif
+   /* MACRO1 is defined, MACRO2 is assumed not to be defined */
+
+2. 在预处理环境中定义 #ifdef, #ifndef, #if, 
+   或 #elif, 检查宏是否已定义.
+  例如:
+   #ifdef MACRO
+      /* MACRO is defined */
+   #endif
+
+在两种情形下 #define or #ifdef (或者类似的)检查必须在使用宏
+f的同一文件中. 示例:
+   /* --- file.h --- */
+   #define MACRO
+   /* --- file.c --- */
+   #include "file.h"
+   /* MACRO is assumed not to be defined */
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+宏和标识符具有相同的命名容易使开发者感到困惑 并且
+导致程序未定义的行为. 规则帮助区分宏命名
+与标识符命名.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1.. 宏条件中不支持逻辑表达式. 例如:
+   #define MACRO1
+   #define MACRO2
+   #if defined(MACRO1) &amp;&amp; defined(MACRO2)
+      #define MACRO3
+   #endif
+   /* MACRO3 is assumed not to be defined */
+
+2. 不支持预定义和命令行宏. 如果您使用了这类
+   宏,确保它们已经被定义   
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define macro1        10
+#define macro1(X) X + 10                       /* Violation */
+
+#define macro2(param1_01) param1_01
+#define param1_01 10                           /* Violation */
+
+#define param2_02 10
+#define macro3(param2_02) param2_02            /* Violation */
+
+/*      123456789012345678901234567890123456789012345678901234567890123**** */
+#define macro4_01____________________________________________________01X XX
+#define macro4_01____________________________________________________01Y YY /*
+                                                                    Violation */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define macro1        10
+#undef macro1
+#define macro1(X) X + 10                       /* OK */
+
+#define macro2(param2_01) param2_01
+#define param1_01 10                           /* OK */
+
+#define param2_02 10
+#define macro3(param3_01) param3_01            /* OK */
+
+/*      123456789012345678901234567890123456789012345678901234567890123**** */
+#define macro4_01____________________________________________________01X XX
+#define macro4_01____________________________________________________02Y YY /*
+                                                                           OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.4
+
+</PRE>
+</BODY>
+</HTML>

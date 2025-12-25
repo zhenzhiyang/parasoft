@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对派生的对象进行切片 [CERT_CPP-OOP51-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对派生的对象进行切片 [CERT_CPP-OOP51-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"除非通过引用、指针或类似指针的抽象 (如 std::unique_ptr
+或 std::shared_ptr) 进行操作，否则不要使用派生类类型的对
+象初始化基类类型的对象。
+
+从基类中派生的对象通常包含扩展基类的附加成员变量。在将派生
+类型的对象按值赋值给或复制到基类的对象时，由于基类中没有足
+够的空间来存储这些附加成员变量，因此这些附加成员变量不会被
+复制。这种操作通常被称为 '对象切片'，因为额外的成员变量被 
+'切分' 到了生成的对象中"。[CERT-OOP51-CPP]
+
+当具有虚函数或与基类相对的附加成员变量的派生类表达式被按值
+方式赋给基类对象类时，此规则会检测到该情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止切片问题，并提高代码一致性和运行时性能。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+};
+
+class Derived: public Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+    int m2;
+};
+
+void f1(Base b);
+
+void f2() {
+    Derived d;
+    Base b = Derived{};  // 违规
+    f1(d);               // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+};
+
+class Derived: public Base
+{
+public:
+    virtual void someFun();
+private:
+    int m1;
+    int m2;
+};
+
+void f1(Base&amp; b);
+
+void f2() {
+    Derived d;
+    Base* b = new Derived();   // OK
+    f1(d);                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP51-CPP. Do not slice derived objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP51-CPP.+Do+not+slice+derived+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP51-CPP.+Do+not+slice+derived+objects</A>
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 20
+
+3. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Design and Declaration", Item 22
+
+4. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 3
+
+5. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Design Style", Rule 09
+
+6. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 9 Function - 9.1 Function Arguments - Rec. 43
+
+</PRE>
+</BODY>
+</HTML>

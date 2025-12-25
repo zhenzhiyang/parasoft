@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つの型のコンストラクターで NSDMI および非静的メンバー初期化子の両方を使用してはならない [INIT-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つの型のコンストラクターで NSDMI および非静的メンバー初期化子の両方を使用してはならない [INIT-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C++11 の言語規格では、クラス本体でメンバー宣言とともに MSDMI 
+(非静的データ メンバー初期化子) を使用して非静的メンバーを初期化することを
+許可しています。実際にはどの値が使用されるのかに関して混乱を避けるため、
+NSDMI またはコンストラクターで初期化されるメンバーがある場合、他のすべての
+メンバーも同じ方法で初期化されるべきです。」
+[AUTOSAR A12-1-2]
+
+このルールは、1 つのクラスでコンストラクターと NSDMI の両方を使用して
+非静的メンバー変数を初期化している場合に違反をレポートします。
+ルールは以下の場合に変数がコンストラクターで初期化されているとみなします。
+- コンストラクター初期化子リストで初期化されている
+または
+- コンストラクターの本体内またはコンストラクターから呼び出されている
+  関数内で代入されている (2 レベルまでのネストされた関数呼び出しが
+  チェックされます)
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、クラスの非静的メンバーの初期化で、実際にはどの値が使用される
+のかという混乱の可能性を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A                        // 違反
+{
+public:
+    A(): a_(1) {}
+private:
+    int a_;
+    int b_ = 2;
+};
+
+class B                        // 違反
+{
+public:
+    B(int x): a_(x) {}
+private:
+    int a_;
+    int b_ = 2;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A                        // OK
+{
+public:
+    A() {}
+private:
+    int a_ = 1;
+    int b_ = 2;
+};
+
+class B                        // OK
+{
+public:
+    B(int x): a_(x), b_(2) {}
+private:
+    int a_;
+    int b_;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-2. Both NSDMI and a non-static member initializer in a constructor
+   shall not be used in the same type
+
+</PRE>
+</BODY>
+</HTML>

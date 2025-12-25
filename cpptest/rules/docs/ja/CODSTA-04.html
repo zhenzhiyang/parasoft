@@ -1,0 +1,86 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカル変数は静的記憶域期間を持ってはならない [CODSTA-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカル変数は静的記憶域期間を持ってはならない [CODSTA-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+静的記憶域期間を持つ変数を含む関数は、理解と保守がより困難です。
+静的記憶域期間を持つ非 const 変数を使用すると、リンケージがない場合でも
+隠れた一時的結合につながる可能性があります。
+
+このルールは、非 const 静的ローカル変数の宣言を違反として
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、データ競合を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1()
+{
+    static int x1 = 0;        // 違反
+    x1++;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+static int x1 = 0;            // OK
+void f1()
+{
+    x1++;
+}
+
+void f2()
+{
+    static const int s1 = 0;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.7.1 Local variables shall not have static storage duration
+
+2. Programming languages -- C++ ISO/IEC 14882:2017
+   6.7.1 Static storage duration
+
+</PRE>
+</BODY>
+</HTML>

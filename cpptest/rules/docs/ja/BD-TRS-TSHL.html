@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ロックを保持している間にブロッキング関数を使用してはならない [BD-TRS-TSHL]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ロックを保持している間にブロッキング関数を使用してはならない [BD-TRS-TSHL]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、一定期間スレッドの実行を中止する関数 (sleep() など) がクリティカル
+セクションから呼び出されているためにスレッド間のリソースの競合が不要に増加する
+ケースを検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+スレッド間の不要なリソースの競合や、スレッドの枯渇を防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+#include &lt;unistd.h&gt;
+
+pthread_mutex_t* mutex;
+
+static void testLock()
+{
+    pthread_mutex_lock(mutex);
+    sleep(10);
+    /* 処理の実行 */
+    pthread_mutex_unlock(mutex);
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+sleep() の呼び出しを削除します。
+
+#include &lt;pthread.h&gt;
+#include &lt;unistd.h&gt;
+
+pthread_mutex_t* mutex;
+
+static void testLock()
+{
+    pthread_mutex_lock(mutex);
+    /* 処理の実行 */
+    pthread_mutex_unlock(mutex);
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+CON05-C. Do not perform operations that can block while holding a lock
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON05-C.+Do+not+perform+operations+that+can+block+while+holding+a+lock">https://wiki.sei.cmu.edu/confluence/display/c/CON05-C.+Do+not+perform+operations+that+can+block+while+holding+a+lock</A>
+
+SEI CERT C Coding Standard
+POS52-C. Do not perform operations that can block while holding a POSIX lock
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS52-C.+Do+not+perform+operations+that+can+block+while+holding+a+POSIX+lock">https://wiki.sei.cmu.edu/confluence/display/c/POS52-C.+Do+not+perform+operations+that+can+block+while+holding+a+POSIX+lock</A>
+
+</PRE>
+</BODY>
+</HTML>

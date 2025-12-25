@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+トリビアル コピー コンストラクターを持つ小さなオブジェクトは値で渡す [HICPP-8_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+トリビアル コピー コンストラクターを持つ小さなオブジェクトは値で渡す [HICPP-8_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「const 参照で渡すと、間接参照が行われるため、トリビアル コピー
+コンストラクターを持つ小さな型に関しては、値で渡すより非効率的
+です。」[High Integrity C++]
+
+このルールは、小さな型への const 参照パラメーターが宣言されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、小さな型とは、サイズが 64 ビットを超えない
+クラスまたは構造体型であると仮定します。
+
+ルールは、C++11 規格の定義に従ってトリビアル コピー
+コンストラクターを検出します。
+
+ルールは不完全なテンプレート型またはインスタンス化されないテンプレート
+型への const 参照パラメーターをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの効率改善に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class C {
+  public:
+    C(C const &amp;) = default; // トリビアル コピー コンストラクター
+
+  private:
+    int32_t m_j;
+};
+
+void foo(const C &amp;c) {}     // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class C {
+  public:
+    C(C const &amp;) = default; // トリビアル コピー コンストラクター
+
+  private:
+    int32_t m_j;
+};
+
+void foo(C c) {}            // OK - オブジェクトを値で渡している
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   8.2.3. Pass small objects with a trivial copy constructor by value
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   12.8 Copying and moving class objects
+
+</PRE>
+</BODY>
+</HTML>

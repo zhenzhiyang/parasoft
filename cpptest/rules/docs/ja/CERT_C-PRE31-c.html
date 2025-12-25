@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アサーションに関数の呼び出しや関数マクロの呼び出しを含めてはならない [CERT_C-PRE31-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アサーションに関数の呼び出しや関数マクロの呼び出しを含めてはならない [CERT_C-PRE31-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準マクロ assert() の引数として使用される式に副作用があってはなりません。
+assert() マクロの動作は、オブジェクト マクロ NDEBUG の定義に依存しています。
+NDEBUG が未定義の場合、assert() マクロは引数の式を評価し、式の結果が 0 なら
+abort() 関数を呼び出すよう定義されています。NDEBUG が定義されている場合、assert()
+は ((void)0) に展開されるよう定義されています。結果として、アサーションの式は評価
+されず、非デバッグ モードでの実行では発生するはずだった副作用は発生しません」
+[CERT C: PRE31-C]
+
+このルールは、名前の末尾に「assert」が付く 関数マクロを検出し、マクロの引数に
+関数の呼び出しまたは関数マクロの呼び出しがある場合に違反をレポートします。
+関数の呼び出しまたは関数マクロの呼び出しは副作用を持つ可能性があり、その
+副作用は評価される場合とされない場合があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールはマクロおよび関数の呼び出しを検出します。名前の末尾に「assert」が
+    付く関数の引数で関数の呼び出しが使用されている場合、違反がレポートされます。
+
+   void fassert(int);
+   int fcall(int);
+
+   void foo(){
+      int x;
+      fassert(fcall(x));   // 違反がレポートされる
+   }
+
+2. ルールは関数の呼び出しが関数マクロではないマクロの中で使用されている場合、
+違反をレポートしません。
+
+   #include &lt;assert.h&gt;
+   int fcall(int);
+
+   #define FC fcall(0)
+
+   void foo(){
+      int x;
+      assert(FC);  // マクロの中で関数が呼び出されている場合、違反はレポートされない
+   }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+
+int gx;
+int fcall1(){ return gx++; }  // 関数に副作用がある
+int fcall2(){ return 0; }     // 関数に副作用がない
+
+#define FL_MACRO_SE(x) x++  // 関数マクロに副作用がある
+#define FL_MACRO_WSE(x) x   // 関数マクロに副作用がない
+
+
+void foo(){
+    int x;
+    assert(fcall1() == 0);         // 違反
+    assert(fcall2() == 0);         // 違反
+    assert(FL_MACRO_SE(x) == 0);   // 違反
+    assert(FL_MACRO_WSE(x) == 0);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+可能であれば、アサーションで関数の呼び出しおよび関数マクロの呼び出しを
+行わないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   PRE31-C. Avoid side effects in arguments to unsafe macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アセンブリ言語は、カプセル化して分離しなければならない [MISRA2012-DIR-4_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アセンブリ言語は、カプセル化して分離しなければならない [MISRA2012-DIR-4_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+アセンブリ言語命令が必要な場合、カプセル化して以下のいずれかに分離することを
+推奨します。
+- アセンブリ言語関数
+- C 関数 (C99 ではインライン関数の方が良い)
+- C マクロ
+効率性の理由から、単純なアセンブリ言語命令をインラインで組み込む必要がある
+場合があります。たとえば、割り込みを有効にしたり無効にしたりするためです。
+単純なアセンブリ言語命令をインラインで組み込む必要がある場合、
+マクロを使用するか、C99 ではインライン関数を使用することを推奨します。
+
+関数の中でアセンブリ言語命令と C/C++ コードが混在している場合、
+このルールは違反をレポートします。
+
+関連ルール: CODSTA-114
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+アセンブリ言語をカプセル化することには、以下の利点があります。
+- 可読性が向上する。
+- カプセル化するマクロまたは関数の名前と文書によって、アセンブリ言語の目的が
+  明確になる
+- ある目的に対するアセンブリ言語のすべての使用が、同じカプセル化を共有する
+  ことができ、保守性が向上する。
+- 別のターゲットのために、または静的解析の目的で、アセンブリ言語を
+  簡単に置き換えることができる。
+
+
+サンプル コード
+
+void fn1 (int i)             /* 違反 */
+{
+    if(i &gt; 0)
+    {
+        asm ( "NOP" );      
+    }
+    else
+    {
+        asm ( "mov eax, 01h" );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define ASM_NOP asm ( "NOP" )
+#define ASM_MOV asm ( "mov eax, 01h" )
+
+void fn1 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        ASM_NOP;            /* マクロ中のアセンブラ コード */
+    }
+    else
+    {
+        ASM_MOV;            /* マクロ中のアセンブラ コード */
+    }
+}
+
+inline void asm_nop()       /* OK - 関数中に、アセンブラ以外のコードがない */
+{
+    asm ( "NOP" );
+}
+
+void asm_mov()              /* OK - 関数中に、アセンブラ以外のコードがない */
+{
+    asm ( "mov eax, 01h" );
+}
+
+void fn2 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        asm_nop();          /* インライン関数中のアセンブラ コード - 推奨 */
+    }
+    else
+    {
+        asm_mov();          /* 関数中のアセンブラ コード */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 2, Rule 2.1
+
+2. Misra Guidelines - Rule 3
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将浮点数从较宽的浮点类型隐式转换为较窄的浮点类型 [MISRA2004-10_2_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将浮点数从较宽的浮点类型隐式转换为较窄的浮点类型 [MISRA2004-10_2_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果出现以下情况，浮点类型表达式的值不应隐式转换为不同类型：
+a）它不是转换为更宽的浮点类型，或
+b）表达式很复杂，或者
+c）表达式是函数参数，或
+d）表达式是一个 return 表达式。”
+[MISRA C:2004 Rule 10.2]
+
+此规则检测到浮点数被赋值给有更窄“基础类型”对象的情况。
+
+“术语'基础类型'被定义为描述不是因为整型提升的作用而是从计算表达式中获得
+的类型。” [MISRA C:2004 Rule 10.1]
+
+“基础类型”的完整定义由 MISRA C:2004 (6.10.4 Underlying type) 和 MISRA C++:2008
+(6.5 Expressions - Underlying type) 标准描述。
+
+参见： MISRA-043, PORT-27, PORT-28
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则涵盖以下操作：
+- 通过其中一个复制运算符进行赋值;
+- 将参数传递给函数，在这种情况下，参数被复制，就好像通过赋值给相应的参
+  数一样;
+- 从函数返回表达式，在这种情况下，结果被复制，就好像通过赋值给具有函数
+  返回类型的对象一样;
+- 使用表达式初始化对象的全部或部分，包括 C99 中的复合字面量，在这种情况下
+  ，表达式被复制，就好像通过赋值到目的地一样;
+- 将 switch 语句的 case 标签中的常量表达式转换为控制表达式的提升类型。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“导致类型大小减少的隐式转换可能会导致信息丢失。” 
+[MISRA C++:2008 Rule 5-0-6]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void bar(double f);
+
+float foo(double d)
+{
+    float f1 = 0.0;   // 违规
+    f1 = 1.23;        // 违规
+    bar(2.0L);        // 违规
+    return -121.13;   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void bar(double f);
+
+double foo(double d)
+{
+    float f1 = 0.0F;  // OK - 添加后缀'F'
+    f1 = (float)1.23; // OK - 添加了显式转换为 float
+    bar(2.0);         // OK - 移除不必要的后缀
+    return -121.13;   // OK - 函数的返回类型已更改为double
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-6. An implicit integral or floating-point conversion shall not reduce
+   the size of the underlying type
+
+2. High Integrity C++ Coding Standard
+   4.3.1. Do not convert an expression of wider floating point type to a
+   narrower floating point type
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-6
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+6. Origin: Misra Guidelines rule 43
+
+7. SEI CERT C Coding Standard
+   FLP03-C. Detect and handle floating-point errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+8. SEI CERT C Coding Standard
+   FLP34-C. Ensure that floating-point conversions are within range of the new
+   type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type</A>
+
+</PRE>
+</BODY>
+</HTML>

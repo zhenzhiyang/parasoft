@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::bind、std::bind1st および std::bind2nd ではなくラムダを使用する [AUTOSAR-A1_1_1-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::bind、std::bind1st および std::bind2nd ではなくラムダを使用する [AUTOSAR-A1_1_1-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、コード内で使われている 'std::bind'、'std::bind1st' または 
+'std::bind2nd' を違反としてレポートします。
+
+古いバージョンの言語規格では、'std::bind'、'std::bind1st' または 'std::bind2nd' が
+使用されていました。C++11 では、より読みやすく、表現力が高く、コードの
+最適化が容易なラムダ式を使用できます。
+C++11 では、ラムダ式はポリモーフィックな関数オブジェクトの代わりにはならず、
+ムーブ キャプチャ機能がありません。しかし、C++14 では、ポリモーフィックな
+ラムダ式や汎化されたラムダ キャプチャが導入され、すべてのクラスで bind の代わりに
+使用できるようになりました。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+C++17 から、std::bind1st および std::bind2nd は規格から削除されました。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、ラムダが  'std::bind' への引数として渡されている場合に違反をレポート
+しません。キャプチャが利用できない場合 (C++11 で)、このような処理が発生する
+場合があります。
+例:
+  std::bind([] (int a) {}, 10);
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの可読性と効率を改善します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+int f_a(int a, int b);
+
+template &lt;typename T&gt; void ft(T t)
+{
+    int a;
+    t(a);
+}
+
+void foo( void )
+{
+    auto fn = std::bind(f_a, 10, std::placeholders::_1);    // 違反
+
+    int a = 10;
+    ft(std::bind(f_a, a, std::placeholders::_1));           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+int f_a(int a, int b);
+
+template &lt;typename T&gt; void ft(T t)
+{
+    int a;
+    t(a);
+}
+
+void foo( void )
+{
+    auto l_f1 = [](int a){ return f_a(10, a); };    // OK
+
+    int a = 10;
+    ft([a](int b){ return f_a(a, b); });            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-9-1. The std::bind shall not be used
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: "Lambda Expressions", Item 34: "Prefer lambdas to std::bind"
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.9 Binders
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.9 Binders
+
+</PRE>
+</BODY>
+</HTML>

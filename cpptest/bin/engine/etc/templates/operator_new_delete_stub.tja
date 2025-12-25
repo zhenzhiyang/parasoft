@@ -1,0 +1,53 @@
+$
+
+params = "(";
+callParams = "(";
+count = 0;
+for param in PARAMS:
+    count += 1;
+    if count > 1:
+        params += ", ";
+    end;
+
+    params += param["TYPE_FIRST_PART"] + " CppTest_Param_" + str(count) + " " +
+              param["TYPE_SECOND_PART"];
+
+    if count != DUMMY_TYPE_POSITION + 1:
+        if count > 1:
+            callParams += ", ";
+        end;
+        callParams += "CppTest_Param_" + str(count);
+    end    
+end;
+
+if FUNCTION_HAS_ELLIPSIS:
+    params += ", ...";
+end;
+params += ")";
+callParams += ")";
+
+name = "";
+
+if CAN_USE_PARENTHESIS == 1 && FUNC_CALL_CONVENTION == "":
+    name = " (";
+end;
+
+name += NAME;
+
+if CAN_USE_PARENTHESIS == 1 && FUNC_CALL_CONVENTION == "":
+    name += ")";
+end;
+
+if IS_NEW:
+   retType = "void*";
+   retVal  = "return ";
+else:
+   retType = "void";
+   retVal  = "";
+end
+
+\$
+$FUNC_LINKAGE$ $retType$ $FUNC_CALL_CONVENTION$ $name$$params$$FUNC_SPECS$
+{
+    $retVal$$STUB_CALL_NAME$$callParams$;
+}

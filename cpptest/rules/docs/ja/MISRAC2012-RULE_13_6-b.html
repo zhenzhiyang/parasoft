@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 演算子のオペランドで volatile 左辺値として指定されたオブジェクトにアクセスするべきではない [MISRAC2012-RULE_13_6-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 演算子のオペランドで volatile 左辺値として指定されたオブジェクトにアクセスするべきではない [MISRAC2012-RULE_13_6-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「sizeof 演算子のオペランドとして式または型を指定できます。オペランドに式が含まれている
+場合に可能性のあるプログラミング エラーは、大部分の状況では実際には式が評価
+されないにもかかわらず、式が評価されると期待するというものです。」
+[MISRA C:2012 Rule 13.6]
+
+このルールは、sizeof 演算子のオペランドで volatile 左辺値として指定されている
+オブジェクトにアクセスしている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「sizeof ( V ) という形式の式で、 V が 可変長配列ではないvolatile 修飾された型を
+持つ左辺値の場合は許容されます。」
+[MISRA C:2012 Rule 13.6]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+配列型のパラメーターが配列サイズとして volatile 式を使用している場合、
+違反はレポートされません。
+
+void foo(){
+    volatile int v1;
+    sizeof(char (*)(int[v1]));    // 違反はレポートされない 
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    volatile int mv;
+};
+
+void foo(volatile int v1){
+    volatile int* vp1;
+    int* volatile pv1;
+    struct S s;
+    int a[5];
+    
+    sizeof(v1 + 1);       // 違反 
+    sizeof((*pv1)/8);     // 違反  
+    sizeof(1 + vp1[2]);   // 違反  
+    sizeof(a[v1]);        // 違反  
+    sizeof(!s.mv);        // 違反
+    sizeof(char [v1]);    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    volatile int mv;
+};
+
+void foo(volatile int v1){
+    volatile int* vp1;
+    int* volatile pv1;
+    struct S s;
+    volatile int av[5];
+    
+    sizeof(v1);           // OK - 例外
+    sizeof(vp1 + 1);      // OK - volatile オブジェクトへのポインター  
+    sizeof(*pv1);         // OK - 例外   
+    sizeof(av[5]);        // OK - 例外
+    sizeof(struct S);     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-3-4. Evaluation of the operand to the sizeof operator shall not contain
+   side effects
+
+2. High Integrity C++ Coding Standard
+   5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+   sizeof, typeid or a function passed to condition variable::wait
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 166
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-3-4
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.6
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+7. Origin: Misra Guidelines - Rule 40
+
+8. SEI CERT C Coding Standard
+   EXP44-C. Do not rely on side effects in operands to sizeof, _Alignof, or
+   _Generic
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic">https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic</A>
+
+9. SEI CERT C++ Coding Standard
+   EXP52-CPP. Do not rely on side effects in unevaluated operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

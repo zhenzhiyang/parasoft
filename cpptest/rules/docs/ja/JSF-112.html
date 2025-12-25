@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数内の new によって初期化された間接参照ローカル ポインターを返さない [JSF-112]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数内の new によって初期化された間接参照ローカル ポインターを返さない [JSF-112]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+関数内の new によって初期化された間接参照ポインタまたはローカル オブジェクトを返してはいけません。
+このルールは、ローカル オブジェクトまたは間接参照ポインタへの参照を返却していることを検出
+します。
+
+関連ルール
+MISRA2004-17_6_a、MISRA2004-17_6_b
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関数内の new によって初期化された間接参照ポインタまたはローカル オブジェクトへの参照を返すと、
+メモリ リークが発生する場合があります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class A {
+public:
+    A(int xval, int yval) : _x(xval), _y(yval) {}
+    friend A&amp; operator+(const A&amp; p1, const A&amp; p2);
+private:
+    int _x, _y;
+};
+
+A&amp; operator+(const A&amp; p1, const A&amp; p2) {
+    A *result = new A(p1._x + p2._x, p1._y + p2._y);
+    return *result;             // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class A {
+public:
+    A(int xval, int yval) : _x(xval), _y(yval) {}
+    friend A operator+(const A&amp; p1, const A&amp; p2);
+private:
+    int _x, _y;
+};
+
+A operator+(const A&amp; p1, const A&amp; p2) {
+    A result = A(p1._x + p2._x, p1._y + p2._y);
+    	
+    return result;              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Implementation", Item 31
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Function, AV Rule 112
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

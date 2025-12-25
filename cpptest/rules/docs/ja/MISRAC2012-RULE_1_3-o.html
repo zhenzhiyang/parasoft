@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+右シフト演算の左辺のオペランドは負数であってはならない [MISRAC2012-RULE_1_3-o]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+右シフト演算の左辺のオペランドは負数であってはならない [MISRAC2012-RULE_1_3-o]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、右シフト演算の左辺のオペランドが次のいずれかの場合、違反をレポートします。
+- 負の定数
+- 単項演算子 - が前に付いているパラメーター、変数、式
+- 符号付き型のパラメーターまたは変数
+- 符号付き型のパラメーター、変数、間接参照ポインター、関数呼び出しを含む
+  符号付き型の式
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+実装定義の振る舞いを防ぎます。
+e1 &gt;&gt; e2 では、e1 が符号付きの型で負数の場合、結果の値は実装定義です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+{
+    signed int signed_variable;
+    int variable;
+    signed int* ptr_signed_variable;
+
+    signed_param &gt;&gt; 5;         // 違反
+    signed_variable &gt;&gt; 5;      // 違反
+    -variable &gt;&gt; 5;            // 違反
+    -100 &gt;&gt; 5;                 // 違反
+    -100u &gt;&gt; 5;                // 違反
+    *ptr_signed_variable &gt;&gt; 5; // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(unsigned int unsigned_param)
+{
+    unsigned int unsigned_variable;
+    int variable;
+    unsigned int* ptr_signed_variable;
+
+    unsigned_param &gt;&gt; 5;         // OK
+    unsigned_variable &gt;&gt; 5;      // OK
+    (unsigned int)variable &gt;&gt; 5; // OK
+    100 &gt;&gt; 5;                    // OK
+    100u &gt;&gt; 5;                   // OK
+    *ptr_signed_variable &gt;&gt; 5;   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.21 Operators, AV Rule 164.1
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 1.3
+
+</PRE>
+</BODY>
+</HTML>

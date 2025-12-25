@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+多重継承では、public 実装を使用しない [JSF-088_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+多重継承では、public 実装を使用しない [JSF-088_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「実装」クラスが public アクセス修飾子で継承されていない場合にだけ、
+多重継承は許されます。
+
+ルールは 1 つ以上の直接の親クラスを持つクラスだけをチェックします。
+
+直接の基底クラスが見つかり、public アクセス修飾子を指定して継承されており、
+基底クラスが「インターフェイス」ではない場合に違反をレポートします。
+
+「インターフェイス」とは、メンバー変数がなく、デストラクターを除くすべての
+メンバー関数が純粋仮想関数であるクラスです。
+
+関連ルール
+OOP-07_a、OOP-07、OOP-06、OOP-05、OOP-04、OOP-03
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+継承階層の保守と理解がより簡潔かつ容易になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// インターフェイスではない (実装)
+class A { int x; };
+
+// インターフェイスではない (実装)
+struct B { virtual void foo(); };
+
+// インターフェイス
+struct C { virtual void foo() = 0; };
+
+// ルールに違反するコードの例
+
+// 実装クラス A を public 修飾子付きで継承
+struct D : public A, private B { };   // 違反
+
+// 実装 クラス B を public 修飾子付きで継承
+class E : protected C, public B { };  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// インターフェイスではない (実装)
+class A { int x; };
+
+// インターフェイスではない (実装)
+struct B { virtual void foo(); };
+
+// インターフェイス
+struct C { virtual void foo() = 0; };
+
+// ルールに準拠したコードの例
+
+// 実装クラス A を public 以外の修飾子で継承
+struct D : protected A, private B { };  // OK
+
+//実装クラス B を public 以外の修飾子で継承
+class E : protected C, private B { };   // OK
+
+// 多重継承していない
+struct F : public A { int x; };         // OK
+class G : public F { int x; };          // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 36
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10.8 Operator Overloading, AV Rule 88
+
+</PRE>
+</BODY>
+</HTML>

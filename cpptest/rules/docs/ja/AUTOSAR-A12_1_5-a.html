@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コードの重複を減らすため、移譲コンストラクターを使用する [AUTOSAR-A12_1_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コードの重複を減らすため、移譲コンストラクターを使用する [AUTOSAR-A12_1_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+移譲コンストラクターを使用すると、初期化ステップを 1 つのターゲット
+コンストラクターに統合できます。これは、コードの重複を減らし、
+メンバーの初期化が 2 回発生する init メソッドを使用することによる
+潜在的なパフォーマンスの問題をなくすのに役立ちます。
+
+ルールは以下の条件を満たすクラスを違反としてレポートします。
+- 少なくとも 1 つの非 const メンバー変数の宣言が含まれる。
+- コンストラクター初期化リストからクラスの他のコンストラクターを呼び出して
+  いないコンストラクター (コピー コンストラクターおよびムーブ コンストラクターを
+  除く) が複数ある
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの重複を減らし、効率を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C {                                 // 違反
+  public:
+    C() { init(10, 20); }
+    C(int i) { init(i, 20); }
+  private:
+    void init(int i, int j);
+
+    int m_i;
+    int m_j;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C {                                 // OK
+  public:
+    C() : C(10, 20) {}
+    C(int i) : C(i, 20) {} // OK
+  private:
+    C(int i, int j) : m_i(i), m_j(j) {}
+
+  private:
+    int m_i;
+    int m_j;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-5. Common class initialization for non-constant members shall be done
+   by a delegating constructor
+
+2. High Integrity C++ Coding Standard
+   12.4.5. Use delegating constructors to reduce code duplication
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用浮点型数向下转换表示 [JSF-147]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用浮点型数向下转换表示 [JSF-147]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+程序员不应以任何方式使用浮点数的基本位表示法。
+
+如果指向浮点类型的指针被强转位整型，该规则将报告违规。
+强转后，可能使用位操作符在已转化的整型数据上。
+
+"浮点数的这种基本位操作方式容易出错，因为浮点数的存储方法可以根据编译器的不同而不同，因为平台的不同而不同。因而，应该使用内置的操作符和函数。"
+[Joint Strike Fighter, AV Rule 147]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防强转导致的数据丢失。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则会报告出任何的从指向浮点型指针强转到指向整型的指针，即使这种转换意图并不是使用基本位表示法。
+
+规则不报告指针的指针违规，例如：
+  void foo(int ** i, float ** f) {
+    i = (int**)f; /* 不报告违规 */
+  }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo() 
+{
+    int* pi;
+    float* pf;
+    double* pd;
+    short int* ps;
+    long * pl;
+
+    pi = (int*)pf;    /* 违规 */
+    pi = (int*)pd;    /* 违规 */
+    ps = (short*)pf;  /* 违规 */
+    pl = (long*)pf;   /* 违规 */
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+
+#include &lt;math.h&gt;
+void bar(double x, double m)
+{
+  int n;
+  m = frexp(x, &amp;n);
+}
+
+void foo() 
+{
+    int* pi;
+    float* pf;
+    double* pd;
+    short int* ps;
+	
+    pf = (float*)pd;  /* OK */ 
+    ps = (short*)pi;  /* OK */ 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Origin: Misra Guidelines - Rule 16
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.17 Types, AV Rule 147
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'localeconv'、'getenv'、'setlocale' または 'strerror' 関数のアドレスを取得するべきではない [CODSTA-185_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'localeconv'、'getenv'、'setlocale' または 'strerror' 関数のアドレスを取得するべきではない [CODSTA-185_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'localeconv' 関数によって返された値が指す構造体または 'getenv'、'setlocale'、
+'strerror' 関数によって返された文字列を変更した場合、結果は未定義の動作です。
+
+
+このルールは、'localeconv'、'getenv'、'setlocale' または 'strerror' 関数のアドレスを
+取得している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+char* (*fpsetlocale)( int category, const char* locale );
+char* (*fpstrerror)( int errnum );
+char* (*fpgetenv)( const char* env_var );
+struct lconv;
+struct lconv* (*fplocaleconv)();
+
+void f1( )
+{
+  fpsetlocale = setlocale;    // 違反
+  fpstrerror = strerror;      // 違反
+  fpgetenv = getenv;          // 違反
+  fplocaleconv = localeconv;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ 'localeconv'、'getenv'、'setlocale' または 'strerror' 関数のアドレスを
+取得しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+</PRE>
+</BODY>
+</HTML>

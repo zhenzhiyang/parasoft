@@ -1,0 +1,159 @@
+/* CPPTEST_TEST_CASE_DATA_BEGIN */
+#if 0
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<steps>
+$$DUMP_DATA_SOURCE$$
+$$ if doStdIn:\$$
+<step id="VariableStep"><type>CppTest_StreamRedirect*</type><name>_stdinStreamRedirect</name><value>CppTest_RedirectStdInput($$ARG_stdin$$)</value></step>
+$$ end\$$
+$$ if doStdOut:\$$
+<step id="VariableStep"><type>CppTest_StreamRedirect*</type><name>_stdoutStreamRedirect</name><value>CppTest_RedirectStdOutput()</value></step>
+$$ end\$$
+$$ if doStdErr:\$$
+<step id="VariableStep"><type>CppTest_StreamRedirect*</type><name>_stderrStreamRedirect</name><value>CppTest_RedirectStdError()</value></step>
+$$ end\$$
+$ if (len(ARGS) > 0) || (len(GLOBALS) > 0):$
+<step id="MultiVariableStep">
+  <!--comment>Initializing arguments</comment-->
+$   for arg in ARGS:$
+  <!--comment>Initializing argument $arg["NUM"]$ ($quote(arg["ORIG_NAME"])$)</comment-->
+$$ARG$arg["NUM"]$_INIT$$
+$   end\$
+<!--/step-->
+<!--step id="MultiVariableStep"-->
+<!--comment>Initialize global variables</comment-->
+$  for glb in GLOBALS:\$
+$$   if GLOBAL$glb["NUM"]$_MODIFIER != "":\$$
+<!--comment>Initializing global variable $quote(glb["ORIG_NAME"])$</comment--> 
+$$GLOBAL$glb["NUM"]$_MODIFIER$$
+$$   end\$$
+$  end\$
+</step>
+$ end\$
+$  if IS_CTOR:\$
+  <step id="MultiVariableStep">
+    $print "<comment>Testing constructor</comment>";\$
+    $print "<step id=\"VariableStep\">";\$
+    $print "<type><![CDATA[", quote(PARENT_TYPE_FIRST_PART), quote(PARENT_TYPE_SECOND_PART),"]]></type>";
+    print "<name><![CDATA[", quote(RETURN_VAR_NAME),;
+    if (len(ARGS) > 0): 
+    print "(",;
+    printParams(ARGS, 0, 1, 1);
+    print ")",;
+    end;
+    print "]]></name>";
+    print "</step>";
+    $
+  </step>
+$   elif IS_DTOR:\$
+    <!-- Object destruction at the end of scope -->
+$   else:\$
+$   if IS_METHOD != 0:
+        if (IS_ABSTRACT_CLASS_METHOD != 0) && (THIS_CLASS_SCOPED_NAME != THIS_CLASS_NAME):
+        print "  <step id=\"CodeStep\">";
+        print "    <code><![CDATA[";
+            print "    using ", quote(THIS_CLASS_SCOPED_NAME), ";";
+        print "    ]]></code>";
+        print "  </step>";
+        end;
+    end;
+    print "<step id=\"CallStep\">";
+    print "<comment>Tested function call</comment>";
+    if FUNCTION_IS_VOID == 0:
+        print "<return><![CDATA[", quote(RETURN_TYPE_FIRST_PART), " ", RETURN_VAR_NAME, " ", quote(RETURN_TYPE_SECOND_PART), "]]></return>",;
+    end;
+    if IS_METHOD != 0:
+        print "<name><![CDATA[", VAR_NAME_PREFIX, ARGS[0]["NAME"], ".",;
+        if IS_ABSTRACT_CLASS_METHOD != 0:
+            print quote(THIS_CLASS_NAME), "::",;
+        end;
+        print quote(funcName), "]]></name>";
+    else:
+        print "<name><![CDATA[", FUNCTION_SCOPE, quote(funcName), "]]></name>";
+    end;
+    print "<params><![CDATA[",;
+    printParams(ARGS, IS_METHOD, 0, 1);
+    print "]]></params>";
+    $
+  </step>
+$   end\$
+$$   if GENERATE_PREPOST_REPORTS == "TRUE": \$$
+<comment>Post-condition report</comment>
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["THIS"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$PREPOST_REPORT_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+$$  if doStdOut:\$$
+$$PREPOST_REPORT_stdout$$$$\$$
+$$  end\$$
+$$  if doStdErr:\$$
+$$PREPOST_REPORT_stderr$$$$\$$
+$$  end\$$
+$$   end \$$
+$ if ADD_POST_CONDITIONS: \$
+$$   if GENERATE_POST_CONDITIONS == "TRUE": \$$
+<comment>Post-condition check</comment>
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["THIS"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$POST_COND_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+<step id="CodeStep"><code><![CDATA[$$POST_COND_stdout$$]]></code></step>
+<step id="CodeStep"><code><![CDATA[$$POST_COND_stderr$$]]></code></step>
+$$   end \$$
+$ end \$
+$ if ADD_POST_ASSERTIONS: \$
+$$   if GENERATE_POST_ASSERTIONS == "TRUE": \$$
+<step id="AssertionsStep">
+<comment>Post-condition check (outcome)</comment>
+$ for post in POST_CONDITIONS["OUTCOME"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+<!--/step-->
+<!--step id="AssertionsStep"-->
+<!--comment>Post-condition check (this)</comment-->
+$ for post in POST_CONDITIONS["THIS"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+<!--/step-->
+<!--step id="AssertionsStep"-->
+<!--comment>Post-condition check (arguments)</comment-->
+$ for post in POST_CONDITIONS["ARG"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+<!--/step-->
+$$  if INITIALIZE_GLOBAL_VARIABLES == "TRUE":\$$
+<!--step id="AssertionsStep"-->
+<!--comment>Post-condition check (global variables)</comment-->
+$ for post in POST_CONDITIONS["GLOBAL"]:\$
+$$POST_ASSERT_$post["ID"]$$$$$\$$
+$ end\$
+$$  end\$$
+</step>
+<step id="CodeStep"><code><![CDATA[$$POST_ASSERT_stdout$$]]></code></step>
+<step id="CodeStep"><code><![CDATA[$$POST_ASSERT_stderr$$]]></code></step>
+$$   end \$$
+$ end \$
+</steps>
+#endif
+/* CPPTEST_TEST_CASE_DATA_END */
+

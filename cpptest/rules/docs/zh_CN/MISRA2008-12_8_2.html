@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在抽象类中拷贝赋值运算符应该被声明为受保护的或私有的 [MISRA2008-12_8_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在抽象类中拷贝赋值运算符应该被声明为受保护的或私有的 [MISRA2008-12_8_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"抽象类代表了层次结构的接口部分。在这类层次
+结构顶层调用拷贝赋值运算符会绕过潜在的实现，
+从而导致仅有基本子对象被复制。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+用户定义的拷贝赋值运算符 X::operator=
+是类X的非静态、非模板成员函数，该类仅有
+一个type X, X&amp;, const X&amp;, volatile X&amp; 
+或 const volatile X&amp;的参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"将抽象拷贝赋值运算符设置为 protected 类型
+将允许从衍生类而非层次结构之外进行访问。
+将拷贝赋值运算符设置为 private 是一个
+常用的限制拷贝该类类型的方法。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class B1
+{
+    public:
+        virtual void f( ) = 0;
+        B1 &amp; operator= ( B1 const &amp; rhs );          // Violation
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class B1
+{
+    public:
+        virtual void f( ) = 0;
+    protected:
+        B1 &amp; operator= ( B1 const &amp; rhs );          // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   12.5.8. Make the copy assignment operator of an abstract class protected or
+   define it =delete
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 12, Rule 12-8-2
+
+</PRE>
+</BODY>
+</HTML>

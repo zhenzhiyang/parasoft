@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+識別子 va_list、va_arg、va_start、va_end、va_copy を使用するべきではない [CODSTA-136_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+識別子 va_list、va_arg、va_start、va_end、va_copy を使用するべきではない [CODSTA-136_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準ヘッダー ファイル &lt;stdarg.h&gt; を #include してはならず、&lt;stdarg.h&gt; が
+提供すると指定されている機能を使用してはなりません。
+
+規格には、&lt;stdarg.h&gt; の機能に関連する未定義の振る舞いの例が多数挙げられています。
+たとえば、次のような場合の振る舞いは未定義です。
+-  va_start が 使用されている関数が終わるまでに va_end が使用されていない。
+- 同一の va_list に対して va_arg が別の複数の関数で使用されている。 
+- 引数の型が va_arg に指定された型と互換性がない」
+[MISRA C:2012 Rule 17.1 with Amendment 3]
+
+このルールは、次の名前を持つ識別子に対して違反をレポートします。
+va_list、va_arg、va_start、va_end または va_copy
+これらの識別子が stdarg.h ヘッダーのマクロかどうかはチェックしません。
+そのため、&lt;stdarg.h&gt; ヘッダーがインクルードされていなかったり、これらの
+識別子がユーザー定義の識別子である場合も、違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、C99 規格のために設計されています。
+C90 規格に準拠するコードに対しては CODSTA-136_b ルールを使用してください。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdarg.h&gt;
+
+void foo1(int i, ...){
+  va_list ap;          /* 違反*/
+  
+  va_start(ap, i);     /* 違反 */
+  
+  va_arg(ap, int);     /* 違反 */
+  
+  va_end(ap);          /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+次の識別子を使用しないようにします。
+va_list、va_arg、va_start、va_end および va_copy
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   7.8 Variable arguments &lt;stdarg.h&gt;
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   7.15 Variable arguments &lt;stdarg.h&gt;
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.10.1 The features of &lt;cstdarg&gt; shall not be used
+
+4. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   3 Consequential Amendments
+   3.1.2 Consistency of terminology regarding header file inclusion
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.1
+
+</PRE>
+</BODY>
+</HTML>

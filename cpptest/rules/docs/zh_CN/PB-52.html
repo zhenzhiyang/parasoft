@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在指针和数值类型上重载全局函数 [PB-52]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在指针和数值类型上重载全局函数 [PB-52]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个带有整数形式参数的函数被有指针形式参数的函数重载
+则用“0"(零)理据调用此函数
+通常会引起调用带整数形式参数的函数。
+这是开发者预料之外的行为。如果一个其他数值类型的参数
+被指数类型的重载，调用”0“函数会导致
+解析错误，因为此调用是不明确的
+
+如果可能，应该避免数值或指针类型重载
+
+如果全局函数在指针/数值类型上重载，
+而其他参数拥有相同的类型则报告违反规则。
+
+一下类型被视为数值类型
+-整数类型: bool, char, wchar_t, short, int, long (有符号和无符号的字符型)
+-浮点类型: float, double, long double
+
+此规则只检测全局函数，参考PB-18和PB-53的检测
+类方法和命名空间函数的规则
+
+还可参见: PB-18, PB-53
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止了与开发者预期不符的行为.
+
+
+举例:
+
+void foo1(int);     // 违规
+void foo1(int*);    // 违规
+
+void foo2(bool, char*);     // 违规
+void foo2(bool, float);     // 违规
+
+void foo3(char*, int);      // OK - other parameters have different types
+void foo3(float, char);     // OK - other parameters have different types
+
+void call() {
+    foo1(0);            // foo(int) called
+    // foo2(false, 0);  // ambiguous call
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+没有正确的解决方案. 开发者应该审核每次违规，任一个编码应该
+被更改，从而使指针/数值类型上 
+没有重载，或者应该抑制违规.
+
+
+参考:
+
+Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Design and Declaration", Item 25
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., 
+Chapter: "Classes and Functions: Design and Declaration", Item 25
+
+</PRE>
+</BODY>
+</HTML>

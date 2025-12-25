@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+総称選択の制御式は、式の標準型と一致する実質的な型を持つ必要がある [MISRA2012-RULE-23_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+総称選択の制御式は、式の標準型と一致する実質的な型を持つ必要がある [MISRA2012-RULE-23_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「総称選択によって選択される関連が有効かつ一貫したものであるためには、
+コード設計で前提とされた型システムと整合性が取れていなければなりません。
+MISRA ガイドラインに沿って作成されるコードは、実質的な型システムが適用
+されるため、選択された型と制御式の実質的な型が一致しない場合、総称選択は
+設計で使用された型システムに違反することになります。
+総称選択は名前によって標準型を選択するため、実質的な型と標準型が
+一致しない引数を指定して使用すると、差異が明らかになる可能性があります。」
+[MISRA C:2012 Amendment 3]
+
+ルールは、総称選択の制御式の実質的な型と標準型が異なる場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「このルールは、「最低ランクの型」ルールにより 'int' よりもランクが低い
+実質的な signed または unsigned 型を持つ可能性があるが、文字定数でも
+実質的なブール型でもない整数定数式には適用されません。」
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1()
+{
+    short s = 0;
+    GENERIC (s + 1);                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+制御式の実質型と標準型が同じになるようにします。
+
+#define GENERIC(X) (_Generic ((X) \
+ , int: 1                         \
+ , default: 2))
+
+void f1()
+{
+    short s = 1;
+    GENERIC ((int)(s + 1));            // OK
+    GENERIC (10);                      // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.6
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Appendix D Essential types
+
+</PRE>
+</BODY>
+</HTML>

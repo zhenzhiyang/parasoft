@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+首选 'nullptr' 而不是 'NULL' 或 '0' [MISRACPP2023-7_11_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+首选 'nullptr' 而不是 'NULL' 或 '0' [MISRACPP2023-7_11_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+字面量 0 是 int 类型而不是指针类型，它可以被隐
+式转换为指针 (但只发生在它无法被解释为一个 int
+类型的情况)。基本上，NULL 也是如此。在 C++ 的早
+期版本中，我们总是会遇到一个问题，即指针类型和整
+数类型之间的重载可能会导致意外情况发生。
+
+当指针类型被赋值 NULL 或 0 时，此规则将报告违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免调用错误的函数，提升代码性能，同时提升代码可
+读性。运用此规则能够同时让人和编译器知道这是一个
+指针。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+ 
+此规则在对象初始化为空 ({}) 的时候会报告违规。
+   如:
+      #include &lt;initializer_list&gt;
+      int* a = {};                       // 已报告违规
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include&lt;cstdio&gt;
+
+void bar(const char* p);
+
+void foo(const char *p)
+{
+    if (p != (const char*) NULL)    // 违规
+    {
+        p = NULL;                   // 违规
+    } else
+    {
+        bar(0);                     // 违规
+    }
+    p = (const char*) 0L;           // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include&lt;cstdio&gt;
+
+void bar(const char* p);
+
+void foo(const char *p)
+{
+    if (p != nullptr)    // OK
+    {
+        p = nullptr;     // OK
+    } else
+    {
+        bar(nullptr);    // OK
+    }
+    p = nullptr;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-10-1. Only nullptr literal shall be used as the null-pointer-constant
+
+2. High Integrity C++ Coding Standard
+   2.5.3. Use nullptr for the null pointer constant
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.1 nullptr shall be the only form of the null-pointer-constant
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use 
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 3: "Moving to Modern C++", Item 8: "Prefer nullptr to 0 and NULL"
+
+</PRE>
+</BODY>
+</HTML>

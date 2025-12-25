@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对文件位置指示器为零的流使用 ungetc 函数 [BD-PB-UNGETC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对文件位置指示器为零的流使用 ungetc 函数 [BD-PB-UNGETC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"在对二进制流调用 ungetc 前，如果该二进制流的文件位置指示器为零，
+那么这是一个过时的功能。"
+[ISO/IEC 9899:2017]
+
+"不应使用已废弃的语言功能。"
+[MISRA C:2012 Amendment 3]
+
+该规则检测首次打开的流或 ungetc 函数调用
+文件位置指示器设为0的流作为参数的情况。
+
+该规则会报告下列函数的违规:
+    int ungetc( int ch, FILE *stream );
+    wint_t ungetwc( wint_t ch, FILE *stream );
+
+打开流的函数列表 (位置设为0):
+    FILE *fopen( const char *filename, const char *mode );
+    errno_t fopen_s( FILE *restrict *restrict streamptr,
+                 const char *restrict filename,
+                 const char *restrict mode );
+    FILE *freopen( const char *filename, const char *mode, FILE *stream );
+    errno_t freopen_s( FILE *restrict *restrict newstreamptr,
+                   const char *restrict filename, const char *restrict mode,
+                   FILE *restrict stream );
+
+将流的位置设为0的函数列表:
+    void rewind( FILE *stream );
+    
+根据参数的不同，fseek 函数可能将流的位置设为0
+(如果偏移参数值为0，并且原始参数值为 SEEK_SET )
+或其他值:
+    int fseek( FILE *stream, long offset, int origin );
+
+如果在获得位置为0的流和调用 ungetc 函数之间调用任何函数
+（不包括调用不改变流的位置的函数），那么将不会检测到违规。
+
+不改变流的位置的函数列表:
+    long ftell( FILE *stream );
+    void clearerr( FILE *stream );
+    int feof( FILE *stream );
+    int ferror( FILE *stream );
+    int fgetpos( FILE *stream, fpos_t *pos );
+    int fwide( FILE *stream, int mode );
+    void setbuf( FILE *stream, char *buffer );
+    int setvbuf( FILE * stream, char * buffer, int mode, size_t size );
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2022.2
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+该规则帮助您规避未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+以下为不合规的代码对流调用 ungetc 函数，
+且该流的文件位置指示器恰好被 rewind 函数设置为零。
+
+#include &lt;stdio.h&gt;
+
+static void example(FILE *stream)
+{
+    FILE *fp;
+    fp = fopen("file.txt", "r");
+    int c = fgetc(fp);
+    rewind(fp);
+    ungetc('a', fp); // 违规-位置设为0
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+避免对文件位置指示器为零的流调用 ungetc 函数。
+
+#include &lt;stdio.h&gt;
+
+static void repair(FILE *stream)
+{
+    FILE *fp;
+    fp = fopen("file.txt", "r");
+    int c = fgetc(fp);
+    ungetc('a', fp); // 没有违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.3 Section 8 - Rules, 2.3.2 Rule 1.5
+
+ISO/IEC 9899:2017 Programming languages -- C
+7.31 Future library directions
+7.31.11 Input/output &lt;stdio.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

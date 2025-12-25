@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+NULL または 0 (ゼロ) ではなく nullptr を使用する [MISRACPP2023-7_11_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+NULL または 0 (ゼロ) ではなく nullptr を使用する [MISRACPP2023-7_11_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+リテラルの 0 (ゼロ) は int 型でありポインター型ではありませんが、暗黙的にポインターに
+キャストされる場合があります (この処理は int 型として解釈できない場合にだけ
+行われます)。基本的に、NULL に関しても同じことが言えます。以前のバージョンの
+C++ では、ポインター型と integer 型の間のオーバーロードによって予期しない
+厄介な事態が発生する問題がよくありました。
+
+このルールは、0 または NULL がポインター型のオブジェクトに代入されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+誤った関数が呼び出され、予期しない事態が発生するのを防ぎます。
+コードの全般的な振る舞いや可読性を改善します。
+コンパイラおよび人間の双方に対し、意図されているのがポインターであることを
+明確にします。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+ 
+このルールは、空の初期化リスト {} によってオブジェクトが
+初期化されている場合に違反を誤検出します。
+ 例:
+    #include &lt;initializer_list&gt;
+    int* a = {};                       // 違反がレポートされる
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include&lt;cstdio&gt;
+
+void bar(const char* p);
+
+void foo(const char *p)
+{
+    if (p != (const char*) NULL)    // 違反
+    {
+        p = NULL;                   // 違反
+    } else
+    {
+        bar(0);                     // 違反
+    }
+    p = (const char*) 0L;           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include&lt;cstdio&gt;
+
+void bar(const char* p);
+
+void foo(const char *p)
+{
+    if (p != nullptr)    // OK
+    {
+        p = nullptr;     // OK
+    } else
+    {
+        bar(nullptr);    // OK
+    }
+    p = nullptr;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-10-1. Only nullptr literal shall be used as the null-pointer-constant
+
+2. High Integrity C++ Coding Standard
+   2.5.3. Use nullptr for the null pointer constant
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.1 nullptr shall be the only form of the null-pointer-constant
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use 
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 3: "Moving to Modern C++", Item 8: "Prefer nullptr to 0 and NULL"
+
+</PRE>
+</BODY>
+</HTML>

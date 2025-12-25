@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+将函数传递给 STL 构件时，必须使用 ptr_fun,mem_fun,或者 mem_fun_ref [STL-31]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+将函数传递给 STL 构件时，必须使用 ptr_fun,mem_fun,或者 mem_fun_ref [STL-31]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果你不清楚什么时候使用 ptr_fun 什么时候不使用， 
+在每次你传递一个函数给 STL 组件的时候考虑使用它。 
+只要在传递一个成员函数给 STL 组件时你就必须使用它们
+(mem_fun 和 mem_fun_ref)，因为，除了添加 typedefs  
+(可能需要也可能不需要)， 它们适应从通常成员函数
+所使用的调用语法到即使在 STL 中使用的调用语法。如果 
+当传递成员函数指针时你不使用它们， 您的代码将不会编译。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"由 mem_fun 和 mem_fun_ref 产生的对象超过了允许 STL 
+组件以假设所有的函数使用一个单一的语法来调用。 它们 
+也提供重要的 typedefs， 就像 ptr_fun 产生的对象。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget {
+};
+
+int test(Widget&amp; x) { return 0; };
+
+void myFunction() 
+{
+    vector&lt;Widget&gt; WidgetVector;
+    for_each(WidgetVector.begin(),WidgetVector.end(), test);    // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Widget {
+};
+
+int test(Widget&amp; x) { return 0; };
+
+void myFunction() 
+{
+    vector&lt;Widget&gt; WidgetVector;
+    for_each(WidgetVector.begin(), WidgetVector.end(), ptr_fun(test));  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+   Standard Template Library", Chapter 6, item 41
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

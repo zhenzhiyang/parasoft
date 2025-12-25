@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+作为 # 或 ## 操作符的操作对象使用的宏参数，本身要进行进一步的宏替换，所以只能作为这些操作符的操作对象使用 [MISRA2012-RULE-20_12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+作为 # 或 ## 操作符的操作对象使用的宏参数，本身要进行进一步的宏替换，所以只能作为这些操作符的操作对象使用 [MISRA2012-RULE-20_12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"被用作 # 或者 ## 操作符的操作数的宏参数没有在使用前进行扩大。出现在替换文本的其他
+地方的同一个参数被扩展。如果参数本身就是宏替换，在混合上下文中作为红替换来使用可能
+不能满足开发人员的期望。" [MISRA C:2012, Rule 20.12]
+
+该规则扫描当前翻译单元中的所有文件。首先它会查找所有的 #define 指示符并收集以下数据:
+  1) 定义的标识符
+  2) 定义参数为 "#" 或 "##" 的操作数的函数宏的指示符和替换文档的某处; 如此使用参数的
+     的信息也会被收集
+
+接下来，会再次扫描翻译单元。如果发现有对第 2 步的标识符的函数调用，并且第1步的一个标识符
+作为第 2 步收集的参数的一部分进行传递，将会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+将不评估条件编译指令(# ifdef 语句等)--所有的 #define 指示符将会被收集用来进行潜在的评估。
+在下面的示例中，M1 和 M2 将会被识别为宏标识符:
+   #if defined(DEBUG)
+      #define M1 a
+   #endif
+   #if 0
+      #define M2(x) foo(#x, x)
+   #endif
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防由于使用解决的和未解决的宏标识符导致的混乱。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+某些宏不支持：
+  - 预定义的宏
+  - 命令行中定义的宏
+这类的标识符将不会被当做宏来检查，并且不会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 不符合规则的代码示例：宏参数 x 被替换为 AA，当 AA 不用作 ## 的操作数时，
+   受制于更深的宏替换*/
+#define AA        0xffff
+#define BB(x)     ( x ) + wow ## x
+void f(void) {
+  int wowAA = 0;
+  /* Expands as wowAA = (0xffff) + wowAA; */
+  wowAA = BB(AA);      /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 符合规则的示例: 宏参数 X 没有使用在更深远的宏替换处。 */
+int speed;
+int speed_scale;
+int scaled_speed;
+#define SCALE(X) ( ( X ) * X ## _scale )
+void f(void) {
+  /* expands to scaled_speed = ((speed) * speed_scale); */
+  scaled_speed = SCALE(speed);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.3.3 The argument to a mixed-use macro parameter shall not be subject to further expansion
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.12
+
+</PRE>
+</BODY>
+</HTML>

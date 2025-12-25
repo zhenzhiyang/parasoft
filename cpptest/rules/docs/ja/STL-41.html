@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非メンバの swap を std::swap のオーバーロードとして宣言しない [STL-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非メンバの swap を std::swap のオーバーロードとして宣言しない [STL-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「一般に、関数テンプレートのオーバーロードに問題はありません。
+しかし、std は特別な名前空間なので、そのルールも特別なのです。
+std 内のテンプレートを特化 (「部分特化」ではなく「完全特化」)
+することはできます。しかし、std に新しいテンプレートを付け加える
+ことは (クラスであれ、関数であれ) できないのです。」
+「それではどうすればよいのでしょうか。いずれにしても、他の
+プログラマが、私たちの Widget のために swap を呼び出すことは
+あるわけです。より効率的なテンプレート特化が必要であることに
+かわりはありません。実は、その答えは簡単です。メンバ関数の
+swap 関数を呼び出す非メンバの swap を、std::swap の特化とか
+オーバーロードでなくすればよいのです。」
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、std::swap のオーバーロードを検出します。
+
+
+関連ルール
+STL-40、STL-42
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「この一線を越えたプログラムは、おそらくコンパイルでき、実行も
+できるのですが、その動作が未定義になるのです。自分のプログラムの
+挙動を把握しておきたいなら、std に何かを加えてはいけません。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+template&lt;typename T&gt;
+class WidgetImpl {};
+
+template&lt;typename T&gt;
+class Widget {
+public:
+    void swap( Widget&lt;T&gt;&amp; other ) {
+        using std::swap;
+        swap(pImpl, other.pImpl );
+    }
+private:
+    WidgetImpl&lt;T&gt; *pImpl;
+};
+
+namespace std {
+    template&lt;typename T&gt;
+    void swap( Widget&lt;T&gt;&amp; a, Widget&lt;T&gt;&amp; b ) {  // 違反
+        a.swap( b );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+namespace WidgetStuff {
+    template&lt;typename T&gt;
+    class WidgetImpl {};
+
+    template&lt;typename T&gt; 
+    class Widget { 
+    public:
+        void swap( Widget&lt;T&gt;&amp; other ) {
+            using std::swap;
+            swap( pImpl, other.pImpl );
+        }
+    private:
+        WidgetImpl&lt;T&gt; *pImpl;
+    };
+
+    template&lt;typename T&gt;
+    void swap( Widget&lt;T&gt;&amp; a, Widget&lt;T&gt;&amp; b ) {  // OK
+        a.swap( b );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 4 章 25 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

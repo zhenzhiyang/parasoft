@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;tgmath.h&gt; で宣言された複数引数の型総称マクロのすべての引数は、同一の標準型でなければならない [MISRA2012-RULE-21_23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;tgmath.h&gt; で宣言された複数引数の型総称マクロのすべての引数は、同一の標準型でなければならない [MISRA2012-RULE-21_23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「&lt;tgmath.h&gt; に定義された複数引数のマクロに渡されるすべてのオペランド
+引数は、整数引数に整数拡張を適用した後の型が同じ標準型でなければ
+なりません。
+'frexp' および 'remquo' の最後の引数は出力用であり、オペランドとは
+みなされません。
+拡張実数型があるプラットフォームでは、実質的な実浮動小数点型を厳密に
+精度で順序付けできない場合があります。その場合、2 つの引数の型が異なる
+と、推測された共通の実数型のサイズが期待どおりでなかったり、警告なく
+精度が失われたりする可能性があります。」
+[MISRA C:2012 Amendment 3]
+
+このルールは、&lt;tgmath.h&gt; の次のマクロに渡される複数の引数が異なる標準型である
+場合に違反をレポートします: atan2, copysign,fdim, fma, fmax, fmin, fmod, hypot, ldexp, 
+nextafter, nexttoward, pow,remainder, remquo, scalbn, scalbln
+
+このルールは、両方の引数が実質的な signed 型、実質的な unsigned 型、
+または実質的な浮動小数点型の場合だけに適用されます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+&lt;tgmath.h&gt; ヘッダー ファイルで定義されたマクロと同じ名前だが、この
+ヘッダーのマクロではない識別子に対して違反がレポートされる場合があります。
+例:
+
+// file1.h
+#include &lt;math.h&gt;
+float f;
+double d;
+void f(void)
+{
+    pow(f, d);  // 違反がレポートされるが、'pow' は &lt;tgmath.h&gt; のマクロではない
+}
+
+// file2.h
+#include &lt;tgmath.h&gt;
+//...
+
+// file.c
+#include "file1.h"
+#include "file2.h"
+//...
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「呼び出し式全体に対応する実数型を決定する際に使用される型を
+確実に一致させると、入力値と結果の関係がより明確になります。」
+[MISRA C:2012 Amendment 3]
+
+コードの可読性と一貫性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+void f1()
+{
+    double d;
+    float f;
+
+    fmax(f, d);            // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;tgmath.h&gt;
+void f1()
+{
+    double d;
+    float f;
+
+    fmax((double)f, d);    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.19 Rule 21.23
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.25 Type-generic math &lt;tgmath.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

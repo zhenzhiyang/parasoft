@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列 /* を C スタイルコメント内で用いてはならない [CERT_C-MSC04-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列 /* を C スタイルコメント内で用いてはならない [CERT_C-MSC04-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、"/*" が "/*" コメント内に埋め込まれている場合に
+違反をレポートします。
+
+C スタイルのコメントは /* で開始し、最初の */ が現われるまで続きます。
+
+一部のコンパイラは言語拡張としてコメントのネストをサポートしていますが、
+Ｃ はコメントのネストをサポートしません
+
+MISRA C:2012 標準より:
+   コメント開始シーケンス /* が /* コメント内にある場合、
+   コメント終了シーケンス */ が欠けている可能性が高い。
+
+関連ルール: COMMENT-11, COMMENT-12
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+MISRA C:2012 標準は、コード中の "コメントアウト" されたセクションに対して
+コメントを記述するよりも、条件コンパイル (たとえば #if または #ifdef) の使用を
+推奨します。
+
+C99 は "//" コメントを追加しました。
+
+埋め込まれたコメントの他の組み合わせについては、 COMMENT-11 および
+COMMENT-12 ルールを参照してください。
+
+
+メリット
+
+終了コメント マーカー "*/" が誤って欠落している可能性を検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 違反 - 何らかのコメント、終了コメント マーカーが誤って削除されている
+
+&lt;new page&gt;
+Perform_Safety_Critical_Code();
+
+/* 別のコメントが最初のコメントを終了するため、パース エラーは発生しない */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* コードをレビューし、終了コメント マーカーを追加するべきかどうかを判断する */
+
+/* 別の方法として、コメント/コードが正しいと判断した場合、
+   埋め込まれたコメント マーカーを削除/マングルすることができる:
+
+
+&lt;new page&gt;
+Perform_Safety_Critical_Code();
+
+コメントの最後 */
+
+/* 推奨する "コメント アウト" されたコードの対処方法は、条件コンパイルを使用すること: */
+#if 0
+Perform_Safety_Critical_Code();
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M2-7-1. The character sequence /* shall not be used within a C-style
+   comment
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-7-1
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.7.1 The character sequence /* shall not be used within a C-style comment
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 3.1
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 2, Rule 2.3
+
+6. Origin: Misra Guidelines - Rule 9
+
+7. SEI CERT C Coding Standard
+   MSC04-C. Use comments consistently and in a readable fashion
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion">https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion</A>
+
+</PRE>
+</BODY>
+</HTML>

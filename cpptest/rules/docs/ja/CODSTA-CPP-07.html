@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+インクリメントとデクリメントの後置形式は、前置形式を使用して実装しなければならない [CODSTA-CPP-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+インクリメントとデクリメントの後置形式は、前置形式を使用して実装しなければならない [CODSTA-CPP-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「これらの演算子の前置形式と後置形式は、異なる型を返します。
+前置形式は参照を返し、後置形式は const オブジェクトを返します。インクリメントの
+前置形式と後置形式について、もう少し考察してみましょう。戻り値の型をのぞいては、
+この 2 つは同じことを行います。つまり値をインクリメントします。2 つの形式は同じことを
+行うことが期待されています。では、どのようにすれば、後置インクリメントと前置
+インクリメントが同じように動作することを確実にできるでしょうか？時が経つにつれ、
+別々のプログラマが保守や拡張を行った結果、実装が枝分かれしてしまわないと
+保証できるでしょうか？下記のコードで示す設計の原則に従わない限り、そのような
+保証はありません。その原則とは、インクリメントおよびデクリメントの後置形式は、
+対応する前置形式を使用して実装しなければならないというものです。そうすれば、
+前置形式バージョンを保守するだけで、後置形式バージョンは自動的に同じように
+動作します。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、コードの誤りを防ぎ、コードの能力と柔軟性を高めます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    explicit A( int i = 0 ) : _i( i ) {}
+    ~A( ) {}
+    A operator++( )                  // 違反 - 戻り値の型が参照ではない
+    {
+        ++_i;
+        return *this;
+    }
+    A operator++( int )              // 違反 - 戻り値の型が const ではない
+    {
+        A temp = *this;
+        ++(*this);
+        return temp;
+    }
+private:
+    int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    explicit A( int i = 0 ) : _i( i ) {}
+    ~A( ) {}
+    A&amp; operator++( ) {              // OK    前置形式のインクリメント演算子
+        ++_i;
+        return *this;
+    }
+    const A operator++( int ) {   // OK    後置形式のインクリメント演算子
+        A temp = *this;
+        ++(*this);
+        return temp;
+    }
+private:
+    int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+Chapter: "Operators", Item 6
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Avoid passing unvalidated binary data to log methods [APSC_DV-002530-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Avoid passing unvalidated binary data to log methods [APSC_DV-002530-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+Arbitrary data (such as data from external sources) should not be considered
+safe to log into a file. Such data should be filtered or, preferably,
+converted to hex values before logging.
+This rule detects when unvalidated binary data of type const char* or
+const char[] is passed to a logging function. 
+
+The rule must be parameterized with a list of logging and validating
+functions.
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+The rule only triggers when the data value is unknown. For example, it will not
+report logging of the following data: const char* logInfo = "some info".
+
+
+
+</PRE>
+<STRONG>
+PARAMETERS
+</STRONG>
+<PRE>
+
+The 'Validating functions' parameter allows you to specify functions that can
+convert binary data to safe values.
+Fill in the following columns to configure a function.
+- 'Enabled' - enables or disables the validating function. If disabled, the rule
+    does not consider the function to be a validating function.
+- 'Fully qualified type name or namespace (wildcard)' - specifies
+    the fully qualified name of the type that declares the function. You can
+    use "*" for a function declared in any type.
+- 'Function name (wildcard)' - specifies the name of the function.
+- '+ definitions in subclasses' - if enabled, the information configured in
+    the current row applies to function with the specified name that are defined
+    in subclasses of the given class. Note that this applies to both instance
+    and non-instance functions.
+- 'Returns validated data' - if enabled, the function cleans its return value.
+- 'Validated parameters' - specifies which function parameters are cleaned by
+    the function. List 1-based indexes of parameters separated by a comma or
+    use "*" to specify that all function parameters are cleaned.
+
+The 'Logging functions' parameter allows you to specify logging functions.
+The rule triggers when binary data is passed as a parameter to one of
+these functions. By default, the parameters of the following functions are
+considered to be dangerous:
+- the "*log*" function of "*[Ll]og*" type
+- the "*info*" function of "*[Ll]og*" type
+- the "*warn*" function of "*[Ll]og*" type
+- the "*error*" function of "*[Ll]og*" type
+
+Fill in the following columns to configure additional functions.
+- 'Enabled' - enables or disables the logging function. If disabled, the rule
+    does not consider the functions to be a logging function.
+- 'Fully qualified type name or namespace (wildcard)' - specifies
+    the fully qualified name of the type that declares the function. You can
+    use "*" for a function declared in any type.
+- 'Function name (wildcard)' - specifies the name of the function.
+- "+ definitions in subclasses" - if enabled, the information configured in
+    the current row applies to function with the specified name that are defined
+    in subclasses of the given class. Note that this applies to both instance
+    and non-instance function.
+- 'Dangerous parameters' - specifies which function parameters are dangerous.
+    List 1-based indexes of parameters separated by a comma or use "*" to
+    specify that all function parameters are cleaned.
+
+  
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+Logging binary data directly as a sting may result in incomplete log files
+due to string termination.
+This rule helps you ensure that your log files contain the expected data.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+Here is an example that triggers a violation:
+
+const char* GetData();
+
+void test01(Logger log){
+    const char* data = GetData();
+    log.error(data);    // VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+To repair example, define validation function:
+BD-SECURITY-LOG-validatingMethods=active=true|rv=true|name=ToHex|type=*|paramsn\=*|defsInSubClasses=false|;
+And convert array of bytes to hex value using this validation function.
+ 
+const char* GetData();
+const char* ToHex(const char* data);
+
+void test01(Logger log){
+    const char* data = GetData();
+    log.error(ToHex(data)); // NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+APSC-DV-003235: The application must not be subject to error handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Q_PROPERTY 的 getter 和 setter 函数必须存在，且类型必须匹配 [QT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Q_PROPERTY 的 getter 和 setter 函数必须存在，且类型必须匹配 [QT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+Q_PROPERTY 的 getter 和 setter 函数必须存在，且类型必须匹配
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+Q_PROPERTY 宏告诉 Qt 元类型系统如何获取和设置属性。
+属性具有类型、名称、getter 和 setter 函数。
+getter 函数应该返回属性对应的类型，并且没有参数，
+setter 应该只有一个参数，其类型要么是属性的类型，
+要么是对类型的 const 引用。
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // 违规 (错误的返回类型
+                                 // 并且只允许一个参数)
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    void id();                        // 错误的返回类型
+    void setId(MyEnum, int);          // 只允许一个参数
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject       // OK
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

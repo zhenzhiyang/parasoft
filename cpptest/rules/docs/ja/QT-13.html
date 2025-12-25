@@ -1,0 +1,90 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入の中で定数反復子と非定数反復子を混用しない [QT-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入の中で定数反復子と非定数反復子を混用しない [QT-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+代入の中で定数反復子と非定数反復子を混用してはなりません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+定数反復子と非定数反復子を混用すると、定数反復子を使用する利点が
+なくなります。非定数反復子は、繰り返し処理する対象のデータを
+分離する可能性があります。また、非定数反復子を定数データ セットに
+使用すると動作せず、コンパイル エラーになります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QWidget&gt;
+
+void myFunction()
+{
+    QList&lt;int&gt; nonConstList;
+
+    for (QList&lt;int&gt;::ConstIterator it = nonConstList.begin(); ; ) // 違反
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;QtGui/QWidget&gt;
+
+void myFunction()
+{
+    QList&lt;int&gt; nonConstList;
+    const QList&lt;int&gt; constList;
+    for (QList&lt;int&gt;::ConstIterator it = nonConstList.constBegin(); ; )   // OK
+    {
+    }
+
+    for (QList&lt;int&gt;::ConstIterator cit = constList.begin(); ; )          // OK
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

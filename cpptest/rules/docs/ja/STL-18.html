@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+const_iterator、reverse_iterator、const_reverse_iterator より iterator を優先的に使う [STL-18]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+const_iterator、reverse_iterator、const_reverse_iterator より iterator を優先的に使う [STL-18]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「const_iterator、reverse_iterator、const_reverse_iterator より iterator を
+優先的に使おう
+
+ここでは、なぜ多くの場合、const_iterator、reverse_iterator、または
+const_reverse_iterator より iterator を優先した方がよいかを理解する
+のに役立つ情報を示す。
+
+- 一部の形式の insert と erase は iterator を必要とする。これらの関数を
+呼び出す場合、iterator を生成しなければならない。const_iterator、
+reverse_iterator、または const_reverse_iterator は利用できない。
+- const_iterator、または const_reverse_iterator をiterator に暗黙のうちに
+変換できない。
+- reverse_iterator から iterator に変換すると、変換後に反復子の調整が
+必要になることがある。
+
+つまり、const_iterator、reverse_iterator、または const_reverse_iterator より
+iterator を優先的に使うと、コンテナを最も簡単で効率的に使うことができ、
+しかも検出しにくいバグが発生する可能性が低い。
+
+const の正確さという観点からすれば (確かに価値ある観点ではあるのだが)、
+実装に欠陥があるかもしれないというだけで (解決方法はあるのだから)、
+const_iterator を使わないことは不当に思えるかもしれない。しかし、コンテナの
+一部のメンバ関数では iterator が選別されている状況を考え合わせると、
+実際上、const_iterator はiterator ほど役に立たないだけでなく、あえて使う
+理由がないという結論に達せざるを得ない。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+const コンテナ
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの効率と移植性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+
+using namespace std;
+
+void sampleFunction(const std::vector&lt;int&gt; &amp;o)
+{
+    vector&lt;int&gt; v;
+    
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+    typedef vector&lt;int&gt;::iterator Iter;
+    
+    ConstIter c_it;
+    c_it= v.begin();                             // 違反  
+    c_it = o.begin();                            
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+
+using namespace std;
+
+void sampleFunction(const std::vector&lt;int&gt; &amp;o)
+{
+    vector&lt;int&gt; v;
+    
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+    typedef vector&lt;int&gt;::iterator Iter;
+    
+    ConstIter c_it;
+    Iter it = v.begin();                         // OK
+    c_it = o.begin();                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 4 章  第 26 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,77 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット単位の演算子は、潜在型が符号付きのオペランドに対して適用してはならない [MISRA2004-12_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット単位の演算子は、潜在型が符号付きのオペランドに対して適用してはならない [MISRA2004-12_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+通常、ビット演算 (~、&lt;&lt;、&gt;&gt;、&amp;、^ および |) は符号付き整数には意味をなしません。
+例えば、右シフトで符号ビットを数値に移動させたり、左シフトで数値ビットを
+符号ビットに移動させたりすると、問題が起こる場合があります。
+'潜在型' とは、汎整数拡張の影響がない場合に、式を評価した結果として
+取得される型を指します。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの可読性を向上させ混乱を防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+int foo( int x, int y )
+{
+    x = y &gt;&gt; 2;       // 違反
+    x = y &amp; 0x0F;     // 違反
+    return x | 5;     // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+int foo( int x, int y )
+{
+    /* Caller must make sure x and y are not negative */
+    x = (unsigned int)y &gt;&gt; 2u;       /* OK */
+    x = (unsigned int)y &amp; 0x0Fu;     /* OK */
+    return (unsigned int)x | 5u;     /* OK */
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 12
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+2. Misra Guidelines - Rule 37
+
+</PRE>
+</BODY>
+</HTML>

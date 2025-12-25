@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在sizeof中使用赋值 [GJB8114-R_1_6_13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在sizeof中使用赋值 [GJB8114-R_1_6_13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在C语言编程中的一个可能错误是评估一个表达式和预期表达式 
+的时候申请使用sizeof 操作符。 可是表达式
+却无法被评估: sizeof只能作用于表达式类型。 
+为了避免这类错误， sizeof 不能用于包含副作用的表达式。"
+"这个操作引起的副作用是访问了不稳定的对象,
+如修改一个对象, 修改一个文件, 或者调用一个函数这些
+会导致调用函数执行环境变化的操作方法。"
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则只能检测三层函数调用。
+
+
+例外:
+
+操作数形如 sizeof(i)  i 变量是允许的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止由 sizeof 引起的错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+int glob;
+
+int fun_with_se(){
+    glob++; // side-effect
+    return glob;
+}
+
+void foo1(int i){
+    int j, k, l, m;
+    j = sizeof(k = 2);         // 违规 - k is not set to 2
+    l = sizeof(i++);           // 违规 - i is not incremented
+    m = sizeof(fun_with_se()); // 违规 - glob is not incremented
+}
+
+Example 2:
+int main(void) 
+{ 
+    int x = 1, y = 2;   
+    int ilen;   
+    ilen = sizeof(x=y); //违背1 
+    return (0); 
+} 
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+int fun_without_se(){
+    // no side-effect
+    return 1;
+}
+
+void foo1(int i){
+    int j, k, l, m, n, o;
+    volatile int vol;
+    k = 2;
+    j = sizeof(k);                // OK
+    i++;
+    l = sizeof(i);                // OK
+    // examples of correct code
+    m = sizeof(fun_without_se()); // OK
+    n = sizeof(int);              // OK
+    o = sizeof(vol);              // OK - volatile objects are permitted
+}
+
+Example 2:
+int main(void) 
+{ 
+    int x = 1, y = 2;   
+    int ilen;  
+    x = y; 
+    ilen = sizeof(x);   //遵循1 
+    return (0); 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12
+
+2. Origin: Misra Guidelines - Rule 40
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 166
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-3-4
+
+5. GJB8114 5.6.1.13 准则 R-1-6-13
+
+</PRE>
+</BODY>
+</HTML>

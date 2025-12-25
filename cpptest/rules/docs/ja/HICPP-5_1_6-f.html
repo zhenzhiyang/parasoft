@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+typeid 演算子のオペランドに副作用を発生させる関数の呼び出しが含まれていてはならない [HICPP-5_1_6-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+typeid 演算子のオペランドに副作用を発生させる関数の呼び出しが含まれていてはならない [HICPP-5_1_6-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「typeid 演算子のオペランドは、ポリモーフィックな型への参照を返す関数の呼び出し
+である場合にだけ評価されます。
+typeid 演算子に副作用を与えると、特別な状況でだけ副作用が発生するため、
+コードの保守がより困難になります。」[AUTOSAR A5-3-1]
+
+「volatile lvalue によって指定されたオブジェクトへのアクセス、オブジェクトの変更、
+ライブラリ I/O 関数の呼び出し、またはこれらの演算を行う関数の呼び出しは、すべて
+副作用であり、実行環境の状態の変化です。」[ISO/IEC 14882:1998]
+
+このルールは、永続的な副作用を発生させる関数の呼び出しが typeid 演算子のオペランド
+として使用されている場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-104、MISRA2004-12_3_c、MISRA2004-12_4_a
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはネストされた関数の呼び出しを 3 レベルまでしかチェックしません。
+
+呼び出し先関数で変更されたオブジェクトで、関数がリターンするまでに生存期間が
+終了するものは、呼び出し側の実行状態に影響を与えません。そのため、このような
+変更は永続的な副作用を発生させません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、typeid 演算子のオペランドで永続的な副作用を発生させる関数の
+呼び出しが使用されています。
+
+#include &lt;typeinfo&gt;
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int f1() {
+    glob = 100;          // 永続的な副作用
+    return glob;
+}
+
+int f2() {
+    static int st_loc;
+    st_loc = 100;        // 永続的な副作用
+    return st_loc;
+}
+
+int f3(int* ptr) {
+    *ptr = 100;          // 永続的な副作用
+    return *ptr;
+}
+
+int f4() {
+    printf("message");   // 永続的な副作用
+    return 0;
+}
+
+void foo_s(int p) {
+    typeid(f1());        // 違反
+    typeid(f2());        // 違反
+    typeid(f3(&amp;glob));   // 違反
+    typeid(f4());        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;typeinfo&gt;
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int f1();          // 関数 'f1' は永続的な副作用を持つ場合もあれば持たない場合もある
+
+int f2(int x) {    // 関数 'f2' は永続的な副作用を持たない
+    return x*x;
+}
+
+int f3(int y) {    // 関数 'f3' は永続的な副作用を持たない
+    int x;
+    x += y;
+    return x;
+}
+
+int f4() {         // 関数 'f3' は永続的な副作用を持たない
+    f3(0);
+    return 0;
+}
+
+void foo_s(int p) {
+    typeid(f1());        // OK
+    typeid(f2(2));       // OK
+    typeid(f3(glob));    // OK
+    typeid(f4());        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-3-1. Evaluation of the operand to the typeid operator shall not contain
+   side effects.
+
+2. High Integrity C++ Coding Standard
+   5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+   sizeof, typeid or a function passed to condition variable::wait
+
+3. SEI CERT C++ Coding Standard
+   EXP52-CPP. Do not rely on side effects in unevaluated operands
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+4. ISO/IEC 14882:1998 Programming languages -- C++
+   5.2.8 Type identification
+   1.9 Program execution
+
+</PRE>
+</BODY>
+</HTML>

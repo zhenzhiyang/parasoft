@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果在一个 try-catch 语句或函数 try-block 中为派生类及其部分或全部基类提供多个处理程序，则应将派生程度最高的处理程序排序为派生程度最高的基类 [OWASP2019-API7-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果在一个 try-catch 语句或函数 try-block 中为派生类及其部分或全部基类提供多个处理程序，则应将派生程度最高的处理程序排序为派生程度最高的基类 [OWASP2019-API7-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当测试一个异常的类型是否与处理程序的类型相匹配时，
+派生类的异常将与它的基类的处理程序匹配。如果基类的
+处理程序在派生类的处理程序之前被找到，那么基类的处
+理程序将被使用。派生类的处理程序是不可触及的代码，
+永远不能被执行。" [MISRA C++:2008]
+
+这条规则可以检测在 try-catch 语句或函数 try-block 
+中，基类的处理程序是否在派生类的处理程序之前被使用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则阻止编写不可到达的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class B { };
+class D : public B { };
+
+void foo()
+{
+    try
+    {
+        // ...
+    }
+    catch ( B &amp;b )
+    {
+        // ...
+    }
+    catch ( D &amp;d )     // 违规
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class B { };
+class D : public B { };
+
+void foo()
+{
+    try
+    {
+        // ...
+    }
+    catch ( D &amp;d )     // OK - 派生类先于基类被捕获
+    {
+        // ...
+    }
+    catch ( B &amp;b )     // OK - 派生类先于基类被捕获
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-6. Where multiple handlers are provided in a single try-catch
+   statement or function-try-block for a derived class and some or all of its
+   bases, the handlers shall be ordered most-derived to base class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 - Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-6
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.0.1 A function shall not contain unreachable statements
+
+5. OWASP API Security Top 10-2019
+   API7-Security Misconfiguration
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa7-security-misconfiguration.md</A>
+
+6. OWASP Top 10 2017
+   A6-Security Misconfiguration
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration.html</A>
+
+7. OWASP Top 10-2021
+   A05:2021 – Security Misconfiguration
+   <A HREF="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/">https://owasp.org/Top10/A05_2021-Security_Misconfiguration/</A>
+
+8. SEI CERT C++ Coding Standard
+   ERR54-CPP. Catch handlers should order their parameter types from most
+   derived to least derived
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR54-CPP.+Catch+handlers+should+order+their+parameter+types+from+most+derived+to+least+derived">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR54-CPP.+Catch+handlers+should+order+their+parameter+types+from+most+derived+to+least+derived</A>
+
+</PRE>
+</BODY>
+</HTML>

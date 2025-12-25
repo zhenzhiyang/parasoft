@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Generate Stubs for VxWorks DKM - WRWB 4.x (license required)</Name>
+    <TestExecutionModeHint>UnitTesting, ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <SetProperty key="target_address" value="127.0.0.1:60000" uiEditable="true" displayName="Target address" />
+
+        <SetProperty key="wrpython_properties_script" value="${cpptest:engine_loc}/etc/wrwb4x_get_vxworks_properties.py" />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="sym_file" value="" displayName="Path to file with external symbols list" />
+        <SetProperty key="kernel_image" value="" uiEditable="true" displayName="Path to VxWorks image, auto-detect if empty" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptest:os}" equals="windows">
+        <SetProperty key="wrpython" value="wrpython.BAT" />
+    </ConditionalExecution>
+    <ConditionalExecution value="${cpptest:os}" notEquals="windows">
+        <SetProperty key="wrpython" value="wrpython" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <RemoveFileStep file="${cpptest:testware_loc}/target.properties" />
+
+        <CustomStep
+            id="target"
+            label="Collecting target properties..."
+            commandLine="${cpptestproperty:wrpython} -O &quot;${cpptestproperty:wrpython_properties_script}&quot; --target ${cpptestproperty:target_address} --kernel_image &quot;${cpptestproperty:kernel_image}&quot; --out &quot;${cpptest:testware_loc}/target.properties&quot;"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/target.properties"
+            okExitCode="0"
+        />
+
+        <LoadProperties file="${cpptest:testware_loc}/target.properties" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+        
+        <HarnessInstrumentationStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep libSymFile="${cpptestproperty:sym_file}" forceLibs="${cpptestproperty:kernel_image}" />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="true" />
+
+    </RunnableExecution>
+
+</FlowRecipeTemplate>

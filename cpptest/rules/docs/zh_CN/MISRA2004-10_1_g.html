@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免函数参数进行隐式地类型转换 [MISRA2004-10_1_g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免函数参数进行隐式地类型转换 [MISRA2004-10_1_g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"整数类型的表达式的值不应该隐式地转换为不同的底层类型，如果:
+(...)
+(继续) 表达式不是常量，是一个函数参数。"
+[MISRA-C:2004]
+
+"术语 '底层类型' 定义为描述可以通过计算一个表达式获得的类型，
+如果其不影响整型提升。" [MISRA-C:2004]
+
+"整型提升描述了一个常常依靠算术运算对（无符号或有符号）int或
+long整型操作数进行操作的过程。其他整型操作数（如：char, short,
+bit-field 和 enum）通常在算术运算前转换为int或无符号int类型。"
+[MISRA-C:2004]
+
+"类型 char，有符号和无符号整数类型，以及枚举的类型统称为整数类型。" 
+[ISO/IEC 9899:1990]
+
+这条规则检测当一个整数类型的函数参数隐式地转换为另一种底层类型。
+这调规则不检查常量和复杂的表达式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果所有的操作都由一致的潜在类型执行，可以避免程序员的困惑
+和与整型提升相关的危险" [MISRA-C:2004]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void takes_unsigned_int(unsigned int ui);
+void takes_signed_int(signed int);
+void takes_double(double d){}
+
+void f1(unsigned int ui) {
+    unsigned char uc;
+    signed int* si_ptr;
+
+    takes_unsigned_int(uc);                 /* 违规 */
+    takes_signed_int(ui);                   /* 违规 */
+    takes_double(*si_ptr);                  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void takes_unsigned_int(unsigned int ui);
+void takes_signed_int(signed int);
+void takes_double(double d){}
+
+void f1(signed int si) {
+    unsigned char uc;
+    signed int* si_ptr;
+
+    takes_unsigned_int((unsigned int)uc);   /* OK */
+    takes_signed_int(si);                   /* OK */
+    takes_double((double)*si_ptr);          /* OK */
+    takes_double(100);                      /* OK - constant argument */
+    takes_double(si + *si_ptr);             /* OK - complex expression */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10, Rule 10.1,
+   6.10.2 Types of implicit conversion,
+   6.10.4 Underlying type, 6.10.5 Complex expressions
+
+2. ISO/IEC 9899:1990
+   6.1.2.5 Types
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

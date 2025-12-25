@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+constexpr ではないローカル以外の変数の初期化子として使用される関数は noexcept でなければならない [MISRACPP2023-18_4_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+constexpr ではないローカル以外の変数の初期化子として使用される関数は noexcept でなければならない [MISRACPP2023-18_4_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、静的記憶域期間またはスレッド記憶域期間を持つ constexpr ではない
+非ローカル変数を初期化するために (明示的または暗黙的に) 直接呼び出されている関数または
+コンストラクターが noexcept ではない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+例外をキャッチできない、main 関数の開始より前に作成される可能性があるオブジェクトの
+初期化子から例外がスローされることで発生する予期しない std::terminate の呼び出し
+を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C() {}                      // noexcept ではない
+};
+ 
+int f() {}                    // noexcept ではない
+
+C c;                          // 違反
+int x1 = f();                 // 違反
+int x2 = 1 + f();             // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+  C() noexcept {}
+};
+ 
+int f() {}
+
+C c;                          // OK - コンストラクターは noexcept
+
+void g() {
+  int x1 = f();               // OK - g() の呼び出し側がこの初期化でスローされた
+                              // 例外をキャッチする機会がある
+  static int x2 = 1 + f();    // OK - g() の最初の呼び出しで初期化が起こるため、
+                              //  g() の呼び出し側がスローされた例外を
+                              // キャッチする機会がある
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.4.1 Exception-unfriendly functions shall be noexcept
+
+</PRE>
+</BODY>
+</HTML>

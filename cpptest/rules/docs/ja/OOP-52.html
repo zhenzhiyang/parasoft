@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラスへのポインターを派生クラス以外の別のクラスへのポインターに変換してはならない [OOP-52]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラスへのポインターを派生クラス以外の別のクラスへのポインターに変換してはならない [OOP-52]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+あるクラスへのポインターと別のクラスへのポインターの間でキャストを実行してはいけません。
+そのような変換は無効です。
+
+関連ルール
+ MISRA2004-11_4、OPT-29、OOP-20、OOP-28、OOP-35
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+同じ継承階層内にあるクラスのポインター間で行われたキャストに対しては、
+違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+不正なポインター アライメントを防ぎます。
+
+
+ルールが導入されたバージョン
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A1 {}; 
+class B1 {}; 
+
+void foo1( ) { 
+  A1* a; 
+  B1* b; 
+
+  a = (A1*)b;  // 違反
+  b = (B1*)a;  // 違反
+}
+
+class A2 {}; 
+class B2 : public A2 {}; 
+class C2 : public A2 {}; 
+
+void foo2( ) { 
+  A2* a; 
+  B2* b;
+  C2* c;
+
+  a = (A2*)b;  // OK - B2 は A2 を継承している
+  b = (B2*)a;  // OK - B2 は A2 を継承している
+  
+  a = (A2*)a;  // OK - 同じ型へのキャスト
+
+  c = (C2*)b;  // 違反- クラスは同一階層内にない 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+あるクラスへのポインターを別のクラスへのポインターに変換しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

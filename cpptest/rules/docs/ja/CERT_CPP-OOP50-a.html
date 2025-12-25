@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンストラクターから仮想関数を呼び出してはいけない [CERT_CPP-OOP50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンストラクターから仮想関数を呼び出してはいけない [CERT_CPP-OOP50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+コンストラクターの中では、仮想関数は "仮想" ではありません。
+コンストラクターの実行中に仮想関数が呼ばれると、常にコンストラクターの型に解決
+されます。さらに、コンストラクターから純粋仮想関数を呼び出したときの
+振る舞いは未定義です。
+同じことがデストラクタにもあてはまりますが、このルールはコンストラクターだけを
+チェックします。
+デストラクターをチェックするには、OOP-16_b ルールを有効にします。
+
+一般的に、コンストラクターでの仮想関数の使用はエラーを招きやすく、メモリ リークから
+プログラムのクラッシュまで、さまざまな欠陥につながるおそれがあります。 
+
+このような場合に仮想関数を呼び出す代わりの手段として、通常、ポスト コンストラクター
+関数の呼び出しが必要になります。
+- コードのクライアントに対する要件を文書化する
+- 最初のメンバー関数の呼び出しの中でポスト コンストラクターを呼ぶ
+- 適切な初期化の順序を保証するファクトリを使用する
+
+このルールは、コンストラクターからの仮想関数の呼び出しを検出します。
+
+関連ルール
+OOP-16_b、BD-PB-VCTOR、BD-PB-VDTOR
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、仮想関数がコンストラクターから直接呼び出されている場合に
+だけ違反をレポートします。間接的な呼び出しは検出されません。
+
+class A {
+    A();
+    virtual void fVirt();
+    virtual void fNonVirt();
+};
+
+void A::fVirt(){}
+void A::fNonVirt(){ fVirt(); }
+A::A(){ A::fNonVirt(); }       // 違反はレポートされない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの信頼性と保守性を向上させ、アプリケーションの実行時バグを検出できる
+可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( ) {
+        init_Base( );          // 違反
+    }
+    virtual void init_Base( );
+};
+
+class Derived : public Base {
+    Derived* derived;
+public:
+    Derived( ) {
+        init_Base( );           // 違反
+        init_Derived1( );       // 違反
+        this-&gt;init_Derived2( ); // 違反
+    }
+    virtual void init_Derived1( );
+    virtual void init_Derived2( );
+};
+
+void Base::init_Base(){}
+void Derived::init_Derived1( ) {}
+void Derived::init_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( ) {
+        Base::init_Base( );        // OK
+    }
+    virtual void init_Base( );
+};
+
+class Derived : public Base {
+    Derived* derived;
+public:
+    Derived( ) {
+        Base::init_Base( );        // OK
+        Derived::init_Derived1( ); // OK
+        derived-&gt;init_Derived2( ); // OK
+    }
+    virtual void init_Derived1( );
+    virtual void init_Derived2( );
+};
+
+void Base::init_Base(){}
+void Derived::init_Derived1( ) {}
+void Derived::init_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+「コンストラクタ、デストラクタ、およびコピー代入演算子」 ルール 49
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+
+2. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 2 章 9 項
+
+3. Scott Meyers and Martin Klaus, "Examining C++ Program Analyzers", 
+   Dr. Dobbs' Journal, the February 1997, 
+   Chapter: "Constructors/Destructors/Assignment", Item 13
+   <A HREF="http://www.aristeia.com/ddjpaper1_frames.html">http://www.aristeia.com/ddjpaper1_frames.html</A>
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71.1
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+6. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+7. ISO/IEC 14882:2003 Programming languages -- C++
+   10.4 Abstract classes, point 6
+   12.7 Construction and destruction, point 3
+
+8. SEI CERT C++ Coding Standard
+   OOP50-CPP. Do not invoke virtual functions from constructors or destructors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors</A>
+
+</PRE>
+</BODY>
+</HTML>

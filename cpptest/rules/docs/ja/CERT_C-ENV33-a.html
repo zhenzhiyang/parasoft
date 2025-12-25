@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+stdlib.h または cstdlib ライブラリの system() 関数を '0' (null ポインター) 以外の引数で呼び出さない [CERT_C-ENV33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+stdlib.h または cstdlib ライブラリの system() 関数を '0' (null ポインター) 以外の引数で呼び出さない [CERT_C-ENV33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 標準の system() 関数は、UNIX のシェルや Microsoft Windows の CMD.EXE など、
+処理系定義のコマンド プロセッサーを呼び出して、指定されたコマンドを実行します。
+system() 関数を使用すると、悪用可能な脆弱性が発生する可能性があり、最悪の場合は
+恣意的なシステム コマンドの実行を許します。」[CERT-ENV33-C]
+
+このルールは、標準ライブラリの 'system()' 関数が呼び出されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「システムにコマンド プロセッサーが存在するかどうかを確認するために、null ポインター
+引数を指定して system() を呼び出すことは許容されます。」 [CERT-ENV33-C]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、アプリケーション脆弱性を減らすのに役立ち、未定義の振る舞いや
+処理系定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+void f1( char* cmd)
+{
+    system(cmd);                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void f1( char* cmd, char *input)
+{
+    char *const args[3] = {"any_exe", input, NULL};
+    char **env = NULL;
+    execve( cmd, args, env);    /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ENV33-C. Do not call system()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152177</A>
+
+</PRE>
+</BODY>
+</HTML>

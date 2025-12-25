@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应使用可能返回错误的 POSIX 库函数所返回的值 [CODSTA-227]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应使用可能返回错误的 POSIX 库函数所返回的值 [CODSTA-227]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"大多数标准库函数，包括 I/O 函数和内存分配函数，要么返回有效的值，要么返回
+表示错误的正确返回类型的值 (如-1或空指针)。
+假设对这些函数的所有调用都会成功，而不去检查返回值是否有错误指示，这是一种
+危险的做法。当错误发生时，可能会导致意外或未定义的行为。程序必须根据错误
+处理策略检测并适当地处理所有错误。" [CERT-POS54-C]
+
+此规则可以检测出从 POSIX 库函数返回的值是否未被使用。所有名称与 POSIX 库中声明
+的函数名称相同的函数都被检测为 POSIX 库函数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定，当函数返回值被分配给变量、从函数返回、在选择或迭代语句中被检查、
+用于调用函数等时，则函数返回值被使用。
+
+用户可以使用规则顶部实现的 'initPosixFuncSet'python 方法来修改函数名称的列表。
+ 函数列表可以通过向 'funcSet' 添加名字来扩展，或者通过从 'funcSet' 中删除名字或
+向 'exceptedSet' 添加名字来限制函数列表。
+
+
+例外:
+
+一些函数的返回值被忽略了，因为它们在以往的使用中绝大多数都省略了错误检查，
+而且结果与安全无关。
+
+以下函数除外: printf()、putchar()、puts()、putwchar()、vprintf()、
+vwprintf() 和 wprintf().
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于在调用 POSIX 库函数的过程中发生错误时防止意外或未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 未使用函数返回值的示例: */
+#include &lt;stdio.h&gt;
+void bar (void *p)
+{
+    posix_memalign(&amp;p, 128, 128);                  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 使用函数值的示例: */
+#include &lt;stdio.h&gt;
+int bar (void *p)
+{
+    if(0 != posix_memalign(&amp;p, 128, 128))          /* OK */
+    {
+        return 1;
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS54-C. Detect and handle POSIX library errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS54-C.+Detect+and+handle+POSIX+library+errors">https://wiki.sei.cmu.edu/confluence/display/c/POS54-C.+Detect+and+handle+POSIX+library+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

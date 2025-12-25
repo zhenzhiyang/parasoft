@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入演算子は、すべてのデータ メンバーに代入を行わなければならない [JSF-083_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入演算子は、すべてのデータ メンバーに代入を行わなければならない [JSF-083_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラスには、継承階層内にあるものも含めて、多くのデータ メンバーが
+存在する可能性があります。このため、代入演算子はそれら基底クラスの
+メンバーも含め、すべてのメンバーに代入する必要があります。」
+このルールは、代入演算子がすべてのデータ メンバーに代入していない場合に
+違反をレポートします。基底のデータは MRM-43 ルールによってチェックされます。
+クラスのデータは、代入演算子の本体内で直接、または代入演算子から呼び出された
+関数内で代入できます (3 階層までのネストされた呼び出しがチェックされます)。関連ルール
+MRM-41、MRM-43
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、メンバー変数の const でないポインタを外部
+関数に渡すことによって、メンバー変数が初期化される場合が
+あると仮定します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「代入時にデータ メンバーが適切に処理されることを保証します。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C&amp; operator=(const C&amp;);
+private:
+    int mem_a;
+    int mem_b;
+    int mem_c;
+    int mem_d;
+};
+
+C&amp; C::operator=(const C&amp;) // 違反 - mem_a、mem_b、mem_c、mem_d - 代入されていない
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C&amp; operator=(const C&amp;);
+    void init();
+    void init2();
+    void getPtr(int *);
+private:
+    int mem_a;  // operator= 本体内で代入
+    int mem_b;  // operator= から呼び出される関数 'init' 内で代入
+    int mem_c;  // 'init' から呼び出される関数 'init2' 内で代入
+    int mem_d;  // 非定数ポインターが外部の関数に渡されている
+};
+
+void C::init()
+{
+    mem_b = 2;
+    init2();
+}
+
+void C::init2()
+{
+    mem_c = 2;
+}
+
+C&amp; C::operator=(const C&amp;) // OK - すべてのメンバーが代入されている
+{
+    mem_a = 1;
+    init();
+    getPtr(&amp;mem_d);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 83
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 16
+
+3. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 12
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

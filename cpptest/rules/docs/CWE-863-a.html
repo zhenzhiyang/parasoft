@@ -1,0 +1,85 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Do not use 'cuserid' function [CWE-863-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Do not use 'cuserid' function [CWE-863-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+Method 'cuserid' should not be used for logging purposes. 
+This function is poorly defined e.g. 
+different parameters are used under different systems.
+It is not portable.
+'curseid' may cause buffer overflow when the buffer is too small.
+It is recommended to use 'getpwuid(geteuid())' instead.
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+Rule prevents using insecure 'cuserid' function.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;stdio.h&gt;
+
+void foo( ) {
+    char * w = cuserid( "userName" );    // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+#include &lt;sys/types.h&gt;
+#include &lt;pwd.h&gt;
+
+void foo( ) {
+    struct passwd * t =  getpwuid( 12 );  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+2. 2022 CWE Weaknesses On the Cusp
+   2019 CWE Weaknesses On the Cusp
+   CWE-863: Incorrect Authorization
+   <A HREF="https://cwe.mitre.org/data/definitions/863.html">https://cwe.mitre.org/data/definitions/863.html</A>
+
+</PRE>
+</BODY>
+</HTML>

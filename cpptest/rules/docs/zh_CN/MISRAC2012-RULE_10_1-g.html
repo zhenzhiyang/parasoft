@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+一元减运算符的操作数不应该是无符号类型 [MISRAC2012-RULE_10_1-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+一元减运算符的操作数不应该是无符号类型 [MISRAC2012-RULE_10_1-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+"一元减操作符的运算数不应该是 
+无符号类型, 因为结果的符号是由int 
+的实现类型决定的" [MISRA C:2012 Rule 10.1]
+
+规则检查一元减法运算符的操作数是
+"essentialy unsigned type"类型的情况.
+
+术语 "essential type" 由MISRA C:2012 标准定义.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止整型的提升导致非预期的结果.  
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+unsigned int ret_uint(void);
+
+void foo ( void )
+{
+    unsigned char uc1, uc2;
+    unsigned int ui1;
+    -ui1;            /* 违规 */
+    -(uc1 + uc2);    /* 违规 */
+    -10u;            /* 违规 */
+    -ret_uint();     /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+unsigned int ret_uint(void);
+
+void foo ( void )
+{
+    unsigned char uc1, uc2;
+    unsigned int ui1;
+    -(int)ui1;                    /* OK */
+    -(signed char)(uc1 + uc2);    /* OK */
+    -10;                          /* OK */
+    -(signed int)ret_uint();      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

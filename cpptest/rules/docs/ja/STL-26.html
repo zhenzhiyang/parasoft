@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+copy_if の正しい実装は、述語の前に not1 がある remove_copy_if の戻り値に基づくものであってはならない [STL-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+copy_if の正しい実装は、述語の前に not1 がある remove_copy_if の戻り値に基づくものであってはならない [STL-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「STL の最も興味深い面の 1 つは、名前に "copy" が付いたアルゴリズムは
+11 個あるが (中略) いずれも copy_if ではないことである。」
+「 copy_if を実装するには、coy_if に渡す述語の前に not1 を配置し、
+その結果の述語を remove_copy_if に渡すだけでいいように思える。
+その結果が下のコードである。
+
+// a not-quite-right implementation of copy_if
+template&lt; typename Inputlterator, typename Outputlterator, typename Predicate&gt; 
+Outputlterator copy_if( InputIterator begin, Inputlterator end, 
+                        Outputlterator destBegin, Predicate p)
+{
+    return remove_copy_if(begin, end, destBegin, not1(p));
+}
+
+上の考えが有効であれば、欠陥のある Widget は次のように書き出すことが
+できる。
+
+// well-intentioned code that will not compile
+copy_if( widgets.begin(), widgets.end(), ostream_iterator&lt;Widget&gt;(cerr, "\n"),
+         isDefective);
+
+このコードは isDefective に not1 を適用しようとするため、STL 
+プラットフォームでは受け入れられない (この適用は copy_if 内で行われる)。
+not1 は関数ポインタに直接適用することはできない。関数ポインタは最初に
+ptr_fun によって渡さなければならない。copy_if のこの実装を呼び出すには、
+単なる関数オブジェクトではなく、「変換可能な」関数オブジェクトを
+渡さなければならない。それを行うことは簡単だが、STL のアルゴリズムの
+クライアントに行わせるべきではない。STL の標準アルゴリズムでは
+ファンクタが変換可能である必要はなく、copy_if でもそうすべきではない。」
+
+このルールは、copy_if の実装が、remove_copy_if  の戻り値に基づいており、
+述語の前に not1 がある場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「copy_if は有用であり、いずれにせよ STL の新人プログラマは copy_if を
+必要とすることが多いことを考慮に入れれば、copy_if (正しいもの！) を
+STL 関連のローカル ユーティリティ ライブラリに入れ、必要に応じて
+いつでも使えるようにするといいだろう。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;functional&gt;
+
+using namespace std;
+
+template &lt;typename Inputlterator,typename Outputlterator, typename Predicate&gt;
+    Outputlterator copy_if( Inputlterator begin, Inputlterator end,
+        Outputlterator destBegin, Predicate p ) {
+    return remove_copy_if( begin, end, destBegin,             // 違反
+                           not1( ptr_fun( p ) ) ); 
+}
+
+template &lt;class T&gt; bool is_not_3( T val ) {
+    return val != 3;
+}
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    v.push_back( 1 );
+    v.push_back( 2 );
+    v.push_back( 3 );
+
+    copy_if( v.begin( ), v.end( ), ostream_iterator&lt;int&gt;( cout, " " ),
+             is_not_3&lt;int&gt; );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+using namespace std;
+
+template &lt;typename Inputlterator, typename Outputlterator, typename Predicate&gt;
+    Outputlterator copy_if( Inputlterator begin, Inputlterator end,
+        Outputlterator destBegin, Predicate p ) {
+    while (begin != end) {        // OK
+        if (p(*begin))
+            *destBegin++ = *begin;
+        ++begin;
+    }
+    return destBegin;
+}
+
+template &lt;class T&gt; bool is_not_3( T val ) {
+    return val != 3;
+}
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    v.push_back( 1 );
+    v.push_back( 2 );
+    v.push_back( 3 );
+
+    copy_if( v.begin( ), v.end( ), ostream_iterator&lt;int&gt;( cout, " " ),
+             is_not_3&lt;int&gt; );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 36 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

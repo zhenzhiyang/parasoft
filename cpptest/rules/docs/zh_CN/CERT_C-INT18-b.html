@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将表达式的结果与更广泛的整数类型的表达式进行比较，可能会整数溢出 [CERT_C-INT18-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将表达式的结果与更广泛的整数类型的表达式进行比较，可能会整数溢出 [CERT_C-INT18-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果在表达式求值过程中发生一个意外的条件
+(也就是说,如果结果不是数学上的定义或者不在这种
+类型可表示的值范围内),这个行为是未被定义的。"
+[ISO/IEC 9899:1999]
+
+"如果整型表达式与更大长度的整型比较，
+这个整型表达式应该通过显式强制类型转换
+操作转换为更大的长度." [CERT C: INT18-C]
+
+如果整数乘法，加法，除法或者左移操作
+的结果被转换成一个更宽的整数类型， 
+那么可能会引起意外的整数溢出。
+
+如果在判等或者关系语句中乘法，加法，减法或者
+左移操作的结果是来自于整型类型隐式转换到更宽的
+整数类型，这条规则报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1;
+    if (ll1 == i * 1024){    // 违规
+        //...
+    }
+    if (ll1 != i + j){       // 违规
+        //...
+    }
+    if (j - 1024 &gt; ll1){     // 违规
+        //...
+    }
+    if (i &lt;&lt; 8 &lt; s.ull){     // 违规
+        //...
+    }
+    if (l == i * 1024){      // 违规只有当 sizeof(long) &gt; sizeof(int)
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1;
+    if (ll1 == (long long)i * 1024){ // OK
+        //...
+    }
+    if (ll1 != i + (long long)j){    // OK
+        //...
+    }
+    if (j - 1024LL &gt; ll1){           // OK
+        //...
+    }
+    if ((long long)i &lt;&lt; 8 &lt; s.ull){  // OK
+        //...
+    }
+    if (l == i * 1024){              // OK 只有当sizeof(long) == sizeof(int)
+        //...
+    }
+}
+
+// 这条规则不报告的例子
+void foo2(int i, int j) {
+    short s1, s2;
+    long long ll1;
+    if (ll1 == (long long)(i * 1024)){  // OK - 显式强制类型转换
+        //...
+    }
+    if (ll1 == i / j){                  // OK - 除法 
+        //...
+    }
+    if (i == s1 * s2){                  // OK - 整型提升
+        //...
+    }
+    if (ll1 == i &gt;&gt; j){                 // OK - 右移操作 
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   5 Expressions
+
+4. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+5. SEI CERT C Coding Standard
+   INT18-C. Evaluate integer expressions in a larger size before comparing or
+   assigning to that size
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size">https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size</A>
+
+</PRE>
+</BODY>
+</HTML>

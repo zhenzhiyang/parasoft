@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+複合式の値をより大きい実質的な型を持つオブジェクトに代入してはならない [MISRAC2012-RULE_10_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+複合式の値をより大きい実質的な型を持つオブジェクトに代入してはならない [MISRAC2012-RULE_10_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語は自由度が高く、異なる数値型の間で自動的に代入を行うことができます。
+しかし、そのような暗黙的な変換を使用すると、意図しない結果を引き起こすことがあり、
+値や符号、または精度の損失の可能性があります。」 [MISRA C:2012]
+
+このルールは、複合式の値がより大きい本質的な型を持つオブジェクトに代入されている
+場合に違反をレポートします。
+
+「複合式」、「本質的な型」および「代入」という用語は、MISRA C:2012 標準によって定義されています
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者が混乱する可能性を減らします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void goo(unsigned int u32p);
+
+double foo1( float f32p ) {
+    unsigned char u8a, u8b;
+    unsigned int u32a = u8a + u8b;               /* 違反 */
+    u32a = u8a + 10u;;                           /* 違反 */
+    goo(u8a &gt;&gt; 4);                               /* 違反 */
+    return f32p * 10.1f;                         /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void goo(unsigned int u32p);
+
+double foo1( float f32p ) {
+    unsigned char u8a, u8b;
+    unsigned int u32a = (unsigned int)u8a + u8b;               /* OK */
+    u32a = (unsigned int)(u8a + 10u);                          /* OK */
+    goo((unsigned int)u8a &gt;&gt; 4);                               /* OK */
+    return f32p * 10.1;                                        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.6, 8.10 The essential type model
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

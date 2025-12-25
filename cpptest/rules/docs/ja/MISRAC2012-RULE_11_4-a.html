@@ -1,0 +1,181 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトへのポインターと整数型との間で変換を行ってはならない [MISRAC2012-RULE_11_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトへのポインターと整数型との間で変換を行ってはならない [MISRAC2012-RULE_11_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「整数型をオブジェクトへのポインターにキャストすると、結果の
+ポインターは、境界の位置合わせが不正になり、未定義の振る舞いを
+引き起こす可能性があります。
+配列またはオブジェクトへのポインターを整数型に変換すると、結果が特定の整数型として
+表現できない値になり、未定義の振る舞いを引き起こす可能性があります」 [MISRA C:2012]
+
+このルールは、汎整数型とオブジェクトへのポインターの間で (明示的または
+暗黙的に) 変換が行われている場合に違反をレポートします。
+以下の場合にポインターの暗黙的な変換が検出されます。
+- 代入式を使用している
+- オブジェクトの全体または一部を初期化する式を使用している
+- 関数への引数渡し
+- 関数から式を返している
+
+このルールは、オブジェクトを指すポインターへの変換だけをチェックします。
+関数型を指すポインターへの変換や、void 型を指すポインターへの変換、および
+不完全型を指すポインターへの変換に対しては、違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「&lt;stdint.h&gt; に定義された C99 規格の型 intptr_t および uintptr_t は、それぞれ
+signed integer 型と unsigned integer 型であり、ポインター値を表すことができます。
+それでもこのルールは、オブジェクトへのポインターとこれらの型の間の変換を許可
+しません。なぜなら、これらの型を使用しても、ポインターの境界位置合わせ不正による
+未定義の振る舞いを防ぐことはできないからです」[MISRA C:2012]
+
+「ポインターと整数型の間のキャストはできるだけ避けるべきですが、メモリにマップされた
+レジスターまたはその他のハードウェア固有の機能を処理する場合には必要な場合があり
+ます。整数とポインターの間でキャストを行う場合、結果のポインターが未定義の振る舞いを
+引き起こさないよう注意するべきです」[MISRA C:2012]
+
+
+「sizeof 演算子または単項 &amp; 演算子のオペランドである場合、または配列の
+初期化に使用される文字列リテラルである場合を除き、「型の配列」型の式は
+配列オブジェクトの最初の要素を指す lvalue ではない「型へのポインター」型の
+式に変換されます。」
+[ISO/IEC 9899:1999]
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「整数型の null ポインター定数はオブジェクトへのポインターに変換できます」
+ [MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 誤ったコードの例 */ 
+void f1 (int*);
+void f2 (int );
+
+int foo (int* ptr1)
+{
+    int i;
+    unsigned char c = ptr1;  /* 違反 - 初期化において、int 型へのポインターから
+                                unsigned char 型への暗黙的な変換が
+                                行われている */
+
+    int arr1[10];
+    unsigned char c1 = arr1; /* 違反- 初期化において、int 型の配列から
+                                unsigned char 型への暗黙的な変換が
+                                行われている */
+
+    signed int* ptr2 = c;    /* 違反 - 初期化において、unsigned char 型から
+                                int 型へのポインターへの暗黙的な変換が
+                                行われている */
+
+    i = (int) ptr1;          /* 違反 - 明示的なキャストは許されない */
+
+    f1(0x0FF);               /* 違反 - 関数呼び出しにおいて、整数定数から
+                                int 型へのポインターへの暗黙的な変換が
+                                行われている */
+
+    f2(ptr1 - 1);            /* 違反 - 関数呼び出しにおいて、int への
+                                ポインター型の式から int 型への暗黙的な変換が
+                                行われている */
+    
+    return ptr2;             /* 違反 - 関数の return 文において、int 型へのポインター
+                                から int 型への暗黙的な変換が行われている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 違反がレポートされないコードの例 */ 
+#define NULL 0
+
+void f1 (int );
+
+int foo (int* ptr1, void* vptr)
+{
+    signed int* ptr2 = NULL; /* OK - null ポインター定数の例外 */
+
+    f2(ptr1 - ptr2);         /* OK - 関数 f2 への引数として渡されている式は
+                                汎整数型 */
+    
+    ptr1 += 1;               /* OK - 変換が使用されていない */
+    
+    return vptr;             /* OK - ルールは void 型へのポインターと整数型の
+                                間の変換をチェックしない */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.4
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2 Other operands, 6.5 Expressions
+
+</PRE>
+</BODY>
+</HTML>

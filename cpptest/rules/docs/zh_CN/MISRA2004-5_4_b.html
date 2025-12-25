@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标记(tag)的名称不得被重用于定义一个不同的标号 [MISRA2004-5_4_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标记(tag)的名称不得被重用于定义一个不同的标号 [MISRA2004-5_4_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"任何标记的名称都不允许被重用来定义一个不同的标记。
+ISO 9899:1990并没有定义这种行为：使用一个不同形式的
+类型说明符的标记来声明一个集合。要么所有的对该标记的
+使用都包含在一个结构体类型说明符里，要么都在一个联合体
+(union)类型说明符里。"[MISRA C:2004]
+
+通常使用一个 "tag" 标记来表示一个类，结构体或枚举类型
+(class, struct, union 或 enum)的名称。
+
+如果在当前编译单元中在多个类，结构体或枚举类型
+(class, struct, union 或 enum)的声明中使用相同的名称，
+那么这条规则将报告一个违规。
+
+参见: MISRA2004-5_4_a
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+通过 typedef 定义的名称不被认为是一个 "tag" 标记，即使它
+指定一个类，结构体或枚举类型(class, struct, union 或 enum)，
+这种情况通过 MISRA2004-5_4_a 规则检查。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+标记名称的重用会导致错误和混淆。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 规则同时只检查一个编译单元。这意味着如果标记被重用在
+不同的编译单元，那么将不会报告违规。
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+    // file1.c:
+    union stag { int i; long l; };
+    // file2.c
+    struct stag { long a; }; // 不报告违规 - 联合体标记声明
+                             // 在这个编译单元中不可见
+
+2. 下面的情况不支持:
+    struct stag { ... };
+    union stag x;            // 不报告
+
+
+示例：
+
+struct stag { int a; int b; };
+
+void foo1()
+{
+    union stag  { int a; float b; }; // 违规
+}
+
+void foo2(void)
+{
+    struct stag { int a; };          // 违规
+}
+
+void foo3(void)
+{
+    struct stag { int a; int b; };   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct stag { int a; int b; };
+
+void foo1()
+{
+    union union_tag  { int a; float b; }; // OK
+}
+
+void foo2(void)
+{
+    struct new_stag { int a; };          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5
+
+</PRE>
+</BODY>
+</HTML>

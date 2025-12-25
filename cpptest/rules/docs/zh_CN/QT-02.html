@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+QObject 不得多次继承 [QT-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+QObject 不得多次继承 [QT-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+QObject 不得多次继承。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+元对象系统无法正确合并来自两个 QObject 派生类的元信息。 
+生成的元对象文件可能编译也可能不编译，你将无法访问来自这两
+个超类的所有信号和槽。 你也无法将对象强制转换为这两个超类。 
+QObject 的多重继承也意味着内部数据结构的重复。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+#include &lt;QtGui/QWidget&gt;
+
+class ClipboardInterface : public QObject
+{
+    Q_OBJECT
+
+public slots:
+    void cut();
+    void copy() const;
+    void paste();
+
+private:
+    Q_DISABLE_COPY(ClipboardInterface)
+};
+
+class CustomWidget : public QWidget, public ClipboardInterface // 违规
+{                                             // 继承自两个 QObject
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(CustomWidget) 
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+#include &lt;QtGui/QWidget&gt;
+
+class ClipboardInterface
+{
+public:
+    virtual void cut() = 0;
+    virtual void copy() const = 0;
+    virtual void paste() = 0;
+};
+
+class ClipboardWrapper;
+
+class CustomWidget : public QWidget, public ClipboardInterface  // OK
+{
+    Q_OBJECT
+
+public:
+    CustomWidget(QWidget *parent = 0);
+
+    void cut();
+    void copy() const;
+    void paste();
+
+private:
+    ClipboardWrapper *wrapper;
+    Q_DISABLE_COPY(CustomWidget)
+};
+
+class ClipboardWrapper : public QObject, public ClipboardInterface
+{
+    Q_OBJECT
+
+public:
+    ClipboardWrapper(QObject *parent): QObject(parent)
+    {
+        Q_ASSERT(parent);
+        wrappedObject = qobject_cast&lt;CustomWidget *&gt;(parent);
+        Q_ASSERT(wrappedObject);
+    }
+
+public slots:
+    void cut() { wrappedObject-&gt;cut(); }
+    void copy() const { wrappedObject-&gt;copy(); }
+    void paste() { wrappedObject-&gt;paste(); }
+
+private:
+    ClipboardInterface *wrappedObject;
+    Q_DISABLE_COPY(ClipboardWrapper)
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

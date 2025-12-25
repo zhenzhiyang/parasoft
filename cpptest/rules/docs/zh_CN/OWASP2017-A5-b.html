@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在放弃特权时遵守正确的撤销命令 [OWASP2017-A5-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在放弃特权时遵守正确的撤销命令 [OWASP2017-A5-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在set-user-id和set-group-ID程序的情况下，
+当有效的用户ID和组ID与真实用户的ID不同时，
+重要的是丢弃用户级别的权限，而且删除组权限。
+在这样做时，撤销的顺序必须正确。" [CERT-POS36-C]
+
+此规则检测在调用setuid（）函数时调用setgid（）函数的时间，
+并且两个调用都在一个函数内。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则仅检测对setgid（）和setuid（）函数的直接调用。规则不检查流程。
+
+#include &lt;unistd.h&gt;
+void foo(int i)
+{
+    if(i &gt; 0) {
+        setuid(1);
+    } else {
+        setgid(1);  /* Violation reported */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则阻止攻击者重新获得更高的权限。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void foo()
+{
+    if (setuid(getuid()) == -1) {
+    }
+
+    if (setgid(getgid()) == -1) {     /* 违规 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void foo()
+{
+    if (setgid(getgid()) == -1) {     /* OK */
+    }
+
+    if (setuid(getuid()) == -1) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS36-C. Observe correct revocation order while relinquishing privileges
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS36-C.+Observe+correct+revocation+order+while+relinquishing+privileges">https://wiki.sei.cmu.edu/confluence/display/c/POS36-C.+Observe+correct+revocation+order+while+relinquishing+privileges</A>
+
+2. OWASP Top 10 2017
+   A5-Broken Access Control
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html">https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html</A>
+
+3. OWASP Top 10-2021
+   A01:2021 - Broken Access Control
+   <A HREF="https://owasp.org/Top10/A01_2021-Broken_Access_Control/">https://owasp.org/Top10/A01_2021-Broken_Access_Control/</A>
+
+4. 2022 CWE Weaknesses On the Cusp
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-269: Improper Privilege Management
+   <A HREF="https://cwe.mitre.org/data/definitions/269.html">https://cwe.mitre.org/data/definitions/269.html</A>
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-000500: The application must prevent non-privileged users from executing privileged functions to include disabling,
+   circumventing, or altering implemented security safeguards/countermeasures
+
+</PRE>
+</BODY>
+</HTML>

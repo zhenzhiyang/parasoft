@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+总是为指向释放内存的参数或局部变量分配新值 [CERT_C-MEM01-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+总是为指向释放内存的参数或局部变量分配新值 [CERT_C-MEM01-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在 delete 语句之后，所有指针都应
+立即设置为 0 或一个有效地址。
+如果在局部变量上使用 delete 之后，
+没有对该变量赋值，则规则报告一个
+违规行为。 
+参见: MRM-09, MRM-10, MRM-31
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果 delete 是函数的最后一个语句
+（忽略其他 delete 和 return 语句），
+则不会报告违规行为。
+如果在宏内的 delete 语句之前使用
+了赋值，有些违规不能在 MSVC 编译
+器上报告。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止访问到已删除对象的指针或其引用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int* p){
+    p = new int;
+    int* q = new int(5);
+    //....
+    delete p;	// 违规 - 在下一个表达式中设置已删除指针
+    delete q;	// 违规 - 在下一个表达式中设置已删除指针
+    p = 0;
+    q = new int(10);
+    //...
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int* p){
+    p = new int;
+    int* q = new int(5);
+    //....
+    delete p;	// OK
+    p = 0;
+    delete q;	// OK
+    q = new int(10);
+    //...
+    delete q;	// OK
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+</PRE>
+</BODY>
+</HTML>

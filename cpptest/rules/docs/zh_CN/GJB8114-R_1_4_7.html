@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 中的 case 和 default 必须以 break 或 return 终止，共用 case 必须加以明确注释 [GJB8114-R_1_4_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 中的 case 和 default 必须以 break 或 return 终止，共用 case 必须加以明确注释 [GJB8114-R_1_4_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+'switch' 语句中的 'case' 和 'default'标签应该包含：
+- 一个显示的 'break' 或 a 'return' 语句或
+- 如果有 "share" 的情况，则添加一个'share'的注释
+  （用于检测大小写敏感）。
+
+
+例外：
+
+该规则对空的标签不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防未预期的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int main(void)
+{
+ int i = 0;
+ int j = 0;
+ int k = 0;
+ //...
+ switch(i)
+ {
+ case 1: //违背 1
+ if (j &gt; 0)
+ {
+ k = 1;
+ break;
+ }
+ k = 2;
+ case 2: //违背 2
+ case 3: //违背 3
+ {
+ j = 3;
+ }
+ case 4:  //违背 4
+ k = 4;
+ case 5:
+ j = 5;
+ break;
+ default: //违背 5
+ j = -1;
+ }
+ return (0) ;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int main(void)
+{
+ int i = 0;
+ int j = 0;
+ int k = 0;
+ //...
+ switch(i)
+ {
+ case 1:  //遵循 1
+ if (j &gt; 0)
+ {
+ k = 1;
+ break;
+ }
+k = 2;
+ break;
+ case 2: /* shared */  //遵循 2
+ case 3:   //遵循 3
+ {
+ j = 3;
+ }
+ break;
+ case 4: /* shared */  //遵循 4
+ k = 4;
+ case 5:
+ j = 5;
+ break;
+ default:  //遵循 5
+ j = -1;
+ break;
+ }
+ return (0) ;
+}
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by ParaSoft
+
+2. GJB8114 5.4.1.7 准则 R-1-4-7
+
+</PRE>
+</BODY>
+</HTML>

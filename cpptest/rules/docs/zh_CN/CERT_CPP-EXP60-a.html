@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要跨越执行边界传递非标准布局类型的对象 [CERT_CPP-EXP60-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要跨越执行边界传递非标准布局类型的对象 [CERT_CPP-EXP60-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"只有当执行边界的两边都遵循同一个ABI时,才能跨越执
+行边界传递非标准布局类型的对象." [CERT-EXP60-CPP]
+
+"执行边界是由不同的编译器编译的代码之间的界限...例
+如,函数可以在头文件中声明,但在运行时加载的库中定义.
+执行边界存在于可执行文件中的调用点和库中的函数实现
+之间.这种界限也被称为ABI." [CERT-EXP60-CPP]
+
+如果应用程序调用外部库中定义的函数,那么库和应用程序
+可能使用不同的编译器进行编译.
+
+这条规则可以检测到何时非标准布局类类型的对象作为参数
+传递给外部库中定义的函数.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则假设了当 a)函数在测试项目外部的头文件中声明
+并且 b)函数的定义在包含了对该函数的调用的转换单元中
+不可用时,函数定义在了与应用程序不同的编译器进行编译
+的库中.
+
+只有当执行边界的两端都使用不同的ABI来处理异常时,这条
+规则才会被应用.
+
+该规则是用来分析测试范围内文件中的声明和定义的.由于这
+个原因,同一文件中报告的结果集可能因分析范围的不同而不
+同.
+
+本规则指的是C++14标准所定义的标准布局类。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当库和应用程序遵循不同的ABI时，这个规则可以帮助您防止
+异常程序的执行.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// lib.h
+class C                // 非标准布局类型
+{
+private:
+    int a;
+public:
+    int b;
+};
+
+void foo(C &amp;c);
+
+// file.cpp
+#include "lib.h"
+void goo() {
+    C c;
+    foo(c);            // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// lib.h
+class C                // 标准布局类型
+{
+private:
+    int a;
+    int b;
+};
+
+void foo(C &amp;c);
+
+// file.cpp
+#include "lib.h"
+void goo() {
+    C c;
+    foo(c);           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   EXP60-CPP. Do not pass a nonstandard-layout type object across
+   execution boundaries
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP60-CPP.+Do+not+pass+a+nonstandard-layout+type+object+across+execution+boundaries">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP60-CPP.+Do+not+pass+a+nonstandard-layout+type+object+across+execution+boundaries</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   9 Classes
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+比較演算子は同じパラメーター型とnoexcept を持つ非メンバー関数でなければならない [AUTOSAR-A13_5_5-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+比較演算子は同じパラメーター型とnoexcept を持つ非メンバー関数でなければならない [AUTOSAR-A13_5_5-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「比較は基本的な演算であるため、例外をスローするべきでは
+ありません。」[AUTOSAR A13-5-5]
+
+ルールは以下のいずれかで宣言された比較演算子を違反として
+レポートします。
+- 'noexcept' として宣言されていない非メンバー関数
+- パラメーターの型が異なる非メンバー関数
+
+次の演算子をチェックします: '==', '!=', '&lt;', '&lt;=', '&gt;', '&gt;='
+
+
+関連ルール
+CODSTA-CPP-107
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2021.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性向上とコーディング標準への準拠に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B
+{
+};
+
+class C : public B
+{
+private:
+  int m;
+public:
+  friend bool operator &gt;(C const &amp; lhs, C const &amp; rhs )           // 違反
+  {
+    return lhs.m == rhs.m;
+  }
+  friend bool operator ==(C const &amp; lhs, B const &amp; rhs ) noexcept // 違反
+  {
+    return lhs.m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B
+{
+};
+
+class C : public B
+{
+private:
+  int m;
+public:
+  friend bool operator &gt;(C const &amp; lhs, C const &amp; rhs )  noexcept // OK
+  {
+    return lhs.m == rhs.m;
+  }
+  friend bool operator ==(C const &amp; lhs, C const &amp; rhs ) noexcept // OK
+  {
+    return lhs.m == rhs.m;
+  }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-5. Comparison operators shall be non-member functions with identical
+   parameter types and noexcept
+
+</PRE>
+</BODY>
+</HTML>

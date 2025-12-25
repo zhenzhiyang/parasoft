@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Collect test results from log files</Name>
+    <TestExecutionModeHint>UnitTesting, ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <SetProperty key="tlog" value="${cpptest:testware_loc}/cpptest_results.tlog" uiEditable="true" displayName="Test results" />
+        <SetProperty key="clog" value="${cpptest:testware_loc}/cpptest_results.clog" uiEditable="true" displayName="Coverage results" />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+
+        <ReadTestLogStep
+            testLogFile="${cpptestproperty:tlog}"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptestproperty:clog}"
+        />
+
+        <RemoveFileStep
+            file="${cpptestproperty:tlog}"
+        />
+        
+        <RemoveFileStep
+            file="${cpptestproperty:clog}"
+        />
+
+        
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

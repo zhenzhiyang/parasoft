@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー代入演算子は、オブジェクトのコピーに影響を与える可能性がある副作用を持つべきではない [AUTOSAR-A6_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー代入演算子は、オブジェクトのコピーに影響を与える可能性がある副作用を持つべきではない [AUTOSAR-A6_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ムーブ/コピー代入演算子は、クラス型のオブジェクトをムーブ/コピーするためと、
+場合によってはムーブ元のオブジェクトを有効な状態にセットするためだけに使用する
+ことが期待されています。演算子が、オブジェクトのムーブまたはコピーに影響を
+与える可能性があるパフォーマンスのオーバーヘッドや副作用を持つことは想定されて
+いません。」[AUTOSAR A6-2-1]
+
+このルールは、コピー代入演算子関数に以下のいずれかが含まれている場合に違反を
+レポートします。
+- 該当メンバー変数の単純なコピー以外の式によって代入されているメンバー変数
+- 複合代入演算子またはインクリメント/デクリメント演算子を使用して変更されている
+  メンバー変数
+
+関連ルール
+MRM-57
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはポインター型の変数への代入をチェックしません。
+
+class C1 {
+public:
+    C1&amp; operator=(const C1&amp; rhs) {
+        ptr1 = new int(*rhs.ptr1);     // OK - レポートされない
+        return *this;
+    }
+
+private:
+    int* ptr1;
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトのコピー時にパフォーマンスのオーバーヘッドや予期しない副作用を
+避けるのに役立ちます。
+また、ルールを推進することにより、コードの保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int copy(int);
+
+class C1 {
+public:
+    C1&amp; operator=(const C1&amp; rhs) {
+        if(&amp;rhs == this ) {
+            return *this;
+        }
+        m1 = rhs.m1 * 2;               // 違反
+        m2 += rhs.m2;                  // 違反
+        m3 = copy(rhs.m3);             // 違反
+        m4 = rhs.m3;                   // 違反
+        return *this;
+    }
+
+private:
+    int m1;
+    int m2;
+    int m3;
+    int m4;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+オブジェクトをコピーするためだけにコピー代入演算子が使われていることを
+確認します。
+
+class C1 {
+public:
+    C1&amp; operator=(const C1&amp; rhs) {
+        if(&amp;rhs == this ) {
+            return *this;
+        }
+        m1 = rhs.m1;                   // OK
+        return *this;
+    }
+
+private:
+    int m1;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-2-1 Move and copy assignment operators shall either move or respectively
+   copy base classes and data members of a class, without any side effects.
+
+</PRE>
+</BODY>
+</HTML>

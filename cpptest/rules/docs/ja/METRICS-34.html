@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Essential Complexity の制限 4 を守る [METRICS-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Essential Complexity の制限 4 を守る [METRICS-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、Essential Complexity に関するユーザー定義の要件を満たしていない
+メソッドを識別します。
+関数の Essential Complexity が 4 を超える場合に違反をレポートします。
+
+Essential Complexity メトリクスは、ソフトウェアがどの程度構造化されていないかを
+数量化します。
+
+メトリクスは次の式に従って算出されます。
+  EC = 構造化されていない判断文の数 + 1
+判断文には次のものが含まれます。
+  - if、for、while、do-while、case
+  - if、for、while、do-while 条件内の条件式 a?b:c
+  - if、for、while、do-while 条件内の論理演算子 &amp;&amp; および ||
+構造化されていない判断文とは、別の判断文へのジャンプ、または別の判断文からの
+ジャンプです。
+例えば、switch 内の if への goto や、for 内の while 内の return などです。
+判断文に構造化されていない判断文が含まれる場合、それ自体も構造化されていない
+判断文となります。
+
+関連ルール
+METRICS-18、METRICS-28、METRICS-29、METRICS-33、METRICS-35
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、例外処理 (catch) を判断文とみなしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「構造化プログラミングは、解析と分解が容易な制御構造だけを使用することで、
+保守が困難な "スパゲッティ コード" を防ぎます。」
+
+Essential Complexity と Cyclomatic Complexity の違いは、Essential Complexity は、
+構造化されているが複雑な関数、つまりリファクタリングが可能な関数を発見できます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void Example(int x, int y) /* 違反: Essential Complexity = 8  */
+{
+    for(;x || y;) {                     // +2
+        switch (x*y) {
+            case 1:                     // +1
+                while (--x &gt; 0) {  // +1
+                    if (x % y) {        // +1
+                        return;
+                    }
+                }
+                if (x &gt; y) {            // +1
+                    goto OUT;
+                }
+                break;
+            case 2:                     // +1
+                do {
+                    x++;
+                } while (x &amp;&amp; y &amp;&amp; (x * y &lt; 100));
+                break;
+        }
+        OUT:
+        if (y) {
+            ++y;
+        }
+    }
+    if (y) {
+        goto END;
+    }
+    END:
+    return;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+このルールは通知ルールであり、各関数実装の Essential Complexity を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. A Complexity Measure
+   Thomas J. McCabe
+   308 IEEE TRANSACTIONS ON SOFTWARE ENGINEERING, VOL. SE-2, NO.4, DECEMBER 1976
+
+2. Structured Testing: A Testing Methodology Using the Cyclomatic Complexity Metric
+   NIST Special Publication 500-235   
+   Chapter 10 Essential Complexity
+   <A HREF="http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037">http://hissa.nist.gov/HHRFdata/Artifacts/ITLdoc/235/chaptera.htm#446037</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用循环遍历容器中的所有元素而不使用循环计数器的 for 循环 [CODSTA-MCPP-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用循环遍历容器中的所有元素而不使用循环计数器的 for 循环 [CODSTA-MCPP-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"循环遍历容器中的所有元素而不使用循环计数器的 for 循环相当于一个基于范围的 for 语句,
+这样的语句会通过减少代码量来维护正确的循环语义."
+[AUTOSAR-A6-5-1]
+
+这条规则检测常规'for'循环.并且该循环可以被替换为基于范围的'for'循环.
+
+该规则假定,当满足以下条件时,可以用基于范围的for循环替换for循环:
+- 'for'循环包含一个循环计数器,该计数器只能于循环体中直接访问容器的一个元素.
+-循环计数器由指针或迭代器的begin()函数初始化,或在所有其他情况下,由'for-init'
+ 语句中的0初始化。
+-'for'循环的条件包括下列比较之一:
+  -将循环计数器与之前用作声明数组大小相同的变量进行比较.
+  -将循环计数器与整数或枚举常量进行比较,其值与之前声明的数组的大小相同.在本例中,
+   还需要‘for’循环体中的循环计数器访问这个数组中的一个元素.
+  -循环计数器与调用'end()'函数的结果进行比较.在本例中,还需要在'for-init'语句中
+   使用'begin()'函数.
+- for循环的迭代语句包含将循环计数器的值增加1的表达式.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不检查遍历多维数组的第二级(或更高一级)元素的'for'循环.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"基于范围的for语句减少了维护正确循环语义所需的样板代码量."[HIC++ v4.0, Rule 6.2.1]
+
+这个规则通过使用更少出错的遍历整个容器元素的函数,来帮助您提高代码的可维护性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iterator&gt;
+
+void f1() {
+    const int arrsize = 6;
+    int arr[arrsize] = {0, 1, 2, 3, 4, 5};
+    int sum = 0;
+    for (int i = 0; i &lt; arrsize; ++i)                              // 违规
+    {
+        sum += arr[i];
+    }
+    for (int * p = std::begin(arr); p != std::end(arr); ++p)       // 违规
+    {
+        sum += *p;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过将'for'循环替换为基于范围的'for'循环来修复您的代码.
+
+void f1() {
+    int arr[] = {0, 1, 2, 3, 4, 5};
+    int sum = 0;
+    for (auto v : arr)                                             // OK
+    {
+        sum += v;
+    }
+}
+
+符合标准的代码示例:
+
+void bar()
+{
+    const int arrsize = 6;
+    int arr[arrsize] = {0, 1, 2, 3, 4, 5};
+    int even_sum;
+
+    // iteration over path of a container
+    for (int i = 0; i &lt; 3; ++i)                                    // OK
+    {
+        arr[i] = arr[i] + 1;
+    }
+    
+    for (int i = 0; i &lt; arrsize; i += 2)                           // OK
+    {
+        even_sum += arr[i];
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-1. A for-loop that loops through all elements of the container and
+   does not use its loop-counter shall not be used
+
+2. High Integrity C++ Coding Standard
+   6.2.1. Implement a loop that only uses element values as a range-based loop
+
+</PRE>
+</BODY>
+</HTML>

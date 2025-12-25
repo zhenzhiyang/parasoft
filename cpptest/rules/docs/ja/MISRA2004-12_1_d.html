@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式中における C 言語の演算子優先順位規則への依存は、極力制限すべきである [MISRA2004-12_1_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式中における C 言語の演算子優先順位規則への依存は、極力制限すべきである [MISRA2004-12_1_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「デフォルトの演算子の優先順位を変更するためだけでなく、演算子の優先順位を
+強調するためにも括弧を使用します。C の演算子の優先順位ルールは複雑で誤りを犯しやすいが、
+このような対策を採ることで誤りを避けることができ、コードを読みやすくできます。
+ただし、過剰に括弧を追加して、コードを混乱させ読みにくくしてはいけません。」
+「すべての演算子が同じ場合、括弧を使用して演算の順序を制御できます。
+加算や乗算などの演算子は、代数では結合的ですが、C 言語では必ずしも結合的ではありません。
+同様に、いくつかのルールで禁止されている、複数の型を含む整数演算は、汎整数拡張により
+異なった結果になる可能性があります。次の例は 16 ビット実装用に書かれており、加算が結合的
+ではなく、式の構造を明確にすることが重要な場合を示しています。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+算術演算での安全性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#ifdef _MSC_VER
+typedef unsigned __int16 uint16;
+typedef unsigned __int32 uint32;
+#elif __GNUC__
+#include &lt;sys/types.h&gt;
+typedef u_int16_t uint16;
+typedef u_int32_t uint32;
+#endif
+
+void fooPlus( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = (a + b) + c; /* 違反 d は 9。a + b がモジュロ 65536 を隠す */ 
+}
+
+void fooMultiply( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = (a * b) * c; /* 違反 d は 65526。a * b モジュロ 65536 を隠す */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#ifdef _MSC_VER
+typedef unsigned __int16 uint16;
+typedef unsigned __int32 uint32;
+#elif __GNUC__
+#include &lt;sys/types.h&gt;
+typedef u_int16_t uint16;
+typedef u_int32_t uint32;
+#endif
+
+void fooPlus( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = a + (b + c); /* OK d は 65545 */
+}
+
+void fooMultiply( ) {
+    uint16 a = 10;
+    uint16 b = 65535;
+    uint32 c = 0;
+    uint32 d;
+    d = a * (b * c); /* OK d は 655350 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-2. Limited dependence should be placed on C++ operator precedence
+   rules in expressions
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+4. Origin: Misra Guidelines - Rule 47
+
+</PRE>
+</BODY>
+</HTML>

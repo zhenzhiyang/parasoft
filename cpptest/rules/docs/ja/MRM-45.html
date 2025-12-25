@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+sizeof 演算子をポインタ型に使用して、malloc、calloc、realloc 関数で割り当てるメモリのサイズを指定してはならない [MRM-45]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+sizeof 演算子をポインタ型に使用して、malloc、calloc、realloc 関数で割り当てるメモリのサイズを指定してはならない [MRM-45]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、malloc、calloc、realloc 関数を呼び出してメモリを割り当てる際に、
+sizeof 演算子を実際の型ではなく型へのポインタに使用してメモリの割り当てサイズを
+計算している場合に違反をレポートします。sizeof 演算子の引数として、実際の型では
+なく型へのポインタを使用している場合、sizeof 演算子はポインタのサイズ 
+(32 ビット プラットフォームでは 4) を返します。
+
+関連ルール
+PB-32
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、malloc、calloc、realloc 関数で割り当てられたメモリ ブロックが
+複数レベルの間接参照があるポインターに代入されている場合、違反をレポート
+しません。このような場合、ルールは sizeof はポインター型に対して正しく
+使用され、割り当てられたメモリがポインターに格納されるとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ割り当ての誤りを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+typedef struct Str
+{
+   int m1;
+   int m2;
+}*pS;
+   
+void foo(int n) 
+{
+   pS var = (pS) malloc(n * sizeof(pS));         // 違反
+   free(var);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+typedef struct Str
+{
+   int m1;
+   int m2;
+}*pS;
+
+void foo(int n)
+{
+   pS var = (pS) malloc(n * sizeof(Str));        // OK
+   free(var);
+}
+
+void goo(int n)
+{
+   int **var = (int**) malloc(n * sizeof(int*)); // OK - 例外
+   free(var);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. SEI CERT C Coding Standard
+   MEM35-C. Allocate sufficient memory for an object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM35-C.+Allocate+sufficient+memory+for+an+object">https://wiki.sei.cmu.edu/confluence/display/c/MEM35-C.+Allocate+sufficient+memory+for+an+object</A>
+
+</PRE>
+</BODY>
+</HTML>

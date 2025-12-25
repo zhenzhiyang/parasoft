@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+静的およびスレッドローカルなオブジェクトは定数初期化される必要がある [CODSTA-MCPP-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+静的およびスレッドローカルなオブジェクトは定数初期化される必要がある [CODSTA-MCPP-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+一般的に、非 const グローバルおよび静的な変数を使用すると、ソース コードの
+どこからでもアクセスできるため、API の本当の依存関係が分かりにくくなります。
+そのため、コードのメンテナンスが難しくなり、可読性が減少し、テストが
+非常に難しくなります。
+
+特に問題となるのは、静的変数のコンストラクターおよび初期化子が呼び出される
+順序は、C++ 言語規格では部分的にしか規定されておらず、ビルドごとに異なる
+可能性さえあることです。これは、検出とデバッグが困難な問題の原因になる
+場合があります。
+
+定数初期化は、静的オブジェクトまたはスレッドローカル オブジェクトの他の初期化より
+前に行われることが保証されており、コンパイル時に行われる場合があります。
+そのため、定数初期化される静的またはスレッドローカル オブジェクトでは、
+初期化子間の依存関係は発生しないことが保証されます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+一部のコーディング標準へのコンプライアンスを維持するのに役立ちます。
+また、コードの安定性とテスト可能性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int x1 = 1;
+int x2 = x1;                    // 違反
+
+int f();
+class C1
+{
+    static int m1;
+
+    void fm()
+    {
+        static int m2 = f();    // 違反
+    }
+};
+
+int C1::m1 = x1;                // 違反
+
+static int s1;
+static int s2 = s1;             // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const int x1 = 1;
+int x2 = x1;                      // OK
+
+constexpr int f(){ return 0; }
+class C1
+{
+    static int m1;
+
+    void fm()
+    {
+        static int m2 = f();      // OK
+    }
+};
+
+int C1::m1 = x1;                  // OK
+
+const static int s1 = 0;          // OK
+static int s2 = s1;               // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-3-2. Static and thread-local objects shall be constant-initialized.
+
+</PRE>
+</BODY>
+</HTML>

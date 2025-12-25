@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+エンコーディング接頭辞がある文字列リテラルとない文字列リテラルを連結するべきではない [MISRACPP2023-5_13_7-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+エンコーディング接頭辞がある文字列リテラルとない文字列リテラルを連結するべきではない [MISRACPP2023-5_13_7-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「両方の文字列リテラルが同じエンコーディング接頭辞を持つ場合、結果の連結
+された文字列リテラルはそのエンコーディング接頭辞を持ちます。一方の
+文字列リテラルにエンコーディング接頭辞がない場合、他方のオペランドと同じ
+エンコーディング接頭辞を持つとみなして処理されます。UTF-8 文字列
+リテラル トークンがワイド文字列リテラル トークンに隣接している場合、
+プログラムの形式は不正です。他の連結は、処理系定義の動作を伴い、
+条件付きでサポートされます。」 [ISO/IEC 14882:2011]
+
+このルールは、エンコーディング接頭辞がある文字列リテラルと
+エンコーディング接頭辞がない文字列リテラルが連結されている
+場合に違反をレポートします。
+
+ルールは以下のエンコーディング接頭辞を認識します。
+'u8', 'u', 'U', 'L'
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作や開発者を混乱させる可能性を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+char16_t array1[] = u"stringR" "stringL";         // 違反
+wchar_t array1[] = "Hello" L"World";              // 違反                  
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+char16_t array1[] = u"stringR" u"stringL";        // OK
+wchar_t array1[] = L"Hello" L"World";             // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 5.13.7 String literals with different encoding prefixes shall not be concatenated
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   2.14.5 String literals
+
+</PRE>
+</BODY>
+</HTML>

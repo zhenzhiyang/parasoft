@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+固有の条件変数とともに 'cnd_signal()' 関数を使用する [CERT_C-CON38-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+固有の条件変数とともに 'cnd_signal()' 関数を使用する [CERT_C-CON38-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'cnd_signal()' 関数は、呼び出し時に指定された条件変数でブロックされている
+スレッドの 1 つをブロック解除します。複数のスレッドが同じ条件変数で待機して
+いる場合、スケジューラーは任意のスレッドを選択して再開できます (すべての
+スレッドが同じ優先レベルだった場合)。'cnd_broadcast()' 関数は呼び出し時に
+指定された条件変数でブロックされているすべてのスレッドをブロック
+解除します。」[CERT-CON38-C]
+
+「'cnd_signal()' の使用は、各スレッドが固有の条件変数を使用している場合、
+安全です。複数のスレッドが同じ条件変数を共有している場合、以下の条件を
+満たす場合にだけ 'cnd_signal()' の使用は安全です。
+ - すべてのスレッドが再開後に同じ操作のセットを実行する。つまり、
+   単一の 'cnd_signal()'の呼び出しで任意のスレッドを選択して再開できる。
+ - シグナル受信時に 1 つのスレッドだけを再開する必要がある。
+'cnd_signal()' の使用が安全ではない場合、'cnd_broadcast()' 関数を使用して
+指定された条件変数でブロックされているすべてのスレッドをブロック解除
+できます。」 [CERT-CON38-C]
+
+このルールは、'cnd_signal()' 関数の引数としてグローバル条件変数のアドレスが
+渡されている場合に違反をレポートします。複数のスレッドが同じ条件変数を
+共有している場合、liveness 特性が侵害される可能性があります。
+ルールに準拠する解決方法は、'cnd_broadcast()' 関数を使用すること、または
+各スレッドで固有の条件変数を使用することです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+条件変数使用時の liveness を維持するのに役立ちます。
+「liveness 特性は、各操作または関数呼び出しの実行が中断なく完了すること、
+たとえばデッドロックがないことを要求します。」
+[CERT-CON38-C]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+cnd_t cond;
+
+void foo() {
+    /* ... */
+    if (thrd_success != cnd_signal(&amp;cond)) {      /* 違反*/
+        /* ... */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+cnd_t cond;
+
+void foo() {
+    /* ... */
+    if (thrd_success != cnd_broadcast(&amp;cond)) {   /* OK */
+        /* ... */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON38-C. Preserve thread safety and liveness when using condition variables
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON38-C.+Preserve+thread+safety+and+liveness+when+using+condition+variables">https://wiki.sei.cmu.edu/confluence/display/c/CON38-C.+Preserve+thread+safety+and+liveness+when+using+condition+variables</A>
+
+</PRE>
+</BODY>
+</HTML>

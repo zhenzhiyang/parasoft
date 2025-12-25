@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+移动赋值运算符不应具有可能影响移动对象的副作用 [AUTOSAR-A6_2_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+移动赋值运算符不应具有可能影响移动对象的副作用 [AUTOSAR-A6_2_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“预期的行为是移动/复制赋值运算符仅用于移动/复制类类型的对象，
+并可能将移动的对象设置为有效状态。这些运算符不应该产生可能影响移动或复制
+对象的任何性能开销或副作用。”
+[AUTOSAR A6-2-1]
+
+此规则检测移动赋值运算符函数何时包含以下内容之一：
+- 通过一个表达式来赋值而不是调用 'std::move()' 函数
+  来移动的成员变量（参见注释）。
+- 使用复合赋值运算符或递增/递减运算符修改的成员变量。
+
+另请参见： MRM-56
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当 class/struct 以外类型的成员变量由只是复制该成员变量
+的表达式赋值时，该规则不会触发。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你在移动对象时防止性能开销和意外的副作用。
+此外，强制执行此规则可以提高代码可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;utility&gt;
+
+struct S {
+    S&amp; operator=(S&amp; rhs);
+    S&amp; operator=(S&amp;&amp; rhs);
+    S&amp; operator+(const int rhs)const;
+};
+
+class C1 {
+public:
+    C1&amp; operator=(const C1&amp;&amp; rhs) {
+        m1 = rhs.m1 + 1;               // 违规
+        s1 = std::move(rhs.s1 + 1);    // 违规
+        p1 = new int;                  // 违规
+        return *this;
+    }
+
+private:
+    S s1;
+    int m1;
+    int* p1;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，确保移动赋值运算符仅用于移动对象。
+
+#include &lt;utility&gt;
+
+struct S {
+    S&amp; operator=(S&amp; rhs);
+    S&amp; operator=(const S&amp;&amp; rhs);
+    S&amp; operator+(const int rhs)const;
+};
+
+class C1 {
+public:
+    C1&amp; operator=(const C1&amp;&amp; rhs) {
+        m1 = rhs.m1;                  // 好的
+        s1 = std::move(rhs.s1);       // 好的
+        p1 = std::move(rhs.p1);       // 好的
+        return *this;
+    }
+
+private:
+    S s1;
+    int m1;
+    int* p1;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-2-1 Move and copy assignment operators shall either move or respectively
+   copy base classes and data members of a class, without any side effects.
+
+</PRE>
+</BODY>
+</HTML>

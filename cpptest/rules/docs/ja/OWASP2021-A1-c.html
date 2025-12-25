@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+権限が正常に破棄されたことを確認する [OWASP2021-A1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+権限が正常に破棄されたことを確認する [OWASP2021-A1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「POSIX setuid() 関数のセマンティクスは複雑であり、プラットフォーム依存の
+振る舞いがあります。振る舞いが複雑であるため、意図したとおりに権限が破棄されない
+場合があります。前に行った権限の変更に不用意に依存していることなどが原因に
+なります。」[CERT-POS37-C]
+このルールは、superuser 権限が破棄された後で、結果を明示的にチェックしていない
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、下記の特定のパターンだけを検出します。
+(1) setuid(getuid()) の呼び出しを含む if 文の直後に
+(2) -1 と比較されている setuid(0) の呼び出しを含む if 文がない
+
+/* 恒久的な権限の破棄 */
+if (setuid(getuid()) != 0) {                         // (1)
+  /* エラー処理 */
+}
+
+if (setuid(0) != -1) {                               // (2)
+  /* 権限は復元不可能、エラー処理 */
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「権限の破棄条件をチェックしていない場合、ユーザーまたはグループ アカウントに
+必要以上の権限が与えられていることにより、プログラムの欠陥が意図しない
+システム侵害につながる可能性がある。」 [CERT-POS37-C]
+
+このルールは、権限の破棄が正常に行われたことを保証するのに役立ちます。
+それによって、不適切な root 権限の割り当て/解放によるセキュリティの問題を
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo1()
+{
+    /* ... */
+    /* 恒久的な権限の破棄 */
+    if (setuid(getuid()) != 0) {                  /* 違反 */
+    	/* Handle error */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+
+void foo1()
+{
+    /* ... */
+    /* 恒久的な権限の破棄 */
+    if (setuid(getuid()) != 0) {                  /* OK */
+    	/* Handle error */
+    }
+
+    /* 恒久的に権限を破棄した (と仮定される) 後に setuid(0) の呼び出しが成功する場合
+     * 権限は意図したとおり破棄されていない */
+    if (setuid(0) != -1) {
+    	/* エラー処理 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS37-C. Ensure that privilege relinquishment is successful
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS37-C.+Ensure+that+privilege+relinquishment+is+successful">https://wiki.sei.cmu.edu/confluence/display/c/POS37-C.+Ensure+that+privilege+relinquishment+is+successful</A>
+
+2. OWASP Top 10 2017
+   A5-Broken Access Control
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html">https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html</A>
+
+3. OWASP Top 10-2021
+   A01:2021 - Broken Access Control
+   <A HREF="https://owasp.org/Top10/A01_2021-Broken_Access_Control/">https://owasp.org/Top10/A01_2021-Broken_Access_Control/</A>
+
+4. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-269: Improper Privilege Management
+   <A HREF="https://cwe.mitre.org/data/definitions/269.html">https://cwe.mitre.org/data/definitions/269.html</A>
+
+</PRE>
+</BODY>
+</HTML>

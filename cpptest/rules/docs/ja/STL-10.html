@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的に割り当てられる配列より vector と string を優先して使う [STL-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的に割り当てられる配列より vector と string を優先して使う [STL-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「動的割り当てに new を使うことを決めた瞬間に、次の責任を負う。
+
+1.後で割り当てが delete されることを確認しなければならない。後で delete が
+実行されないと、new はリソースリークの原因となる。
+
+2.正しい形式の delete が使用されていることを確認しなければならない。
+単一オブジェクトの割り当ての場合、"delete" を使わなければならない。
+配列の割り当ての場合、"delete[]" を使わなければならない。」
+
+「3.delete が正確に 1 回だけ使われることを確認しなければならない。」
+
+「配列を動的に割り当てようとするとき (つまり、"new T[...]" を書こう
+とするとき) はいつでも、代わりに vector か string を使えるかどうか
+検討すべきである (中略) vector と string は独自にメモリを管理するため、
+上記のような負担は生じない。」[Effective STL]
+
+このルールは、配列を動的に割り当てる 'new' 演算子が使用されている場合に違反を
+レポートします。
+
+関連ルール
+STL-11、STL-37
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの保守性を改善し、配列の動的割り当てが不適切に行われている場合に起こる
+可能性がある問題を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;vector&gt;
+using namespace std;
+
+class A{};
+void foo()
+{
+    A *p;
+    p = new A[10];           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+動的に割り当てられる配列を string または vector に置換します。
+
+#include &lt;vector&gt;
+using namespace std;
+
+class A{};
+
+void foo()
+{
+    A obj;
+    vector &lt;A&gt; vectorA;      // OK
+    vectorA.push_back(obj);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 2 章  第 13 項
+
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 77
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

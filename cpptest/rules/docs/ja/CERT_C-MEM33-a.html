@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可変長配列メンバーを含む構造体は動的に割り当てる [CERT_C-MEM33-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可変長配列メンバーを含む構造体は動的に割り当てる [CERT_C-MEM33-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「未定義の動作の可能性を避けるため、可変長配列メンバーを含む構造体は、
+常に動的に割り当てるべきです。」
+[CERT-MEM33-C]
+
+このルールは、変数の宣言型が可変長配列メンバーを含む構造体または
+構造体の配列である場合、違反をレポートします。結果として、データ メンバーに
+スペースは割り当てられません。
+ルールに準拠する解決策は、ポインター型の変数を宣言し、それに記憶域を
+割り当てることです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(void) {
+    struct flex_array_struct flex_struct;              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(void) {
+    struct flex_array_struct *flex_struct;             // OK
+    int array_size = 4;
+
+    /* Dynamically allocate memory for the struct */
+    flex_struct = (struct flex_array_struct *) malloc(
+        sizeof(struct flex_array_struct) + sizeof(int) * array_size);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.2.1 Structure and union specifiers
+
+2. SEI CERT C Coding Standard
+   MEM33-C. Allocate and copy structures containing a flexible array member
+   dynamically
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically</A>
+
+</PRE>
+</BODY>
+</HTML>

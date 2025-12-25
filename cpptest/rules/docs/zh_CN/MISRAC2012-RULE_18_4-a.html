@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将+, -, += 和 -= 类型操作符应用于指针类型表达式 [MISRAC2012-RULE_18_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将+, -, += 和 -= 类型操作符应用于指针类型表达式 [MISRAC2012-RULE_18_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"数组下标使用数组索引语法, ptr[expr], 相对于指针来说是 
+更加合理的因为这种用法总是更加清晰因此 
+不易出错。 显式地计算指针值更容易产生意想不到的的结果或 
+无效的地址。这些问题虽然在 
+使用数组索引是也可能产生, 但是下标的语法会减少 
+人为审查的工作量。
+ C 语言中的指针对于初学者来说容易混淆。表达式 ptr+1
+可能被误认为是 ptr的地址+1。
+事实上新的地址取决于指针指向对象的
+大小。 如果 sizeof 应用不当，这种误解可能导致
+意想不到的行为。" [MISRA C:2012 Rule 18.4]
+
+规则检查下列运算符的操作数是指针类型
+的情况:
+ +, -, +=, -=
+
+
+例外:
+
+"遵从 Rule 18.2, 两个指针之间相减是允许的。"
+[MISRA C:2012 Rule 18.4]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助您避免非预期的或无效的内存地址,
+避免混淆的同时提高代码可读性。 
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(int* ptr)
+{
+    int a[10];
+    int index = 1;
+
+    ptr = a;
+    ptr += 10;             /* 违规 */
+    ptr = ptr + index;     /* 违规 */
+    *( ptr + index ) = 0;  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(int* ptr)
+{
+    int a[10];
+    int index = 1;
+
+    ptr = a;
+    ptr[10] = 0;             /* OK */
+    ptr[index] = 1;          /* OK */
+
+    /* Examples not reported by this rule */
+    ptr++;                   /* OK */
+    ptr - a;                 /* OK - Exception */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.4
+
+</PRE>
+</BODY>
+</HTML>

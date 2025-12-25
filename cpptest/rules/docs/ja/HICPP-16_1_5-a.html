@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+#include ディレクティブの重複を避ける [HICPP-16_1_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+#include ディレクティブの重複を避ける [HICPP-16_1_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは重複する #include ディレクティブを検出します。
+
+ルールは、同一ファイル内のディレクティブどうしを比較します (そのため、
+たとえば、同じファイルがヘッダー ファイルとソース ファイルの両方でインクルード
+されている場合は違反をレポートしません)。
+
+ルールは #include ディレクティブで使用されているテキストを比較するので、
+テキストが同一の場合にだけ違反がレポートされます (たとえば、異なるパスを
+使用して同じファイルをインクルードしている場合、違反はレポートされません)。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v9.2
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性と保守性が向上します。コードが簡潔になり、処理時間が短くなります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+// --- header1.h ---
+#include "header2.h"
+// --- file.cpp ---
+#include "header1.h" /* 違反: "header1.h" の重複するインクルードを検出 */
+#include "header2.h" /* OK: 他のファイルのインクルードはチェックされない */
+#include "header1.h"
+#define HEADER "header1.h"
+#include HEADER /* 違反: HEADER の重複するインクルードを検出 */
+#include HEADER
+#include &lt;header1.h&gt; /* OK: &lt;header1.h&gt; と "header1.h" は異なる */
+#include "./header1.h" /* OK: "./header1.h" と "header1.h" は異なる */
+#if 0
+#include "header1.h" 
+#include "header3.h" /* OK: "header3.h" は、別の条件スコープでインクルードされている */
+#else
+#include "header3.h" /* OK: "header3.h" は、別の条件スコープでインクルードされている */
+#endif
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+重複する #include ディレクティブが不要な場合は削除します。
+
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   16.1.5 Include directly the minimum number of headers required for
+   compilation
+
+</PRE>
+</BODY>
+</HTML>

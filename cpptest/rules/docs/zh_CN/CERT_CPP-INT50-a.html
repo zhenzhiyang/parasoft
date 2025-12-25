@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+带有枚举底层类型的表达式只能具有与枚举的枚举数相对应的值 [CERT_CPP-INT50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+带有枚举底层类型的表达式只能具有与枚举的枚举数相对应的值 [CERT_CPP-INT50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“算术或枚举类型的表达式可以显式转换
+为枚举类型。如果该值位于枚举类型的枚
+举值范围内，则该值不变；否则，结果的
+数值将是未指定的。”[ISO/IEC 14882:2003]
+
+此规则在算术或枚举类型的表达式被转换
+为不同的枚举类型的时候进行检测。规则
+不检查转换后的表达式的值，并假设每个
+表达式都可能包含与枚举数不对应的值。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+“在转换到枚举时，确保遵从性的一种方
+法是使用 switch 语句” 
+[MISRA C++:2008 Rule 7-2-1]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您避免未指定的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum eResult {OK = 0, ERR_1, ERR_2, ERR_UNKNOWN};
+
+eResult getError( int i )
+{
+    eResult res = (eResult)i; // 违规
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum eResult {OK = 0, ERR_1, ERR_2, ERR_UNKNOWN};
+
+eResult getError( int i )
+{
+    eResult res = OK;
+    switch(i)
+    {
+    case 0:
+        res = OK;           // OK
+        break;
+    case 1:
+        res = ERR_1;        // OK
+        break;
+    case 2:
+        res = ERR_2;        // OK
+        break;
+    default:
+        res = ERR_UNKNOWN;  // OK
+        break;
+  }
+  return res;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-2-1. An expression with enum underlying type shall only have values
+   corresponding to the enumerators of the enumeration
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 7, Rule 7-2-1
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   5.2.9 Static cast
+
+4. SEI CERT C++ Coding Standard
+   INT50-CPP. Do not cast to an out-of-range enumeration value
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/INT50-CPP.+Do+not+cast+to+an+out-of-range+enumeration+value">https://wiki.sei.cmu.edu/confluence/display/cplusplus/INT50-CPP.+Do+not+cast+to+an+out-of-range+enumeration+value</A>
+
+</PRE>
+</BODY>
+</HTML>

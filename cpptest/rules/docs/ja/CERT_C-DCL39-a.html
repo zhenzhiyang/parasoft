@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+データをユーザー領域にコピーできる関数に構造体へのポインターを渡すべきではない [CERT_C-DCL39-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+データをユーザー領域にコピーできる関数に構造体へのポインターを渡すべきではない [CERT_C-DCL39-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「信頼境界を越えて別の信頼されたドメインに構造体へのポインターを渡す場合、
+構造体のパディング バイトおよびビットフィールド格納単位のパディング ビットに機密
+情報が含まれていないことを確認する必要があります。」[CERT-DCL39-C]
+
+このルールは、信頼境界を越えてデータをコピーする可能性がある以下の関数への
+引数として構造体へのポインターが渡されている場合に違反をレポートします。
+bcopy(), memcpy(), _memccpy(), memccpy(), memmove(), mempcpy(),
+fwrite(), fread(), WriteFile(), WriteFileEx(), ReadFile(),
+ReadFileEx(), send(), sendto(), recv(), recvfrom()
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、すべての構造体にパディング バイトが含まれる可能性があると仮定します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、データの漏えいを防ぐのに役立ちます。
+「C 言語規格では、パディングは未指定の値を取ることができるため、パディング
+ユニットに機密データが含まれる可能性があります。そのような構造体へのポインターが
+別の関数に渡され、情報漏えいの原因になる可能性があります。」[CERT-DCL39-C]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+struct sData
+{
+    int   a;
+    char  b;
+};
+
+void foo(void *buff)
+{
+    struct sData  s = {0};
+    memcpy(buff, &amp;s,  sizeof(sData));        /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+struct sData
+{
+    int   a;
+    char  b;
+};
+
+void foo(void *buff)
+{
+    struct sData  s = {0};
+    memcpy(buff, &amp;s.a,  sizeof(s.a));        /* OK */
+    memcpy(buff, &amp;s.b,  sizeof(s.b));        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   DCL39-C. Avoid information leakage when passing a structure across a trust
+   boundary
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL39-C.+Avoid+information+leakage+when+passing+a+structure+across+a+trust+boundary">https://wiki.sei.cmu.edu/confluence/display/c/DCL39-C.+Avoid+information+leakage+when+passing+a+structure+across+a+trust+boundary</A>
+
+2. SEI CERT C++ Coding Standard
+   DCL55-CPP. Avoid information leakage when passing a class object across a
+   trust boundary
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL55-CPP.+Avoid+information+leakage+when+passing+a+class+object+across+a+trust+boundary">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL55-CPP.+Avoid+information+leakage+when+passing+a+class+object+across+a+trust+boundary</A>
+
+3. OWASP API Security Top 10-2019
+   API3-Excessive Data Exposure
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

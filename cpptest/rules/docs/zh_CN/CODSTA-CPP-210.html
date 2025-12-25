@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+重写虚函数中的参数不得指定不同的默认参数 [CODSTA-CPP-210]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+重写虚函数中的参数不得指定不同的默认参数 [CODSTA-CPP-210]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当重写函数指定默认参数值，并且:
+* 该值不是常量表达式，或
+* 被重写的函数未指定该参数的默认值，或
+* 被重写的函数指定了该参数不是常量表达式的默认值，或
+* 被重写的函数指定了该参数不同的值，
+此规则会进行报告。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当被重写的函数或重写函数为模板实例或模板特化时，
+此规则不会进行报告。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在通过指针或基类、派生类的引用调用虚函数时，此
+规则有助于确定使用哪个默认参数值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void f1(int32_t a = 0);
+    virtual void f2(int32_t a = 0);
+    virtual void f3(int32_t a = x());
+    virtual void f4(int32_t a = x());
+    virtual void f5(int32_t a);
+};
+class Derived: public Base
+{
+public:
+    void f1(int32_t a = 1) override;   // 违规 - 不同的值
+    void f2(int32_t a = 1) override;   // 违规 - 不同的值
+    void f3(int32_t a = x()) override; // 违规 - 不是常量
+    void f4(int32_t a = 1) override;   // 违规 - 不同的值
+    void f5(int32_t a = 1) override;   // 违规 - 引入默认值
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void f1(int32_t a = 0);
+    virtual void f2(int32_t a = 0);
+    virtual void f3(int32_t a = x());
+    virtual void f4(int32_t a = x());
+    virtual void f5(int32_t a);
+};
+class Derived: public Base
+{
+public:
+    void f1(int32_t a = 0) override;   // OK
+    void f2(int32_t a) override;       // OK
+    void f3(int32_t a) override;       // OK
+    void f4(int32_t a) override;       // OK
+    void f5(int32_t a) override;       // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 13.3.2 Parameters in an overriding virtual function shall not specify different default arguments
+
+</PRE>
+</BODY>
+</HTML>

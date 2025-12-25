@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过值传递具有平凡复制构造函数的小对象 [HICPP-8_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过值传递具有平凡复制构造函数的小对象 [HICPP-8_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"因为通过 const 引用传递涉及间接引用，对于一个具有平凡
+复制构造函数的小对象来说，其效率会比通过值传递低。" 
+[High Integrity C++]
+
+这条规则可以检测到小类型的 const 引用参数被声明。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则假定小类型是不大于64位的类或结构类型。
+
+此规则根据 C++ 11标准中的定义检测平凡复制构造函数。
+
+此规则不检查对不完整或非实例化模板类型的 const 引用的参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class C {
+  public:
+    C(C const &amp;) = default; // 平凡复制构造函数
+
+  private:
+    int32_t m_j;
+};
+
+void foo(const C &amp;c) {}     // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+class C {
+  public:
+    C(C const &amp;) = default; // 平凡复制构造函数
+
+  private:
+    int32_t m_j;
+};
+
+void foo(C c) {}            // OK - 通过值传递对象
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   8.2.3. Pass small objects with a trivial copy constructor by value
+
+2. Programming languages -- C++ ISO/IEC 14882:2011
+   12.8 Copying and moving class objects
+
+</PRE>
+</BODY>
+</HTML>

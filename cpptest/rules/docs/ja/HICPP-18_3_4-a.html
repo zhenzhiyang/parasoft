@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+std::lock_guard が使用できない場合にだけ std::unique_lock を使用する [HICPP-18_3_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+std::lock_guard が使用できない場合にだけ std::unique_lock を使用する [HICPP-18_3_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::unique_lock 型は、std::lock_guard にはない追加の機能を提供します。
+std::unique_lock を使用すると、追加のコストがかかるため、追加の機能が
+必要な場合にだけ使用するべきです。
+[HIC++ v4.0, Rule 18.3.4]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの品質を改善し、不要なオーバーヘッドを排除します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+void f1(int32_t val) {
+    static std::mutex mut;
+    std::unique_lock&lt;std::mutex&gt; lock(mut); // 違反
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+void f1(int32_t val) {
+    static std::mutex mut;
+    std::lock_guard&lt;std::mutex&gt; lock(mut); // OK
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.3.4. Only use std::unique lock when std::lock guard cannot be used
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのファイルを別のストリームで同時に読み取りアクセス用と書き込みアクセス用に開いてはならない [BD-PB-WRRDSTR]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのファイルを別のストリームで同時に読み取りアクセス用と書き込みアクセス用に開いてはならない [BD-PB-WRRDSTR]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、1 つのファイルを読み取りアクセス用と書き込みアクセス用の両方で
+開いている場合に違反をレポートします。
+
+
+このルールは、以下のファイル処理 API をサポートしています。
+
+1. FILE* ストリーム (stdio.h)
+* ファイル オープン関数:
+        
+    FILE *fopen(const char *filename, const char *mode);
+    FILE *freopen(const char *filename, const char *mode, FILE *stream);
+
+* ファイル クローズ関数:
+    int fclose (FILE *stream);
+    
+2. ファイル記述子 (fcntl.h)
+
+* ファイル オープン関数:
+    
+    int open(const char *pathname, int flags);
+    int open(const char *pathname, int flags, mode_t mode);
+    int openat(int dirfd, const char *pathname, int flags);
+    int openat(int dirfd, const char *pathname, int flags, mode_t mode);
+
+* ファイル クローズ関数:
+    int close(int handle);
+    
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+言語仕様では、読み取り専用ストリームへの書き込みには定義された振る舞いがありません。
+このため、安全でないとみなされ、セグメンテーション違反エラーの原因になる可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+実行時の予期しないエラーを防ぐのに役立ちます。規格は別のストリームで 1 つのファイルの
+書き込みと読み取りを行ったときの振る舞いを定義していないため、予期しない振る舞いにつながる
+可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void example() {
+    FILE *fw = fopen("tmp", "r+");
+    FILE *fr = fopen("tmp", "r"); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+書き込み用に開いたファイルを閉じてから読み取り用に開きます。
+
+#include &lt;stdio.h&gt;
+
+void repair() {
+    FILE *fw = fopen("tmp", "r+");
+    fclose(fw);
+    FILE *fr = fopen("tmp", "r"); // 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.3 The same file shall not be open for read and write access 
+at the same time on different streams
+
+</PRE>
+</BODY>
+</HTML>

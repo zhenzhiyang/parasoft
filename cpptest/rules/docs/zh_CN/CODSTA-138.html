@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用一个内置赋值运算符的结果 [CODSTA-138]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用一个内置赋值运算符的结果 [CODSTA-138]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果使用了一个赋值运算符的结果，这条规则将报告一个违规。
+赋值应该是一个单独的(最上层) 表达式。
+
+简单的赋值 (=) 和复合赋值 (*=, /=, %=, +=, -=, &gt;&gt;=, &lt;&lt;=, &amp;=, ˆ=, |=)
+运算符都会被检查。
+
+只有内置的赋值运算符才被检查 - C++ 重载的运算符
+( 比如 operator= ) 不检查。
+
+参见: CODSTA-102、MISRA-046_b、MISRA2004-12_2_a、MISRA2004-13_1、PB-02
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在以下情况将不会报告违规:
+- 最上层的逗号运算符:
+  i = 0, j = 0, k = 0;       // OK
+  x + (i = 0, j = 0, k = 0); // 违规
+- 最上层的 'for' 初始化和自增部分：
+  for ( i = 0; ; i = 0 );    // OK
+  for (; i = 0; );           // 违规
+  for (;; i + (j = 0) );     // 违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"不建议使用赋值运算符，简单或复合，
+以及结合其它算数运算符。原因是;
+- 它可以显著影响代码的可读性;
+- 它引入了额外的副作用到声明中使得其更难
+  避免未定义行为" [MISRA C:2012 Rule 13.4]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 不遵守规则的代码例子:
+
+int g;
+int foo(int i)
+{
+  int j[ i = 10 ];      // 违规
+  foo( i += 1 );        // 违规
+  if( i &lt; 0 || (i = g));// 违规
+  while(i = 10);        // 违规
+  g = i = 2;            // 违规
+  sizeof(i &lt;&lt;= 2);      // 违规
+  return i *= 2;        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int g;
+int foo(int i)
+{
+  // 通常遵守规则的代码使用单独的赋值语句:
+  i = 2;
+  g = i;
+  if( i &lt; 0 || g)
+    i = g;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.2. Do not rely on the sequence of evaluation within an expression
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.18.2 The result of an assignment operator should not be used
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.4
+
+</PRE>
+</BODY>
+</HTML>

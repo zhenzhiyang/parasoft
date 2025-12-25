@@ -1,0 +1,178 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+受保护(Protected)的成员函数不得返回指向私有类数据的非 const 句柄(指针或引用) [AUTOSAR-A9_3_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+受保护(Protected)的成员函数不得返回指向私有类数据的非 const 句柄(指针或引用) [AUTOSAR-A9_3_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通过实现包含成员函数的类接口，实现保留更
+多如何修改对象状态的控制以及协助允许在不影响调
+用端的情况来维护类的控制。 返回的类数据句
+柄允许调用端在不使用任何的接口情况下，而
+对对象的状态做变更."
+这条规则会在受保护的成员函数返回非常量引用 
+或指向私有类数据的指针时报违规.
+参见:: CODSTA-CPP-06, CODSTA-CPP-77, OOP-36
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+类数据句柄是指:
+- 指向成员变量/成员函数的引用
+- 指向成员变量/成员函数的指针
+- 指向在构造函数分配或在析构函数释放的数据的指针/引用
+静态变量不列为类数据.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则改善封装和避免数据不在类设计的方式下进行变更.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // makes data pointed by _k a "class-data"
+        }
+    protected:
+        int* GetI1()
+        {
+            return &amp;_i; // 违规
+        }
+        int&amp; GetI2()
+        {
+            return _i; // 违规
+        }
+        int * GetI3()
+        {
+            return _k; // 违规
+        }
+    private:
+        int _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        void foo()
+        {
+            *(GetI1()) = 0; // Encapsulation broken - possible to change private class data
+            GetI2() = 0; // Encapsulation broken - possible to change private class data
+            *(GetI3()) = 0; // Encapsulation broken - possible to change private class data
+        }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test()
+        {
+            _k = new int; // makes data pointed by _k a "class-data"
+        }
+    protected:
+        const int* GetI1()
+        {
+            return &amp;_i; // OK
+        }
+        const int&amp; GetI2()
+        {
+            return _i; // OK
+        }
+        const int * GetI3()
+        {
+            return _k; // OK
+        }
+    private:
+        int _i;
+        int * _k;
+};
+class Child: public Test
+{
+    public:
+        void foo()
+        {
+            // *(GetI1()) = 0; // Not compilable - not possible to change private class data
+            // GetI2() = 0; // Not compilable - not possible to change private class data
+            // *(GetI3()) = 0; // Not compilable - not possible to change private class data
+        }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A9-3-1. Member functions shall not return non-const "raw" pointers or
+   references to private or protected data owned by the class
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 42
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 9, Rule 9-3-2
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 29
+
+6. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 30
+
+7. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 28
+
+</PRE>
+</BODY>
+</HTML>

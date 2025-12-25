@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用 'std::shared_ptr' 和 'std::unique_ptr' 的原始指针构造函数 [MISRACPP2023-23_11_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用 'std::shared_ptr' 和 'std::unique_ptr' 的原始指针构造函数 [MISRACPP2023-23_11_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+使用接管了作为参数传递的原始指针的 std::shared_ptr 或 std::unique_ptr 时，
+如果 std::make_unique 抛出异常，则可能导致内存泄漏。
+
+当调用将原始指针作为第一个参数的 std::shared_ptr 和 std::unique_ptr 构造
+函数时，此规则将检测到相应情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则有助于防止内存泄漏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+struct A
+{
+    int8_t i;
+};
+
+void f1() {
+    A *p1 = new A;
+    auto v1 = std::shared_ptr&lt;A&gt;(p1);    // 违规
+    auto v2 = std::unique_ptr&lt;A&gt;(new A); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+struct A
+{
+    int8_t i;
+};
+
+void f1() {
+    auto v1 = std::make_shared&lt;A&gt;();  // OK
+    auto v2 = std::make_unique&lt;A&gt;();  // OK
+}
+
+void f2() {
+    auto p = std::make_shared&lt;A&gt;();   // OK
+    int8_t* pi = &amp;(p-&gt;i);
+    std::shared_ptr&lt;int8_t&gt; q(p, pi); // OK - 未接管
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 23.11.1 The raw pointer constructors of std::shared_ptr and std::unique_ptr should not be used
+
+</PRE>
+</BODY>
+</HTML>

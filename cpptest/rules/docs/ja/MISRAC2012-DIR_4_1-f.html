@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+間接参照の後に null チェックしない [MISRAC2012-DIR_4_1-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+間接参照の後に null チェックしない [MISRAC2012-DIR_4_1-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、null かどうかチェックされている参照が、チェックに到るまでの
+パスで間接参照されている場合に、違反を検出します。
+
+これらの null チェックは、リファクタリングの過程で不要になった
+ものである可能性があります。あるいは、すでに null チェックがあるコードに
+間接参照を追加したとき、開発者が誤って間接参照を null チェックの前に
+追加した可能性もあります。通常、そのような状況はコードの矛盾を
+表しているため、コードが正しいかどうかを確認することが推奨されます。
+
+ルールの動作
+このルールは、コードに存在する null チェックを検査し、チェックが
+不要でないかを確認します。そのため、たとえば 変数 foo の null 
+チェックを行っている場合、null チェックに到るすべてのコード パスを
+検査し、パスで変数 foo が間接参照されているのを発見した場合に
+違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+間接参照と null チェックが同じメソッドにある場合は、たいていはロジックの問題
+を意味しています。どちらかが別のメソッドにある場合は、レポートされた違反を
+修正する前に、より注意深く確認する必要があります。なぜなら、null チェックを
+削除することが明白な解決方法ですが、null チェックが将来の変更に対する防護策
+である場合もあるからです。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[以下の関数に任意の値が渡される可能性があると仮定する] に属するパラメーターに
+チェックを入れると、指定した関数に任意の値が渡される可能性があることを仮定できます。
+
+[グローバル関数]、[内部リンケージを持つ関数]、[次の可視性を持つメンバー関数] チェックボックス
+およびメンバー関数の可視性を表すラジオ ボタンのグループを使って設定します。
+
+
+[グローバル関数]、[内部リンケージを持つ関数]パラメーターは、グローバル関数および内部リンケージを
+持つ関数 (static global 関数または無名の名前空間の関数) の仮定条件を定義します。
+[次の可視性を持つメンバー関数:] パラメーターは、メンバー関数の仮定条件を定義します。
+チェックボックスがオフの場合、メンバー関数に恣意的な値が渡されることはないと仮定されます。
+チェックボックスがオンの場合、恣意的な値が渡される関数があると仮定されます。
+この場合、以下の選択肢があります。
+   * public 
+   * public、protected 
+   * 任意の可視性のメンバー関数 (最小の積極性、最大の正確さ)
+
+デフォルトのオプションでは、比較的少数の違反がレポートされ、誤検出も少なくなります。
+[public、protected] と [内部リンケージを持つ関数] を選択した場合も、一般的に、正確性の
+高い結果がレポートされます。コードに対して適切な条件を選択するには、別のオプションも
+試行するとよいでしょう。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+null 参照の可能性があるコードを検出し、到達しないコードを発見するのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のサンプル コードはロジックに問題があるため違反がレポートされます。
+
+#include "stdio.h"
+
+static void checkSequence(char cur[])
+{
+    if (cur[0] == '-') {
+        printf("Error: only positive values are permitted");
+        return;
+    }
+    // 間違った場所に置かれた null チェック
+    if (cur == 0) {
+        printf("Error: null argument provided");
+        return;
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+間違った場所に置かれた null チェックを配列処理コードの前に置きます。
+
+#include "stdio.h"
+
+static void checkSequence(char cur[])
+{
+    if (cur == 0) {
+        printf("Error: null argument provided");
+        return;
+    }
+    if (cur[0] == '-') {
+        printf("Error: only positive values are permitted");
+        return;
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-476: NULL Pointer Dereference
+<A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

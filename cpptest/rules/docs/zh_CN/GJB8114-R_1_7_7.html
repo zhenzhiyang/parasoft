@@ -1,0 +1,201 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+有返回值的函数必须通过返回语句返回 [GJB8114-R_1_7_7]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+有返回值的函数必须通过返回语句返回 [GJB8114-R_1_7_7]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“对于返回值是非空类型的函数，它的所有退出
+路径都应该有一个表达式明确地给出返回值。
+缺了这个表达式，将会导致未定义的行为
+（并且编译器可能不能指出这个错误）。”
+ 
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"goto" 语句被认为是一个退出点。
+该规则不跟踪数据流。它假定在条件语句中
+每条路径应该根据条件可独立访问的。 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则阻止了不可预测的函数行为。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+此规则将跳出"while", "for", 和"catch"语句段。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+int foo1(int x){ // 违规 
+                 //在第二重if语句，没有返回
+    if (x==0) {
+        if (x==0) {
+        } else {
+            return 0;
+        }
+    } else {
+        return 0;
+    }
+}
+
+int foo2(int x){ // 违规 
+                 // 在switch语句中，没有default语句的返回值
+    switch(x){
+        case 0: return 1;
+        case 1: return 1;
+        case 2: return 1;
+    }
+}
+
+int foo3(int x){ // 违规 
+}
+
+
+Example 2:
+int fun(int a, int *b); 
+int main(void) 
+{ 
+    int i=1, j=2; 
+    int k; 
+    k = fun(i, &amp;j); 
+    return (0); 
+} 
+int fun(int a, int *b)     
+{ 
+    if(1 == a) 
+    { 
+        *b = *b + a;  
+        return (1); 
+    } 
+    else  
+    { 
+        *b = *b - a; 
+    }                     //违背1 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+int foo1(int x){ // OK
+    if (x==0) {
+        if (x==0) {
+            return 0;
+        } else {
+            return 0;
+        }
+    } else {
+        return 0;
+    }
+}
+
+int foo2(int x){ // OK
+    switch(x){
+        case 0: return 1;
+        case 1: return 1;
+        case 2: return 1;
+        default: return 1;
+    }
+}
+
+int foo3(int x){ // OK
+    return 0;
+}
+
+int foo4(int x){ // OK
+    if (x==0) {
+        return 0;
+    }
+    return 0;
+}
+
+int foo5(int x){ // Ok
+    if (x==0) {
+        if (x==0) {
+            return 0;
+        } else {
+            return 0;
+        }
+    } else {
+        switch(x){
+            case 0: return 1;
+            case 1: return 1;
+            case 2: return 1;
+            default: return 1;
+        }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 16, Rule 16.8
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 8, Rule 8-4-3 
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.4
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Function, AV Rule 114
+
+5. ISO/IEC 9899:1990 Programming languages -- C
+   6.6.6.4 The return statement
+
+6. ISO/IEC 9899:1999 Programming languages -- C
+   6.9.1 Function definitions
+
+7. GJB8114 5.7.1.7 准则 R-1-7-7
+
+</PRE>
+</BODY>
+</HTML>

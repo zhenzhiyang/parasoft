@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+変数は単一のクリティカル セクションのコンテキストで使用するべきである [MISRAC2012-DIR_5_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+変数は単一のクリティカル セクションのコンテキストで使用するべきである [MISRAC2012-DIR_5_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、ポインターまたは参照として渡されたグローバル変数またはメソッド 
+パラメーターが、1 つのメソッド内の複数のクリティカル セクションで使用されている
+場合に違反をレポートします。1 つのメソッドの複数のクリティカル セクションで変数を
+使用すると、メソッドの原子性が保証されません。メソッドが複数のスレッドで実行
+された場合、同期されたオブジェクトが不正な状態になる可能性があります。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、メソッドが複数のスレッドによって並行して実行されるかどうかをチェックしません。
+解析対象メソッドのコードに同期メカニズムが存在するかどうかだけに基づいて違反をレポート
+します。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「共有リソースに対するマルチステップの操作が干渉から独立して実行される保証がない場合、
+結果の動作は予測不可能です。不適切な同期は、データまたはメモリの破壊、サービス拒否などに
+つながる可能性があります。」[CWE-662]  
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+アプリケーションのオブジェクトの不正な状態を防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+#include &lt;string.h&gt;
+
+pthread_mutex_t* mutex;
+
+void convertByConversionUnit(char *buffer, char* input) {
+    pthread_mutex_lock(mutex);
+    int len = (int) strlen(buffer);
+    pthread_mutex_unlock(mutex);
+    
+    //do some work
+    
+    pthread_mutex_lock(mutex);
+    strncpy(buffer, input, (unsigned int) len); // 違反
+    pthread_mutex_unlock(mutex);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;pthread.h&gt;
+#include &lt;string.h&gt;
+
+pthread_mutex_t* mutex;
+
+int convertByConversionUnitFix(char *buffer, char* input) {
+    pthread_mutex_lock(mutex);
+    int len = (int) strlen(buffer);
+
+    //do some work
+
+    strncpy(buffer, input, (unsigned int) len); // 違反ではない
+    pthread_mutex_unlock(mutex);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-662: Improper Synchronization
+<A HREF="https://cwe.mitre.org/data/definitions/662.html">https://cwe.mitre.org/data/definitions/662.html</A>
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.1 Section 7 - Directives, Dir 5.1
+
+</PRE>
+</BODY>
+</HTML>

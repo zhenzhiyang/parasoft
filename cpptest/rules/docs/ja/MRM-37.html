@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的にメモリを割り当てるクラスにはコピー代入演算子を宣言する [MRM-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的にメモリを割り当てるクラスにはコピー代入演算子を宣言する [MRM-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、new によるデータ メンバーの割り当てまたは delete によるデータ 
+メンバーの解放を行うクラスに、明示的に定義されたコピー代入演算子があるかどうかを
+チェックします。ユーザー宣言のコピー代入演算子 X::operator= は、クラス X の非 static 
+非テンプレート メンバー関数であり、型が X&amp;、const X&amp;、volatile X&amp;、または 
+const volatile X&amp; であるパラメーターを 1 個だけ持ちます。
+
+「代入は他の演算子のように継承されません。代入演算子が明示的に定義されていない場合、
+自動的に定義されます。代入  'b = a;' (a と b はポインタ) を実行した場合、呼び出すべき
+クライアント定義の演算子= がなければ、C++ はデフォルトの代入演算子を生成して呼び出します。
+このデフォルトの代入演算子は、a のメンバーから b のメンバーへメンバー単位に代入します。
+ポインタの場合は単にビット単位のコピーです。
+この状況には少なくとも 2 つの問題があります。
+まず、b がポインタのために使用したメモリが削除されず、永久に失われます。
+これは、メモリ リークが発生する典型的な例です。次に、a と b のポインタが
+同じ文字列を保持します。どちらか一方がスコープを外れたとき、デストラクタは
+まだ他方のポインタが指しているメモリを削除します。」
+
+
+関連ルール
+CODSTA-CPP-02, CODSTA-CPP-21, CODSTA-CPP-24, MRM-04, MRM-38,
+MRM-40, MRM-47, MRM-49, OOP-27, OOP-30, OOP-34
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、基底クラスに代入演算子があるため、該当クラスに暗黙の代入演算子
+が宣言されることはない場合、エラーをレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ビット単位のコピーは、プリミティブ型のメンバー データに対してだけ行われます。
+この結果として、ポインタ型のメンバー データに対してビット単位のコピーが行われ
+ます。あるオブジェクトが、ポインタ メンバーが指すオブジェクトのインスタンスの
+割り当てを管理している場合、問題につながるでしょう。管理されるオブジェクトの
+デストラクタが 2 回以上呼び出されたり、解放されたオブジェクトが使用されたり
+します。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class MyClass { // 違反
+public:
+    MyClass( );
+    ~MyClass( ) { delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass( ) {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class MyClass { // OK
+public:
+    MyClass( );
+    MyClass&amp; operator=( const MyClass&amp; );
+    ~MyClass( ) { delete p; }
+private:
+    int *p;
+};
+
+MyClass::MyClass( ) {
+    p = new int;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Ellemtel Coding Standards 
+   <A HREF="http://www.chris-lott.org/resources/cstyle/Ellemtel-rules-mm.html">http://www.chris-lott.org/resources/cstyle/Ellemtel-rules-mm.html</A>
+   From: 7 Classes - 7.5 AssignmentOperators - Rule 27
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 11
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「コンストラクタ、デストラクタ、およびコピー代入演算子」ルール 53
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

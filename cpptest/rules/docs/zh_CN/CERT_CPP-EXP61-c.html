@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过引用捕获本地对象的lambda不应被赋值给有更长生命周期的变量 [CERT_CPP-EXP61-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过引用捕获本地对象的lambda不应被赋值给有更长生命周期的变量 [CERT_CPP-EXP61-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“当一个对象被lambda中的引用捕获时，对象的生命周期与lambda的生命周期无关。” 
+[AUTOSAR C++14]
+
+“当一个对象被lambda中的引用捕获时，对象的生命周期与lambda的生命周期无关。” 
+[AUTOSAR C++14]
+
+此规则检测到当通过引用局部变量或参数捕获的lambda被赋值给：
+- 全局或成员变量
+- 静态局部变量
+- 对全局、成员或静态局部变量的本地引用
+- 引用类型的参数
+- 指向全局，成员或静态局部变量的解引用指针
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可帮助您防止可能导致内存泄漏的悬空引用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+std::function&lt;int()&gt; glob;
+
+void g1(int p) {
+    glob = [&amp;](){               // 违规
+        return p;
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+std::function&lt;int()&gt; glob;
+
+void g1(int p) {
+    glob = [=](){               // OK
+        return p;
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-4. A lambda expression object shall not outlive any of its reference-
+   captured objects
+
+2. SEI CERT C++ Coding Standard
+   EXP61-CPP. A lambda object must not outlive any of its reference captured
+   objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP61-CPP.+A+lambda+object+must+not+outlive+any+of+its+reference+captured+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

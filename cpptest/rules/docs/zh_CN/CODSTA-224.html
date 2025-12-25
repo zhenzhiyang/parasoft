@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应将条件运算符用作子表达式 [CODSTA-224]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应将条件运算符用作子表达式 [CODSTA-224]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用三元条件运算符的结果作为操作数或嵌套条件运算符会降低代码的
+可读性,导致维护更加困难。" [AUTOSAR A5-16-1]
+
+当条件运算符用于除下列内容以外的上下文中，此规则会检测到相应情况:
+- 通过自身
+- 函数调用中的参数
+- 返回表达式
+- 成员初始化列表中的初始化器
+- 对象初始化器
+- 赋值的右侧操作数
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检测条件运算符在不适当的上下文中使用的情况，即使该条件运算符
+来自宏扩展也一样。
+
+#define COND1(p1, p2, p3) (p1 &gt; 0) ? p2 : p3
+
+void f1(int i)
+{
+    int x1 = (COND1(i, 0, 1)) + 1;     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int f1();
+int f2();
+
+int func(int i)
+{
+    int x1 = (i &gt; 0) ? (i &lt; 10) ? f1() : f2() : f2();  // 违规
+    return x1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int f1();
+int f2();
+
+void func(int i)
+{
+    int x1 = 0;
+    if(i &gt; 0) {
+        x1 = (i &lt; 10) ? f1() : f2();  // OK
+    } else {
+        x1 = f2();
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-16-1. The ternary conditional operator shall not be used as a sub-expression
+
+2. High Integrity C++ Coding Standard
+   5.8.1. Do not use the conditional operator (?:) as a sub-expression
+
+</PRE>
+</BODY>
+</HTML>

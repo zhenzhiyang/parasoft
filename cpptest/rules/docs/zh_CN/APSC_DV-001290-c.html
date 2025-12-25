@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将用户的输入作为参数传递给方法 [APSC_DV-001290-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将用户的输入作为参数传递给方法 [APSC_DV-001290-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+避免将用户输入作为参数传递到方法中。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用在应用程序中的直接用户输入可以开启 
+缓冲区溢出的后门并造成 SQL 注入攻击。 
+用户输入必须在应用程序处理之前进行验证。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+using namespace std;
+void function( int param );
+void foo( int param ) {
+	int var1;
+	int var2=0;
+
+	cin &gt;&gt; var1;
+	function( var1 );		// 违规
+	scanf( "%d", &amp;var2 );
+	function( var2 );		// 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+using namespace std;
+void function( int param );
+void foo( ) {
+	int var1 = 0;
+	int var2 = 0;
+
+	cin &gt;&gt; var1;
+	// part of code manipulating var1 without using function with var1 as parameter
+	scanf( "%d", &amp;var2 );
+	// part of code manipulating var2 without using function with var2 as parameter
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. David A. Wheeler, Programming Secure Applications for Unix-like Systems (pdf), 
+   <A HREF="http://www.dwheeler.com/secure-programs">http://www.dwheeler.com/secure-programs</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+   
+3. OWASP API Security Top 10-2019
+   API8-Injection
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+   
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+</PRE>
+</BODY>
+</HTML>

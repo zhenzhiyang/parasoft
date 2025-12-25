@@ -1,0 +1,169 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+程序不应超过施加的标准编译限制 (c99) [CODSTA-174_b_c99]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+程序不应超过施加的标准编译限制 (c99) [CODSTA-174_b_c99]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"程序不应超过其实现的编译
+限制. 最小编译单元限制是由
+编程标准实现的但是实现的同时可能会提供更高的限制."
+[MISRA C:2012 Rule 1.1]
+
+规则检查当超过 C99 标准制定的最小编译单元的情况:
+- 宏名称中的 63 个字符
+- 在最小编译单元中同时定义 4095 个宏标识符 
+  (在同一个文件中定义超过 4095 个宏
+   将会报告违规)
+- 逻辑源代码行中的 4095 个字符
+- 在一个字符串文本或宽字符串文本中有 4095 个字符
+- 63 个嵌套级别的条件包含
+- 63 个嵌套级别的括号表达式或声明符
+- 一个宏定义中包含 127 个参数  
+- 一个宏调用中包含 127 个参数 
+  (仅当宏调用定义在同一文件中才会
+  报告违规)
+
+参见: CODSTA-174_a_c99
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果需要的话，可以使用 Rule Wizard 改变默认的限制.
+例如, 如果您需要将宏命名初始字符的限制
+增加到 127, 改变如下定义:
+
+  # characters in a macro name 
+  LimitTxt_MacroNameLength = 63
+
+to:
+
+  # characters in a macro name 
+  LimitTxt_MacroNameLength = 127
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为，增加代码可读性.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* More then 63 characters in a macro name */
+#define MAC_64_CHARACTERS_IN_NAME_01234  B  /* Violation */
+
+/* More than 4095 macro identifiers defined in the current file */
+/* Violation will be reported at the begin of file */
+#define M1    1
+/* ... */
+#define M4096 4096
+
+/* More than 63 nesting levels of conditional inclusion */
+#ifdef  NAME1
+#ifdef  NAME2
+#ifdef  NAME3
+/*....*/
+#ifdef  NAME63  
+#ifdef  NAME64  /* Violation */
+...
+#endif
+#endif
+/*....*/
+#endif
+#endif
+#endif
+
+/* More than 127 parameters in one macro definition */
+#define ADD32(X1,X2,/* ... */ X63,/* ... */ X128) (X1*X128)     /* Violation */
+
+void foo(){
+    /* More than 127 arguments in one macro invocation */
+    ADD32(1,2,/* ... */ 127,128);                               /* Violation */
+}
+
+void foo2(int n)
+{
+    /* More than 4095 characters in a character string literal
+       or wide string literal */
+    char* str = "123456789... 4080 chars in this line ...7890"  /* Violation */
+                "1234567890123456";
+
+    /* More than 63 nesting levels of parenthesized declarators */
+    int (((((((((( (((((((((( ((((((((((                        /* Violation */
+        (((((((((( (((((((((( (((((((((( 
+        ((((( i )))))
+        )))))))))) )))))))))) ))))))))))
+        )))))))))) )))))))))) ))))))))));
+
+    /* More than 63 nesting levels of parenthesized expression */
+    i = (((((((((( (((((((((( ((((((((((                        /* Violation */
+        (((((((((( (((((((((( (((((((((( 
+        ((((( 10 * n )))))
+        )))))))))) )))))))))) ))))))))))
+        )))))))))) )))))))))) ))))))))));
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要超过实现的编译限制。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 1.1
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   5.2.4.1 Translation limits
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナの const_iterator を iterator に変換するには、distance と advance を使用する [STL-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナの const_iterator を iterator に変換するには、distance と advance を使用する [STL-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「こうしたすべての要因を考えると、移植性が疑わしいため、vector と
+string の場合でも const 反復子を反復子にキャストすることはお勧めできない。」
+「コンテナの const_iterator を iterator に変換するには、distance と
+advance を使おう」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの移植性を高めます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+// Compiles with vc++ 6.0
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void foo( ) {
+    typedef vector&lt;int&gt; IntVector;
+    typedef vector&lt;int&gt;::iterator Iter;
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+
+    ConstIter citer;
+
+    Iter iter = const_cast&lt;Iter&gt;( citer );   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void goo( ) {
+    typedef vector&lt;int&gt; IntVector;
+    typedef vector&lt;int&gt;::iterator Iter;
+    typedef vector&lt;int&gt;::const_iterator ConstIter;
+
+    IntVector v;
+    ConstIter citer;
+
+    Iter iter( v.begin( ) );
+    advance( iter, distance&lt;ConstIter&gt;( iter, citer ) ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 4 章  第 27 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

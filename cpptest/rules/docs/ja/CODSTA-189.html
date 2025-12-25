@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインターに対して、スケールされた整数値の加算または減算を行わない [CODSTA-189]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインターに対して、スケールされた整数値の加算または減算を行わない [CODSTA-189]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ポインターに対して、スケールされた整数値の加算または減算を行うと、参照先オブジェクト
+型のサイズに合わせて自動的に値がスケールされます。
+これは、無効なメモリ ブロックを参照するポインターの原因になる場合があります。
+
+このルールは、ポインターまたは文字以外の配列に対して、sizeof() 演算子を含む式の
+加算または減算が行われている場合に違反をレポートします。ただし、以下のケースは
+例外です。
+- A + sizeof(B) / sizeof(C) という慣用表現で、B が配列であり、A、B
+  C の型が同じである場合。
+- sizeof が除数である式
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+無効なメモリ ブロックを指すポインターの使用を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int buf[10];
+void func(void)
+{
+    int *buf_ptr = buf;
+
+    if((buf + sizeof(buf)) &gt; buf_ptr){                      /* 違反 */
+    	buf_ptr += sizeof(buf);                             /* 違反 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int buf[10];
+void func(void)
+{
+    int *buf_ptr = buf;
+
+    if((buf + sizeof(buf)/sizeof(buf[0])) &gt; buf_ptr){       /* OK */
+    	buf_ptr += sizeof(buf)/sizeof(buf[0]);              /* OK */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   ARR39-C. Do not add or subtract a scaled integer to a pointer
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer">https://wiki.sei.cmu.edu/confluence/display/c/ARR39-C.+Do+not+add+or+subtract+a+scaled+integer+to+a+pointer</A>
+
+</PRE>
+</BODY>
+</HTML>

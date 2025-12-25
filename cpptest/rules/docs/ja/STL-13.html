@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+vector または string を C 関数に渡す前に、空でないかチェックしなければならない [STL-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+vector または string を C 関数に渡す前に、空でないかチェックしなければならない [STL-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「それでも障害は残っている。最も一般的な障害の 1 つは、vector オブジェクトと
+string オブジェクトの代わりに配列と char* ポインタでやり取りを行うレガシー
+C API の存在である。このような API はこれからも長い間存在するので、STL を
+効果的に扱うには、仲良くやっていかなければならない。
+幸いなことに、レガシー C API への対処は簡単である。vector v があり、配列と
+みなすことができる v のデータへのポインタを取得する必要がある場合、&amp;v[0] を
+使う。」
+「唯一の難問は v が空の場合である。v が空の場合、v.size() は 0 であり、
+&amp;v[0] は存在しないものへのポインタを返そうとする。」
+
+このルールは、vector または string を C 関数に渡す前に、空でないかチェックする
+よう義務付けます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の結果を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file.h
+#include &lt;stddef.h&gt;
+void doSomething( const int* pInts, size_t numlnts ) {
+    /*...*/
+}
+
+// file.cpp
+#include &lt;vector&gt;
+extern "C" {
+    #include "file.h"
+}
+
+using namespace std;
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    doSomething( &amp;v[ 0 ], v.size( ) ); // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// file.h
+#include &lt;stddef.h&gt;
+void doSomething( const int* pInts, size_t numlnts ) {
+    /*...*/
+}
+
+// file.cpp
+#include &lt;vector&gt;
+extern "C" {
+    #include "file.h"
+}
+
+using namespace std;
+
+void foo( ) {
+    vector&lt;int&gt; v;
+
+    if (!v.empty( )) {
+        doSomething( &amp;v[ 0 ], v.size( ) ); // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 2 章  第 16 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,223 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+else ブロックに到達しないコードがあってはならない [HICPP-1_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+else ブロックに到達しないコードがあってはならない [HICPP-1_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「このルールはいかなる状況でも到達できないコードで、コンパイル時に認識可能なものに
+適用されます。防衛的プログラミングなど、到達可能だが一度も実行されないコードは
+このルールから除外されます。コードへの適切なエントリ ポイントからの制御フロー パスが
+存在しない場合に、コードの一部が到達不可能となります。」
+
+このコードは、if-else 構文の if 文が常に true に評価され、else 文に
+コードが含まれている場合 (このコードは到達不可能です)、違反を
+レポートします。
+
+関連ルール
+MISRA2004-13_7 グループ
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+意味のないコードをなくします。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは次の常に true に評価される条件だけを検出します。
+- '==' 演算子の両方のオペランドに同じ変数が使用されている。
+  [例: if(a==a)...]
+- 0 以外の定数数値
+  [例: if(42) ... ]
+- 等号または関係演算子の両方のオペランドに 2 つの定数数値が使用されている。
+  [例: if(42 &gt;= 24) ... ]
+- 論理演算子 '||' の左辺のオペランドが上記のいずれかである 。
+  [例: if((a==a) || (x &lt; y)) ... ]
+
+  // ルールによって検出されないコードの例
+
+  typedef struct S {int mem;} ST;
+  void foo2(int i){
+      ST st;
+
+      if(st.mem == st.mem) {     // 式はチェックされない
+
+      } else {
+          i++;                   // 到達できないコード
+      }
+
+      if((2-2) &lt;= 1 || i &gt; 0) {  // 式はチェックされない
+
+      } else {
+          i++;                   // 到達できないコード
+      }
+  }
+
+
+テンプレートのインスタンス化引数によっては、テンプレート関数に
+対して違反がレポートされる場合があります。これは誤検出のように
+見える可能性があります。例:
+
+  template &lt;int C&gt;
+  int f() {
+      if (C) {        // インスタンス化引数によっては常に
+          return 1;   // true または false の可能性がある
+      } else {        // &lt;0&gt; でインスタンス化されている場合、ここに違反がレポートされる
+          return C;
+      }
+  }
+
+  void instance()
+  {
+      f&lt;0&gt;();         // f&lt;0&gt; の場合 else は到達可能
+      f&lt;1&gt;();         // f&lt;1&gt; の場合 else は到達不可能
+  }
+
+f&lt;1&gt;() だけの場合、違反はレポートされません。ただし、テンプレート関数の
+各インスタンスは個別にチェックされるので、f&lt;0&gt;() がインスタンス化されている
+ため、テンプレートに違反がレポートされますが、このインスタンスに関して
+違反のレポートは適切です。このことは else 句がいかなる場合にも到達不可能である
+という誤解につながる可能性がありますが、それは正しくありません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int i){
+    if(i == i) {
+        // ...
+    } else {        // 違反
+        i++;        // 到達できないコード
+    }
+
+    if(1) {
+        // ...
+    } else {        // 違反
+        i++;        // 到達できないコード
+    }
+
+    if(0 &lt;= 1) {
+        // ...
+    } else {        // 違反
+        i++;        // 到達できないコード
+    }
+
+    if(0 &lt;= 1 || i &gt; 0) {
+        // ...
+    } else {        // 違反
+        i++;        // 到達できないコード
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 正しいコードの例
+void foo1(int i){
+    if(i == 0) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+  
+    if(i &lt;= 1 || i &gt; 5) {
+        // ...
+    } else {        // OK
+        i++;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M0-1-1. A project shall not contain unreachable code
+
+2.  High Integrity C++ Coding Standard
+    1.2.1. Ensure that all statements are reachable
+
+3.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.24 Flow Control Structures, AV Rule 186
+
+4.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 0, Rule 0-1-1
+
+5.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 0.0.1 A function shall not contain unreachable statements
+
+6.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 2.1
+
+7.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 14
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+8.  Origin: Misra Guidelines - Rule 52
+
+9.  SEI CERT C Coding Standard
+    MSC07-C. Detect and remove dead code
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+10. SEI CERT C Coding Standard
+    MSC12-C. Detect and remove code that has no effect or is never executed
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

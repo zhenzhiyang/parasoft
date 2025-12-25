@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 std::call_once 而不是双重检查锁定模式 [CODSTA-MCPP-55]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 std::call_once 而不是双重检查锁定模式 [CODSTA-MCPP-55]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"而不是锁定一个互斥锁并显式检查指针，每个
+线程可以只使用'std::call_once'，在'std::call_once'返回时指针已经被某个线程初始化（以适当同步的方式）因此是安全的。" [C++ Concurrency in Action]
+
+双重检查锁定模式可能会出现令人讨厌的竞争条件，因为第一个锁外的读取与第二个锁内的另一个线程完成的写入不同步。
+
+此规则检测双重检查锁定模式。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则识别的特定模式需要相同的 if 条件在 'std::mutex::lock()' 函数调用或以下类型之一的: 'std::unique_lock', 'std::lock_guard'局部变量声明之前和之后重复。
+
+#include &lt;mutex&gt;
+std::mutex mut;
+
+void foo()
+{
+  //...
+  if (conditionA)               // Violation - Double-Checked Locking pattern
+  {
+    //...
+    std::lock_guard&lt;std::mutex&gt; lock(mut);
+    //...
+    if (conditionA) 
+    {
+    }
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用 'std::call_once' 通常会比显式使用互斥锁具有更低的开销，尤其是在初始化已经完成的情况下，因此应优先使用它与所需功能匹配的地方。" [C++ Concurrency in Action]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;atomic&gt;
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+std::mutex mut;
+static std::atomic&lt;int32_t *&gt; instance;
+
+int &amp;getInstance() 
+{
+  mut.lock();
+  if (!instance.load(std::memory_order_acquire))         // Violation
+  {
+    std::lock_guard&lt;std::mutex&gt; lock(mut);
+    if (!instance.load(std::memory_order_acquire))
+    {         
+      int32_t *i = new int32_t(0);
+      instance.store(i, std::memory_order_release);
+    }
+  }
+
+  return *instance.load(std::memory_order_relaxed);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以使用 'std::call_once' 而不是双重检查锁定模式来修复代码。
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+int32_t *instance;
+std::once_flag initFlag;
+
+void init() { instance = new int32_t(0); }
+
+int32_t &amp;getInstance() {
+  std::call_once(initFlag, init);                          // OK
+  return *instance;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Anthony Williams: C++ Concurrency in Action - Practical Multithreading,
+   2012, Manning Publications Co.
+
+2. High Integrity C++ Coding Standard
+   18.2.4. Use std::call_once rather than the Double-Checked Locking pattern
+
+</PRE>
+</BODY>
+</HTML>

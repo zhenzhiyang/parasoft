@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのクラスに 2 つの正反対の等価演算子 ('==', '!=') を定義する場合、一方の観点から他方を定義する [CODSTA-CPP-86]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのクラスに 2 つの正反対の等価演算子 ('==', '!=') を定義する場合、一方の観点から他方を定義する [CODSTA-CPP-86]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「operator==() を提供する場合、operator!=() も提供されるという期待は
+妥当です。」[JSF Rule 85]
+「一方の演算子の観点から他方の演算子を定義すると、保守が容易になり、コード開発中に
+偶発的なエラーが発生するのを防ぎます。」[AUTOSAR A13-5-4]
+
+このルールは、1 つのクラスに両方の等価演算子 ('==' and '!=') が定義されているが、
+一方が他方を呼び出していない場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-16
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、解析対象の等価演算子のどちらかまたは両方の本体がアクセス可能
+ではない場合 (たとえば、非インスタンス化テンプレートである場合など)、
+違反をレポートしません。
+
+template &lt;typename T&gt;
+class A1
+{
+public:
+    bool operator==(const A1&amp; other) {    // 違反ではない - アクセス可能ではない本体
+        return m_data == other.m_data;
+    }
+
+    bool operator!=(const A1&amp; other) {    // 違反ではない - アクセス可能ではない本体
+        return !(m_data == other.m_data);
+    }
+private:
+    int m_data;
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を向上させ、コード開発中の偶発的なエラーを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    bool operator == (A&amp; rhs);
+    bool operator != (A&amp; rhs);
+private:
+    int m;
+};
+
+bool A::operator == (A&amp; rhs){  // 違反
+    if(this-&gt;m == rhs.m)
+        return true;
+}
+
+bool A::operator != (A&amp; rhs){  // 違反
+    if(this-&gt;m != rhs.m)
+        return false;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'operator==' を使用して'operator!=' を定義します。
+
+class A
+{
+public:
+    bool operator == (A&amp; rhs);
+    bool operator != (A&amp; rhs);
+private:
+    int m;
+};
+
+bool A::operator == (A&amp; rhs){  // OK
+    if(this-&gt;m == rhs.m)
+        return true;
+}
+
+bool A::operator != (A&amp; rhs){  // OK
+    return !(*this==rhs);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-4. If two opposite operators are defined, one shall be defined in
+   terms of the other.
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 85
+
+</PRE>
+</BODY>
+</HTML>

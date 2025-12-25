@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在多个编译单元中使用的类型应只在一个文件中定义 [HICPP-7_4_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在多个编译单元中使用的类型应只在一个文件中定义 [HICPP-7_4_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个用户定义的类型 . . . 如果是打算为了在多个编译单元中使用，
+应该在单个头文件中定义，以便在每个编译单元中以完全相同的
+方式（相同的令牌序列）处理定义。"
+["High Integrity C++ Coding Standards"]
+
+这条规则检测用户定义的类型在测试范围内有多个定义的情况。
+在函数，未命名的命名空间，或者匿名联合体中定义的用户定义的
+类型这条规则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则分析在测试范围内文件中的定义。由于这个原因，同一文件所
+报告的一组违规结果可能会因分析的范围而异。
+
+这条规则对测试范围内的所有文件进行操作。由于这个原因，指定一个
+反映系统架构的测试范围是很重要的 (例如，定义一个跟单个、完整的、
+可链接的模块相对应的测试范围可能是合适的)。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您避免未定义的行为，以及提高代码的可维护性。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+这条规则检测作用域枚举类型的声明，当测试范围内的不同文件中
+使用同一类型的声明和定义 (或多个声明) 时，将报告一个误报。
+
+// test1.cpp 和 test2.cpp 在测试范围内
+// test1.cpp
+enum class E;          // 报告的违规
+// test2.cpp
+enum class E { E1 };   // 报告的违规
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假设:
+测试范围只包括 'test1.cpp' 和 'test2.cpp'。
+
+// test1.cpp
+class C {                               // 违规
+};
+
+void bar1() {
+    C my_c1;
+}
+
+// test2.cpp
+class C {                               // 违规
+};
+
+void bar2() {
+    C my_c2;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假设:
+测试范围只包括 'test.h'、'test1.cpp' 和 'test2.cpp'。
+
+// test.h
+class C {                               // OK
+};
+
+// test1.cpp
+#include "test.h"
+void bar1() {
+    C my_c1;
+}
+
+// test2.cpp
+#include "test.h"
+void bar2() {
+    C my_c2;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+   
+1. High Integrity C++ Coding Standard
+   7.4.2. Ensure that an inline function, a function template, or a type used
+   from multiple translation units is defined in a single header file
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+</PRE>
+</BODY>
+</HTML>

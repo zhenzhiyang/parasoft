@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+混合モードの算術をサポートするには、メンバ演算子ではなくメンバでない演算子を使う [CODSTA-CPP-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+混合モードの算術をサポートするには、メンバ演算子ではなくメンバでない演算子を使う [CODSTA-CPP-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「すべての引数に型変換が必要なら、メンバでない関数を宣言しよう」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メンバでない関数を宣言すると、すべての引数に対し、コンパイラが暗黙の
+型変換を実行するようにでき、混合モードの算術をサポートすることができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class complex {
+    double re, im;
+public:
+    complex( double r, double i ) : re( r ), im( i ) {}
+    complex operator+ ( complex );                        // 違反
+    complex operator+=( complex );
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class complex {
+    double re, im;
+public:
+    complex( double r, double i ) : re( r ), im( i ) {}
+    complex&amp; operator+=( complex a );
+};
+
+complex operator+( complex a, complex b ) {        // OK
+    complex r = a;
+    return r += b;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 4 章 24 項
+
+</PRE>
+</BODY>
+</HTML>

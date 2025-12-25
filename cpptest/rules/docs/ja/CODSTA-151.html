@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ブール条件で列挙型を使用しない [CODSTA-151]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ブール条件で列挙型を使用しない [CODSTA-151]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ブール条件で列挙型を使用している場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-89、PB-68
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下のすべての条件を満たす列挙型は例外です。
+   * 名前に 'bool' が含まれる (大文字/小文字は区別されません)
+   * 少なくとも 1 つの値がゼロである列挙定数を含む
+   * 少なくとも 1 つの値がゼロではない列挙定数を含む
+このような列挙型は「ブール」型であると認識されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ブール条件で列挙型を使用しないことは、良いコーディング習慣です。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+列挙条件で使用するように列挙型が設計されている場合があります。
+たとえば、そのような型には値が 0 の列挙定数が 1 つあり (「false」を意味します)、
+その他の列挙定数はすべて「true」を意味します。このようなケースを自動的に
+検出するのは不可能なため、違反がレポートされます。
+例:
+
+    enum OptionNameEquality {
+        OptionNameNotEqual,
+        OptionNameEqual,
+        OptionNameCmdLineEqual,
+    };
+    void onEqual(enum OptionNameEquality e) {
+        if (e); /* 違反 */
+    }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum E {
+    EC1,
+    EC2,
+    EC3
+};
+int x;
+void foo(enum E e)
+{
+    if (e);                 /* 違反: 'if' 条件内 */
+    x = ((x &gt; 0) &amp;&amp; EC2);   /* 違反: ブール演算子 '&amp;&amp;' のオペランド内 */
+    e ? ++x: --x;           /* 違反: '?:' 条件内 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum E {
+    EC1,
+    EC2,
+    EC3
+};
+
+int x;
+void foo(enum E e, int b)
+{
+    if (e != EC1);
+    x = ((x &gt; 0) &amp;&amp; (EC2 != EC1));
+    b ? ++x: --x;
+}
+
+/* "ブール型" 列挙型の例外: */
+
+enum A_Bool_T { /* 名前に "bool" を含む */
+    /* 少なくとも 1 つの定数が値 0: */
+    FALSE = 0, /* 列挙定数の名前は重要ではない */
+    OFF = 0,
+
+    /* ゼロではない値を持つ定数が少なくとも 1 つある: */
+    TRUE = -1,
+    NO = -1
+
+    /* No other values */
+};
+
+void bar(enum A_Bool_T b)
+{
+    if (b); /* OK - "A_Bool_T" は「ブール」型と認識される */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-398 
+   <A HREF="http://cwe.mitre.org/data/definitions/398.html">http://cwe.mitre.org/data/definitions/398.html</A>
+
+</PRE>
+</BODY>
+</HTML>

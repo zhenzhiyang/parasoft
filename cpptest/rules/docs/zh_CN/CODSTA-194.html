@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+循环中使用包装函数可能失败 [CODSTA-194]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+循环中使用包装函数可能失败 [CODSTA-194]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"弱比较和交换操作可能会失败。也就是说，即使当“expected”和“object”所指的
+内存内容是相等的，它也可能返回false并存储回“expected”与原来相同的内存内容。
+注意：这种虚假的故障能够在更广泛的机器上实现比较和交换，例如，负载锁定存储条件机。
+虚假失效的结果是几乎所有弱比较和交换的使用都将处于一个循环中。" [ISO/IEC 9899:2011]
+
+此规则使用在以下任何一种循环（(while, do-while, for)）被外部调用时，例如：
+atomic_compare_exchange_weak(),atomic_compare_exchange_weak_explicit().
+
+该规则不验证循环是否包含正确的条件。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"当比较和交换处于循环中时，弱版本将在某些平台上产生更好的性能。
+当弱的比较和交换需要一个循环，而一个强的循环则不需要，强的则是优选的。"
+[ISO/IEC 9899:2011]
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  status = atomic_compare_exchange_strong(p_head, &amp;old, new);      // OK
+  if (!status) {
+    cleanup(new);
+  }
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"未能将atomic_compare_exchange_weak()和
+atomic_compare_exchange_weak_explicit() 
+函数封装在一个循环中会导致错误的值和控制流。" [CERT-CON41-C]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  status = atomic_compare_exchange_weak(p_head, &amp;old, new);        // Violation
+  if (!status) {
+    cleanup(new);
+  }
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  do {
+    cleanup(new);
+    status = atomic_compare_exchange_weak(p_head, &amp;old, new);      // OK
+  } while (!status);
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON41-C. Wrap functions that can fail spuriously in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON41-C.+Wrap+functions+that+can+fail+spuriously+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/c/CON41-C.+Wrap+functions+that+can+fail+spuriously+in+a+loop</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.17.7.4 The atomic_compare_exchange generic functions
+
+</PRE>
+</BODY>
+</HTML>

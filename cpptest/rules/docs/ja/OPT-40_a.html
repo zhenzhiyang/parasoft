@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if-else-if 連鎖の 2 つのブランチに (プリプロセス後の状態で) 同一のコードがある [OPT-40_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if-else-if 連鎖の 2 つのブランチに (プリプロセス後の状態で) 同一のコードがある [OPT-40_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、プリプロセス後の 'if-else-if' 連鎖の複数のブランチに
+同一のコードがあり、コードの重複がささいなものではない場合 (単純な
+ケースは無視されます)、違反をレポートします。
+
+関連ルール
+PB-67
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールはプリプロセス後のコードをチェックします。そのため、以下のように処理されます。
+- 同じコードに展開されるマクロは同一とみなされます。
+- 空白、コメント、プリプロセッサ ディレクティブは無視されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+if-else-if 連鎖の複数のブランチで同じコードが使用されている場合、
+実装のミスであるか、コードがリファクタリングの候補であることを示唆しています。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_if_else(int x, int y, int z)
+{
+    if(x == 1)                /* 違反 - コードの誤り */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 1);
+    else
+        x = foo(x, y, z, 3);
+    
+    if(x == 1)                /* 違反 - 不要な重複 */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 1);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(int, int, int, int);
+
+void foo_if_else(int x, int y, int z)
+{
+    if(x == 1)                /* OK */
+        x = foo(x, y, z, 1);
+    else if(x == 2)
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 3);
+    
+    if(x == 2)                /* OK */
+        x = foo(x, y, z, 2);
+    else
+        x = foo(x, y, z, 1);
+    
+    if(x == 1)                /* OK - 単純なケースはレポートされない  */
+        x = y;
+    else if(x == 2)
+        x = y;
+    else
+        x = y;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Parasoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

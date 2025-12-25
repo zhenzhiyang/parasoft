@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在右值(rvalue)引用上使用 std::move() 和在转发引用(forwarding references)上使用 std::forward() [CODSTA-MCPP-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在右值(rvalue)引用上使用 std::move() 和在转发引用(forwarding references)上使用 std::forward() [CODSTA-MCPP-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果函数参数是一个rvalue，那么它的内容应该被移动而不是复制.
+对rvalue使用std::move()或std::forward()会告诉编译器，
+这个对象可以被移动.这使您在处理临时对象时避免不必要的复制.
+
+规则检测当函数存在没有作为std::move() 或 std::forward()
+参数的 rvalue或对之前的class/structure的引用类型的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当在函数中最后一次使用时
+std::move() 应该被用于 rvalue references 而 std::forward() 
+应该被用于 forwarding references.
+
+当 std::move() or std::forward()被用于至少一个引用类型的
+成员时.将不会报告违规 例如:
+
+#include &lt;utility&gt;
+
+struct B { int mb; };
+struct A {
+    A(A&amp;&amp; a)                    // 不报告违规
+      , b2(std::move(a.b2)) {}
+    B b1;
+    B b2;
+};
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止不必要的复制，使您能够节约
+内存并提供最优化的视角.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class A {
+public:
+    A();
+    A(const A&amp; b);
+    A(A&amp;&amp; b);
+};
+
+class B : A {
+public:
+    B();
+    B(B&amp;&amp; other) : objA(other.objA) {}  // Violation
+    template &lt;typename T&gt;
+    void fooT(T&amp;&amp; obj) {                // Violation
+        str = obj;
+    }
+private:
+    A objA;
+    std::string str;
+};
+
+std::string retStr();
+void instance() {
+    B objB;
+    objB.fooT(retStr());
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+class A {
+public:
+    A();
+    A(const A&amp; b);
+    A(A&amp;&amp; b);
+};
+
+class B : A {
+public:
+    B();
+    B(B&amp;&amp; other) : objA(std::move(other.objA)) {}  // OK
+    template &lt;typename T&gt;
+    void fooT(T&amp;&amp; obj) {                           // OK
+        str = std::forward&lt;T&gt;(obj);
+    }
+private:
+    A objA;
+    std::string str;
+};
+
+std::string retStr();
+void instance() {
+    B objB;
+    objB.fooT(retStr());
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-4. Move constructor shall not initialize its class members and base
+   classes using copy semantics
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-5. "consume" parameters declared as X &amp;&amp; shall always be moved from
+
+3. AUTOSAR C++14 Coding Guidelines
+   A8-4-6. "forward" parameters declared as T &amp;&amp; shall always be forwarded
+
+4. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+   C++11 and C++14", Item 25
+
+</PRE>
+</BODY>
+</HTML>

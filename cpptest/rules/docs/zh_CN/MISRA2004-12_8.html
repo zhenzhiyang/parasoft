@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+一个移位操作符的右操作数应该位于 0 与左操作数底层类型的位宽减 1之间 [MISRA2004-12_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+一个移位操作符的右操作数应该位于 0 与左操作数底层类型的位宽减 1之间 [MISRA2004-12_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"例如，如果左移位或右移位的左操作数是一个 16 位整数，
+那么确保只移位一个 0 到 15 数字是很重要的。
+有多种方法可以确保遵守这一规则。
+最简单的方法是将右边的操作数设置为常量(其值可以静态检查)。
+使用无符号整数类型将确保操作数是非负的，
+因此只需要检查上限(动态地在运行时检查或者通过回顾检查)。
+否则，这两个极限值都需要检查。"
+[MISRA C:2004]
+
+
+如果出现以下情况，该规则将报告违规:
+
+-右侧操作数是一个简单的常量，带有负值或超过左侧操作数长度（以位为单位）的值，或
+
+-右侧操作数是一个按位'&amp;' 运算符，其操作数包含一个带有负值的常量或一个超过左侧操作数长度（以位为单位）的值，或
+
+-右侧的操作数既不是简单的常量，也不是按位的'&amp;'
+操作数包含简单常量且不由特定模式检查的运算符
+
+被该规则识别的特定模式需要由一个语句来包装的移位操作符，
+这些语句包括 用来检查操作数的值是否有使用关系运算符的 'if', 'for', 或 'while' 语句  
+(签署类型的操作数, "greater then" 和 "greater then" 操作符都必须使用,
+无符号类型的操作数必须使用至少一个关系操作符)。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果移位运算符的 LHS 操作数是一个复杂的表达式，那么规则将检查它的实际类型，
+而不是底层/基本类型。
+
+void foo(){
+    unsigned char uc1, uc2;
+    uc1 + uc2 &gt;&gt; 8;   // 没有违规 - 基本类型是无符号字符，但实际类型是有符号整数
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则使代码更易于阅读，减少了混淆。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果右边的操作数是常量表达式，则规则要求使用运行时对值的检查。
+例如:
+  signed char c;
+  c &lt;&lt; 1+1;  // 违规
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+typedef signed int      int32_t;
+void foo( uint16_t p, int32_t i ) 
+{
+   uint8_t u8a;
+
+   u8a = (uint8_t) (u8a &lt;&lt; 9); /* 违规 */
+   u8a = (uint8_t) (1u &lt;&lt; 9);  /* 违规 - '1u' 的底层/基本类型是无符号 char */
+   u8a = (uint8_t) (u8a &lt;&lt; p); /* 违规 */
+   u8a = (uint8_t) (u8a &gt;&gt; i); /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef unsigned char   uint8_t;
+typedef unsigned short  uint16_t;
+typedef signed int      int32_t;
+void foo( uint16_t p, int32_t i ) 
+{
+   uint8_t u8a;
+   uint16_t u16a;
+ 
+   u16a = (uint16_t) ((uint16_t) u8a &lt;&lt; 9); /* OK */
+   u16a = (uint16_t) ((uint16_t) 1u &lt;&lt; 9);  /* OK */
+
+   if (p &lt;= 8) {
+       u8a = (uint8_t) (u8a &lt;&lt; p); /* OK - 'p' 的上限需要被检查 */
+   }
+   
+   if (i &gt;= 0 &amp;&amp; i &lt;= 8) {
+       u8a = (uint8_t) (u8a &lt;&lt; i); /* OK - 'i' 的两个极限都需要被检查 */
+   }
+
+   u8a = (uint8_t) (u8a &lt;&lt; 4);     /* OK - 范围内的常量值 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-8-1. The right hand operand of a shift operator shall lie between zero
+   and one less than the width in bits of the underlying type of the left hand
+   operand
+
+2. High Integrity C++ Coding Standard
+   4.2.2. Ensure that data loss does not demonstrably occur in an integral
+   expression
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.7 Bitwise shift operators
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.7 Bitwise shift operators
+
+5. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-8-1
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12, Rule 12.8
+
+7. Origin: Misra Guidelines - Rule 38
+
+</PRE>
+</BODY>
+</HTML>

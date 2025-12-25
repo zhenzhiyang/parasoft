@@ -1,0 +1,180 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有非 null 语句无论如何执行都至少有一个副作用，或者导致控制流发生变化 [JSF-187]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有非 null 语句无论如何执行都至少有一个副作用，或者导致控制流发生变化 [JSF-187]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"任何没有副作用（除了 null 语句）和不会
+导致控制流变化的语句通常会指示一个编程错
+误。" [MISRA-C:2004]
+
+"访问易失性对象、修改对象或调用执行这些
+操作的函数都是副作用，这些副作用是执行环
+境状态的变化。"[ISO/IEC 9899:1999]
+
+"表达式语句中的表达式因其副作用而被评估为
+void 表达式。
+null 语句（仅由分号组成）不执行任何操作。
+[ISO/IEC 9899:1999]
+
+当表达式语句中的表达式求值不会导致副作用
+时，该规则将进行检测。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设：
+- 任何函数调用共导致副作用，即使结果没有
+	修改任何变量。
+- 空函数体和空块是可以接受的，规则会忽略
+	它们。
+
+当表达式没有副作用时，即使其操作数导致副
+作用，规则也会触发。
+
+
+例外:
+
+"假设强制转换为 void 表示有意不使用的值。
+因此，cast 本身并不是死代码。它被视为在
+使用它的操作数，因此也不是死代码。" [MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则可以帮助您避免使用既不更改控制流
+又不具有副作用的语句可能导致的代码缺陷。
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    int m;
+    char * p;
+};
+
+int bar();
+
+void foo() {
+    int i = 0;
+    volatile int v1 = 0;
+    volatile int v2 = 0;
+    struct S s, *ps;
+    // Examples of incorrect code
+    i + 3;                              // Violation
+    3;                                  // Violation
+    i;                                  // Violation
+    (long)v1;                           // Violation
+    v1 + v2;                            // Violation
+    i + bar();                          // Violation
+    ps-&gt;p + s.m;                        // Violation
+    ps-&gt;m &lt;&lt; s.m;                       // Violation
+    *(ps-&gt;p);                           // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过删除或修改没有副作用的语句
+来修复代码，以便它们引起副作用。
+
+struct S {
+    int m;
+    char * p;
+};
+
+int bar();
+
+volatile struct S vS;
+
+void foo() {
+    int i = 0;
+    volatile int v1 = 0;
+    volatile int v2 = 0;
+    struct S s, *ps;
+    // Examples of correct code
+    i = i + 3;               // OK - assignment
+    i &lt;&lt;= 3;                 // OK - assignment
+    bar();                   // OK - function call
+    v1;                      // OK - volatile variable
+    v1;v2;                   // OK - volatile variables
+    vS.p;                    // OK - volatile variable
+    if(ps-&gt;m){}              // OK - causes control flow to change
+    ;                        // OK - null statement
+    {}                       // OK - empty block
+    (void)i;                 // OK - cast to void type
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-9. There shall be no dead code
+
+2. High Integrity C++ Coding Standard
+   1.2.2. Ensure that no expression or sub-expression is redundant
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   5.1.2.3 Program execution
+   6.8.3 Expression and null statements
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 187
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-9
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 2.2
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical system
+   Chapter 6, Section 14
+
+8. Origin: Misra Guidelines - Rule 53
+
+9. SEI CERT C Coding Standard
+   MSC12-C. Detect and remove code that has no effect or is never executed
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

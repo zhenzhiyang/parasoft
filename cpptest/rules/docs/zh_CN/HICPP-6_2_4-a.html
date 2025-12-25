@@ -1,0 +1,200 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for 循环的第三部分应该是格式良好的 [HICPP-6_2_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for 循环的第三部分应该是格式良好的 [HICPP-6_2_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"for循环必须格式良好" [MISRA C:2012 Rule 14.2]
+
+"循环计数器定义为对象, 数组元素或结构体成员 
+并且满足如下条件:
+
+1. 具有标量类型;
+
+2. 它的值会在循环实例的每一个迭代里
+   单调变化
+
+3. 在推出循环的表达式中." [MISRA C:2012 Section 8.14]
+
+如果for循环的第三部分包含有以下内容之一则
+报告违规:
+- 逗号操作符 (,)
+- 除了循环计数器外的其他表达式
+- 在'for'循环体内修改的对象
+- 除了修改循环计数器外还会引起持续副作用的
+  表达式
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定循环计数器是一个对象，数组元素或结构体成员
+用于for循环的第三个部分中的修改 
+或条件语句中. 
+
+规则假定在如下条件下对象被改变:
+- 用于赋值运算符左边的操作数
+- 用于自增或自减运算符的操作数
+- 它传递给函数作为参考non-const对象
+  (除了通用参考)
+- 它的地址传递给函数指针non-const对象
+  (除了由指针调用的函数)
+
+"副作用是指可能影响执行状态的
+特定执行点. 下列这些
+程序中的副作用被认为是持续的:
+- 修改一个文件;
+- 修改一个对象;
+- 访问一个 volatile 对象.
+调用函数时, 可能引起副作用. 修改文件
+或访问 volatile 对象 对于函数的调用来说是
+持续性的. 然而任何被函数调用修改的对象, 当函数
+函数返回值时它的生命周期就结束了, 不会影响调用者的执行状态.
+这种类型的副作用对应调用者来
+说不是持续的." [MISRA C:2012 Appendix J; Glossary]
+
+对应函数调用,规则只检查具有持续副作用
+的直接函数调用.
+
+ 
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"for循环提供了一套便捷的循环实现方式. 使用
+严格的循环格式便于对代码进行审查和修改."
+[MISRA C:2012 Rule 14.2]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果数组元素或成员使用在for循环中
+并且符合下列情况，则会报告违规:
+- 算数或赋值运算符,
+- 布尔、浮点常量或字符串常量，
+- 函数调用。
+- sizeof 或条件操作符
+- 转换.
+在这些情况下, 规则可能误认为这些对象是循环
+计数器.
+
+
+/* In the examples below the rule finds loop counters */
+int fooint1();
+int fooint2();
+
+void foo() {
+    int arr[3];
+    int i;
+
+    for(; arr[1 + 1]; arr[1 - 1]++);         /* should be Violation */
+    for(; arr[fooint1()]; arr[fooint2()]++); /* should be Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int i;
+    int j;
+
+    for(i = 0, j = 100; i &lt; 50 &amp;&amp; j &gt; 50; i++, j--){ /* Violation */
+        /* The third clause contains a comma operator */
+    }
+
+    for (i = 0; i &lt; 1024; i += j ) {                 /* Violation */
+        j = 2;  /* The third clause contains an object modified inside body */
+    }
+
+    for(i = 0; i &lt; 10; i = j++) {                    /* Violation */
+        /* The third clause contains an expression with persistent */
+        /* side effect other than modification of a loop counter */
+    }
+
+    for(i = 0; i &lt; 10; i + 5) {                      /* Violation */
+        /* The third clause contains an expression other than modification */
+        /* of a loop counter */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo()
+{
+    int i;
+    int j;
+
+    for (i = 0; i &lt; 1024; i += j ) {                /* OK */
+        /* 'j' is not modified inside a loop body */
+    }
+
+    for (i = 100;  i &lt; 1024; i++ ) {                /* OK */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   6.2.4. Only modify a for loop counter in the for expression
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.2
+   Section 8: Rules, 8.14: Control statement expressions
+   Appendix J; Glossary
+
+</PRE>
+</BODY>
+</HTML>

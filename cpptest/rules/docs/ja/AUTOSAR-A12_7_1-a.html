@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+特別なメンバーの動作がコンパイラの動作と同じである場合は、=default と定義する [AUTOSAR-A12_7_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+特別なメンバーの動作がコンパイラの動作と同じである場合は、=default と定義する [AUTOSAR-A12_7_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラスにコンパイラが提供するものと同じ定義を持つユーザー定義の
+メンバーがある場合、定義を =default にするほうがエラーが少なく、
+保守性が高まります。」[HIC++ v4.0, Rule 12.5.2]
+
+このルールは、デフォルトのコンストラクター、コピー コンストラクター、
+ムーブ コンストラクターまたはデストラクターをデフォルトのものにできるか
+どうかをチェックします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、混乱を低減し、不要なコードを削除し、
+コーディング標準に準拠するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();                    // 違反
+    A(A&amp; rhs);              // 違反
+    ~A(){ }                 // 違反
+
+private:
+    int m;
+};
+
+A::A() { }                  // 違反
+A::A(A&amp; rhs) : m(rhs.m){ }  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A() = default;         // OK
+    A(A&amp; rhs) = default;   // OK
+    ~A() = default;        // OK
+
+private:
+    int m;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-7-1. If the behavior of a user-defined special member function is
+   identical to implicitly defined special member function, then it shall be
+   defined "=default" or be left undefined
+
+2. High Integrity C++ Coding Standard
+   12.5.2. Define special members =default if the behavior is equivalent
+
+</PRE>
+</BODY>
+</HTML>

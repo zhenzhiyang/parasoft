@@ -1,0 +1,180 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+signed 型から unsigned 型への暗黙の変換を避ける [AUTOSAR-A4_7_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+signed 型から unsigned 型への暗黙の変換を避ける [AUTOSAR-A4_7_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C および C++ 言語は多くの型変換を暗黙的に行ないます。これは、式を評価する前に、式に
+含まれる型を一致させるためです。このような変換によって情報が失われる場合が
+あります。このような暗黙の変換は使用してはなりません。代わりに、明示的に
+キャストするべきです。
+
+このルールは、明示的なキャストなしに signed 型の式が unsigned 型に
+代入されている場合、違反をレポートします。非定数オペランド (パラメーター、
+変数、または関数呼び出し) の少なくとも 1 つが signed 型である場合、
+式は  signed 型であると認識されます。
+
+関連ルール
+CODSTA-99、CODSTA-100、CODSTA-101、MISRA-043、PORT-27、PORT-28、
+MISRA2004-10_1_a、INIT-02、PB-08、PB-25
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+代入されている値が定数 (リテラル、列挙型または sizeof 式だけを含む)
+の場合、違反はレポートされません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+通常、明示的なキャストは、情報が失われる可能性のある変換が特別に必要な場合に
+限って使用するべきです。暗黙的な変換の静的なチェックが、このような明示的な
+キャストによってオーバーライドされる場合、プログラマは演算に関わる切り捨てや
+精度の損失の問題を意識し、コードの値の適切なチェックを用意するべきです。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+次の式が含まれている場合、式の型が誤って認識される可能性があります。
+3 項演算子 (?:) またはシフト演算子 (&lt;&lt;、&gt;&gt;)
+
+void foo1()
+{
+    signed int si;
+    unsigned int ui;
+
+    ui = si ? ui : ui;  /* 違反(本来は OK) */
+    ui = (ui &lt;&lt; si);    /* 違反(本来は OK) */
+    ui = (ui &gt;&gt; si);    /* 違反(本来は OK) */
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+signed int ret_int();
+void get_uint(unsigned int i);
+
+signed char sc;
+signed long sl;
+unsigned int foo(signed int si, unsigned int ui)
+{
+    signed short ss;
+    unsigned long ul;
+    unsigned short us = si + 1;  /* 違反: signed int が unsigned 型に代入されている */
+    ui = sc;                     /* 違反: signed char が unsigned 型に代入されている */
+    ui = ret_int() + ul;         /* 違反: signed int が unsigned 型に代入されている */
+    get_uint(ss);                /* 違反: signed short が unsigned 型に代入されている */
+    return sl;                   /* 違反: signed long が unsigned 型に代入されている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+signed int ret_int();
+void get_uint(unsigned int i);
+
+signed char sc;
+signed long sl;
+
+/* 型の非互換に対処できるように戻り値の型を変更 */
+int foo(signed int si, unsigned int ui)
+{
+    unsigned long ul;
+
+    /* 情報の損失につながる可能性がある変換の処理方法に関する
+     * ヒント: */
+
+    /* 変数 / 関数の戻り値の型などの変更を検討する */
+    unsigned short ss;
+
+    /* 情報の損失が起こらないことが確実な場合は明示的にキャストする */
+    unsigned short us = (unsigned short)si + 1; /* OK (明示的なキャスト) */
+
+    /* 情報の損失なしに値を代入できるかをチェックする */
+    if (sc &gt;= 0) {
+        ui = (unsigned int)sc;      /* OK (明示的なキャストが必要) */
+    } else {
+       /* おそらくエラー処理が必要 */
+    }
+
+    ui = (unsigned int)ret_int() + ul; /* OK (明示的なキャスト) */
+    get_uint(ss);  /* OK (変数の型を unsigned に変更) */
+    return sl; /* OK (戻り値の型を変更) */
+}
+
+/* その他のサンプル */
+void foo2()
+{
+    unsigned short us;
+    signed int si;
+    unsigned int ui;
+
+    us = us + us;  /* OK - 汎整数拡張を考慮にいれない */
+    ui = 10 + 100; /* OK - 代入されている式が定数 */
+    us = (si &gt; 1); /* OK - 式の型 (si &gt; 1) は C では boolean として検出される */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+</PRE>
+</BODY>
+</HTML>

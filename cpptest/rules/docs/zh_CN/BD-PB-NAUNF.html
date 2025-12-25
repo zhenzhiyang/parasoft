@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要读取非活动 union 字段的值 [BD-PB-NAUNF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要读取非活动 union 字段的值 [BD-PB-NAUNF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+在 union 中，任何时候最多只能有一个数据成
+员处于活跃状态。非活跃 union 成员的值不定。
+读取此类成员的值会导致未定义的行为。
+
+访问非活跃 union 成员时，此规则会报告违规。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+读取非活跃 union 成员的值可能会导致攻击者控制程序的行为，或获取敏感数据。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于避免未定义的行为。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+函数 "foo" 返回 union "u" 的非活跃成员 "b"。
+
+union u
+{
+  int a;
+  int b[2];
+};
+
+int foo()
+{
+  u o;
+  o.a = 42;
+  return o.b[0]; // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+始终使用当前处于活跃状态的 union 成员。
+
+union u
+{
+  int a;
+  int b[2];
+};
+
+int foo()
+{
+  u o;
+  o.a = 42;
+  return o.a; // 没有违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 6.8.1 An object shall not be accessed outside of its lifetime
+
+</PRE>
+</BODY>
+</HTML>

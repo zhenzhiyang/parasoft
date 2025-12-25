@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+需要类型转换时在模板内定义非成员函数 [TEMPL-02]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+需要类型转换时在模板内定义非成员函数 [TEMPL-02]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当需要类型转换时在模板内部定义非成员函数。
+当编写一个类模板提供跟这个模板相关的函数
+支持所有参数的隐式类型转换， 在类模板的内部
+定义这些函数为友元函数。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"定义跟模板相关的并支持所有参数的隐式类型 
+转换的函数作为友元函数，以防止不正确地使用
+这些函数。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template&lt;typename T&gt;
+class Rational {
+public:
+    Rational( const T&amp; ); 
+};
+
+template&lt;typename T&gt;
+const Rational&lt;T&gt; operator*( // 违规
+const Rational&lt;T&gt;&amp; lhs, const Rational&lt;T&gt;&amp; rhs ) 
+{ /* ... */ }
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+template&lt;typename T&gt;
+class Rational {
+public:
+    Rational( const T&amp; ); 
+
+    friend
+    const Rational&lt;T&gt; operator*( // OK
+    const Rational&lt;T&gt;&amp; lhs, const Rational&lt;T&gt;&amp; rhs ) 
+    { /* ... */ }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 7, Item 46
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

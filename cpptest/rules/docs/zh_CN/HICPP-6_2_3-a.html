@@ -1,0 +1,184 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在循环体中修改循环计数器 [HICPP-6_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在循环体中修改循环计数器 [HICPP-6_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'for'循环中迭代计算（循环计数器）
+使用的数字变量不应该在循环体中被修改。
+
+循环计算是 循环-控制-变量，即: 
+  - 初始化, 或初始化前, for-init-statement；
+  - 条件中相关运算符的操作数；
+  - 表达式中修改。
+
+循环控制变量(loop-control-variable)
+是任何发生在 for 初始化语句 (for-init-statement),
+条件或表达式中的变量。
+
+循环控制变量(loop-control-variable) 
+(不是循环计数器)表示的逻辑值可能在
+循环中被修改，例如一个标签表示一些
+事情完成了，该标签可以在for语句中检测。"
+
+如果循环计数器在条件中或循环体中被
+修改了，将报告违规。
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设，如果一个对象作为非const
+对象的引用传递给函数(除了通用引用)，
+或者它的地址作为指向非const对象的指
+针传递给函数(除了通过函数指针调用的
+函数)，则该对象被修改。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在循环体中修改循环计数器会导致错误或混乱。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+仅当循环计数器是一个简单参数或变量时，
+报告违规。如果是一个表达式(e.g. a.b, a-&gt;b, a[b], *a), 
+将不报告违规。
+
+struct S { int a; };
+
+void foo(){
+    S s;
+    S* sp;
+  
+    int* ptr;
+    int arr[3];
+  
+    for(s.a = 10; s.a &lt; 100; s.a++){
+        s.a = 10;      // 应该是违反-没有违反表达的行为
+    }
+  
+    for(sp-&gt;a = 10; sp-&gt;a &lt; 100; sp-&gt;a++){
+        sp-&gt;a = 10;    // 应该是违反-没有违反表达的行为
+    }
+  
+    for(*ptr = 10; *ptr &lt; 100; (*ptr)++){
+        *ptr = 10;     // 应该是违反-没有违反表达的行为
+    }
+
+    for(arr[2] = 10; arr[2] &lt; 100; arr[2]++){
+        *arr = 10;     // 应该是违反-没有违反表达的行为
+    }
+}
+ 
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f(int* ptr);
+
+void foo( int p ){
+    int i;
+  
+    for(p = 10; p &lt; 100; p++){
+        p = p + 10;                            // 违规
+    }
+  
+    for(p = 10; p &lt; 100, p = p + 10; p++){     // 违规
+        // ...                   
+    }
+  
+    i = 10;
+    for(; i &lt; 100; i++){
+        f(&amp;i);                                 // 违规
+    } 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void f(const int* ptr);
+
+void foo( int p ){
+    int i;
+    int flag;
+  
+    for(p = 10; p &lt; 100; p = p + 11){          // OK
+        // ... 
+    }
+  
+    i = 10;
+    for(; i &lt; 100; i++){
+        f(&amp;i);                                 // OK
+    } 
+    
+    for(i = 10; i &lt; 100 &amp;&amp; flag != 0; i++){
+       flag = 0;                               // OK
+    } 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-5-3. The loop-counter shall not be modified within condition or
+   statement
+
+2. High Integrity C++ Coding Standard
+   6.2.3. Do not alter a control or counter variable more than once in a loop
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 201
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-5-3
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 13
+
+6. Origin: Misra Guidelines - Rule 67
+
+</PRE>
+</BODY>
+</HTML>

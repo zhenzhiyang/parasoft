@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+拷贝构造函数和拷贝赋值操作符应该具有相同的 public/protected/private 权限 [MRM-40_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+拷贝构造函数和拷贝赋值操作符应该具有相同的 public/protected/private 权限 [MRM-40_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+拷贝构造函数和拷贝赋值操作符应该声明为相同的权限（例如，都声明为private的）。
+
+这两个函数应该有相似的左右。例如，如果一个被设计为执行一个特定任务，
+很有可能另一个也会执行那个任务。相似的，如果你想通过声明其中一个为
+private的来禁止复制，那么另一个也应该声明为private的。
+
+参见: MRM-40_a
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+有时你可能想为这些方法赋予不同的权限。例如，你可能想使拷贝构造函数为
+public的以允许引用的初始化，并且同时不允许在以后为这些对象赋值（而这样
+就需要一个私有拷贝赋值操作符）。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止出现不一致的类接口。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A // Violation - different permissions
+{
+    public:
+        A(const A&amp;) {}
+    private:
+        A&amp; operator=(const A&amp;);
+};
+
+struct B // Violation - different permissions
+{
+        B&amp; operator=(const B&amp;);
+    protected:
+        B(const B&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A  // OK - same permissions
+{ 
+    private:
+        A(const A&amp;) {}
+        A&amp; operator=(const A&amp;);
+};
+
+struct B // OK - only one declared
+{ 
+        B&amp; operator=(const B&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 52
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

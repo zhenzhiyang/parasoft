@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有外部链接的标识符应有外部定义 [GLOBAL-NOEXTERNDEF]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有外部链接的标识符应有外部定义 [GLOBAL-NOEXTERNDEF]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+具有外部链接的标识符应有外部定义 [GLOBAL-NOEXTERNDEF]
+
+
+说明
+
+
+"如果使用的标识符存在多个定义 (在不同文件中) 或根本没有定义，
+则该行为属于未定义的行为"。
+[MISRA C:2012 Rule 8.6]
+
+此规则检测具有外部链接 (对象或函数) 的标识符没有任何外部定义
+的情况。
+
+另请参阅: GLOBAL-ONEEXTERNDEF
+
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则分析测试范围内文件中的声明和定义。因此，针对同一文件报告的结果可能会因不同的
+分析范围而不同。
+
+此规则对测试范围内的所有文件都有效。因此，指定一个能反映系统结构的测试范围非常重要
+(例如，定义一个与单一、完整、可链接模块相对应的测试范围)。
+
+
+
+例外
+
+此规则不检查模板函数和模板类的成员。
+对于在未命名的命名空间中声明的对象和函数，此规则不会报告违规。
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止未定义的行为。
+
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test.c' 和 'test.h'。
+
+// test.h
+extern int x1;                // 违规 - 测试范围内
+                              // 没有 'x1' 的定义
+extern void foo1(void);       // 违规 - 测试范围内
+                              // 没有 'foo1()' 的定义
+extern void foo2(void);       // 违规 - 测试范围内
+                              // 没有 'foo2()' 的定义
+// test.c
+#include "test.h"
+
+void foo2(void);              // 违规 - 测试范围内
+                              // 没有 'foo2()' 的定义
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过添加定义或删除不必要的声明来优化代码
+
+// test.h
+extern int x1;                // OK
+extern void foo2(void);       // OK
+
+// test.c
+#include "test.h"
+int x1 = 0;                   // OK
+void foo2(void)               // OK
+{
+   // ...
+}
+
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.6
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 3, Rule 3-2-4
+
+3. AUTOSAR C++14 Coding Guidelines
+   M3-2-4. An identifier with external linkage shall have exactly one definition
+
+</PRE>
+</BODY>
+</HTML>

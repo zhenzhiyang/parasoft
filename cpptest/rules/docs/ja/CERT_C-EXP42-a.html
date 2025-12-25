@@ -1,0 +1,86 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+POD 型以外では memcpy や memcmp を使用しない [CERT_C-EXP42-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+POD 型以外では memcpy や memcmp を使用しない [CERT_C-EXP42-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「単なる生メモリー以上の構造化されたオブジェクトに対して、
+memcpy() と memcmp() によるコピーや比較をしてはならない」
+「オブジェクトに対して強引に memcpy() を行えば、情報隠蔽への
+深刻な違反となり、しばしば、(運が良い場合) メモリーやリソースの
+リークを招くか、(運が悪い場合) クラッシュするか、あるいは (最悪の場合) 
+未定義の振る舞いを引き起こす」
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの安全性と信頼性を向上させます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;memory.h&gt;
+class A{
+	int *p;
+};
+
+class B{
+	int *p;
+};
+
+void foo(){
+	
+	A p1;
+	B p2;
+	memcpy(&amp;p1, &amp;p2, sizeof(p1));  // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+Memcpy および memcmp を使用しないようにします。
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1.『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「型安全」ルール 96
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C Coding Standard
+   EXP42-C. Do not compare padding data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP42-C.+Do+not+compare+padding+data">https://wiki.sei.cmu.edu/confluence/display/c/EXP42-C.+Do+not+compare+padding+data</A>
+
+</PRE>
+</BODY>
+</HTML>

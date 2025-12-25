@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用有意义的符号常量来表示字面值 [CODSTA-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用有意义的符号常量来表示字面值 [CODSTA-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当在程序逻辑中使用时，字面意义会降低源代码的可读性。
+因此，一般来说，字面量，特别是整数常量，经常被称为魔数，
+因为它们的目的经常被掩盖。魔数可以是代表任意值（如确定
+的适当缓冲区大小）或可塑性概念（如一个人被认为是成年人
+的年龄，它可以在地缘政治边界之间变化）的常量值。与其在
+程序逻辑中嵌入字面量，不如使用适当命名的符号常量来澄清
+代码的意图。C编程语言有几种机制来创建命名的符号常量：常
+量限定的对象、枚举常量和类似对象的宏定义。" [CERT DCL06-C]
+
+该规则可以检测整数和浮动常量，但以下除外:
+- 值为'0'和'1'的常量不被独立于其表现形式而检测。
+- 在枚举常量或全局变量的初始化中使用的常量不会被检测。
+- 宏和 pragma 定义中使用的常量不会被检测。
+
+参见: CODSTA-26
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则仅对C语言有效。
+
+"虽然用符号常量替换数字常量通常是一种
+好的做法，但也可能适得其反。记住，我们
+的目标是提高可读性。对于那些本身就是你
+想表达的抽象类常量，可以做例外处理。" 
+[CERT DCL06-C]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用字面数值会使代码更难阅读和理解。
+通常，缓冲区溢出是因为一个魔数在某个
+地方被改变（比如在数组声明中）但在其
+他地方没有被改变（比如在数组的循环中）。"
+[CERT DCL06-C]
+
+此规则可帮助你提高代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int array[255];       // 违规
+
+void f(int i)
+{
+  if ( i &gt; 20 ) {     // 违规
+    // ...
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define SIZE 255      // OK - exception
+
+int array[SIZE] = {   // OK
+    10, 20, 30        // OK - exception
+};
+
+const int limit = 20; // OK - exception
+
+void f(int i)
+{
+  if ( i &gt; limit ) {  // OK
+    // ...
+  }
+
+  for (i = 0; i &lt; limit; i++) { // OK - exception
+    //...
+  }
+
+  if ( i &gt; -1 &amp;&amp; i &lt; 1 ) {      // OK - exception
+    // ...
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   DCL06-C. Use meaningful symbolic constants to represent literal values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL06-C.+Use+meaningful+symbolic+constants+to+represent+literal+values">https://wiki.sei.cmu.edu/confluence/display/c/DCL06-C.+Use+meaningful+symbolic+constants+to+represent+literal+values</A>
+
+2. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 10 Constants - Rule 37
+
+</PRE>
+</BODY>
+</HTML>

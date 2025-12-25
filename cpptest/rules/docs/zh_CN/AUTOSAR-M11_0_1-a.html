@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 POD 类型的成员数据应该为  private 类型 [AUTOSAR-M11_0_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 POD 类型的成员数据应该为  private 类型 [AUTOSAR-M11_0_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通过使用成员函数实现类接口，对如何修改对象
+状态的实现保留了更多的控制权，并有助于在不影
+响客户机的情况下维护类。" [MISRA C++:2008]
+
+此规则检测在类或非 POD 类、结构或联合中声明的
+public 和 protected 类型的数据成员。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+POD 是 Plain Old Data 的缩写。
+
+如果类、结构体或联合体满足以下至少一种条件，则
+该类、结构体或联合体是非 POD 类型:
+- 它不是一个集合。
+- 它具有非 POD 类型 (或非 POD 元素数组) 的非静态成员。
+- 它具有类型引用的非静态成员。
+- 它有一个用户声明的复制赋值操作符。
+- 它有一个用户声明的析构函数。
+
+如果类、结构体或联合体满足以下所有条件，则它是一个集合:
+- 它没有一个用户声明的构造函数。
+- 它没有 private 或 protected 类型的非静态数据成员。
+- 它没有基类。
+- 它没有虚函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止未经授权访问和修改数据成员。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    int m1;        // 违规
+protected:
+    int m2;        // 违规
+};
+
+struct S
+{
+    S();
+    int m1;        // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C();
+    int accessM1();
+    int accessM2();
+private:
+    int m1;        // OK
+    int m2;        // OK
+};
+
+struct S           // S 是 POD 类型
+{
+    int m1;        // OK
+    int m2;        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M11-0-1. Member data in non-POD class types shall be private
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 11, Rule 11-0-1
+
+</PRE>
+</BODY>
+</HTML>

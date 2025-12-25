@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有对象或函数的声明应有匹配的类型 [MISRACPP2023-6_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有对象或函数的声明应有匹配的类型 [MISRACPP2023-6_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测何时在不同转换单元中具有外部链接的对象或函数的声明不具有兼容类型。
+
+"为了声明匹配的目的，兼容类型被视为相同的类型。
+两个完全相同的类型是兼容的，
+但两个兼容的类型不必完全相同。
+例如，'short int' 和 'short' 是兼容的。" 
+[MISRA C++:2008 Appendix C: Glossary]
+
+"确保对象或函数类型兼容的最简单方法是使声明相同。" 
+[MISRA C++:2008 Rule 3-2-1]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则分析测试范围内文件中的声明和定义。
+因此，同一文件报告的结果可能因分析范围的不同而不同。
+
+该规则对测试范围内的所有文件起作用。
+因此，指定一个反映系统架构的测试范围是很重要的
+(例如，定义与单个完整的可链接模块相对应的测试范围可能是合适的)。
+
+兼容类型的示例:
+- typedefs to the same types
+    typedef int INT1;
+    typedef int INT2;
+
+    extern INT1 g1;             /* OK */
+    INT2 g1;                    /* OK */
+
+- 'short/int/long/long long' with or without an explicit 'signed' specifier
+    extern signed int g2;       /* OK */
+    int g2;                     /* OK */
+
+- array declarations with or without an explicitly declared size
+    extern int arr1[];          /* OK */
+    int arr1[5];                /* OK */
+
+- arrays and pointers to the same types in declarations of parameters
+    extern void (*fp1)(int*);   /* OK */
+    extern void (*fp1)(int[]);  /* OK */
+    extern void (*fp1)(int[5]); /* OK */
+
+The rule does not consider types that differ only by cv-qualifiers that modify
+parameter types to be compatible.
+    extern void (*fp2)(const int);   /* 违规 */
+    extern void (*fp2)(int);         /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这是未定义行为，如果两个不同转换单元中的对象或函数声明没有兼容类型。"
+[MISRA C++:2008 Rule 3-2-1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假设: 测试范围只包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+extern int g1;                   /* 违规 */
+extern short g2[5];              /* 违规 */
+extern void (*fp)(int*, int*);   /* 违规 */
+extern int* f1(int*);            /* 违规 */
+                                    
+                              
+/* test2.cpp */
+extern short g1;                 /* 违规 */
+extern short g2[4];              /* 违规 */
+extern void (*fp)(char*, int*);  /* 违规 */
+extern int* const f1(int*);      /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假设: 测试范围只包含 'test1.cpp' 和 'test2.cpp'。
+
+/* test1.cpp */
+extern int g1;                    /* OK */
+extern short g2[5];               /* OK */
+extern void (*fp)(char*, int*);   /* OK */
+extern int* f1(int*);             /* OK */
+                                    
+                              
+/* test2.cpp */
+extern int g1;                    /* OK */
+extern short g2[5];               /* OK */            
+extern void (*fp)(char*, int*);   /* OK */
+extern int* f1(int*);             /* OK */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+   
+1. AUTOSAR C++14 Coding Guidelines
+   M3-2-1. All declarations of an object or function shall have compatible types
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 3-2-1
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.2 All declarations of a variable or function shall have the same type
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.3
+
+5. SEI CERT C Coding Standard
+   DCL40-C. Do not create incompatible declarations of the same function or
+   object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object">https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object</A>
+
+</PRE>
+</BODY>
+</HTML>

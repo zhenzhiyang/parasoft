@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在转换为更大的整型之前将字符转换为无符号字符类型 [CERT_C-STR34-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在转换为更大的整型之前将字符转换为无符号字符类型 [CERT_C-STR34-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+对于 char 类型定义为与有符号 char 具有相同范围、表示和行为的实现，字符值在分配给有符号整数变量时进行符号扩展。 对于字符代码 255 十进制，此符号扩展导致值 -1 被分配给与 EOF 无法区分的整数。
+
+在将有符号字符数据分配或转换为更大的有符号整数类型之前将其转换为无符号字符是一种合规的解决方案。
+
+此规则检测何时纯字符类型的表达式
+定义为具有相同的范围、表示和行为
+作为有符号字符用作以下运算符的操作数:
+- 一元运算符 '+', '-'
+- 二进制 '+', '-', '*', '/', '%', '&lt;&lt;', '&gt;&gt;'
+- 混合运算符 '+=', '-=', '*=', '/=', '%=', '&lt;&lt;=', '&gt;&gt;=' (仅限右指针操作符)
+并隐式提升为更大的有符号类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"此规则仅适用于字符数据可能包含可解释为负数的值的情况。 例如，如果 char 类型由二进制补码 8 位值表示，则任何大于 +127 的字符值都将被解释为负值。" [CERT-STR34-C]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止可能导致错误计算结果的转换。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(char ch)
+{
+    int i = -ch;                            /* Violation */
+
+    if (ch + '0' &gt;= 9)                      /* Violation */
+    {
+        i = ch &lt;&lt; 1;                        /* Violation */
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo(char ch)
+{
+    int i = -(unsigned char)ch;             /* OK */
+
+    if ((unsigned char)ch + '0' &gt;= 9)       /* OK */
+    {
+        i = (unsigned char)ch &lt;&lt; 1;         /* OK */
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.1.8 Usual arithmetic conversions
+
+</PRE>
+</BODY>
+</HTML>

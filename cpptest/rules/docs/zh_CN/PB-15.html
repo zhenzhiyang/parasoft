@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能将两个整数相除之后的结果赋给浮点类型 [PB-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能将两个整数相除之后的结果赋给浮点类型 [PB-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+除法('/')的操作数应该有算术或者枚举类型。
+一般的算术运算执行在操作数上并且决定结果
+的类型。两个整型数相除的结果仍然是整型值，
+虽然中间可能通过浮点类型或者double类型。
+
+如果两个整数相除的结果赋值给一个浮点型变量，
+传递给函数的浮点型参数或者从函数返回的
+浮点类型返回值，则该规则报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则能够防止数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = a/b;  // 违规
+   f = a/b;         // 违规
+   get_float(a/2);  // 违规
+   return 10/b;     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void get_float(float f);
+
+double foo(float f)
+{
+   int a = 3;
+   int b = 4;
+   double d = (double)a/b;  // OK
+   f = a/(float)b;          // OK
+   get_float(a/2.0F);       // OK
+   return 10.0/b;           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 167
+
+</PRE>
+</BODY>
+</HTML>

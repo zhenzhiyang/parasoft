@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用 &lt;cctype&gt; 和 &lt;cwctype&gt; 中的字符处理函数 [MISRACPP2023-24_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用 &lt;cctype&gt; 和 &lt;cwctype&gt; 中的字符处理函数 [MISRACPP2023-24_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果将不在 unsigned char 类型范围内的值或与 EOF 相对应的负值作为参数传递给在标准库头文件
+&lt;cctype&gt; 或 &lt;cwctype&gt; (或与之等效的 &lt;ctype.h&gt; 或 &lt;wctype.h&gt;) 中声明的函数，则会导致未定义的行为。
+
+当利用 extern C 链接（外部库或用户本地）定义的具有以下名称的函数被使用（被调用或其地址被占用）时，
+该规则将检测到相应情况:
+'isalnum'、'isalpha'、'isblank'、'iscntrl'、'isdigit'、'isgraph'、'islower'、
+'isprint'、'ispunct'、'isspace'、'isupper'、'isxdigit'、'tolower'、'toupper'、
+'iswalnum'、'iswalpha'、'iswblank'、'iswcntrl'、'iswctype'、'iswdigit'、
+'iswgraph'、'iswlower'、'iswprint'、'iswpunct'、'iswspace'、'iswupper'、
+'iswxdigit'、'towctrans'、'towlower'、'towupper'、'wctrans'、'wctype'。
+
+当一个翻译单元中包含 &lt;cctype&gt;、&lt;ctype.h&gt;、&lt;cwctype&gt; 或 &lt;wctype.h&gt; 头文件之一时，
+该规则可检测具有上述名称的类函数宏。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则建议使用 &lt;locale&gt; 头文件中的等效分类和大小写映射函数，因为这些函数更安全。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cctype&gt;
+
+void f1(int a)
+{
+  std::isalnum(a);                    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以使用 &lt;locale&gt; 头文件中的函数来优化您的代码。
+
+#include &lt;locale&gt;
+
+void f1(int a, const char* loc)
+{
+  std::isalnum(a, std::locale(loc));  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 24.5.1 The character handling functions from &lt;cctype&gt; and &lt;cwctype&gt; shall not be used
+
+</PRE>
+</BODY>
+</HTML>

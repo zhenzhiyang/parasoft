@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+継承階層のすべてのパスで各仮想関数に複数の定義があってはならない [MISRA2008-10_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+継承階層のすべてのパスで各仮想関数に複数の定義があってはならない [MISRA2008-10_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「このルールの主な目的は、クラス階層の任意のポイントから実行できる
+関数のバージョンを、コードの保守やレビューを行う者に対して明確にする
+ことです。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「デストラクタはクラス階層の複数のメンバで virtual として宣言できます。
+関数が純粋仮想関数として宣言され、同じクラスで定義されている場合、このルール
+はその定義を無視します。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「さらに、クラスがダイヤモンド型の階層を形成する場合、優位による
+呼び出しは、開発者の期待とは異なる関数が呼び出される結果になる
+場合があります。
+このルールは優位による呼び出しも防ぎます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* Examples of incorrect code */
+class A
+{
+    public:
+        virtual void f1 ( );
+        virtual void f2 ( ) { }
+};
+void A::f1 ( )
+{
+}
+
+class B : public A
+{
+    public:
+        virtual void f1 ( ) { }  // 違反
+        virtual void f2 ( );
+};
+void B::f2 ( )                   // 違反
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+class A
+{
+    public:
+        virtual void f1 ( );
+        virtual void f2 ( ) = 0;
+        virtual ~A(){}
+};
+void A::f2 ( )
+{
+}
+
+class B : public A
+{
+    public:
+        virtual void f1 ( ) { }  // OK
+        virtual void f2 ( );
+        virtual ~B(){}           // OK
+};
+void B::f2 ( )                   // OK
+{
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 10, Rule 10-3-1
+
+</PRE>
+</BODY>
+</HTML>

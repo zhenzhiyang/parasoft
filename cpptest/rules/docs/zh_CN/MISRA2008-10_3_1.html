@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在通过继承层级的各条路径上每个虚函数不得有多于一个的定义 [MISRA2008-10_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在通过继承层级的各条路径上每个虚函数不得有多于一个的定义 [MISRA2008-10_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“通过确保在类层次结构中的任意一点执行相应
+函数的明确性，本规则的主要目的是为代码维护
+人员及复审人员增强透明度。”
+
+
+例外：
+
+“在类层次结构中的多个成员中析构函数可以被
+声明为虚拟。如果一个函数被声明为抽象的并且
+在同一类中进行定义，那么将被本规则忽略。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“此外，菱形层次结构中的类被其属主（dominance）
+调用可能会引起调用与开发者本意不相符的函数。本规则防止属主的调用。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* Examples of incorrect code */
+class A
+{
+    public:
+        virtual void f1 ( );
+        virtual void f2 ( ) { }
+};
+void A::f1 ( )
+{
+}
+
+class B : public A
+{
+    public:
+        virtual void f1 ( ) { }  // Violation
+        virtual void f2 ( );
+};
+void B::f2 ( )                   // Violation
+{
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+class A
+{
+    public:
+        virtual void f1 ( );
+        virtual void f2 ( ) = 0;
+        virtual ~A(){}
+};
+void A::f2 ( )
+{
+}
+
+class B : public A
+{
+    public:
+        virtual void f1 ( ) { }  // OK
+        virtual void f2 ( );
+        virtual ~B(){}           // OK
+};
+void B::f2 ( )                   // OK
+{
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 10, Rule 10-3-1
+
+</PRE>
+</BODY>
+</HTML>

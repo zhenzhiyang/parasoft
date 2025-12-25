@@ -1,0 +1,219 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数内の実行パスの数が 80 を超えるべきではない [METRICS-44]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数内の実行パスの数が 80 を超えるべきではない [METRICS-44]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、関数内の実行パスの数が 80 を超えている場合に違反を
+レポートします。
+
+実行パスとは、関数の入り口から始まり出口に至るユニークな基本ブロックの
+連続です。基本ブロックとは、非分岐ステートメントの連続です。
+
+関数内の実行パスの数は、コードの分岐ポイントで取られる可能性がある
+制御フローの決定の数に基づいて計算されます。
+ルールは、'if-else'、'for'、'while'、'do-while' および 'switch' 文を分岐ポイント
+とみなします。'if-else' ('else' が明示的かどうかにかかわらず) 、'for'、'while'、
+および 'do-while' 文は、2 つの実行パスを追加します。'switch' 文は、空ではない
+'case' ラベルごとに 1 つのパスと 'default' ラベル ('default' が明示的かどうかに
+かかわらず) に対して 1 つのパスを追加します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+関数内の実行パスの上限は、Rule Wizard で 'ControlFlowPathCount' プロパティ内の
+条件を変更することで、簡単に変更できます。現在の条件は "$$&gt;80" であり、
+パスの数が 80 を超える関数にだけ違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+実行パス数が多い関数は、テスト、保守、理解が困難です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1(int n)     /* 違反 - パスの数 = 100 */
+{
+    if ( n )
+    {
+    } /* PATH1 = 1 */
+    else if ( n )
+    {
+        if ( n )
+        {
+        } /* PATH2 = 1 */
+        else
+        {
+            if ( n )
+            {
+            } /* PATH3 = 1 */
+            else if ( n )
+            {
+            } /* PATH4 = 1 */
+            else
+            {
+            } /* PATH5 = 1 */
+        } /* PATH6 = PATH3 + PATH4 + PATH5 = 3 */
+        /* PATH7 = PATH2 + PATH6 = 4 */
+
+        switch ( n )
+        {
+            case 1 :
+            case 2 : break;
+            case 3 : break;
+            default: break;
+        } /* PATH8 = 3 */
+
+        switch ( n )
+        {
+            case 1 : break;
+            case 2 : break;
+            case 3 : break;
+            /* default: がカウントされる */
+        } /* PATH9 = 4 */
+        /* PATH10 = PATH7 * PATH8 * PATH9 =48 */
+    } /* else is counted: PATH11 = 1 */
+
+    /* PATH12 = PATH1 + PATH10 + PATH11 = 50 */
+
+    if ( n )
+    {
+    } /* PATH13 = 1 */
+    else
+    {
+    } /* PATH14 = 1 */
+    /* PATH15 = PATH13 + PATH14 = 2 */
+
+    /* PATH16 = PATH12 * PATH15 = 100 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int f2(int n)     /* OK - パスの数 = 50 */
+{
+    int result;
+    if ( n )
+    {
+    } /* PATH1 = 1 */
+    else if ( n )
+    {
+        if ( n )
+        {
+        } /* PATH2 = 1 */
+        else
+        {
+            if ( n )
+            {
+            } /* PATH3 = 1 */
+            else if ( n )
+            {
+            } /* PATH4 = 1 */
+            else
+            {
+            } /* PATH5 = 1 */
+        } /* PATH6 = PATH3 + PATH4 + PATH5 = 3 */
+        /* PATH7 = PATH2 + PATH6 = 4 */
+
+        switch ( n )
+        {
+            case 1 :
+            case 2 : break;
+            case 3 : break;
+            default: break;
+        } /* PATH8 = 3 */
+
+        switch ( n )
+        {
+            case 1 : break;
+            case 2 : break;
+            case 3 : break;
+            /* default: がカウントされる */
+        } /* PATH9 = 4 */
+        /* PATH10 = PATH7 * PATH8 * PATH9 =48 */
+    } /* else is counted: PATH11 = 1 */
+
+    /* PATH12 = PATH1 + PATH10 + PATH11 = 50 */
+    return result;
+}
+
+void f3(int n)     /* OK - パスの数 = 4 */
+{
+    if(f2(n))
+    {
+    } /* PATH1 = 1 */
+    else
+    {
+    } /* PATH2 = 1 */
+    /* PATH3 = PATH1 + PATH2 = 2 */
+
+    if ( n )
+    {
+    } /* PATH4 = 1 */
+    else
+    {
+    } /* PATH5 = 1 */
+    /* PATH6 = PATH3 + PATH4 = 2 */
+
+    /* PATH7 = PATH3 * PATH6 = 4 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. HIS Source Code Metriken, version 1.3.1
+   Metrik "PATH"
+
+</PRE>
+</BODY>
+</HTML>

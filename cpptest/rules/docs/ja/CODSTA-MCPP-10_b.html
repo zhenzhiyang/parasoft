@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+cbegin()、crbegin()、cend()、crend() 関数を優先的に使用する [CODSTA-MCPP-10_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+cbegin()、crbegin()、cend()、crend() 関数を優先的に使用する [CODSTA-MCPP-10_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+Modern C++ (C++11 以降) には、const_iterator の使用に関して、それまでの
+バージョンの C 規格にあった制限がありません。イテレーターによって指し示される
+オブジェクトを変更する必要がない場合はいつでも const_iterator を使用できます。
+イテレーターの型が初期化子に基づいて導出される場合、標準ライブラリ関数
+begin()、end()、rbegin()、rend() を、const バージョンの cbegin()、cend()、
+crbegin()、crend() に置き換えることができます。
+
+このルールは、導出される型が iterator 型のローカル変数が、関数内で
+変更されていないオブジェクトを指しており、初期化子に次のいずれかの
+関数への呼び出しが含まれている場合に違反をレポートします。
+begin()、end()、rbegin()、rend()
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、標準ライブラリのコンテナー メンバー関数 begin()、end()、
+rbegin()、rend() だけを検出します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+
+const_iterator を使用すると、データの変更につながる悪用を防ぐことができます。
+const_iterator を間接参照すると、const オブジェクトが作成され、オーバーロードの
+解決が改善されるため、セキュリティの懸念点を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    auto it = find(values.begin(), values.end(), 90);         // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    auto it = find(values.cbegin(), values.cend(), 90);       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+C++11 and C++14", Item 13
+
+</PRE>
+</BODY>
+</HTML>

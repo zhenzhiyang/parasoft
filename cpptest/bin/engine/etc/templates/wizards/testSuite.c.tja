@@ -1,0 +1,96 @@
+#include "cpptest.h"
+
+/* CPPTEST_TEST_SUITE_CODE_BEGIN AdditionalIncludes */
+/* CPPTEST_TEST_SUITE_CODE_END AdditionalIncludes */
+$if CONTEXT != "":\$
+
+CPPTEST_CONTEXT("$CONTEXT$");
+$    if INCLUDED != "":\$
+CPPTEST_TEST_SUITE_INCLUDED_TO("$INCLUDED$");
+$    end
+end\$
+
+EXTERN_C_LINKAGE void $SUITE_NAME$_testSuiteBegin(void);
+EXTERN_C_LINKAGE int $SUITE_NAME$_callTest(const char*);
+
+CPPTEST_TEST_SUITE($SUITE_NAME$);
+        CPPTEST_TEST_SUITE_SETUP($SUITE_NAME$_testSuiteSetUp);
+$for case in CASES:
+    if has_key(case, "DATA_SOURCE"):
+        if case["DATA_SOURCE_EXTERNAL"] == 0:
+            PREFIX = "CPPTEST_PROJECT_ROOT ";
+        else:
+            PREFIX = "";
+        end\$
+        CPPTEST_TEST_DS($SUITE_NAME$_$case["NAME"]$, CPPTEST_DS_CSV($PREFIX$"$case["DATA_SOURCE"]$", ',', 1, 0));
+$   else: \$
+        CPPTEST_TEST($SUITE_NAME$_$case["NAME"]$);
+$   end
+end\$
+        CPPTEST_TEST_SUITE_TEARDOWN($SUITE_NAME$_testSuiteTearDown);
+CPPTEST_TEST_SUITE_END();
+        
+$for case in CASES:\$
+void $SUITE_NAME$_$case["NAME"]$(void);
+$if has_key(case, "TEST_CASE_CALLBACKS"):\$
+$for callback in case["TEST_CASE_CALLBACKS"]:\$
+void $callback["NAME"]$; /* CPPTEST_TEST_CASE_CALLBACK void $SUITE_NAME$_$case["NAME"]$(void); */
+$end\$
+$end\$
+$end\$
+
+CPPTEST_TEST_SUITE_REGISTRATION($SUITE_NAME$);
+
+void $SUITE_NAME$_testSuiteSetUp(void);
+void $SUITE_NAME$_testSuiteSetUp(void)
+{
+/* CPPTEST_TEST_SUITE_CODE_BEGIN TestSuiteSetUp */
+/* CPPTEST_TEST_SUITE_CODE_END TestSuiteSetUp */
+}
+
+void $SUITE_NAME$_testSuiteTearDown(void);
+void $SUITE_NAME$_testSuiteTearDown(void)
+{
+/* CPPTEST_TEST_SUITE_CODE_BEGIN TestSuiteTearDown */
+/* CPPTEST_TEST_SUITE_CODE_END TestSuiteTearDown */
+}
+
+void $SUITE_NAME$_setUp(void);
+void $SUITE_NAME$_setUp(void)
+{
+/* CPPTEST_TEST_SUITE_CODE_BEGIN TestCaseSetUp */
+/* CPPTEST_TEST_SUITE_CODE_END TestCaseSetUp */
+}
+
+void $SUITE_NAME$_tearDown(void);
+void $SUITE_NAME$_tearDown(void)
+{
+/* CPPTEST_TEST_SUITE_CODE_BEGIN TestCaseTearDown */
+/* CPPTEST_TEST_SUITE_CODE_END TestCaseTearDown */
+}
+
+$for case in CASES:\$
+
+/* CPPTEST_TEST_CASE_BEGIN $case["NAME"]$ */
+$if has_key(case, "TEST_CASE_CONTEXT"):\$
+/* CPPTEST_TEST_CASE_CONTEXT $case["TEST_CASE_CONTEXT"]$ */
+$end\$
+$if has_key(case, "TEST_CASE_DESCRIPTION"):\$
+/* CPPTEST_TEST_CASE_DESCRIPTION $case["TEST_CASE_DESCRIPTION"]$ */
+$end\$
+$if has_key(case, "TEST_CASE_CALLBACKS"):\$
+/* CPPTEST_TEST_CASE_CALLBACKS_BEGIN */
+$for callback in case["TEST_CASE_CALLBACKS"]:\$
+void $callback["NAME"]$
+{
+$callback["BODY"]$
+}
+$end\$
+/* CPPTEST_TEST_CASE_CALLBACKS_END */
+$end\$
+void $SUITE_NAME$_$case["NAME"]$()
+{
+$case["BODY"]\$
+}
+/* CPPTEST_TEST_CASE_END $case["NAME"]$ */
+$end\$

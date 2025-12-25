@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在布尔条件中使用枚举 [CODSTA-151]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在布尔条件中使用枚举 [CODSTA-151]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当你在布尔条件下使用
+枚举时报告该违规。 
+
+参见: CODSTA-CPP-89, PB-68
+
+
+例外:
+
+一个例外主要是因为以下类型的枚举类型产生的:
+     *名称中包含 'bool'（不分大小写）,且
+     *有一个以上值为0的枚举成员常量，且
+     *有一个以上值不为0的枚举成员常量
+这种枚举类型被识别为"boolean" 类型
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+示例:
+
+enum E {
+    EC1,
+    EC2,
+    EC3
+};
+int x;
+void foo(enum E e)
+{
+    if (e);                 /* 违规: 在'if'条件下 */
+    x = ((x &gt; 0) &amp;&amp; EC2);   /* 违规: 布尔操作符的操作数 '&amp;&amp;' */
+    e ? ++x: --x;           /* 违规: 在 '?:'条件下 */
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+不在布尔条件下使用枚举是一个很好的实用标准。 
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+在有些案例中，一个枚举类型可以被设计成用于枚举条件中
+例如，它可能包含一个值为0（表示"false")的枚举成员常量
+其它所有枚举成员常量表示"true". 它不可能自动检测这种
+案例，所以会报告违规。 
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+    enum OptionNameEquality {
+        OptionNameNotEqual,
+        OptionNameEqual,
+        OptionNameCmdLineEqual,
+    };
+    void onEqual(enum OptionNameEquality e) {
+        if (e); /* 违规 */
+    }
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum E {
+    EC1,
+    EC2,
+    EC3
+};
+
+int x;
+void foo(enum E e, int b)
+{
+    if (e != EC1);
+    x = ((x &gt; 0) &amp;&amp; (EC2 != EC1));
+    b ? ++x: --x;
+}
+
+/* "boolean" 枚举的例外: */
+
+enum A_Bool_T { /* Contains "bool" in name */
+    /* At least one constant with value 0: */
+    FALSE = 0, /* 枚举成员常量的名称不重要 */
+    OFF = 0,
+
+    /* 至少有一个常量有非零值: */
+    TRUE = -1,
+    NO = -1
+
+    /* 没有其他值 */
+};
+
+void bar(enum A_Bool_T b)
+{
+    if (b); /* OK - "A_Bool_T"被识别为 "boolean" 类型 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-398 
+   <A HREF="http://cwe.mitre.org/data/definitions/398.html">http://cwe.mitre.org/data/definitions/398.html</A>
+
+</PRE>
+</BODY>
+</HTML>

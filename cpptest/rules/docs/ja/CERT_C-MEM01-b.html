@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放したメモリを指す式には、必ず新しい値を割り当てる [CERT_C-MEM01-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放したメモリを指す式には、必ず新しい値を割り当てる [CERT_C-MEM01-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「解放したメモリを指すポインタには、必ず新しい値を割り当てる」
+delete 文の後、ただちにすべてのポインタに 0 または有効なアドレスを
+設定しなければなりません。
+このルールは、式の delete の直後に式への代入がない場合に
+違反をレポートします。
+delete 文の式とまったく同じ式が使われている場合、違反をレポートしません。
+
+関連ルール
+MRM-06、MRM-08、MRM-10、MRM-11、MRM-30
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは複雑な式だけをチェックします。単純なパラメーターおよび変数は
+MRM-10 および MRM-11 ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、非 static メンバー変数を持つが、グローバル変数を
+持たない式が、デストラクター内の delete 文のオペランドとして使用されている
+場合、違反をレポートしません。 
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+削除されたポインタまたはオブジェクトへの参照にアクセスするのを
+防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    int* p;
+    int* q;
+};
+
+void foo(S* s){
+    s-&gt;p = new int;
+    s-&gt;q = new int(5);
+    //....
+    delete s-&gt;p;	//違反 - 削除されたポインタに次の式で値を割り当てなければならない
+    delete s-&gt;q;	// 違反 - 削除されたポインタに次の式で値を割り当てなければならない
+    s-&gt;p = 0;
+    s-&gt;q = new int(10);
+    //...
+    delete s-&gt;q;	// 違反 - 削除されたポインタに次の式で値を割り当てなければならない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    int* p;
+    int* q;
+};
+
+void foo(S* s){
+    s-&gt;p = new int;
+    s-&gt;q = new int(5);
+    //....
+    delete s-&gt;p;	// OK
+    s-&gt;p = 0;
+    delete s-&gt;q;	// OK
+    s-&gt;q = new int(10);
+    //...
+    delete s-&gt;q;	// OK
+    s-&gt;q = 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden. 
+   From: 16 Memory Allocation - Rec. 59
+
+2. SEI CERT C Coding Standard
+   MEM01-C. Store a new value in pointers immediately after free()
+   <A HREF="https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148">https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=87152148</A>
+
+</PRE>
+</BODY>
+</HTML>

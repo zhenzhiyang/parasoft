@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインター型または配列型のパラメーターを持つ関数に配列型の式を渡してはならない [PB-41_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインター型または配列型のパラメーターを持つ関数に配列型の式を渡してはならない [PB-41_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「配列がポインター型の関数パラメーターにバインドされると、
+配列の最初の要素を指すポインターに暗黙的に変換されます。
+配列の次元を保持するため、パラメーターを参照型または std::array などの
+ユーザー定義型に変更するべきです。」
+[High Integrity C++]
+
+このルールは、配列型の引数が、配列またはポインター型のパラメーターとして
+関数呼び出しに渡されている場合に違反をレポートします。
+
+関連ルール
+PB-41
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+配列への参照型のパラメーターとして引数を渡すことは許されます。
+その場合、配列の変質は起こらないからです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、誤りを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+void f1(int32_t a[10]);
+void f2(int32_t a[]);
+void f3(int32_t *a);
+void f4(int32_t *const &amp; a );
+
+void f()
+{
+    int32_t a1[10];
+    f1(a1);             // 違反
+    f2(a1);             // 違反
+    f3(a1);             // 違反
+    f4(a1);             // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;array&gt;
+
+void f1(int32_t (&amp;a)[10]);
+void f2(std::array&lt;int32_t, 10&gt; &amp;a);
+
+void f()
+{
+    int32_t a1[10];
+    std::array &lt; int32_t, 10 &gt; a2;
+    f1(a1);                            // OK
+    f2(a2);                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   4.1.1. Ensure that a function argument does not undergo an array-to-pointer
+   conversion
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.2 An array passed as a function argument shall not decay to a pointer
+
+</PRE>
+</BODY>
+</HTML>

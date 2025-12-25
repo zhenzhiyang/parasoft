@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+自動記憶域期間を持つオブジェクトのアドレスをより長い生存期間を持つオブジェクトに代入してはならない [MISRACPP2023-6_8_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+自動記憶域期間を持つオブジェクトのアドレスをより長い生存期間を持つオブジェクトに代入してはならない [MISRACPP2023-6_8_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、自動記憶域期間を持つローカル変数のアドレスが、より長い生存期間を
+持つポインターに代入されている場合に違反をレポートします。
+
+ルールは以下を右辺のオペランドとする代入演算子をチェックします。
+* addressof 演算子 (単項 &amp;) を使用して変数のアドレスを取得している
+* addressof 関数を使用して変数のアドレスを取得している
+* ユーザー定義の operator&amp; を使用して変数のアドレスを取得している
+* 配列型の変数
+
+ターゲットのポインター オブジェクトは、以下の場合により長い生存期間を
+持つとみなされます。
+* スレッドまたは静的記憶域期間を持つ変数
+または
+* アドレスが取得されている変数より広いスコープで定義されたローカル変数 
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+生存期間外のオブジェクトにアクセスすることによって起こる未定義の動作を
+防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int* gp;
+void test(int x)
+{
+    int a[10];
+    int* p;
+    if (x &gt; 0) {
+        int i = 42;
+        p = &amp;i;          // 違反
+    }
+    gp = a;              // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int* gp;
+int a[10];
+void test(int x)
+{
+    int i = 0;
+    int* p;
+    if (x &gt; 0) {
+        i = 42;
+        p = &amp;i;          // OK
+    }
+    gp = a;              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.8.3 An assignment operator shall not assign the address of an object with automatic storage duration to an object with a greater lifetime
+
+</PRE>
+</BODY>
+</HTML>

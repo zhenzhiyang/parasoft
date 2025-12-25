@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+restrict 型修飾子を使用してはいけない [MISRAC2012-RULE_8_14-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+restrict 型修飾子を使用してはいけない [MISRAC2012-RULE_8_14-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「注意して使用すれば、restrict 型修飾子はコンパイラによって生成されるコードの
+効率性を向上させることがあります。また、静的解析を改善できることもあります。
+ただし、restrict 型修飾子を使用するには、複数のポインターによって操作される
+メモリ領域が絶対にオーバーラップしないようにしなければなりません。
+restrict 型修飾子を誤って使用した場合、期待どおりに動作しないコードを
+コンパイラが生成する危険性が高くなります。」
+
+コード中で restrict 型修飾子の使用があるたびに、このルールは違反をレポートします。
+コンパイラ拡張 (たとえば __restrict) はレポートされません。
+
+このルールは C 言語でのみ有効です (C++ 標準は restrict 型修飾子を定義していません)。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+restrict 型修飾子は、C99 標準でのみ定義されています。C90 以前の標準 (または 
+restrict 型修飾子を定義していない標準) で restrict 型修飾子を使用するのは危険です。
+なぜなら、C99 でコードをコンパイルすると、無効なコードになるからです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは未定義の振る舞いを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 以下のコードは、restrict 型修飾子をサポートするコンパイラで
+ コンパイルできます。*/ 
+typedef int* restrict INT_R;     /* 違反 */
+INT_R var1;                      /* OK - typedef 宣言で違反 */
+void foo(void* restrict p){}     /* 違反 */
+
+/* restrict が型修飾子ではない場合 (C90)、これは変数を定義します。*/
+  int restrict = 0;              /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+restrict 型修飾子を使用しないようにします。
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.14
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.3.1 Formal definition of restrict
+
+3. SEI CERT C Coding Standard
+   EXP43-C. Avoid undefined behavior when using restrict-qualified pointers
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP43-C.+Avoid+undefined+behavior+when+using+restrict-qualified+pointers">https://wiki.sei.cmu.edu/confluence/display/c/EXP43-C.+Avoid+undefined+behavior+when+using+restrict-qualified+pointers</A>
+
+</PRE>
+</BODY>
+</HTML>

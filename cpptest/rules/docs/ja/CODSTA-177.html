@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ソース ファイルは未使用のマクロ定義を持つべきではない [CODSTA-177]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ソース ファイルは未使用のマクロ定義を持つべきではない [CODSTA-177]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「マクロが定義されているが使用されていない場合、レビューアーには、そのマクロが
+余分なものなのか、誤って未使用のまま残されているのかがわかりません。」
+[MISRA C:2012 with Technical Corrigendum 2 Rule 2.5]
+
+このルールは、ソース ファイルに未使用のマクロの定義が含まれている場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、次の場合に違反をレポートしません。
+- ヘッダー ファイルに定義されているマクロ
+- マクロ定義の後に #include ディレクティブがある (インクルードされた
+  ファイル内でマクロが使用される可能性があるため)
+
+#define M1 10       // 違反はレポートされない - マクロは file.h で使用される可能性がある
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と効率を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. このルールは、マクロが先に定義された別のマクロの定義内だけで使用されている場合、
+   誤って違反をレポートします。
+
+      #define M2 M1+1
+      #define M1 10    // 誤って違反がレポートされる
+      void foo() {
+          int i = M2;
+      }
+
+2. このルールは、マクロが undefine された後に同じ名前の識別子がマクロとして
+   使用されている場合、違反をレポートしません。
+
+      #define M1 10  // マクロはファイル内で使用されていないが、違反はレポートされない
+      #undef M1
+      int M1;
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define M1 10           // 違反 
+void foo( void ) {
+    /* M1 は使用されていない */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define COND(x) x       // OK
+
+#ifdef COND
+  #define M1 10         // OK
+#endif
+
+void foo( void ) {
+    int i = M1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 2.5
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.2 Rule 2.5
+
+</PRE>
+</BODY>
+</HTML>

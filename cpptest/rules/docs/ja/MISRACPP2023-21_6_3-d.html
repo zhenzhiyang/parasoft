@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+高度なメモリ管理演算子 'new' および 'delete' を使用するべきではない [MISRACPP2023-21_6_3-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+高度なメモリ管理演算子 'new' および 'delete' を使用するべきではない [MISRACPP2023-21_6_3-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+高度なメモリ管理演算子 'new' および 'delete' を使用すると、アライメントの
+問題やオブジェクトの生存期間の問題など、未定義の動作につながる可能性がある
+多くの複雑な問題の原因になります。
+
+このルールは、高度なメモリ管理演算子 'new' または 'delete' が使用されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+高度なメモリ管理演算子とは、以下に挙げるものを除くすべての
+'new' および 'delete' 演算子のオーバーロードです。
+
+void * operator new  ( std::size_t count );
+void * operator new[]( std::size_t count );
+void * operator new  ( std::size_t count, const std::nothrow_t &amp; tag );
+void * operator new[]( std::size_t count, const std::nothrow_t &amp; tag );
+void operator delete  ( void * ptr ) noexcept;
+void operator delete[]( void * ptr ) noexcept;
+void operator delete  ( void * ptr, std::size_t sz ) noexcept;
+void operator delete[]( void * ptr, std::size_t sz ) noexcept;
+void operator delete  ( void * ptr, const std::nothrow_t &amp; tag ) noexcept;
+void operator delete[]( void * ptr, const std::nothrow_t &amp; tag ) noexcept;
+
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+ 
+int foo()
+{
+  void* pVoid1;
+  void* pVoid2;
+  int *pInt;
+  char buf[sizeof(int)*3] ;
+  
+  pInt = new (buf) int(3);                                     // 違反
+  pV2 = ::operator new(sizeof(pV1), pV1);                      // 違反
+  operator delete(pV2, pV1);                                   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+許容されるバージョンの 'new' および 'delete' だけを使用します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.3 Advanced memory management shall not be used
+
+</PRE>
+</BODY>
+</HTML>

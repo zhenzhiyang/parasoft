@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+选择使用类的封装，而不是编写与容器无关的代码 [STL-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+选择使用类的封装，而不是编写与容器无关的代码 [STL-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"鉴于不时地需要更改容器的类型的必然性你可以用
+一种通常的方式适应这种变化，通过封装、封装、封装。
+最早的这么做的方式是通过为容器和迭代器类型自由的
+使用类型定义。(...) 一个类型定义就是其他类型的同义词，
+所以它提供的封装是简洁的词法一个类型定义不能预防
+一个客户端做(或者依赖于)任何他们不能做 (或者依赖于)
+的事。你需要更大的武器如果你想要限制客户端暴露给容器
+你已经做的选择，你需要类。去限制将会需要修改的代码。
+如果你要取代一个容器的类型，在一个类里面隐藏容器的类型，
+并且可以限制类接口具体可见的容器信息的数量. 举个例子说，
+如果你需要创建一个客户列表，不需要直接只用一个列表。
+然而，可以创建一个客户列表的类, 在它的私有区域存储一个列表。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"当你考虑到这种变化，你仍然需要检查每一个客户列表
+成员函数以及每一个友元，来看看他们是怎么被影响到的。
+(依据性能的表现并且算子/指针/引用实效，等等。)，
+但是如果你已经很好的封装用户列表实现的细节，
+对用户列表客户端的影响应该很小。你不能写一个
+独立于容器的代码，但是你以后有可能去写。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+
+using namespace std;
+
+class Customer{};
+
+list&lt;Customer&gt; customers1;                                // 违规
+
+typedef list&lt;int&gt; CustomersContainer;                  // 违规
+CustomersContainer customers2;
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+
+using namespace std;
+
+class Customer{};
+
+class CustomerList {
+private:
+    typedef list&lt;Customer&gt; CustomerContainer;
+    typedef CustomerContainer::iterator CCIterator;
+    CustomerContainer customers;                        // OK
+public:
+                     // limit the amount
+                     // information visible
+};                   // in this interface
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the
+Standard Template Library", Chapter 1, item 2
+
+</PRE>
+</BODY>
+</HTML>

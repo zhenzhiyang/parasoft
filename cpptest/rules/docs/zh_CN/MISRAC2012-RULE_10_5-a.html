@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不允许对枚举类型进行转换操作 [MISRAC2012-RULE_10_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不允许对枚举类型进行转换操作 [MISRAC2012-RULE_10_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"为了合理的功能原因，可以引入显式的转换。然而，
+某些显示转换被认为并不合理:
+- 对枚举类型的显示转换可能会导致枚举类型的集合越界"
+  [MISRA C:2012 Rule 10.5]
+
+规则检查如下情形: 
+- 从其他基本类型的表达式到枚举类型
+  的显式转换
+- 从一种类型的枚举类型表达式显式转换为 
+  其他类型的枚举表达式
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+从 essentially Boolean类型的转换将不会报告违规.
+Essentially Boolean 类型由规则 CODSTA-165_b 检查.
+
+规则假定 "essentially Boolean" 类型定义为如下
+之一:
+   - C99 标准库 'stdbool'中定义的_Bool  类型
+  - 关系运算符，逻辑运算符和等式运算符的结果
+  - 以 'bool' 作为命名开始的枚举类型(不区分大小写)
+    或包含'bool'（不区分大小写）并且包含两个以上的枚举常量
+  - 以'bool'开头的命名定义为 (不区分大小写)
+    或包含'bool'（不区分大小写）:
+    -- 字符类型明确指定为有符号或无符号类型
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+有 "essentially Boolean" 类型的枚举常量 定义在
+"essentially Boolean" 类型.
+
+值为 '0' 和 '1' 的整型常量被认为是
+"essentially Boolean" 类型.
+
+
+例外:
+
+枚举类型可以转换为枚举类型，只要转换为相同的基本
+枚举类型。这种转换是多余的。"[MISRA C:2012 Rule 10.5]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则防止了对一个枚举类型的转换，因为这种转换可能
+导致一个不在该类型的枚举常量集合中的值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum EN1 { E11, E12 } TE1;
+typedef enum EN2 { E21, E22 } TE2;
+
+void foo ( void )
+{
+    char ch;
+    int  i;
+    TE1 en1;
+    TE2 en2;
+
+    (TE1)ch;   /* 违规 */
+    (TE2)i;    /* 违规 */
+    (TE1)0;    /* 违规 */
+    (TE1)en2;  /* 违规 */
+    (TE2)E11;  /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 不会被规则报告违规的代码 */
+
+typedef enum EN1 { E11, E12 } TE1;
+typedef enum { FALSE, TRUE } Boolean;
+
+void foo ( void )
+{
+    char ch;
+    int  i;
+    TE1 en1;
+
+    (TE1)E11;      /* OK - but redundant cast */
+    (int)en1;      /* OK - cast from enum type is allowed */
+    (Boolean)en1;  /* OK - does not report on essentially Boolean types */
+    (TE1)FALSE;    /* OK - does not report on essentially Boolean types */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.5
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.10 Rule 10.5
+
+</PRE>
+</BODY>
+</HTML>

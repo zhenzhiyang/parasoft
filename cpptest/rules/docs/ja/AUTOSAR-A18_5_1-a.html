@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+calloc、malloc、realloc および free 関数を使用してはならない [AUTOSAR-A18_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+calloc、malloc、realloc および free 関数を使用してはならない [AUTOSAR-A18_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C の malloc、realloc および free 関数は、ヒープにメモリを動的に割り当てるのに
+使用されます。これは、C++ の new および delete 演算子の使用と衝突する可能性が
+あります。」
+
+このルールは、C++ で calloc、malloc、realloc および free 関数を使用することを
+禁止します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+以下の危険性を防止または軽減します。
+- malloc/realloc で獲得されたポインターに対して delete を呼び出す。
+- コンストラクターを持つオブジェクトに対して malloc/realloc を呼び出す。
+- new を使用して割り当てられたものに free を呼び出す。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;malloc.h&gt;
+void foo( ) {
+    char* string;
+    char* string2;
+
+    string = (char *) malloc( 10 );             /* 違反 */
+    string2 = (char*) realloc( string, 12 );    /* 違反 */  
+    free( string );                             /* 違反 */
+    free( string2 );                            /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+calloc、malloc、realloc および free 関数を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rule 50
+
+2. AUTOSAR C++14 Coding Guidelines
+   A18-5-1. Functions malloc, calloc, realloc and free shall not be used
+
+3. High Integrity C++ Coding Standard
+   5.3.2. Allocate memory using new and release it using delete
+
+4. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Shifting from C to C++", Item 3
+
+</PRE>
+</BODY>
+</HTML>

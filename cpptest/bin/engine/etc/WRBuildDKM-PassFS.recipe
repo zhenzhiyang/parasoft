@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build test module for VxWorks (DKM) - File Channel on PassFS (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the path to file with external symbols list (&quot;sym_file&quot; property)${EOL} - the symbols' listing util (&quot;nm&quot; property)${EOL} - the symbols' listing options (&quot;nm_opts&quot; property)${EOL} - the tcl engine (&quot;tcl&quot; property)${EOL} - the munching script and its options (&quot;munch&quot; and &quot;munch_opts&quot; properties)${EOL} - paths to test and coverage log files (must be edited directly in &quot;TestRunnerGenerationStep&quot;: &quot;testLogFile&quot; and &quot;covLogFile&quot; attributes)${EOL}"
+        />
+
+        <!-- By default the recipe is set up to the GNU toolchain, you can
+          switch to the DIAB toolchain by commenting/uncommenting appropriate
+          property settings, as well as introducing any other platform specifc
+          configuration. -->
+
+        <SetProperty key="sym_file" value="${cpptest:testware_loc}/libSym.xml" uiEditable="true" displayName="Path to file with external symbols list" />
+
+        <SetProperty key="nm" value="nmpentium" uiEditable="true" displayName="Symbols listing tool name (&apos;nm&lt;arch&gt;&apos; or &apos;ddump&apos;)" />
+        <!--SetProperty key="nm" value="nmpentium" /--> <!-- GNU toolchain -->
+        <!--SetProperty key="nm" value="ddump" /-->     <!-- DIAB toolchain -->
+
+        <SetProperty key="nm_opts" value="-g" uiEditable="true" displayName="Symbols listing options" />
+        <!--SetProperty key="nm_opts" value="-g" /-->   <!-- GNU toolchain -->
+        <!--SetProperty key="nm_opts" value="-Ng" /-->  <!-- DIAB toolchain -->
+
+        <SetProperty key="tcl" value="tclsh" />
+        <SetProperty key="munch" value="${WIND_BASE}/host/resource/hutils/tcl/munch.tcl" />
+        <SetProperty key="munch_opts" value="-c pentium" uiEditable="true" displayName="Munching options" />
+
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptest:os}" equals="windows">
+
+        <SetProperty key="host_prefix" value="host:" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep symbolsOptimization="false" />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep libSymFile="${cpptestproperty:sym_file}" />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptestproperty:host_prefix}${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:host_prefix}${cpptest:testware_loc}/cpptest_results.clog"
+            appendLogs="false"
+        />
+
+        <CompileStep />
+
+        <CustomStep
+            id="ctdt_nm"
+            label="CTDT Generation - extracting symbols..."
+            commandLine="&quot;${cpptestproperty:nm}&quot; ${cpptestproperty:nm_opts} ${cpptest:test_objects_quoted}"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/ctdt_nm.out"
+            result="${cpptest:testware_loc}/ctdt_nm.out"
+            bypassConsole="true"
+            dependencyFiles="${cpptest:test_objects_quoted}"
+        />
+
+        <CustomStep
+            id="ctdt_munch"
+            label="CTDT Generation - munching..."
+            commandLine="&quot;${cpptestproperty:tcl}&quot; &quot;${cpptestproperty:munch}&quot; ${cpptestproperty:munch_opts}"
+            workingDir="${cpptest:testware_loc}"
+            stdIn="${cpptest:testware_loc}/ctdt_nm.out"
+            stdOut="${cpptest:testware_loc}/ctdt.c"
+            result="${cpptest:testware_loc}/ctdt.c"
+            dependencyFiles="${cpptest:test_objects_quoted}"
+        />
+
+        <CompileStep file="${cpptest:testware_loc}/ctdt.c" addToExtSources="true" />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.out" />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

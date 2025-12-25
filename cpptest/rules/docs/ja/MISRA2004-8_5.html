@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ヘッダー ファイル内で、オブジェクトまたは関数の定義を記述してはならない [MISRA2004-8_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ヘッダー ファイル内で、オブジェクトまたは関数の定義を記述してはならない [MISRA2004-8_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ヘッダ ファイル内で, オブジェクト又は関数の定義を記述してはならない.」
+ヘッダー ファイルは、記憶領域を取るオブジェクトや関数 (またはその一部) の
+定義を含んだり、生成したりしてはなりません。
+
+関連ルール
+PFO-01
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは C 言語専用です。
+ヘッダー ファイルとは、拡張子 .h のファイルではなく、#include によって
+インクルードされるすべてのファイルを指します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性を向上させます。
+ヘッダー ファイルに定義を持たないことによって、複数の翻訳単位で
+ヘッダー ファイルをインクルードすることが可能になります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* file.h */
+int var1;                   /* 違反 */
+const int var2;             /* 違反 */
+static int var3;            /* 違反 */
+static const int var4;      /* 違反 */
+extern const int var5 = 5;  /* 違反 */
+
+void foo1(){}               /* 違反 */
+extern void foo2(){}        /* 違反 */
+inline void foo3(){}        /* 違反 */
+static void foo4(){}        /* 違反 */
+
+/* file.c */
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int var1;            /* OK */
+extern const int var2;      /* OK */
+extern const int var5;      /* OK */
+
+void foo1();                /* OK */
+extern void foo2();         /* OK */
+inline void foo3();         /* OK */
+
+/* file.c */
+#include "file.h"
+
+int var1;
+const int var2;
+static int var3;
+static const int var4;
+const int var5 = 5;
+
+void foo1(){}
+void foo2(){}
+inline void foo3(){}
+static void foo4(){}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

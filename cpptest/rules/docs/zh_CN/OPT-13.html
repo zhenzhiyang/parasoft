@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+按照降序顺序声明成员变量 [OPT-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+按照降序顺序声明成员变量 [OPT-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在 64位应用程序里，long型和指针型数据类型比较大，
+这样会增加包含这些数据类型的结构体的大小。
+结构体元素的布局决定了结构体所需的空间。
+例如，包含有一个int型后跟一个long型的结构体
+在32bit应用程序中是8个字节，但是如果是在6
+4位应用程序中需要增加4个字节的填充到结构体的
+第一个元素以对齐到第二个元素的自然边界。为了减少
+这样的填充，需要从最大到最小重新排列结构体元素。
+
+该规则假定如下的依赖关系：
+bool &lt; long, long long
+float &lt; double &lt; long double
+char &lt; short &lt; int &lt; reference, pointer, long, long long
+数组和对象应该在成员列表的起始处
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果数据结构元素是以字节流方式访问,则需要
+更改代码逻辑来调整数据结构中的元素新秩序。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于减少内存消耗
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S1 {   // 违规 - long型应该声明在int型前
+              //           - double型应该声明在float型前 
+    int i;
+    long j;   
+    float f;
+    double d; 
+};
+
+struct S2 {   // 违规 - 指针应该在声明int型前面
+    int i;
+    int* j;   
+    int k;
+};
+
+struct S3 {   // 违规- 对象应该声明在最前面
+    int i;
+    S2 s2;     
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S1 {   // OK - long型声明在了int型之前
+              //    - double型声明在了float型前面
+    long j;
+    int i;
+    double d;    
+    float f;
+};
+
+struct S2 {   // OK - 指针类型声明在了int型前面
+    int* j;
+	int i;
+    int k;
+};
+
+struct S3 {   // OK - 对象和数组应该声明在最前面
+    S2 s2; 
+    int a[10];
+    int i;
+    
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+<A HREF="http://www.ddj.com/184406427">http://www.ddj.com/184406427</A>
+
+</PRE>
+</BODY>
+</HTML>

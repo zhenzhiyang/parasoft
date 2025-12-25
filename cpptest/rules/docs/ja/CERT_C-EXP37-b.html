@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+open または openat システム コールを使用してファイルを作成する場合、アクセス パーミッション ビットを指定する [CERT_C-EXP37-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+open または openat システム コールを使用してファイルを作成する場合、アクセス パーミッション ビットを指定する [CERT_C-EXP37-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+open() を呼び出す際の 2 番目の引数に O_CREAT フラグが含まれる場合、
+ファイルがまだ存在しないときはファイルが作成されます。この場合、open() の呼び出しへの 3 番目の引数としてアクセス パーミッション ビットを指定するべきです。
+
+同様に、openat() の 3 番目の引数に O_CREAT フラグが指定されている場合、
+4 番目の引数としてアクセス パーミッション ビットを指定するべきです。
+
+アクセス パーミッション ビットが指定されていない場合、結果は未指定であり、
+ファイルは任意のパーミッションを持つ可能性があります。
+
+ルールは次のいずれかの場合に違反をレポートします。
+- O_CREAT  フラグを指定して open() が呼び出され、3 番目の引数がない
+- O_CREAT  フラグを指定して openat() が呼び出され、4 番目の引数がない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+セキュリティ リスクを最小化するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. ルールは、関数呼び出しに O_CREAT フラグが間接的に渡されている場合、
+    違反をレポートしません。
+
+   #include &lt;fcntl.h&gt;
+
+   void foo1(const char *path)
+   {
+      int open_flags = O_RDWR | O_CREAT | O_TRUNC;
+      open(path, open_flags);                      /* 違反はレポートされない */
+   }
+
+   #define FLAG O_RDWR | O_CREAT | O_TRUNC
+
+   void foo2(const char *path)
+   {
+      open(path, FLAG);                            /* 違反はレポートされない */
+   }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;fcntl.h&gt;
+
+void foo1(const char *path)
+{
+    open(path, O_EXCL | O_CREAT | O_WRONLY);        /* 違反 */
+    openat(AT_FDCWD, path, O_CREAT);                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;fcntl.h&gt;
+
+void foo1(const char *path)
+{
+    open(path, O_EXCL | O_CREAT | O_WRONLY, 00700);        /* OK */
+    openat(AT_FDCWD, path, O_CREAT, 00070);                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. The Open Group Base Specifications Issue 7
+   IEEE Std 1003.1, 2013 Edition
+   <A HREF="http://pubs.opengroup.org/onlinepubs/9699919799/functions/open.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/open.html</A>
+
+2. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-732: Incorrect Permission Assignment for Critical Resource
+   <A HREF="https://cwe.mitre.org/data/definitions/732.html">https://cwe.mitre.org/data/definitions/732.html</A>
+
+3. SEI CERT C Coding Standard
+   EXP37-C. Call functions with the correct number and type of arguments
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments">https://wiki.sei.cmu.edu/confluence/display/c/EXP37-C.+Call+functions+with+the+correct+number+and+type+of+arguments</A>
+
+</PRE>
+</BODY>
+</HTML>

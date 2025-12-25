@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果在 'try-catch' 语句或 'function-try-block' 中提供了多个处理程序，那么任何省略 (catch-all) 处理程序都应该是最后一个 [EXCEPT-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果在 'try-catch' 语句或 'function-try-block' 中提供了多个处理程序，那么任何省略 (catch-all) 处理程序都应该是最后一个 [EXCEPT-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果在任何其他处理程序之前发现了 catch-all
+处理程序，则将执行该行为。catch-all 之
+后的任何处理程序都是不可访问的代码，并且
+永远无法执行。" [MISRA C++:2008, Rule 15-3-7]
+
+catch-all 子句中的 'catch (...)' 匹配任何
+类型的异常。如果存在，它必须是处理程序序列
+中的最后一个 catch 子句。如果 'catch(...)'
+子句不是最后一个异常处理程序，则大多数编译
+器都会报告错误。
+
+该规则检测在 'try-catch' 语句或 'function-try-block'
+中使用的处理程序顺序中，catch-all 处理程序
+不是最后一个处理程序的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则帮助你识别不可到达的代码，并确保
+执行所有处理程序。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，'catch (...)' 子句不是
+'try-catch' 语句中的最后一个处理程序。
+
+void foo() {
+    try {
+    } catch (...) {                        // 违规
+    } catch (int e) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+You can fix the code by moving the catch-all handler to the last position
+in the sequence of handlers.
+
+void foo() {
+    try {
+    } catch (int e) {
+    } catch (...) {                        // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-7 Where multiple handlers are provided in a single try-catch statement
+   or function-try-block, any ellipsis (catch-all) handler shall occur last.
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-7
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.0.1 A function shall not contain unreachable statements
+
+</PRE>
+</BODY>
+</HTML>

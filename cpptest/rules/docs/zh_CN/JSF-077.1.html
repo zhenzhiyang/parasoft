@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+构造函数的定义中不能包含特定的缺省参数，这些参数可能产生与隐性声明的复制构造函数完全一样的签名 [JSF-077.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+构造函数的定义中不能包含特定的缺省参数，这些参数可能产生与隐性声明的复制构造函数完全一样的签名 [JSF-077.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+成员函数的定义不应包含生成和相应
+的类 / 结构体中隐形声明的复制构造函数一样
+签名的默认参数.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果在类定义中没有明确声明复制构造函数,
+将有一个隐式声明. 因此, 针对类定义而言
+class X 
+{
+   X(const X&amp;, int);
+};
+
+拷贝构造函数会被隐式声明. 如果后来客制
+化构造函数被定义为
+
+X::X(const X&amp; x, int i =0) 
+{ 
+   /* ... */ 
+}
+
+则任何 X 类复制构造函数的使用因为不明确性而不规范.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+	A(const A&amp;, int);
+	A(const A&amp;);
+};
+
+A::A(const A&amp; x, int i =0) // 违规
+{
+	 /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+	A(const A&amp;, int i=0);
+	A(const A&amp;);
+};
+
+A::A(const A&amp; x, int i) // OK
+{
+	 /* ... */ 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 77.1
+
+2. ISO/IEC 14882:1998 Programming languages — C++
+   12.8 Copying class objects
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 QMutexLocker 上不调用 new [QT-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 QMutexLocker 上不调用 new [QT-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+不要在QMutexLocker上调用new。这个例子展示了QMutexLocker的错误用法，这个例子编译并工作，
+但是包含一个定时炸弹(INT_MAX迭代之后的死锁)。可以通过将QMutexLocker放在堆栈上来修复代码。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+QMutexLocker只是一个用于锁定和解锁互斥锁的方便类。
+关键是要将类保存在堆栈中，因此如果发生故障，代码中的异常也会释放互斥锁。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QMutex&gt;
+#include &lt;limits.h&gt;
+
+QMutex mutex;
+int i = 0;
+
+void increaseCounter()
+{
+    QMutexLocker *locker = new QMutexLocker(&amp;mutex);   // 违规
+
+    if (i == INT_MAX) {
+        qDebug("WARNING: Maximum count reached!!");
+        return;
+    }
+    ++i;
+    delete locker;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QMutex&gt;
+#include &lt;limits.h&gt;
+
+QMutex mutex;
+int i = 0;
+
+void increaseCounter()
+{
+    QMutexLocker locker(&amp;mutex);   // OK
+
+    if (i == INT_MAX) {
+        qDebug("WARNING: Maximum count reached!!");
+        return;
+    }
+    ++i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C99 規格のコードでは、独自の typedef を宣言する代わりに stdint.h の typedef を使用する [CODSTA-155]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C99 規格のコードでは、独自の typedef を宣言する代わりに stdint.h の typedef を使用する [CODSTA-155]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C99 規格のコードでは、&lt;stdint.h&gt; によって提供される型を使用するべきです。」
+[MISRA C:2012 Dir 4.6]
+
+このルールは、次のいずれかの型を直接的に指す typedef 宣言に対して違反を
+レポートします。
+    short, int, long, long long
+    signed char, unsigned char
+char 型については、明示的に符号付きまたは符号なしとして宣言された char 型を指す
+typedef だけがチェックされます (単なる char の typedef はチェックされません)。
+
+独自の typedef を宣言する代わりに、C99 規格の stdint.h ヘッダーで提供される
+typedef を使用するべきです。
+    intN_t  - signed integer 型を示します。N は幅を示します。
+    uintN_t -unsigned integer 型を示します。N は幅を示します。
+
+関連ルール
+MISRA2004-6_3、MISRA2004-6_3_b
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+説明セクションで挙げられた型を直接的に指す typedef だけがチェックされます。
+typedef への typedef は、対象の型を間接的に指していてもチェックされません。
+例:
+    typedef int my_int;             /* 違反 */
+    typedef my_int another_int;     /* OK (チェックされない - typedef への typedef) */
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、名前が「bool」で始まる typedef に対して違反をレポートしません。stdint.h
+ヘッダーはブール型を提供しません。
+例:
+    typedef int boolean_type;       /* OK (名前が "bool" で始まる) */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「実装された型とサイズが異なる特定の長さの型を定義することは、記憶域の要件と
+移植性の点で生産性を阻害します。誤ったサイズの型を定義しないよう、注意するべきです。」
+[MISRA C:2012 Dir 4.6]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed short my_short;  /* 違反 */
+typedef volatile long count;    /* 違反 */
+typedef signed char schar;      /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* stdint.h の typedef を使用する: */
+#include &lt;stdint.h&gt;
+
+typedef volatile int32_t count;     /* OK */
+int16_t x;   /* OK */
+
+/* 単なる char はチェックされない */
+typedef char my_char;               /* OK (チェックされない) */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+</PRE>
+</BODY>
+</HTML>

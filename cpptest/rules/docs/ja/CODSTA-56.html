@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文のすべての case および default ラベルには、明示的な break または return 文、あるいは "フォールスルー" コメントがなければならない [CODSTA-56]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文のすべての case および default ラベルには、明示的な break または return 文、あるいは "フォールスルー" コメントがなければならない [CODSTA-56]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+switch 文のすべての case および default ラベルは、以下のいずれかがなければ
+なりません。
+- 明示的な無条件の break 文、return 文
+- 無条件の '[[fallthrough]]' 文
+- 最終行に "fall through" というフレーズを含む "フォールスルー" コメント。
+   コメントの大文字/小文字は区別されません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+空のラベルに対しては、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムが予測できない振る舞いをするのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void MyFunction(int i, int j)
+{
+    switch(i)
+    {
+    case 1:           // 違反
+        i++;
+    case 2:
+    case 3:           // 違反
+        i++;
+        /* wrong comment */
+    case 4:           // 違反 - 'break' および 'return' がネストされている 
+    	if(j &gt; 5){
+    	    i--;
+    	    break;
+    	} else {
+    	    return i;
+    	}
+
+    default:          // 違反
+        ;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void MyFunction(int i, int j)
+{
+    switch(i)
+    {
+    case 1:            // OK
+        i++;
+        break;
+    case 2:            // OK - 空のラベル
+    case 3:            // OK
+        i++;
+        /* fall through */
+    case 4:            // OK
+    	if(j &gt; 5){
+    	    i--;
+    	    break;
+    	} else {
+    	    return i;
+    	}
+    	break;
+    default:           // OK
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

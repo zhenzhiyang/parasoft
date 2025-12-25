@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+#if または #elif プリプロセッサ ディレクティブの制御式は 0 または 1 に評価されなければならない [PREPROC-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+#if または #elif プリプロセッサ ディレクティブの制御式は 0 または 1 に評価されなければならない [PREPROC-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「#if または #elif プリプロセッサ ディレクティブの制御式は 0 または 1 に評価
+されなければなりません。」[MISRA C:2012 Rule 20.8]
+
+このルールは、#if または #elif プリプロセッサ ディレクティブの制御式が
+a) 0 または 1 に評価されず、b) 次のいずれかを含む場合にだけ違反をレポートします。
+- 単一の正または負の整数定数
+- 単一の正または負の整数定数に展開される単一のマクロ識別子
+- 1 つの演算子 (+、-、/、*) および 2 つのオペランド (単一の正数定数または単一の正数
+  定数に展開されるマクロ) を含む単純な算術式
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、マクロ識別子が単一の正または負の整数定数に展開されると仮定します
+(翻訳単位中にそのようなマクロ定義が存在する場合)。
+翻訳単位に同じマクロの定義が複数ある場合、ルールは整数定数に展開される
+最初の定義だけを考慮します。
+
+例:
+  #ifdef MM
+    #define MACRO_1 10
+  #else
+    #define MACRO_1 15
+    #define MACRO_2 20
+  #endif
+
+  #define MACRO_3 30
+  #undef MACRO_3
+
+  #if   MACRO_1      /* ルールは MACRO_1 が '10' に展開されると仮定する */
+  #elif MACRO_2      /* ルールは MACRO_1 が '20' に展開されると仮定する */
+  #elif MACRO_3      /* ルールは MACRO_1 が '30' に展開されると仮定する */
+  #endif
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「強い型付けは、条件文プリプロセッサ ディレクティブの制御式が
+ブール型の値を持つことを要求します。」[MISRA C:2012 Rule 20.8]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、プリプロセッサ ディレクティブの制御式が評価されない場合にも
+違反をレポートします。
+
+例:
+  #if 0
+    #if 10      /* 違反 */
+    #endif
+  #endif 
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#if    2                         /* 違反 */
+#elif -1                         /* 違反 */
+#endif
+
+#define MACRO_10 10
+#if MACRO_10                     /* 違反 */
+#endif
+
+#if    1 + 2                     /* 違反 */
+#elif  5 - 3                     /* 違反 */
+#endif
+
+#define MACRO_1 1
+#define MACRO_2 2
+
+#if    1 + MACRO_1               /* 違反 */
+#elif  MACRO_1 * MACRO_2         /* 違反 */
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* ルールに準拠したコードの例 */
+
+#if    0                         /* OK */
+#elif  1                         /* OK */
+#endif
+
+#define MACRO_1 1
+#if MACRO_1                      /* OK */
+#endif
+
+#if    2 - 1                     /* OK */
+#elif  0 + 1                     /* OK */
+#endif
+
+#define MACRO_1 1
+#define MACRO_2 2
+
+#if    MACRO_2 - 1               /* OK */
+#elif  MACRO_1 &lt; MACRO_2         /* OK */
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.8
+
+</PRE>
+</BODY>
+</HTML>

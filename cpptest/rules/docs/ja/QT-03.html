@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シグナルをスロットに、またはシグナルを他のシグナルに接続することだけができる [QT-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シグナルをスロットに、またはシグナルを他のシグナルに接続することだけができる [QT-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+QObject::connect を使用すると、シグナルとスロットを接続することが
+できます。シグナルをスロットに、またはシグナルを他のシグナルに
+接続することだけができます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+スロットはオブザーバーと見なすべきものであり、スロットをトリガーする
+シグナルのソースがないため、スロット同士を接続することはできません。
+ただし、複数のスロットを 1 つのシグナルと接続することはできます。
+スロットは接続されたシグナルを持つことはできませんが、シグナルは
+接続されたスロットを持つことができます。この接続の方向は重要です。
+任意の数のシグナルを1 つのスロットと接続することができ、また 1 つのシグナルを
+任意の数のスロットと接続することができます。シグナルを他のシグナルに
+直接に接続することもできます。その場合、最初のシグナルが発信されると、
+直ちに2 番目のシグナルが発信されます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class MyQObject: public QObject
+{
+    Q_OBJECT
+
+public:
+    MyQObject();
+
+public slots:
+    int sampleSlot(QString qStr, const MyQObject&amp; myQObjRef, int* i);
+
+signals:
+    void someSignal(QString qStr);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+void myFunction(QString qStr)
+{
+    MyQObject obj1, obj2;
+    QObject::connect(&amp;obj1,                                        // 違反
+                     SLOT(sampleSlot(QString, const MyQObject&amp;, int*)),
+                     &amp;obj2, SIGNAL(someSignal(QString)));
+    QObject::connect(&amp;obj1,                                        // 違反
+                     SLOT(sampleSlot(QString, const MyQObject&amp;, int*)),
+                     &amp;obj2, SLOT(sampleSlot(QString, const MyQObject&amp;, int*)));
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class MyQObject: public QObject
+{
+    Q_OBJECT
+
+public:
+    MyQObject();
+
+public slots:
+    int sampleSlot(QString qStr, const MyQObject&amp; myQObjRef, int* i);
+
+signals:
+    void someSignal(QString qStr);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+void myFunction(QString qStr)
+{
+    MyQObject obj1, obj2;
+    QObject::connect(&amp;obj1, SIGNAL(someSignal(QString)),    // OK
+                     &amp;obj2, SIGNAL(someSignal(QString)));
+    QObject::connect(&amp;obj1, SIGNAL(someSignal(QString)),    // OK
+                     &amp;obj2, SLOT(sampleSlot(QString, const MyQObject&amp;, int*)));
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

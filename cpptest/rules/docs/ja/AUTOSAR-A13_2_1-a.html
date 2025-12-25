@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入演算子に *this への参照を返させる。また代入演算子の戻り値の型を自身のクラス型への非 const 参照にする [AUTOSAR-A13_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入演算子に *this への参照を返させる。また代入演算子の戻り値の型を自身のクラス型への非 const 参照にする [AUTOSAR-A13_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、代入演算子の戻り値の型が自身のクラス型への
+非 const 参照であり、左辺の引数 *this への参照を返しているか
+を確認します。
+演算子 = で *this への参照を返すと、どこでテンポラリが破棄されたのかが
+わからないという状況を防ぐことができるほか、演算子 = のパラメーターを const 
+への参照として宣言することができます。この宣言は、参照としてただ宣言するよりも
+安全です。
+
+関連ルール
+CODSTA-CPP-21、CODSTA-CPP-24、MRM-04、MRM-37、MRM-40、MRM-47、OOP-27、
+OOP-30、OOP-34
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+演算子 = で*this への参照を返すと、どこでテンポラリが破棄されたのかが
+わからないという状況を防ぐことができるほか、演算子 = のパラメーターを const 
+への参照として宣言することができます。この宣言は、参照としてただ宣言するよりも
+安全です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) { }
+    void operator=( A&amp; a ) {         // 違反
+        return;
+    }
+};
+class C {
+public:
+    C( ) { }
+    C operator=( C&amp; c ) {            // 違反
+        C *cp;
+        return *cp;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) { }
+    A&amp; operator=( A&amp; a ) {           // OK
+        return *this;
+    }
+};
+class C {
+public:
+    C( ) { }
+    C&amp; operator=( C&amp; c ) {           // OK
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-2-1. An assignment operator shall return a reference to "this"
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 82
+
+4. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 15
+
+5. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 3 章 15 項
+
+</PRE>
+</BODY>
+</HTML>

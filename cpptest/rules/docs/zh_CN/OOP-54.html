@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要增加重写或隐藏方法的可访问性 [OOP-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要增加重写或隐藏方法的可访问性 [OOP-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+增加重写或隐藏方法的可访问性.
+
+规则检查下列情形:
+- 父类的私有方法在子类中被public或protected
+  类型的方法隐藏或重写
+- 父类的 protected 类型方法在子类中被public
+  类型的方法隐藏或重写
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果子类方法和父类中的方法具有相同
+的签名，则父类方法被隐藏.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮您改进封装并防止对限制方法的未授权访问.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+protected:
+    virtual void f1();
+    void f2(){ }
+private:
+    void f3();
+};
+
+class Derived : public Base {
+public:
+    virtual void f1();          // Violation
+    using Base::f2;             // Violation
+protected:
+    void f3();                  // Violation
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+protected:
+    virtual void f1();
+    void f2(){ }
+private:
+    void f3();
+};
+
+class Derived : public Base {
+protected:
+    virtual void f1();          // OK
+    using Base::f2;             // OK
+private:
+    void f3();                  // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

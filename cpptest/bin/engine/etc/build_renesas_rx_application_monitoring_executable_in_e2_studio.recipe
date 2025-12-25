@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build Renesas Rx Application Monitoring Executable</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="app_binary" value="${cpptest:testware_loc}/${project_name}Test.abs" uiEditable="true" displayName="Test application binary" />
+
+        <PrecompileStep />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_apprunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_apprunner.cpp"
+            testLogFile="${cpptestproperty:tlog}"
+            covLogFile="${cpptestproperty:clog}"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" autoBuildDefault="true" />
+
+        <LinkStep result="${cpptestproperty:app_binary}"/>
+
+    </RunnableExecution>
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+</FlowRecipeTemplate>

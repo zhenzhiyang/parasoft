@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関連する名前空間に非メンバー ジェネリック関数を宣言しない [TEMPL-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関連する名前空間に非メンバー ジェネリック関数を宣言しない [TEMPL-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「Argument-dependent lookup (ADL: 引数依存の名前検索) は、呼び出された関数の
+名前検索を実行する検索対象スコープに関連する名前空間も追加します。
+そのような追加の名前空間でジェネリック関数が見つかると、関数がオーバーロードの
+セットに追加され、オーバーロードの解決で選択されますが、これは開発者の期待とは
+一致しません。」 [MISRA C++:2008 Rule 14-5-1]
+
+このルールは、関連する名前空間の非メンバー ジェネリック関数が呼び出されている
+場合に違反を検出します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、名前と引数の数が一致する場合に、グローバル スコープの関数の
+代わりに関連する名前空間の非メンバー ジェネリック関数が呼び出される可能性が
+あると判断します。
+
+「関連する名前空間は、引数依存名前検索の実行時に検索される追加の名前空間
+です。関連する名前空間のセットは、 ISO/IEC 14882:2003, 3.4.2(2) で説明
+されています。[MISRA C++:2008 Appendix C: Glossary]
+
+「ジェネリック関数は、明示的なテンプレート引数なしで呼び出すことができる
+関数テンプレートまたは演算子テンプレートであり、そのパラメーターがビルトイン型
+またはジェネリック パラメーターであるものです。」
+[MISRA C++:2008 Appendix C: Glossary]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、混乱を防ぐのに役立ちます (「説明」セクションを参照)。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt;
+class B
+{
+public:
+    B operator+ ( long rhs){}
+    void f ()
+    {
+        *this + 10;        // NS::operator+ を呼び出す
+    }
+};
+
+namespace NS
+{
+    class A { };
+    template &lt;typename T&gt; bool operator+ ( T, int ); // 違反
+}
+
+int main()
+{
+    B&lt;NS::A&gt; b;
+    b.f();
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+非メンバー ジェネリック関数を関連する名前空間に宣言するべきではありません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 14, Rule 14-5-1
+
+</PRE>
+</BODY>
+</HTML>

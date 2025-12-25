@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在多个编译单元中使用的内联函数应只在一个文件中定义 [GLOBAL-ONEDEFINLINE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在多个编译单元中使用的内联函数应只在一个文件中定义 [GLOBAL-ONEDEFINLINE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个内联函数 . . . 如果是打算为了在多个编译单元中使用，
+应该在单个头文件中定义，以便在每个编译单元中以完全相同的
+方式 (相同的令牌序列) 处理定义。"
+["High Integrity C++ Coding Standards"]
+
+这条规则检测带有外部链接的内联函数在测试范围内有多个定义的情况。
+在未命名的命名空间中定义的内联函数这条规则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则分析在测试范围内文件中的定义。由于这个原因，同一文件所
+报告的一组违规结果可能会因分析的范围而异。
+
+这条规则对测试范围内的所有文件进行操作。由于这个原因，指定一个
+反映系统架构的测试范围是很重要的 (例如，定义一个跟单个、完整的、
+可链接的模块相对应的测试范围可能是合适的)。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则帮助您避免未定义的行为，以及提高代码的可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假设:
+测试范围只包括 'test1.cpp' 和 'test2.cpp'。
+
+// test1.cpp
+inline void foo() {                    // 违规
+    //...
+}
+
+void bar1() {
+    foo();
+}
+
+// test2.cpp
+inline void foo() {                    // 违规
+    //...
+}
+
+void bar2() {
+    foo();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假设:
+测试范围只包括 'test.h'、'test1.cpp'、'test2.cpp'。
+
+// test.h
+inline void foo() {                    // OK
+    //...
+}
+
+// test1.cpp
+#include "test.h"
+void bar1() {
+    foo();
+}
+
+// test2.cpp
+#include "test.h"
+void bar2() {
+    foo();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+   
+1. High Integrity C++ Coding Standard
+   7.4.2. Ensure that an inline function, a function template, or a type used
+   from multiple translation units is defined in a single header file
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.3 The source code used to implement an entity shall appear only once
+
+</PRE>
+</BODY>
+</HTML>

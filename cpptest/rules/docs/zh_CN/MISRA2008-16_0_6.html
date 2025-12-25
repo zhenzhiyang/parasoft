@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在类函数宏的定义中，每个参数的实例应该置于括号内，除非它是作为 # 或 ## 的操作数 [MISRA2008-16_0_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在类函数宏的定义中，每个参数的实例应该置于括号内，除非它是作为 # 或 ## 的操作数 [MISRA2008-16_0_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在函数的定义中，类似宏指令的参数的每个实例都应该
+用括号括起来。如果没有遵循这一规则，
+那么当预处理程序将宏指令替换为代码时，
+操作符的优先级可能不会给出所需的结果。" [MISRA C:2004 Rule 19.10]
+
+
+请参阅: MISRA-096
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+MISRA C:2012 标准要求宏参数扩展的结果为括号表达式。
+该标准允许在宏调用点提供括号。
+此规则不支持此功能。例如:
+
+  #define M1(x) x         // 违规
+  M1( (1+2) )
+  // 展开 'x' 参数的结果是 "(1+2)"，它是一个圆括号表达式，
+  // 符合 MISRA C:2012 标准，
+  // 但不受此规则支持则支持。违反 M1 的定义将被报告。
+  // 在 M1 宏指令的定义上将报告违规。
+
+
+例外:
+
+如果在 '.'、'-&gt;'、'::'、'#'、'##' 符号之后
+或者在 '::'、'##' 符号之前在正文中使用宏指令参数，
+则不会报告违规。在这些情况下，使用圆括号会使得代码不能编译。例如:
+
+  #define INIT1(a, member) (a)-&gt;member = 0     // 无违规报告
+  struct S {int mem;};
+  void foo1(struct S* s) {
+    // 在宏指令定义中添加括号使此代码不可编译
+    INIT1(s, mem); 
+  }
+
+  #define CALL(ns,fn) (ns)::fn()               // 无违规报告
+  namespace N { void fooN(); }
+  void foo2() {
+    // 在宏指令定义中添加括号使此代码不可编译
+    CALL(N, fooN);
+  }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果未使用括号，则运算符优先级可能不会给出所需的
+发生宏替换时的结果。" [MISRA C:2012 Rule 20.7]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+除了 '例外' 部分中提到的情况外，
+该规则报告宏定义中每个参数实例的违反情况。
+但是,在参数扩展不生成表达式的情况下，
+使用括号可能会导致编译错误。例如:
+
+  #define MTYPE(type, a)  (type *)(a)          // 违规
+  void foo1(short* ps) {
+    int* ptr;
+    // 在宏指令定义中添加括号使此代码不可编译
+    ptr = MTYPE(int, ps);
+  }
+
+  #define MT(classtype, type) classtype&lt;type&gt;  // 违规报告
+  class A{};
+  template &lt;class T&gt; class TEMP{};
+  void foo2(){
+    // 在宏指令定义中添加括号使此代码不可编译
+    MT(TEMP, A) obj;
+  }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define abs(x) ((x &gt;= 0) ? x : -x)          // 违规
+
+void foo(int a, int b){
+    int z = abs(a - b);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define abs(x) (((x) &gt;= 0) ? (x) : -(x))   // OK
+
+void foo(int a, int b){
+    int z = abs(a - b);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-6. In the definition of a function-like macro, each instance of a
+   parameter shall be enclosed in parentheses, unless it is used as the
+   operand of # or ##
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-6
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.3.4 Parentheses shall be used to ensure macro arguments are expanded appropriately
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.7
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.10
+
+6. Origin: Misra Guidelines - Rule 96
+
+7. SEI CERT C Coding Standard
+   PRE01-C. Use parentheses within macros around parameter names
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE01-C.+Use+parentheses+within+macros+around+parameter+names">https://wiki.sei.cmu.edu/confluence/display/c/PRE01-C.+Use+parentheses+within+macros+around+parameter+names</A>
+
+</PRE>
+</BODY>
+</HTML>

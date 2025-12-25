@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つ定義されたすべての関数は少なくとも 1 度は使用されなければならない [GLOBAL-UNUSEDFUNC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つ定義されたすべての関数は少なくとも 1 度は使用されなければならない [GLOBAL-UNUSEDFUNC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、他の翻訳単位のスコープから参照可能な使用されていない関数の
+定義を検出します。
+ルールは、関数が呼び出されているか、関数のアドレスが取得されている場合、
+関数が使用されているとみなします。
+
+このルールは以下をチェックします。
+- 外部 C リンケージを持つ関数
+- 無名の名前空間で定義されたものではない外部 C++ リンケージを持つ関数
+  (デフォルトのコンストラクター、デストラクター、仮想関数を除く)
+
+関連ルール
+OPT-30
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+未使用の関数プロトタイプまたは 'main' 関数の定義は、このルールの違反とは
+みなされません。
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「呼び出されていない関数またはプロシージャは、パスが不足しているなどの
+重大な問題の症状である可能性があります。」 [MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 関数 'foo1'、'foo2'、foo3' はこのテスト スコープでは使用されていない */
+void foo1() { /* ... */ }              /* 違反 */
+
+struct S {
+    void foo2();
+    static void foo3() { /* ... */ }   /* 違反 */
+};
+
+void S::foo2() { /* ... */ }           /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1() { /* ... */ }              /* OK */
+
+struct S {
+    void foo2();                       /* OK */
+    static void foo3() { /* ... */ }   /* OK */
+};
+
+void S::foo2() { /* ... */ }           /* OK */
+
+extern void foo4(int);                 /* OK - プロトタイプ */
+
+int main() {                           /* OK */
+    void (*fp)() = foo1;
+    struct S* sp;
+    sp-&gt;foo2();
+    S::foo3();
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+   
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-10
+
+2. AUTOSAR C++14 Coding Guidelines
+   M0-1-10. Every defined function should be called at least once
+
+</PRE>
+</BODY>
+</HTML>

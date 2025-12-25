@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+建议在所有指定捕获之后使用缺省捕获防范遗漏的异常 [GJB8114-CPP-A_2_8_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+建议在所有指定捕获之后使用缺省捕获防范遗漏的异常 [GJB8114-CPP-A_2_8_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+建议在所有指定捕获之后使用缺省捕获防范遗漏的异常。
+“如果一个程序抛出一个未处理的异常，
+那么它以实现定义的方式终止。特别的，
+在终止之前调用栈是否已经展开是实现定义的，
+所以任何自动对象的析构函数可能会也可能不会被执行。
+通过实施一个“最后的防线捕获所有(last-ditch catch-all)”的规定，
+开发人员能够确保程序以一致的方式终止。”
+此规则检查 'main' 函数最外面的语句是否包含
+捕获所有(catch-all)处理函数的 try 语句。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检查是否包含捕获所有(catch-all)处理函数的
+try 语句直接在 'main' 函数中执行。
+无法检测到那些从 'main' 函数调用并实现在函数中的语句。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则可防止不确定的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // 违规
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // OK
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    catch ( ... )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C++:2008 C++语言在关键系统中的使用指南
+第 6 章, 第 15 节, 规则 15-3-2
+
+2. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+3. GJB8114 6.8.2.1 准则A-2-8-1
+
+</PRE>
+</BODY>
+</HTML>

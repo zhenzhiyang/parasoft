@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリ関数 memcmp を null 終端文字の比較に使用してはならない [MISRAC2012-RULE_21_14-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリ関数 memcmp を null 終端文字の比較に使用してはならない [MISRAC2012-RULE_21_14-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、標準ライブラリ関数 memcmp を使用して null 終端文字列を
+比較している場合に違反をレポートします。
+このルールでは、以下を「null 終端文字列」とみなします。
+- 文字列リテラル
+- null 文字を含む char 型の配列
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「memcmp を使用して 2 つの文字列を比較し、どちらかの長さが n より短い場合、
+2 つの文字列が論理的には同一 (つまり、どちらも null 終端文字の前にある文字の連続が同じ)
+である場合も、異なるとみなされる場合があります。それは、null 終端文字の後ろの
+文字が文字列の一部ではなくても比較に含まれるからです。」
+[MISRA C:2012 Amendment 1 Rule 21.14]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+memcmp 関数に予期されないパラメーターを渡すことによる予期しない例外を
+防ぐのに役立ちます。そのような違反は実行時エラーを発生させる場合があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;string.h&gt;
+
+extern char buffer1[ 12 ];
+extern char buffer2[ 12 ];
+
+void f1 ( void )
+{
+    ( void ) strcpy ( buffer1, "abc" );
+    ( void ) strcpy ( buffer2, "abc" );
+    if ( memcmp ( buffer1, buffer2, sizeof ( buffer1 ) ) != 0 )        // 違反
+    {}
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+memcmp の代わりに strncmp 関数を使用できます。
+
+#include &lt;string.h&gt;
+
+extern char buffer1[ 12 ];
+extern char buffer2[ 12 ];
+
+void f1 ( void )
+{
+    ( void ) strcpy ( buffer1, "abc" );
+    ( void ) strcpy ( buffer2, "abc" );
+    if ( strncmp  ( buffer1, buffer2, sizeof ( buffer1 ) ) != 0 )        // 違反ではない
+    {}
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.14
+
+</PRE>
+</BODY>
+</HTML>

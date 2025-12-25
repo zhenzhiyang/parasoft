@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+QMutexLocker で new を呼び出さない [QT-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+QMutexLocker で new を呼び出さない [QT-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+QMutexLocker で new を呼び出してはなりません。下記の例は、
+QMutexLocker の誤った使用方法を示します。サンプルはコンパイル
+および実行可能ですが、INT_MAX の繰り返しの後にデッドロックが
+発生するという時限爆弾を抱えています。コードを修正するには、
+QMutexLocker をスタックに入れます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+QMutexLocker は、mutex のロックおよびロック解除のためのユーティリティ クラスです。
+QMutexLocker クラスをスタックに置き、コードで例外が発生した場合も
+mutex が解除されるようにすることが重要です。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtCore/QMutex&gt;
+#include &lt;limits.h&gt;
+
+QMutex mutex;
+int i = 0;
+
+void increaseCounter()
+{
+    QMutexLocker *locker = new QMutexLocker(&amp;mutex);   // 違反
+
+    if (i == INT_MAX) {
+        qDebug("WARNING: Maximum count reached!!");
+        return;
+    }
+    ++i;
+    delete locker;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtCore/QMutex&gt;
+#include &lt;limits.h&gt;
+
+QMutex mutex;
+int i = 0;
+
+void increaseCounter()
+{
+    QMutexLocker locker(&amp;mutex);   // OK
+
+    if (i == INT_MAX) {
+        qDebug("WARNING: Maximum count reached!!");
+        return;
+    }
+    ++i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

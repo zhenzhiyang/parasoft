@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+配列をポリモーフィックに処理しない [BD-PB-POLARR]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+配列をポリモーフィックに処理しない [BD-PB-POLARR]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「オブジェクトの動的なポインター型とは異なる静的なポインター型を使用して配列
+オブジェクトを削除してはいけません。誤った型のポインターを使用して配列を削除
+すると、未定義の動作を引き起こします。」
+[SEI CERT C++ Coding Standard, EXP51-CPP]
+
+「ポインター算術はポリモーフィックなオブジェクト サイズを考慮していない
+ため、ポリモーフィックなオブジェクト値に対してポインター算術を行うと、
+未定義の動作を引き起こします。」
+[SEI CERT C++ Coding Standard, CTR56-CPP]
+
+このルールは、派生クラスのオブジェクト配列へのポインターが、基底クラスへの
+ポインターにキャストされた後、delete[] 演算子のオペランドとして渡されるか、
+ポインター算術で使用されている場合 ("ptr + x"、"ptr - x"、"ptr[i]" など)、
+違反をレポートします。
+ 
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「誤った静的型を使用してポリモーフィック オブジェクトの配列を破壊しようとした
+場合、動作は未定義です。実際、潜在的な結果としては、プログラムの異常終了や
+メモリ リークの可能性があります。」
+[SEI CERT C++ Coding Standard, EXP51-CPP]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未定義の動作を避けるのに役立ちます (「セキュリティとの関連」を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+このサンプルでは、Derived オブジェクトの配列が作成され、ポインターが
+'Base *' に格納されています。
+
+struct Base {
+  virtual ~Base() = default;
+};
+
+struct Derived final : Base {};
+
+void f() {
+   Base *b = new Derived[10];
+   // ...
+   delete [] b;	// 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+ポインターの型を 'Derived *' に変更します。
+
+struct Base {
+  virtual ~Base() = default;
+};
+
+struct Derived final : Base {};
+
+void f() {
+   Derived *b = new Derived[10];
+   // ...
+   delete [] b;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+EXP51-CPP. Do not delete an array through a pointer of the incorrect type
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP51-CPP.+Do+not+delete+an+array+through+a+pointer+of+the+incorrect+type">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP51-CPP.+Do+not+delete+an+array+through+a+pointer+of+the+incorrect+type</A>
+
+SEI CERT C++ Coding Standard
+CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-0-4 Pointer arithmetic shall not be used with pointers to non-final classes
+
+</PRE>
+</BODY>
+</HTML>

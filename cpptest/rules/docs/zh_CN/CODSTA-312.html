@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+数值类型之间的赋值必须合适 [CODSTA-312]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+数值类型之间的赋值必须合适 [CODSTA-312]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当数值类型之间的赋值不符合以下任何要求时，此规则将报告该情况:
+* 源类型和目标类型具有相同的类型类别、符号性和大小; 或
+* 源类型和目标类型具有相同的类型类别和符号性，源类型的大小小
+  于目标类型的大小，且源类型是 id-expression; 或
+* 源为浮点常量表达式，目标为大于源类型的浮点类型; 或
+* 源为整数常量表达式，目标类型为:
+  * 任何数值类型，其范围足以表示该值，即使该值无法精确表示
+    (例如，将 int 赋值给 float 时，该值的表示可能存在精度损失); 或
+  * 位域，其数值表示宽度和符号性能够表示该值。
+
+"以下结构被视为赋值:
+* 使用赋值操作符赋值; 
+* 初始化变量，包括在 lambda 捕获中初始化变量;
+* 通过值传递函数参数，包括传递函数参数的默认值，以及将参数传递给隐式调用的函数
+  (例如调用构造函数、重载运算符、闭包类型 operator() ...);
+* 通过值从函数中返回值;
+* 在 switch 语句的 case 标签 (源表达式) 中使用一个值，其目标类型由条件的调
+  整类型给定。
+复合赋值不是 '赋值'。"
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则使用 MISRA C++:2023 第 4.7.0.2 节定义的术语 "类型类别"。例如，
+具有固定基础类型的无作用域枚举被视为等同于枚举的基础类型。
+
+此规则适用于所有源类型和目标类型均为数值 (整型或浮点) 类型的赋值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免意外的信息损失、符号性改变、实现定义的行为或未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+uint8_t u8;
+uint32_t u32;
+int32_t s32;
+float flt;
+
+int32_t f(int32_t arg) {
+  u8 = u32;             // 违规 - 从较大类型到较小类型的赋值
+  u32 = s32;            // 违规 - 赋值改变符号性
+  flt = s32;            // 违规 - 赋值改变类型类别
+  u8 = 1000000000;      // 违规 - 赋值不合适
+  float flt = s32;      // 违规 - 初始化被视为赋值
+  f(u8);                // 违规 - 函数调用被视为赋值
+  return u8;            // 违规 - 按值返回被视为赋值
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+uint8_t u8;
+uint32_t u32;
+int32_t s32;
+float flt;
+
+int32_t f(int32_t arg) {
+  u32 = u8;             // OK - 从较小类型到较大类型的赋值，
+                        // 且源为 id-expression
+  long double ld = 1.0; // OK - 从浮点常量到较大浮点类型
+                        // 的赋值
+  flt = 1;              // OK - 从整型常数赋值给大小足以
+                        // 表示该值的数值类型
+  u8 = 255;             // OK - 从整型常数赋值给大小足以
+                        // 表示该值的数值类型
+  return 255 * 255;     // OK - 从整型常量表达式赋值给足以
+                        // 表示该值的数值类型
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.6 Assignment between numeric types shall be appropriate 
+
+</PRE>
+</BODY>
+</HTML>

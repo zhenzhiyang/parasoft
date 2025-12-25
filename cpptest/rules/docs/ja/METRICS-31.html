@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 関数につき平均 2 つ以上のアサーションを記述する [METRICS-31]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 関数につき平均 2 つ以上のアサーションを記述する [METRICS-31]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「アサーションの密度は、平均して 1 関数に 2 つ以上にするべきです。
+アサーションは、実際の実行時には発生するべきでない異常な状況を
+チェックするために使用されます。」
+このルールは、A &lt; 2*F (A はアサーションの数、F は定義されている関数の数) の
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、名前が 'assert' で終わるすべてのマクロを検出します。
+例えば 'assert'、'c_assert'、'checkAssert' などが検出されます。
+ルールは1 ファイルずつチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「業界のコーディング作業の統計によると、通常、単体テストでは 10 から 100 行に
+ 1 つのバグが見つかります。バグを検出できる確率は、アサーションの密度に従って
+増加します。また、防御性を高めるためのコーディング戦略の観点からも、アサーションの
+使用が推奨されます。アサーションを使用して、関数の事前条件や事後条件、
+パラメーター値、戻り値、ループ不変式などを検証できます。アサーションには
+副作用がないため、テスト終了後は、パフォーマンスが重要なコードに対しては
+選択的に無効にすることができます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 違反 - 2 つの関数が定義されているが、1 つのアサーションしか使用されていない */
+
+#define c_assert(x) ((x) ? 1 : 0);
+void foo(int x) {
+    /* Some code */
+    c_assert(x); /* アサーションの使用 */
+}
+void bar(int x, int y) {
+    /* Some code */
+}
+int baz();
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* OK - 2 つの関数が定義されており、4 つのアサーションが使用されている (密度: 2) */
+
+#define c_assert(x) ((x) ? 1 : 0);
+void foo(int x) {
+    c_assert(x); /* アサーションの使用 */
+    /* Some code */    
+}
+void bar(int x, int y) {
+    c_assert(x); /* アサーションの使用 */
+    c_assert(y); /* アサーションの使用 */
+    /* Some code */
+    c_assert(x+y); /* アサーションの使用 */
+}
+int baz();
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 5
+
+</PRE>
+</BODY>
+</HTML>

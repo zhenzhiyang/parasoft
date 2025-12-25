@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+フレキシブルな配列メンバーを含む構造体のインスタンスをコピーしない [PB-71]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+フレキシブルな配列メンバーを含む構造体のインスタンスをコピーしない [PB-71]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「フレキシブルな配列構造体は、以下の条件を満たす必要があります。
+ * 動的な記憶域期間を持つ (malloc() などの動的な割り当て関数によって割り当てられる)
+ * memcpy() や類似の関数を使用して動的にコピーされ、代入によってコピーされない
+ * 関数の引数として使用される場合は、ポインターで渡され、値によってコピーされない」
+[CERT-MEM33-C]
+
+このルールは、構造体に含まれるフレキシブルな配列メンバーが以下の条件に当てはまる
+場合に違反をレポートします。
+* 代入によってコピーされる
+* 関数に値で渡される
+* 関数から値で返される
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(struct flex_array_struct * arg1,
+          struct flex_array_struct * arg2) {
+    *arg1 = *arg2;                                                // 違反
+}
+
+struct flex_array_struct foo(struct flex_array_struct arg) {
+    return arg;                                                   // 違反
+}
+
+void bar() {
+    struct flex_array_struct tmp_str;
+    foo(tmp_str);                                                 // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+struct flex_array_struct {
+    int m1;
+    int farr[];
+};
+
+void func(struct flex_array_struct * arg1,
+          struct flex_array_struct * arg2) {
+    memcpy(arg2, arg1, sizeof(struct flex_array_struct) +         // OK
+           sizeof(arg1-&gt;m1) * sizeof(int));
+}
+
+struct flex_array_struct* foo(struct flex_array_struct * parg) {
+    struct flex_array_struct* pfas;
+    return pfas;                                                  // OK
+}
+
+void bar() {
+    struct flex_array_struct* pfas;
+    foo(pfas);                                                    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MEM33-C. Allocate and copy structures containing a flexible array member
+   dynamically
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically">https://wiki.sei.cmu.edu/confluence/display/c/MEM33-C.++Allocate+and+copy+structures+containing+a+flexible+array+member+dynamically</A>
+
+</PRE>
+</BODY>
+</HTML>

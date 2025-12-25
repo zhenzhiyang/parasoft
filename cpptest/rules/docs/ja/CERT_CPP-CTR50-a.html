@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナーのインデックスが有効範囲内であることを保証する [CERT_CPP-CTR50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナーのインデックスが有効範囲内であることを保証する [CERT_CPP-CTR50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「配列の参照が配列の境界内であることを保証するのは、完全にプログラマーの責任です。
+同様に、標準テンプレート ライブラリのベクターを使用する場合、プログラマーは整数インデックスが
+ベクターの境界内であることを保証する責任があります。」
+[SEI CERT C++ Coding Standard, CTR50-CPP]
+
+配列およびコンテナーは有効範囲内でアクセスされなければなりません。
+
+このルールは、コンテナーまたは配列が、有効範囲内であるという保証がないインデックスで
+アクセスされている場合に違反をレポートできます。
+
+デフォルトでは、コンテナーへのアクセスが検出されます。配列へのアクセスを検出するには、
+パラメーターを有効にする必要があります (「パラメーター」セクションを参照)。
+
+
+ルールは以下の条件を満たさないインデックスをレポートします。
+- インデックスは 0 以上でなければならない
+- インデックスは上限が指定されていなければならない
+
+以下の型のコンテナーがチェックされます。
+    std::vector
+    std::array
+    std::deque
+    std::basic_string
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「無効な配列またはコンテナー インデックスを使用すると、恣意的なメモリの上書きやプログラムの
+異常終了につながる可能性があります。」
+[SEI CERT C++ Coding Standard, CTR50-CPP]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[配列へのアクセスに対して違反をレポートする] パラメーターを使用すると、配列へのアクセスに
+対して違反をレポートできます。このパラメーターをオンにすると、より多くの違反がレポートされ
+ますが、誤検出の数も増えます。デフォルトでは、このパラメーターはオフです。
+
+[アグレッシブ モード] パラメーターを使用すると、負の整数リテラルが配列のインデックスとして
+直接渡されている場合、またはポインターからそのような値が減算されている場合に違反をレポート
+できます。
+このパラメーターを使用すると、誤検出の可能性が高くても潜在的な問題をレポートすることができます。
+このオプションを適用すると、より多くの違反がレポートされますが、誤検出の数も増えます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+恣意的なメモリ アクセスおよび上書きを防ぐのに役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+ 
+include &lt;vector&gt;
+
+void insert_in_table(std::vector&lt;int&gt; &amp;table, int pos, int value) {
+    if (pos &gt;= table.size()) {
+        // Handle error
+        return;
+    }
+    table[pos] = value;    // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+パラメーター "pos" は符号なし型のため、負の値にならない。
+
+#include &lt;vector&gt;
+
+void insert_in_table(std::vector&lt;int&gt; &amp;table, std::size_t pos, int value) {
+    if (pos &gt;= table.size()) {
+        // Handle error
+        return;
+    }
+    table[pos] = value;    // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+CTR50-CPP. Guarantee that container indices and iterators are within the valid range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR50-CPP.+Guarantee+that+container+indices+and+iterators+are+within+the+valid+range">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR50-CPP.+Guarantee+that+container+indices+and+iterators+are+within+the+valid+range</A>
+
+SEI CERT C++ Coding Standard
+STR53-CPP. Range check element access
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR53-CPP.+Range+check+element+access">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR53-CPP.+Range+check+element+access</A>
+
+</PRE>
+</BODY>
+</HTML>

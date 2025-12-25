@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要直接在互斥锁上调用lock() [CODSTA-MCPP-21]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要直接在互斥锁上调用lock() [CODSTA-MCPP-21]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+此规则检测到当直接在'std::mutex'类型的对象上调用'lock()'成员函数。
+
+直接在互斥锁上调用'lock()'和'unlock()'函数是不可取的。如果你未能释放持有
+的锁，或者在调用'unlock()'函数之前抛出异常，则所有其他等待资源的线程将被
+无限期阻止，程序可能会挂起。
+
+因此，建议使用'std::lock_guard'或'std::unique_lock'，它们使用RAII来管理
+互斥锁的持续时间。
+
+std::lock_guard类通过在构造时获取锁和在销毁时释放锁，在整个生命周期内保
+持其关联的互斥锁锁定。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你确保关键部分已解锁并提供更强的异常安全性，因为在抛出异常后
+展开堆栈时，任何关键部分都会自动解锁。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+void foo()
+{
+    std::mutex mut;
+    mut.lock ();                              // 违规
+    // ...
+    mut.unlock ();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;mutex&gt;
+
+void foo()
+{
+    std::mutex mut;
+    std::lock_guard&lt;std::mutex&gt; lock(mut);    // OK
+    // ...
+} // lock_guard对象被销毁且mutex 'mut'被释放
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   3.4.3. Use RAII for resources
+
+2. SEI CERT C++ Coding Standard
+   CON51-CPP. Ensure actively held locks are released on exceptional
+   conditions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON51-CPP.+Ensure+actively+held+locks+are+released+on+exceptional+conditions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON51-CPP.+Ensure+actively+held+locks+are+released+on+exceptional+conditions</A>
+
+</PRE>
+</BODY>
+</HTML>

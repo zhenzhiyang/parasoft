@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同じ名前空間にあり可視性が重なる識別子は見た目で明確に区別できなければならない [NAMING-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同じ名前空間にあり可視性が重なる識別子は見た目で明確に区別できなければならない [NAMING-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「「明確な」(unambiguous) という用語の定義は、ソース コードに使用するアルファベット
+および言語を考慮してプロジェクトごとに決定するべきです。
+
+英語の単語で使用されるラテン文字の場合、少なくとも、次のいずれかの
+組み合わせによって識別子を区別しないことが推奨されます。
+- 小文字と大文字の違い
+- アンダースコアの有無
+- 文字 'O' と数字 '0' の違い
+- 文字 'I' と数字 '1' の違い
+- 文字 'I' と文字 'l' (エル) の違い
+- 文字 'l' (エル) と数字 '1' の違い
+- 文字 'S' と数字 '5' の違い
+- 文字 'Z' と数字 '2' の違い
+- 文字 'n' と文字 'h' の違い
+- 文字 'B' と文字 '8' の違い
+- 連続文字 'rn' ('r' の後に 'n') と文字 'm' の違い」
+[MISRA C:2012 Dir 4.5]
+
+このルールは、同じ名前空間に宣言され、可視性が重なる 2 つの識別子に次のいずれかの
+違いしかない場合に違反をレポートします。
+- 小文字と大文字の違い
+- アンダースコアの有無
+- MISRA2012 規約で挙げられた文字の違い
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「次のように、さまざまな識別子のカテゴリに対して、別の名前空間があります。
+- ラベル名 (ラベル宣言および使用の文法によって区別される)
+- 構造体、共用体、列挙型のタグ (struct、union、enum キーワードによって
+  区別される)
+- 構造体または共用体のメンバー。各構造体または共用体は、それぞれのメンバーを含む
+  別個の名前空間を持つ (メンバーにアクセスする際に使用される演算子 (. または -&gt; 演算子)
+  によって区別される)
+- 通常の識別子と呼ばれるその他すべての識別子 (通常の宣言子または
+  列挙定数として宣言される)" [ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「文字セットを表示するフォントによっては、違う文字でも同じように
+見える場合があります。これは識別子の取り違えにつながる可能性があります。」
+[MISRA C:2012 Dir 4.5]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは、異なるブロックで似た識別子が宣言されている場合 (可視性が
+重なっていない場合) に誤って違反をレポートします。
+例:
+
+void foo()
+{
+    {
+        int ID01__X;
+    }
+    {
+        int ID01_X;   /* 違反がレポートされる */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int id1_a_b_c;
+int id1_abc;         /* 違反 */
+
+int id2_abc;
+int id2_ABC;         /* 違反 */
+
+int id3_I;
+int id3_1;           /* 違反 */
+
+int id4_ZOI;
+int id4_201;         /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int id1_a_b_c_1;
+int id1_abc_2;       /* OK */
+
+int id2_abc_1;
+int id2_ABC_2;       /* OK */
+
+int id3_I_1;
+int id3_1_2;         /* OK */
+
+int id4_ZOI_1;
+int id4_201_2;       /* OK */
+
+int id5_i__1;        /* OK - 文字の違い ('i' と 'I') のほかに */
+int id5_I_1;         /*      アンダースコアの有無が異なる        */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.5
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.1.2.3 Name spaces of identifiers
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.3 Name spaces of identifiers
+
+</PRE>
+</BODY>
+</HTML>

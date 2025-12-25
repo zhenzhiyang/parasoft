@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+释放非数组内存时 delete 不能使用括号([]) [MRM-35]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+释放非数组内存时 delete 不能使用括号([]) [MRM-35]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在对应的 new 和 delete 调用中使用相同的模式。
+这条规则会检查对应的 new 和 delete 确保
+它们使用相同的模式；当你使用 new 和 delete[]时
+规则会报告一个违规。 如果你不使用相同模式
+对应的 new 和 delete 时，可能会调用不正确
+的数量的析构函数。
+参见： MRM-36
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+预防使用不同形式的  'new' 和 'delete' 的调用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) {}
+};
+
+void foo( ) {
+    A *a = new A;
+    delete[] a;        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( ) {}
+};
+
+void foo( ) {
+    A *a = new A;
+    delete a;          // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-3. The form of the delete expression shall match the form of the new
+   expression used to allocate the memory
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   5.3.3. Ensure that the form of delete matches the form of new used to
+   allocate the memory
+
+4. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 5
+
+5. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 3, Item 4
+
+</PRE>
+</BODY>
+</HTML>

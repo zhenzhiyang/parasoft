@@ -1,0 +1,223 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+未检查源缓冲区大小而使用 'strcpy' 是可疑的 [CWE-119-j]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+未检查源缓冲区大小而使用 'strcpy' 是可疑的 [CWE-119-j]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当一个程序试图在缓冲区中放置更多超过它所能容纳的数据，
+或者当一个程序试图将数据放在一个缓冲区的边界以外的内存区域时，
+就存在缓冲区溢出条件。缓冲区溢出最简单的错误类型，
+和最常见的原因是 "经典" 情况，
+即程序复制缓冲区却没有限制是复制多少。" [CWE-120]
+
+如果程序员不能确保潜在危险的 'strcpy' 函数的，
+第二个参数所指向的数据的大小适合
+目标缓冲区，而进行盲目地复制数据，
+那么如果攻击者可以影响第二参数的内容，
+它可能会导致缓冲区溢出条件。
+
+确保源字符串的长度符合目标缓冲区的一种方式是
+基于源缓冲区的大小创建目标缓冲区。另一种方式
+是计算源缓冲区和目标缓冲区的大小然后比较它们。
+两个方法都需要计算源缓冲区的大小。如果缺少大小
+的计算步骤，有可能缓冲区大小是不正确的。
+规则将在这种可以代码模式上报告违规。
+
+这条规则查找代码模式的方式是检查 'strcpy(dst, src)' 调用之前没有
+调用 'strlen(src)' 或 'sizeof(src)'。 如果这个 'src' 参数匹配
+'expr.c_str()' 模式，那么这条规则也承认 'expr.length()' 和
+'expr.size()' 调用也是一种检查 'src' 大小的方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 这条规则只检查如果计算了大小，却没有检查
+   是否这个计算出的大小正确地被使用。:
+
+  void foo1 ( char* src )
+  {
+    char dst[ 10 ];
+    if ( strlen ( src ) &gt; 100 )  {
+      strcpy ( dst, src );    // OK (尽管这是肯定要失败的)
+    }
+  }
+
+2. 忽略数据流，这条规则只检查在前面的代码行中出现
+   所需的大小计算:
+
+  void foo2 ( char* src )
+  {
+    char dst[ 10 ];
+    if ( 0 ) {
+      if ( strlen ( src ) &gt; 100 ); // 找到 strlen
+    }
+    if ( strlen ( src ) &lt; 5 ) {    // 找到 strlen
+      // ...
+    } else {
+      strcpy ( dst, src );         // OK
+    }
+  }
+
+3. 这条规则不检查是否在大小计算和调用 'strcpy' 之间
+   有任何对拷贝缓冲区的修改:
+
+  void foo3 ( char* src1, char *src2 )
+  {
+    char dst[ 10 ];
+
+    if ( strlen ( src1 ) &lt; 10 ) {  // 找到 strlen
+      src1 = src2;                 // 修改，其它使用被忽略
+      strcpy ( dst, src1 );        // OK
+    }
+  }
+
+4. 为了显式判断字符串，这条规则仍然需要大小计算，
+   即使已经知道源缓冲区和目标缓冲区的大小:
+
+  void foo4 ()
+  {
+    char dst[ 10 ];
+
+    strcpy ( dst, "hello" );     // 违规
+
+    if ( sizeof ( "hello" ) &lt;= sizeof ( dst ) ) {
+      strcpy ( dst, "hello" );    // OK
+    }
+  }
+
+5. 关于表达式，这条规则支持相同格式的表达式。
+   如果这个表达式不相同，规则将不会匹配它们，即使
+   语义是一样的:
+
+  void foo5 ( char* src )
+  {
+    char dst[ 10 ];
+
+    if ( strlen ( src + 2 + 3 ) &lt; 5 ) {
+      // "src + 2 + 3" 看起来跟 "src + 5" 不相同
+      strcpy ( dst, src + 5 );    // 违规
+    }
+  }
+
+6. 列数被忽略 - 如果大小计算是和 strcpy 在同一行，
+   这条规则将不报告违规:
+
+  void foo6 ( char* src )
+  {
+    char dst[ 10 ];
+    strcpy ( dst, src ); strlen ( src );    // OK
+  }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止潜在的缓冲区溢出。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;malloc.h&gt;
+void foo ( char* src1, char* src2 )
+{
+  char dst1[ 10 ];
+  char * dst2 = ( char* ) malloc ( 10 );
+
+  strcpy ( dst1, src1 );      // 违规
+  strcpy ( dst2, src2 );      // 违规
+}
+
+// C++ code:
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+void bar ( char *dst, std::string &amp; src )
+{
+  strcpy ( dst, src.c_str ( ) );    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+#include &lt;malloc.h&gt;
+void foo ( char* src1, char* src2 )
+{
+  char dst1[ 10 ];
+  char * dst2 = ( char* ) malloc ( strlen ( src2 ) + 1 ); // 使用了 strlen
+
+  if ( strlen ( src1 ) &gt; 5 ) {  // 使用了 strlen
+    return;
+  }
+
+  strcpy ( dst1, src1 );      // OK - 在之前调用了 strlen
+  strcpy ( dst2, src2 );      // OK - 在之前调用了 strlen
+}
+
+// C++ code:
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+void bar ( char *dst, std::string &amp; src )
+{
+  size_t s = src.length ( );
+  strcpy ( dst, src.c_str ( ) );    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+   <A HREF="https://cwe.mitre.org/data/definitions/119.html">https://cwe.mitre.org/data/definitions/119.html</A>
+
+</PRE>
+</BODY>
+</HTML>

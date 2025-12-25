@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+始终同时提供 new[] 和 delete[] 操作符 [MRM-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+始终同时提供 new[] 和 delete[] 操作符 [MRM-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+每一个类的操作符new的重载都必须要配有一个相应的操作符delete的重载。
+同样的原则适用于数组形式的new[]和delete[]. 
+
+一个释放函数的申明必须和一个分配函数的申明相对应，如果它们有相同的参数 
+和参数类型。
+
+这条规则的原因是如果new表达式分配了内存，但后来创建对象的初始化通过异常 
+的抛出而终止，并且可以找到一个相应的释放内存的函数，释放内存的函数就会被 
+调用来释放在构造体里申请的资源。如果相应的释放函数没有存在的话，就可能会 
+造成内存泄露。 
+
+参考: MRM-26, MRM-29
+
+
+例外:
+
+non-placement的释放内存函数申明，并且有2个参数，第二个参数 
+符合std::size_t的类型。 
+non-placement的分配内存函数，并且只有一个参数。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则45 Herb Sutter &amp; Andrei Alexandrescu 
+"C++ Coding Standards"的描述已经被修改以适应C++标准。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免当操作符new重载失败时的内存泄露。保证相对应的new和delete 
+操作符有同样的假定前提。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+class MemoryPool;
+class A {
+public:
+    void * operator new[](std::size_t);                 // Violation
+    void * operator new[](std::size_t, MemoryPool&amp;);    // Violation
+    void * operator new[](std::size_t, float*);         // Violation
+    void operator delete[](void*, std::size_t, float*);
+};
+
+
+修改:
+
+#include &lt;new&gt;
+class MemoryPool;
+class A {
+public:
+    void * operator new[](std::size_t);              // OK
+    void * operator new[](std::size_t, MemoryPool&amp;); // OK
+    void * operator new[](std::size_t, float*);      // OK
+    void operator delete[](void*);
+    void operator delete[](void*, MemoryPool&amp;);
+    void operator delete[](void*, float*);
+};
+
+class B {
+public:
+    // non-placement allocation function
+    void * operator new[](std::size_t);              // OK
+    // non-placement deallocation function
+    void operator delete[](void*, std::size_t);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+ISO/IEC 14882:2003(E) C++ standard
+Sections 5.3.4, 3.7.3
+
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Class Design and Inheritance", Rule 45
+
+</PRE>
+</BODY>
+</HTML>

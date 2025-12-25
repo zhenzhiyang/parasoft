@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通过擦除遵循类似删除的算法从容器中删除元素 [HICPP-17_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通过擦除遵循类似删除的算法从容器中删除元素 [HICPP-17_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"因为从容器中删除元素的唯一方法是调用该容器上的成员函数，并且因为 remove 无法知道包含它正在操作的元素的容器，所以 remove 不可能从容器中删除元素。
+...
+一旦您了解 remove 并不能真正从容器中删除内容，将其与 erase 结合使用就成为第二种类型。 您需要记住的唯一另一件事是 remove 并不是唯一的算法。 还有另外两种类似删除的算法：remove_if 和 unique。"
+[Scott Meyers, Chapter 5, item 32]
+
+此规则检测何时使用全局函数 'remove'、'remove_if' 或 'unique' 从容器中删除元素，并且结果未传递给 'erase' 函数调用。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"实际上，remove 和erase 是如此紧密地联系在一起，两者在列表成员函数remove 中合并。 这是名为 remove 的 STL 中唯一从容器中删除元素的函数" [Scott Meyers, Chapter 5, item 32]
+
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+using namespace std;
+
+void bar()
+{
+  list&lt;int&gt; l;
+  for (int i = 1; i &lt;= 20; ++i) l.push_front(i);
+  l.remove(13);                                                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高效率并防止内存泄漏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void foo( ) {
+  vector&lt;int&gt; coll;
+  for ( int i=0; i &lt; 10; i++ ) {
+    coll.push_back( i + 65 );
+  }
+  vector&lt;int&gt;::iterator pos;
+  pos = remove( coll.begin(), coll.end(), 5 );                   // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void foo( ) {
+  vector&lt;int&gt; coll;
+  for ( int i=0; i &lt; 10; i++ ) {
+    coll.push_back( i + 65 );
+  }
+  coll.erase( remove( coll.begin(), coll.end(), 5 ), coll.end() );     // OK                      
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 82
+
+3. High Integrity C++ Coding Standard
+   17.5.1. Do not ignore the result of std::remove, std::remove_if or
+   std::unique
+
+4. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 5, item 32
+
+</PRE>
+</BODY>
+</HTML>

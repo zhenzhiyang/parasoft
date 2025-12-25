@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确地动态释放分配的资源 [AUTOSAR-A18_5_3-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确地动态释放分配的资源 [AUTOSAR-A18_5_3-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"新建和删除表达式的普通形式和数组形式不能混合。
+如果使用新表达式分配数组，则必须使用数组删除表
+达式来释放它，反之亦然。"
+[AUTOSAR A18-5-3]
+
+应该使用相应的释放函数释放资源。此规则检测何时
+没有正确地释放动态分配的资源。
+
+下面的列表包括分配器及其相应的释放函数，规则假设这些分配器是正确的:
+    * operator new() / new - operator delete() / delete
+    * operator new[]() / new[] - operator delete[]() / delete[]
+    * std::malloc() - std::free()
+    * std::calloc() - std::free()
+    * std::realloc() - std::free()
+    * std::aligned_alloc() - std::free()
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"将指针值传递给不适当的释放函数会导致未定义的行为"。 [CERT-MEM51-CPP]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+该规则帮助您避免未定义的行为(参见安全相关性)。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+
+void example() {
+    int *array = new int[10];
+    delete array;             // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+
+void example() {
+    int *array = new int[10];
+    delete[] array;           // 没有违规
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+MEM51-CPP. Properly deallocate dynamically allocated resources
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A18-5-3 The form of the delete expression shall match the form of the new expression used to allocate the memory.
+
+High Integrity C++ Coding Standard
+5.3.3 Ensure that the form of delete matches the form of new used to allocate the memory
+
+</PRE>
+</BODY>
+</HTML>

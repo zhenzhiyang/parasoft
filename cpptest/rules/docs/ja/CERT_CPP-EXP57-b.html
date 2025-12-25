@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不完全型へのポインターと他の型との間で変換を行ってはならない [CERT_CPP-EXP57-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不完全型へのポインターと他の型との間で変換を行ってはならない [CERT_CPP-EXP57-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「不完全型へのポインターを他の型に変換してはなりません。
+不完全型へのポインターに変換してはなりません。void へのポインターも
+不完全型へのポインターですが、void へのポインターに対しては、このルールは
+適用されません」 [MISRA C:2012 Rule 11.2]
+
+「不完全型へのポインターは、オブジェクトの実装を隠すために使用される場合が
+あります。不完全型へのポインターをオブジェクトへのポインターに変換すると、
+カプセル化が損なわれます」[MISRA C:2012 Rule 11.2]
+
+このルールは、不完全型へのポインターと他の型のポインターの間で (明示的
+または暗黙的に) 変換が行われている場合に違反をレポートします。不完全型
+とは、オブジェクトを記述しているが、そのサイズを決定するために必要な情報が
+ない型です。
+
+以下の場合に暗黙的な変換が検出されます。
+- 代入式
+- 初期化 (単純な変数または配列のみ)
+- 関数への引数渡し
+- 関数からの戻り値
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「null ポインター定数は、不完全型へのポインターに変換できます」
+C 言語規格では、値 0 を持つ整数定数式または void * へのキャスト式が
+null ポインター定数と呼ばれます。
+
+「不完全型へのポインターを void に変換できます」
+[MISRA C:2012 Rule 11.2]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぎます。
+
+「不完全型へのポインターとの間で変換を行うと、結果として、ポインターの境界の
+位置合わせが不正になり、未定義の振る舞いを引き起こす可能性があります。
+不完全型へのポインターと浮動小数点型との間の変換は、常に未定義の振る舞い
+を引き起こします」[MISRA C:2012 Rule 11.2]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef struct S1* ST1;
+typedef struct S2 ST2;
+
+/* 誤ったコードの例 */ 
+void f (struct S3* sp3);
+
+ST2* foo (void* vptr)
+{
+    ST1 sp1;
+    ST2* sp2;
+    int* ptr = sp1;      /* 違反 - 初期化で、不完全な構造体へのポインター
+                            から int 型へのポインターへの変換が
+                            行われている */
+  
+    sp1 = (ST1)sp2;      /* 違反 - 明示的なキャストは許されない */
+    f( ptr );            /* 違反 - 関数呼び出しで、int 型へのポインターから不完全な
+                            構造体型のポインターへの暗黙的な変換が
+                            行われている */
+    
+    return vptr;         /* 違反 - 関数の return 文で、、void 型へのポインターから
+                            不完全な 構造体型のポインターへの暗黙的な変換が
+                            行われている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stddef.h&gt;
+
+typedef struct S1* ST1;
+
+/* 正しいコードおよび例外の例 */ 
+struct S3* f ( void );
+
+ST1 foo (void* vptr)
+{
+    ST1 sp1;
+    struct S1* sp2 = NULL; /* OK - null ポインター定数は不完全型への
+                              ポインターに変換可能 */
+    sp1 = sp2;             /* OK - 型が同じ */
+    sp1 = (ST1)sp2;        /* OK - 型が同じ */
+    (void)f( );            /* OK - 不完全型へのポインターは void に
+                              変換可能 */
+    return sp1;            /* OK - 型が同じ */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.2
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.4 Cast operators
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5.4 Cast operators
+
+4. SEI CERT C++ Coding Standard
+   EXP57-CPP. Do not cast or delete pointers to incomplete classes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes</A>
+
+5. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+条件演算子の (2 つ目または 3 つ目の) オペランドとして複合式が使用される場合、他のオペランドはより大きい実質的な型を持つ型であってはならない [MISRA2012-RULE-10_7_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+条件演算子の (2 つ目または 3 つ目の) オペランドとして複合式が使用される場合、他のオペランドはより大きい実質的な型を持つ型であってはならない [MISRA2012-RULE-10_7_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「複合式に対する暗黙的な変換を制限するということは、実質的な実浮動小数点型
+および実質的な複素数浮動小数点型の演算が共存できるという例外を除いて、
+式内での一連の数値演算がまったく同一の実質的な型で行われる必要があることを
+意味しています。」
+[MISRA C:2012 Rule 10.4 with Amendment 3]
+
+このルールは、条件演算子の (2 番目または 3 番目の) オペランドの 1 つが
+複合式であり、他方の (2 番目または 3 番目の) オペランドがより大きい
+本質的な型を持つ場合に違反をレポートします。
+
+「複合式」および「本質的な型」という用語は、MISRA C:2012 標準によって定義されています。
+
+関連ルール
+CODSTA-156_a
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者が混乱する可能性を減らします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(int x) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = (x &gt; 0) ? u16b + u16a : u32b;                      /* 違反 */
+    u32a = (x &gt; 0) ? u32b : (u16a + u16b);                    /* 違反 */
+}
+
+void foo2(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = (x &gt; 0) ? f32a + f32b : 10.0;                      /* 違反 */
+    f64a = (x &gt; 0) ? f64a : ((x &gt; 0) ? f32a + f32b : 0.1f);   /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1ok(int x) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = (x &gt; 0) ? (unsigned int) u16b + u16a : u32b;              /* OK */
+    u32a = (x &gt; 0) ? u32b : ((unsigned int)u16a + u16b);             /* OK */
+}
+
+void foo2ok(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = (x &gt; 0) ? (double)f32a + f32b : 10.0;                     /* OK */
+    f64a = (x &gt; 0) ? f64a : ((x &gt; 0) ? (double)f32a + f32b : 0.1f);  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.7, 8.10 The essential type model
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.11 Rule 10.7
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

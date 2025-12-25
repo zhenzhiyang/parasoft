@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生クラスから基底クラスへの明示的キャストを避ける [JSF-181_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生クラスから基底クラスへの明示的キャストを避ける [JSF-181_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、派生クラスから基底クラスへの明示的キャストを違反としてレポートします。
+多くの場合、そのようなキャストは不要であり、代わりにスコープ解決演算子 "::"を
+使用することで避けられます。
+まれに、 "::" 演算子が適用できない場合もあります。そのような場合は、コードを
+書き直して明示的なキャストを避けることが推奨されます。
+
+明示的なキャストは、重大で検出が難しいエラーの原因になる可能性があります。
+たとえば、クラスの定義が見つからない (フォワード宣言だけが見つかる) 場合、
+キャストの結果が正しくない可能性があります。キャストを追加した時点ではクラス定義
+が見つかるが (たとえば適切なヘッダーがインクルードされているなどで)、後に #include
+が削除され、フォワード宣言だけが残された場合、キャストの結果が不正で、プログラム
+の動作が変わっている可能性がありますが、明示的なキャストのせいで問題が表面化しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードを簡潔にし、エラーを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {  };
+class Derived : public Base {  };
+void Func() {
+   Derived *d = new Derived();
+   Base *b = (Base *)d;                      // Violation
+}
+
+class Base1 {
+    int f();
+};
+class Base2 {
+    int f();
+};
+class Derived1 : public Base1, public Base2 {  };
+int Func1() {
+   Derived1 *d = new Derived1();
+   return (static_cast&lt;Base1*&gt;(d))-&gt;f();     // 違反
+}
+
+class Child1 : public Base1 {};
+class Child2 : public Base1 {};
+void foo(Child1* c1, Child2* c2, bool b) {
+   Base1* p = b ? (Base1*)c1 : (Base1*)c2;   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {  };
+class Derived : public Base {  };
+void Func() {
+   Derived *d = new Derived();
+   Base *b = d;	                  // OK - cast removed
+}
+
+class Base1 { 
+    int f();
+};
+class Base2 { 
+    int f();
+};
+class Derived1 : public Base1, public Base2 {  };
+int Func1() {
+   Derived1 *d = new Derived1();
+   return d-&gt;Base1::f();          // OK - スコープ演算子が使われている
+}
+
+class Child1 : public Base1 {};
+class Child2 : public Base1 {};
+void foo(Child1* c1, Child2* c2, bool b) {
+   Base1* p = 0;
+   if (b) {
+      p = c1;                     // OK - コードが書き直された
+   } else {
+      p = c2;                     // OK - コードが書き直された
+   }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.23 Type Conversions, AV Rule 181
+
+</PRE>
+</BODY>
+</HTML>

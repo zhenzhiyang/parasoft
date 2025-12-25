@@ -1,0 +1,171 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタを使用してファイルを開いた場合は、デストラクタでポインタ メンバに対し fclose() を呼び出す [MRM-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタを使用してファイルを開いた場合は、デストラクタでポインタ メンバに対し fclose() を呼び出す [MRM-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ポインタ メンバを使用して (fopen 関数を使用して) ファイルを開いているが、
+デストラクタで (fclose 関数を使用して) ファイルを閉じていない場合に違反をレポートします。
+
+関連ルール
+MRM-33、BD-RES_LEAKS
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、デストラクタが次の関数を直接呼び出している場合にだけ、ファイルが
+閉じられていると判断します。
+- ポインタ メンバでの 'fclose' 関数
+- ポインタ メンバで 'fclose' 関数を直接呼び出すメンバ関数
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「特にエラーが発生した場合のリソース リークを防ぎます。
+デストラクタでリソースを解放するのは、特に例外ケースでのリソース管理
+に便利な方法です。リソース リークが発生する可能性がある場合は、リソースを
+クラスにラップし、デストラクタがリソースを自動的にクリーンアップするように
+すべきです。」[JSF]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+class A
+{
+public:
+    A (const char *n, const char * a) 
+    { 
+        fp = fopen(n,a); 
+    }
+    
+    ~A ()                               // 違反
+    {
+    }
+
+private:
+    FILE *fp;
+};
+
+class B                                 // 違反
+{
+public:
+    B ();
+    void init(const char *n, const char * a);
+
+private:
+    FILE *fp;
+};
+
+void B::init(const char *n, const char * a) {
+    this-&gt;fp = fopen(n,a);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+class A
+{
+public:
+    A (const char *n, const char * a) 
+    { 
+        fp = fopen(n,a); 
+    }
+    
+    ~A ()                                // OK
+    {
+        fclose(fp);
+    }
+
+private:
+    FILE *fp;
+};
+
+class B                                  // OK
+{
+public:
+    B ();
+    ~B();
+    void init(const char *n, const char * a);
+    void finish();
+
+private:
+    FILE *fp;
+};
+
+void B::init(const char *n, const char * a) {
+    this-&gt;fp = fopen(n,a);
+}
+
+void B::finish() {
+    fclose(this-&gt;fp);
+}
+
+B::~B() {
+    finish();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 79
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

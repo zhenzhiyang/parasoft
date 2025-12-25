@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字列書式関数の呼び出しで、書式文字列中の書式指定子の数と対応する引数の数は同じでなければならない [CERT_C-DCL10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字列書式関数の呼び出しで、書式文字列中の書式指定子の数と対応する引数の数は同じでなければならない [CERT_C-DCL10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「可変長引数関数の変数引数は、コンパイラによる型のチェックが行われません。
+従って、プログラマはデフォルトの引数のプロモーションが行われた後で、引数と対応する
+パラメーターの間に互換性があることを保障する責任があります。」
+[DCL11-C.]
+
+このルールは、文字列型引数内の書式指定子の数と、文字列書式関数の呼び出しで
+渡されたオプションの関数引数の数が異なる呼び出しを違反としてレポートします。
+
+ルールは、以下の条件を満たす文字列書式関数をチェックします。
+- 名前に "printf" または "scanf" が含まれる。例: printf(), fprintf(),
+scanf(), fscanf() (大文字小文字は区別しない)
+- 文字列型のパラメーターの後に可変長引数が続く可変長引数関数である
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、文字列引数に含まれる書式指定子によって指定された型と、文字列
+書式関数の呼び出しで渡された対応する引数の型の不一致を検出しません。
+書式指定子の不一致の検出については、次のルールを参照してください: PB-45, PB-46,
+PB-47, PB-48, PB-49
+
+ルールは、文字列引数内の以下の値が書式指定子であるとみなします。
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n, %[
+他の値はサポートされておらず、関数呼び出し引数の数を確認する際に
+無視されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムの異常終了や意図しない情報の開示を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    printf("file %s, number %u", name);               // 違反
+    printf("file %s, number %u", name, name, value);  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    printf("file %s, number %u", name, value);  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL10-C. Maintain the contract between the writer and caller of variadic
+   functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL10-C.+Maintain+the+contract+between+the+writer+and+caller+of+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL10-C.+Maintain+the+contract+between+the+writer+and+caller+of+variadic+functions</A>
+
+6. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

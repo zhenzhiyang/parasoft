@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对有符号类型和枚举类型使用移位和位运算 [CODSTA-161_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对有符号类型和枚举类型使用移位和位运算 [CODSTA-161_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"移位和按位运算只能在本质上无符号类型的操作数执行。
+将它们用于本质上有符号的类型所产生的数值可能是未定
+义的或实现定义的。"
+[MISRA C:2012 with Technical Corrigendum 2 Rule 10.1]
+
+此规则检测以下操作数何时实质上已签名
+或本质上是枚举类型:
+- 下列运算符的左侧操作数: &gt;&gt;, &lt;&lt;, &lt;&lt;=, &gt;&gt;=
+- 下列运算符的左侧或右侧操作数:
+  ~, &amp;, |, ^, &amp;=, |=, ^=
+
+该规则假定:
+- 定义为“基本布尔”类型的枚举类型本质上不是枚举类型。
+- 定义为“基本布尔”类型的有符号类型本质上不是有符号类型。
+
+术语“基本类型”由 MISRA C:2012 标准定义，但工具也可能提供识别“基本布尔”类型的其他方法。
+参见 "注意"。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+ 
+v9.6
+ 
+ 
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定“基本布尔”类型按如下定义:
+  - _Bool 类型在 C99 标准库 'stdbool' 中定义
+  - 关系、相等和逻辑运算符的结果
+  - 名称以 'bool' 开头的枚举类型（不区分大小写）
+    枚举类型，其名称以 'bool' （不区分大小写）或包含 'boolean' （不区分大小写）并包含正好 2 个枚举常量
+  - typedef 其名称以 'bool' （不区分大小写）或包含 'boolean' （不区分大小写）开头:
+    -- 明确定义为有符号或无符号的 char 类型
+    -- short 或 int 类型
+    -- 恰好包含 2 个枚举常量的枚举类型
+
+如果枚举常量在“基本布尔”类型中定义，则它们具有“基本布尔”类型。
+
+ 
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止开发人员混淆和未定义或实现定义的行为。
+ 
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+ 
+typedef enum { EN1, EN2 } TE1;   // Essentially enum type
+void foo( void )
+{
+    signed char sc;
+    signed int si;
+    TE1 te1;
+
+    te1 &gt;&gt; 10u;        // Violation
+    ~(sc + 1);         // Violation
+    si | 10;           // Violation x 2
+}
+ 
+ 
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo( void )
+{
+    unsigned char uc;
+    unsigned int ui;
+    unsigned int *pui;
+
+    //Examples of correct code
+    ui &gt;&gt; 10u;        // OK
+    ~(uc + 1u);       // OK
+    *pui | 10u;       // OK
+}
+ 
+ 
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.8 Rule 10.1
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

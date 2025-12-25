@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ダウンキャスト (基底クラスから派生クラスへのキャスト) を許可してはいけない [HICPP-5_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ダウンキャスト (基底クラスから派生クラスへのキャスト) を許可してはいけない [HICPP-5_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ダウンキャスト (基底クラスから派生クラスへのキャスト) は、以下のいずれかの方法で
+のみ許可されるべきです。
+- 動的キャストのように動作する仮想関数 (比較的単純なケースで
+  有用なことが多い)
+- visitor (または同様の) パターンの使用 (複雑なケースで
+  有用なことが多い)
+キャストが適切であることを保証する何らかの方法を提供しない限り、
+基底クラスから派生クラスへのキャストは危険です。
+
+関連ルール
+OOP-28, OOP-29, OOP-49, OOP-50
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+不正なキャストを防ぎ、抽象化レイヤーが無視されないようにします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    int foo( ) const;
+};
+
+class D : public B
+{
+public:
+    int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    D const *d = (D*) &amp;b;  // 違反	
+    d-&gt;foo();
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class B
+{
+public:
+    virtual int foo( ) const = 0;
+};
+
+class D : public B
+{
+public:
+    virtual int foo( ) const;
+};
+ 
+void use(B const &amp; b){
+    b.foo();               // OK - 仮想関数が使用されている
+}
+
+int main( )
+{
+    D d;
+    use(d);
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.4.3. Do not convert from a base class to a derived class
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 178
+
+</PRE>
+</BODY>
+</HTML>

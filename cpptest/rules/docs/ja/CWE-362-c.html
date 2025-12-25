@@ -1,0 +1,163 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ビット フィールドを変更する場合は、ロックを使用して競合状態を防ぐ [CWE-362-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ビット フィールドを変更する場合は、ロックを使用して競合状態を防ぐ [CWE-362-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+複数のスレッドが共有変数に対してアクセスまたは変更を行う場合、スレッドはメモリ上で
+隣接する他の変数に意図せずアクセスしてしまう場合があります。このルールは、同じバイト
+内で他のビット フィールドと隣接するビット フィールドにクリティカル セクションの外部で
+アクセスしている場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+隣接するビット フィールドの意図しない変更によるデータ破壊を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct multi_threaded_flags {
+    unsigned int flag1 : 2;
+    unsigned int flag2 : 2;
+};
+ 
+struct multi_threaded_flags flags;
+ 
+void thread1(void) {
+    flags.flag1 = 1;	// 違反
+}
+ 
+void thread2(void) {
+    flags.flag2 = 2;	// 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include&lt;pthread.h&gt;
+
+struct multi_threaded_flags {
+    unsigned int flag1 : 2;
+    unsigned int flag2 : 2;
+};
+
+struct multi_threaded_flags flags;
+pthread_mutex_t mutex;
+
+void thread1(void) {
+    int result;
+    if ((result = pthread_mutex_lock(&amp;mutex)) != 0) {
+        return;
+    }
+    flags.flag1 = 1;	// 違反ではない
+    if ((result = pthread_mutex_unlock(&amp;mutex)) != 0) {
+        /* エラー処理 */
+    }
+}
+ 
+void thread2(void) {
+    int result;
+    if ((result = pthread_mutex_lock(&amp;mutex)) != 0) {
+        return;
+    }
+    flags.flag2 = 2;	// 違反ではない
+    if ((result = pthread_mutex_unlock(&amp;mutex)) != 0) {
+        /* エラー処理 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+CON32-C. Prevent data races when accessing bit-fields from multiple threads
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON32-C.+Prevent+data+races+when+accessing+bit-fields+from+multiple+threads">https://wiki.sei.cmu.edu/confluence/display/c/CON32-C.+Prevent+data+races+when+accessing+bit-fields+from+multiple+threads</A>
+
+SEI CERT C Coding Standard
+POS49-C. When data must be accessed by multiple threads, provide a mutex and guarantee no adjacent data is also accessed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS49-C.+When+data+must+be+accessed+by+multiple+threads,+provide+a+mutex+and+guarantee+no+adjacent+data+is+also+accessed">https://wiki.sei.cmu.edu/confluence/display/c/POS49-C.+When+data+must+be+accessed+by+multiple+threads,+provide+a+mutex+and+guarantee+no+adjacent+data+is+also+accessed</A>
+
+SEI CERT C++ Coding Standard
+CON52-CPP. Prevent data races when accessing bit-fields from multiple threads
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON52-CPP.+Prevent+data+races+when+accessing+bit-fields+from+multiple+threads">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON52-CPP.+Prevent+data+races+when+accessing+bit-fields+from+multiple+threads</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

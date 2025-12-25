@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトは、シーケンス ポイントの間で、格納された値が式の評価によって 2 回以上変更されてはならない [AUTOSAR-A5_0_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトは、シーケンス ポイントの間で、格納された値が式の評価によって 2 回以上変更されてはならない [AUTOSAR-A5_0_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数呼び出し演算子 ()、&amp;&amp;、||、?:、および , (カンマ) などの一部の
+演算子を除いて、副式が評価される順序は未定義であり変化する可能性があります。
+つまり、副式の評価順序は信頼できず、特に副作用が起こる順序は信頼できません。
+
+「前のシーケンス ポイントと後のシーケンス ポイントの間で、オブジェクトの格納された値が
+式の評価によって 2 回以上変更されていはいけません。」
+
+このルールは、シーケンス ポイントの間でオブジェクトが 2 回以上変更 (インクリメント、
+デクリメント、または代入) されている場合に違反をレポートします。
+
+関連ルール
+CODSTA-105, MISRA2004-12_4_a, MISRA2004-12_13, PB-22
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+「インクリメントおよびデクリメント演算子を他の算術演算子と組み合わせて使用することは
+推奨されません。インクリメントまたはデクリメント演算子を使用する場合、それが文の
+唯一の副作用であるべきです。」
+
+「式にネストされた代入文は、余分な副作用の原因になります。評価順序への依存につながる
+可能性をなくすには、代入を式に埋め込まないことが最良の方法です。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(){
+    int i, j;
+    i = ++i + 1;   // 違反
+    j = ++i + i--; // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(){
+    int i, j;
+    ++i;       // OK
+    i += 1;    // OK
+    ++i;       // OK
+    j = i + i; // OK
+    i--;       // OK
+}
+
+int foo_int(int);
+void foo_m(int p){
+    int i;
+
+    i = 0, i++;       // OK - 修正の間にシーケンス ポイントがある
+    p = foo_int(p++); // OK - 修正の間にシーケンス ポイントがある
+    if(i++ &amp;&amp; i--);   // OK - 修正の間にシーケンス ポイントがある
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A5-0-1. The value of an expression shall be the same under any order of
+    evaluation that the standard permits
+
+2.  High Integrity C++ Coding Standard
+    5.1.2. Do not rely on the sequence of evaluation within an expression
+
+3.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.25 Expressions, AV Rule 204.1
+
+4.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-0-1
+
+5.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 4.6.1 Operations on a memory location shall be sequenced appropriately
+
+6.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 1.3
+
+7.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 13.2
+
+8.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+9.  Origin: Misra Guidelines - Rule 46
+
+10. SEI CERT C++ Coding Standard
+    EXP50-CPP. Do not depend on the order of evaluation for side effects
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP50-CPP.+Do+not+depend+on+the+order+of+evaluation+for+side+effects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP50-CPP.+Do+not+depend+on+the+order+of+evaluation+for+side+effects</A>
+
+</PRE>
+</BODY>
+</HTML>

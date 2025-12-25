@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+再帰、ループ、仮想関数の呼び出しを含むグローバル関数をインライン化してはならない [OPT-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+再帰、ループ、仮想関数の呼び出しを含むグローバル関数をインライン化してはならない [OPT-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「普通、インライン化を要請する関数は、小さくてしばしば
+呼び出されるものに限定しよう。」
+このルールは、次の関数のインライン化を禁じます。
+ループのあるグローバル関数、再帰グローバル関数、仮想関数呼び出しのあるグローバル関数
+
+関連ルール
+OPT-17、OPT-18
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「それにより、デバッガを使いやすくし、バイナリによる
+アップデートをしやすくし、コードの膨張を防ぎ、プログラムの
+効率をよくすることができる。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+inline void sampleFunction( int p ) {  // 違反
+    for (int i = 0; i &lt; 10; i++) {
+        p = p + i;
+    }
+}
+
+inline void otherFunction( ) {       // 違反
+    otherFunction( );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+void sampleFunction( int p ) {       // OK 
+    for (int i = 0; i &lt; 10; i++) {
+        p = p + i;
+    }
+}
+
+void otherFunction( ) {              // OK
+    otherFunction( );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 5 章 30 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Classes and Functions: Implementation", Item 33
+
+</PRE>
+</BODY>
+</HTML>

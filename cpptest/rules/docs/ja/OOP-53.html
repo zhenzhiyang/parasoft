@@ -1,0 +1,222 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生クラスで宣言されたメンバー関数は、基底クラスで宣言された関数を隠してはならない [OOP-53]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生クラスで宣言されたメンバー関数は、基底クラスで宣言された関数を隠してはならない [OOP-53]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+派生クラスでメンバー関数が同じ名前で宣言されていて、同等のパラメーター
+宣言がなく、メンバー関数として別の cv 修飾子 (const/volatile 関数) が基底
+クラスで宣言されていない場合、このルールは違反をレポートします。
+
+そのような場合、派生クラスのメンバー関数は既定クラスのメンバー関数を
+隠します。オーバーライドはなく、基底クラスの関数はオーバーロードが
+考慮されません。
+例:
+  struct Base {
+    void foo(char*);
+  };
+  struct Derived : public Base {
+    void foo(int); // Base::foo(char*) を隠す
+  };
+  Derived d;
+  d.foo("hi");     // コンパイルされない - Base::foo(char*) が隠されている
+
+派生クラスのメンバー関数が基底クラスのメンバー関数を隠していて、
+cv 修飾子が同じであり、パラメーター宣言が同等であるケースを検出するには、
+OOP-32 を使用してください。
+
+関連ルール: OOP-32
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 同等のパラメーター宣言とは、以下のケースです:
+- 同一である
+- 同等の typedef “types” の使用だけが異なる
+- ポインター * に対して配列 [] だけが異なる
+- 一方は関数型であり、もう一方は同じ関数型へのポインターであるという
+   点だけが異なる
+- const あるいは volatile の存在または不在だけが異なる
+- デフォルト引数だけが異なる
+
+2. using 宣言を使用して基底クラスのメソッドを「インポート」できます。
+    struct Base {
+        void foo(int);
+        void foo(float);
+    };
+    struct Derived : Base {
+        using Base::foo; // 基底クラスの "foo" 関数は隠蔽されない
+        void foo(char);
+    };
+
+3. すべてのメソッドが再定義されている場合、違反はレポートされません。
+    struct Base {
+        virtual void foo(int);
+        virtual void foo(float);
+        void bar();
+    };
+    struct Derived : Base {
+        virtual void foo(int);
+        virtual void foo(float);
+        void bar();
+    };
+
+4. テンプレートのインスタンスがチェックされます。クラスがインスタンス化されない
+場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールはオペレーター関数の違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+どの関数が呼び出されたのかが誤って解釈されるのを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1() const;
+    void foo2(int);
+};
+
+class Derived : public Base{
+public:
+    void foo1();                // 違反
+    void foo2(char*);
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();     // Base::foo1() を呼び出す
+    d-&gt;foo1();     // Derived::foo1() を呼び出す
+    
+    // d-&gt;foo2(1); // コンパイルしない
+    b-&gt;foo2(0);    // Base::foo2(int) を呼び出す
+    d-&gt;foo2(0);    // Derived::foo2(char*) を呼び出す
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1() const;
+    void foo2(int);
+};
+
+class Derived : public Base{
+public:
+    void foo1() const;          // OK - const として宣言
+    void foo3(char*);           // OK - 名前が変更された
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();     // Derived::foo1() を呼び出す
+    d-&gt;foo1();     // Derived::foo1() を呼び出す
+    
+    d-&gt;foo2(1);    // Base::foo2(int) を呼び出す
+    b-&gt;foo2(0);    // Base::foo2(int) を呼び出す
+    d-&gt;foo3(0);    // Derived::foo3(char*) を呼び出す
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-2-1. Non-virtual public or protected member functions shall not be
+   redefined in derived classes
+
+2. AUTOSAR C++14 Coding Guidelines
+   A7-3-1. All overloads of a function shall be visible from where it is
+   called
+
+3. C++ standard (ISO/IEC 14882:2003)
+   Section 10.2 Member name lookup
+   Section 10.3 Virtual functions
+   Section 13 Overloading
+
+4. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 38
+
+5. High Integrity C++ Coding Standard
+   13.1.1. Ensure that all overloads of a function are visible from where it
+   is called
+
+6. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 94
+
+7. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.2 Derived classes shall not conceal functions that are inherited from their bases
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 33
+
+</PRE>
+</BODY>
+</HTML>

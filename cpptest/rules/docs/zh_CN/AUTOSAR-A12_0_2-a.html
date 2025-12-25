@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将可能包含填充位的类的对象与 C 标准库函数进行比较 [AUTOSAR-A12_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将可能包含填充位的类的对象与 C 标准库函数进行比较 [AUTOSAR-A12_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"T 类型对象的对象代表是T 类型对象占用的 N 个无符号 char
+对象的序列，其中 N 等于 sizeof(T)。对象的值代表是包含 T
+类型值的位集。" [ISO/IEC 14882-2014]
+
+"[C]类可能具有位字段数据成员、数据成员之间插入的填充、支
+持虚拟方法分派的 vtable 或使用不同访问权限声明的数据成员。
+对于此类类型，访问不属于对象值代表的对象代表的位可能导致
+未定义的行为，而这取决于如何访问这些位。"[CERT-CPP-EXP62]
+
+该规则检测当指向可能包含填充位的类的指针作为参数传递给
+'memcmp' 和 'strcmp' 标准库函数的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定类包含填充位，当：
+- 其长度大于所有非静态成员变量的长度
+- 包含位字段的非静态成员变量
+- 包含布尔或枚举类型的非静态成员变量
+- 它基类的大小大于 0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止未定义的或有歧义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+struct S {
+    char c;
+    long l;
+};
+
+void foo(S &amp;s1, S &amp;s2) {
+    std::memcmp(&amp;s1, &amp;s2, sizeof(S));        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+struct S1 {
+    long l1;
+    long l2;
+};
+
+void foo1(S1 &amp;s11, S1 &amp;s12) {
+    std::memcmp(&amp;s11, &amp;s12, sizeof(S1));     // OK
+}
+
+struct S2 {
+    char c;
+    long l;
+    friend int operator==(const S2 &amp;al, const S2 &amp;ar) {
+        return al.c == ar.c &amp;&amp; al.l == ar.l;
+    }
+};
+
+void foo2(S2 &amp;s21, S2 &amp;s22) {
+    s21 == s22;                              // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-0-2. Bitwise operations and operations that assume data representation
+   in memory shall not be performed on objects
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   3.9 Types
+
+3. SEI CERT C++ Coding Standard
+   EXP62-CPP. Do not access the bits of an object representation that are not part of the object's value representation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP62-CPP.+Do+not+access+the+bits+of+an+object+representation+that+are+not+part+of+the+object%27s+value+representation">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP62-CPP.+Do+not+access+the+bits+of+an+object+representation+that+are+not+part+of+the+object%27s+value+representation</A>
+
+</PRE>
+</BODY>
+</HTML>

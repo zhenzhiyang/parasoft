@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+カレント ディレクトリまたは windows ディレクトリを返す可能性のある関数に注意する [SECURITY-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+カレント ディレクトリまたは windows ディレクトリを返す可能性のある関数に注意する [SECURITY-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、コードで GetTempPath() が使用されている場合、違反をレポートします。
+GetTempPath() は一時ディレクトリへのパスを返します。
+GetTempPath() には 2 つの問題があります。まず、一時ディレクトリへのパスが
+情報を格納するために割り当てられたバッファーより長い場合、バッファー オーバー
+フローが発生する可能性があります。次に、安全でないディレクトリへのパスが返される
+可能性があります。また、Windows は返されたパスが有効であること、また一時ファイル用に
+使用可能 (書き込み可能) であることを保証しません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「攻撃者は GetTempPath() の機能の 2 つの脆弱性を利用できます。まず、攻撃者
+が読み取りまたは書き込み可能なパス (c:\temp) を Widnows が返す場合、攻撃者
+は一時ファイルのデータを読み取ったり、変更したりすることができます。これに
+よって機密性や完全性が損なわれる可能性があります。
+2 つ目の攻撃の試みは、バッファー オーバーフロー攻撃の実行です。
+環境変数 (TMP、TEMP) の値が MAX_PATH に切り詰められているという確証はありません。
+そのため、バッファーの長さが適切に設定されていない場合、攻撃者はパス バッファー
+より長い環境変数を指定できます。このような環境でプログラムが実行されると、パス
+バッファーはオーバーフローします。」
+このルールは、上記のような攻撃を防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;afx.h&gt;
+
+const char * virus_temp_sig = "XXX";
+
+char * get_temp_file()
+
+{
+    char wintemp_path[1024];
+    char *temp_path=new char[1024];
+
+    GetTempPath(1024,wintemp_path);                              // 違反
+    GetTempFileName(wintemp_path,virus_temp_sig,1234,temp_path);
+    return temp_path;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+GetTempPath() 関数を使用しないようにします。
+または最低限、これらの関数が返す場所に何を置くかに注意します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/758-BSI.html">https://buildsecurityin.us-cert.gov/bsi/articles/knowledge/coding/758-BSI.html</A>
+
+2. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

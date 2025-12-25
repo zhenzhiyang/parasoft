@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+每个定义的具有外部链接的函数应被至少使用一次 [AUTOSAR-M0_1_10-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+每个定义的具有外部链接的函数应被至少使用一次 [AUTOSAR-M0_1_10-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+
+该规则将会检查其他编译单元范围下被引用的未定义函数。
+该规则如果发现函数被调用或函数地址被使用的话，就假定函数是使用了。
+
+该规则会检查:
+- 带有external C linkage的函数
+- 带有匿名namespace external C linkage未定义的函数
+(排除默认构造，析构和虚函数)
+
+参见: OPT-30
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+未使用的函数原型或'main'函数的定义不会被报告为违规。
+
+该规则会分析测试范围下的所有文件中的声明和定义。
+由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"函数或过程语句如果没有被调用可能会导致一系列的系统性问题，比如丢失路径。"
+[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 函数 'foo1', 'foo2', foo3' 在测试范围没有被使用 */
+void foo1() { /* ... */ }              /* 违规 */
+
+struct S {
+    void foo2();
+    static void foo3() { /* ... */ }   /* 违规 */
+};
+
+void S::foo2() { /* ... */ }           /* 违规 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo1() { /* ... */ }              /* 修复 */
+
+struct S {
+    void foo2();                       /* 修复 */
+    static void foo3() { /* ... */ }   /* 修复 */
+};
+
+void S::foo2() { /* ... */ }           /* 修复 */
+
+extern void foo4(int);                 /* 修复 - prototype */
+
+int main() {                           /* 修复 */
+    void (*fp)() = foo1;
+    struct S* sp;
+    sp-&gt;foo2();
+    S::foo3();
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+   
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-10
+
+</PRE>
+</BODY>
+</HTML>

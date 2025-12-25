@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+算術演算で符号ありの値と符号なしの値を混在させてはならない [JSF-162_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+算術演算で符号ありの値と符号なしの値を混在させてはならない [JSF-162_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「符号ありの値と符号なしの値を混在させると、演算が多数の算術変換および汎整数
+拡張ルールの対象になるため、エラーが起きやすくなります。」
+二項算術演算子のオペランドの一方が signed 型であり、
+もう一方が unsigned 型である場合、このルールは違反をレポートします。
+ 
+以下の演算子がチェックされます。
+  '+',  '-',  '*',  '/',  '%',  '^',  '&amp;',  '|', 
+  '+=', '-=', '*=', '/=', '%=', '^=', '&amp;=', '|='
+
+関連ルール
+CODSTA-99, CODSTA-101, MISRA2004-10_1_a, PB-25
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+式の算術で signed および unsigned が混在するのを防ぐため、可能なかぎり
+整数定数には u 接尾辞を付けることを推奨します。
+
+このルールは、C/C++ 標準に従って式の型を解釈します。
+汎整数拡張によって、unsigned 型のオペランドだけを含む式の型が
+signed になる可能性があります。そのため、ルールは次のようなコードに対して
+違反をレポートします。
+
+  (unsigned_short + unsigned_short) + unsigned_int;  // 違反
+
+式 (unsigned_short + unsigned_short) の型が signed である
+ため、違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+式の少なくとも 1 つのオペランドが定数式 (リテラル、列挙型、sizeof 式
+だけを含む) 場合、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、コードがより安全で読みやすくなります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1(signed int i, unsigned int ui) {
+    i += ui;                  // 違反
+}
+
+void foo2(unsigned short us1, unsigned short us2, unsigned int ui1) {
+    unsigned int ui2;
+    ui2 = (us1 + us2) - ui1;  // 違反 - 式 us1 + us2 の型は
+                              // 汎整数拡張により 'signed int'
+}
+
+// 例: 1 つのオペランドが定数式である場合、違反はレポートされない
+void foo3(signed int i, unsigned int ui) {
+    i = ui - 1;            // OK - '-'  の右辺は定数式
+    ui = (sizeof(i) + i);  // OK - '+'  の左辺は定数式
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1(signed int i, unsigned int ui) {
+    //型が変わることがあるかどうかコードを確認する。
+    // キャストによって値が変わらないことが確実である場合にだけキャストする。
+    i += (int)ui;               // OK
+}
+
+void foo2(unsigned short us1, unsigned short us2, unsigned int ui1) {
+    unsigned int ui2;
+    unsigned int ui_tmp = us1 + us2;
+    ui2 = ui_tmp - ui1;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.3 Type Conversions - Port. Rec. 8
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 162
+
+</PRE>
+</BODY>
+</HTML>

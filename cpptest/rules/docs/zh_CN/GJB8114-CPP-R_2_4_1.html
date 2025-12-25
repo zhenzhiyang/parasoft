@@ -1,0 +1,198 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基类虚拟函数的参数缺省值在派生类重写函数中禁止被改变 [GJB8114-CPP-R_2_4_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基类虚拟函数的参数缺省值在派生类重写函数中禁止被改变 [GJB8114-CPP-R_2_4_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+基类虚拟函数的参数缺省值在派生类重写函数中禁止被改变。
+“虚拟函数是被动态约束的，但是默认参数却为静态约束。
+这意味着您可能会使用基类型中的默认参数调用衍生类中的
+虚拟函数。”
+本规则能检测出将继承的虚拟函数被重定义为不同的默认参
+数值的情况。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则不检测一下情况：
+-具有模板参数的函数
+-默认参数值为非常数
+-具有复杂表达式的默认参数值
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能预防对默认传递的参数进行错误解释的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+class Base
+{
+public:
+    Base(void);
+    virtual ~Base(void);
+    virtual int g(int a = 0);
+};
+Base::Base(void)
+{
+}
+Base::~Base(void)
+{
+}
+int Base::g(int a)
+{
+    return (a+1);
+}
+class Derived : public virtual Base
+{
+public:
+    Derived(void);
+    virtual ~Derived(void);
+    virtual int g(int a = 1);         //违背 1
+};
+Derived::Derived(void)
+{
+}
+Derived::~Derived(void)
+{
+}
+int Derived::g(int a)
+{
+    return (a+11);
+}
+int main(void)
+{
+    int i;
+    Derived d;
+    Base &amp;b = d;
+    i = b.g( );
+    i = d.g( );
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+class Base
+{
+public:
+    Base(void);
+    virtual ~Base(void);
+    virtual int g1(int a = 0);
+    virtual int g2(int a = 0);
+};
+Base::Base(void)
+{
+}
+Base::~Base(void)
+{
+}
+int Base::g1(int a)
+{
+    return (a+1);
+}
+int Base::g2(int a)
+{
+    return (a+2);
+}
+class Derived : public Base
+{
+public:
+    Derived(void);
+    virtual ~Derived(void);
+    virtual int g1(int a = 0);       //遵循 1
+    virtual int g2(int a);           //遵循 2
+};
+Derived::Derived(void)
+{
+}
+Derived::~Derived(void)
+{
+}
+int Derived::g1(int a)
+{
+    return (a+11);
+}
+int Derived::g2(int a)
+{
+    return (a+12);
+}
+int main(void)
+{
+    int i,j;
+    Derived d;
+    Base &amp;b = d;
+    i = b.g1( );
+    i = d.g1( );
+    j = b.g2( );
+    j = d.g2(0);
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.Scott Meyers，《高效C++：改善程序及设计的55种特定方法》
+  第三版，Addison-Wesley，(C)2005 Pearson Education, Inc.,
+   第6章，第37项
+
+2.Scott Meyers，《高效C++：改善程序及设计的50种特定方法》
+  第二版，Addison-Wesley，(C)2005 Pearson Education, Inc.,
+  章节：“继承与面向对象的设计”，第38项
+
+3.JOINT STRIKE FIGHTER，AIR VEHICLE，C++编码规范
+  第4.10章 类，AV规则第95条
+
+4.MISRA C++：2008 - 在关键系统中使用C++语言的准则
+  第6章，第8节，第8-3-1条规则
+
+5. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+6. GJB8114 6.4.1.1 准则R-2-4-1
+
+</PRE>
+</BODY>
+</HTML>

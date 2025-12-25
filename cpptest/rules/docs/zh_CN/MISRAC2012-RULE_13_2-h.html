@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+原子类型的表达式的值应独立于线程交错 [MISRAC2012-RULE_13_2-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+原子类型的表达式的值应独立于线程交错 [MISRAC2012-RULE_13_2-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在两个相邻序列点之间多次访问同一个 atomic 变量，它可以被
+另一个线程修改。这可能会导致表达式的值取决于读/写操作的顺序。
+
+这条规则检测的是对 volatile-qualified 或 atomic 类型的
+参数或变量有一个以上的修改访问，或者在两个相邻的序列点之
+间对 atomic 类型的同一参数或变量有一个以上的读取访问。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助你确保表达式的书写方式能够持续生产相同的值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo1( _Atomic int x1) {
+    return x1 * x1;                           // 违规
+}
+int foo2( _Atomic int x1) {
+    _Atomic int x2;
+    x2 = x1++ + 1;                            // 违规
+    return x2;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过在局部变量中存储 atomic 类型的对象的值来改进代码。
+
+int foo1( _Atomic int x1) {
+    int y1 = x1;
+    return y1 * y1;                           // OK
+}
+int foo2( _Atomic int x1) {
+    _Atomic int x2;
+    x1++;
+    x2 = x1 + 1;                              // OK
+    return x2;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.9 Rule 13.2
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   Annex C: Sequence points
+
+</PRE>
+</BODY>
+</HTML>

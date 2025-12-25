@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数およびクラスの外部で static キーワードを使用してはならない [CODSTA-CPP-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数およびクラスの外部で static キーワードを使用してはならない [CODSTA-CPP-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C および古い C++ プログラムでは、キーワード static が (紛らわしいことに)
+「内部リンケージの使用」を意味するために使われています。関数およびクラスの
+外で static を使用してはいけません。無名の名前空間を使用して名前をコンパイル
+単位のローカルにすることができます。無名の名前空間の効果は、内部リンケージの
+効果と非常に良く似ています。」
+
+「 C++ では、「翻訳単位のローカル」を示すためにstatic を使用することは
+非推奨です。代わりに無名の名前空間を使用します。」
+ [The C++ Programming Language]
+
+このルールは、非定数グローバル オブジェクトまたはグローバル関数が明示的に
+static として宣言されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「名前付きの名前空間またはグローバル名前空間で匿名の共用体を宣言する場合、
+static として宣言しなければなりません。」[ISO/IEC 14882]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+非推奨の言語構造が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int var = 10;         // 違反
+​
+static int f1();             // 違反
+static int f1()              // 違反
+{
+  return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+namespace
+{
+  int var = 10;              // OK
+​
+  int f1();                  // OK
+  int f1()                   // OK
+  {
+    return 1;
+  }
+}
+
+// このルールでは検出されないコードの例
+​
+static const int VAR = 100;  // OK 
+​
+class A {
+public:
+  static const int mem;      // OK
+};
+​
+void foo() {
+  static int i;              // OK
+}
+​
+static union {               // OK
+  int memU;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Bjarne Stroustrup, "The C++ Programming Language - Third Edition"
+   Chapter: 9.2 Linkage, B.2.3 Deprecated Features
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   7.4.1. Ensure that any objects, functions or types to be used from a single
+   translation unit are defined in an unnamed namespace in the main source
+   file
+
+4. ISO/IEC 14882 Programming languages -- C++
+   Annex C - Compatibility, C.1.2 Clause 3: basic concepts
+   9.5 Unions
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.2 Internal linkage should be specified appropriately
+
+</PRE>
+</BODY>
+</HTML>

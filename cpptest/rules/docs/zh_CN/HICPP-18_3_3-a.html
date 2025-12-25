@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用std::recursive_mutex [HICPP-18_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用std::recursive_mutex [HICPP-18_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+几乎在所有情况下，使用std::recursive_mutex说明设计不佳。
+当使用递归互斥锁时，只有最初锁定互斥锁的线程才能释放它，
+如果不同的线程需要互斥锁，则会导致死锁。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码质量和安全性，避免了意外的竞争条件。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    int32_t incrementAndReturnData() {
+        std::lock_guard&lt;std::recursive_mutex&gt; guard(mut);
+        incrementData();
+        return data;
+    }
+
+    void incrementData() {
+        std::lock_guard&lt;std::recursive_mutex&gt; guard(mut);
+        ++data;
+    }
+
+  private:
+    int32_t data;
+    mutable std::recursive_mutex mut; // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// Refactor the code such that a common function manipulates the data
+// and is EXPECTED to be called with the mutex locked.
+#include &lt;cstdint&gt;
+#include &lt;mutex&gt;
+
+class DataWrapper {
+  public:
+    int32_t incrementAndReturnData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        inc(guard); // Lock Expected idiom (See References)
+        return data;
+    }
+
+    void incrementData() {
+        std::lock_guard&lt;std::mutex&gt; guard(mut);
+        inc(guard); // Lock Expected idiom (See References)
+    }
+
+  private:
+    // Mutex must be locked before calling this function.
+    // Passing the std::lock_guard&lt;&gt; by const reference as an unnamed parameter
+    // is a convenient idiom which allows developers to understand that the
+    // function MUST be called in a locked context, and that the mutex
+    // will not be unlocked.
+    // Alternatively, if this function is going to call *another* function
+    // which expects a locked context, then the parameter can be named, and
+    // passed on to that callee.
+    void inc(std::lock_guard&lt;std::mutex&gt; const &amp;) { ++data; }
+    mutable std::mutex mut; // 修复
+    int32_t data;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   18.3.3. Do not use std::recursive mutex
+
+</PRE>
+</BODY>
+</HTML>

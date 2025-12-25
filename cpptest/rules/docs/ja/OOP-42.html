@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+抽象クラスではコピー代入演算子を protected または private として宣言する [OOP-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+抽象クラスではコピー代入演算子を protected または private として宣言する [OOP-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「抽象クラスは階層のインターフェイス部分を表します。階層の
+最上部から、基底の実装を迂回してコピー代入演算子を呼び出すと、
+基底のサブオブジェクトだけがコピーされることになります。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ユーザ宣言のコピー代入演算子 X::operator= は、クラス X の static でも
+テンプレートでもないメンバ関数であり、X、X&amp;、const X&amp;、
+volatile X&amp;、または const volatile X&amp; 型のパラメータを 1 つだけ
+持っています。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「抽象コピー代入演算子を protected にすると、派生クラスから
+演算子へのアクセスを可能にし、階層の外部からはアクセスを不可能にできます。
+コピー代入演算子を private にすることは、クラス型のオブジェクトの
+コピーを制限するためによく使用されるイディオムです。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class B1
+{
+    public:
+        virtual void f( ) = 0;
+        B1 &amp; operator= ( B1 const &amp; rhs );          // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class B1
+{
+    public:
+        virtual void f( ) = 0;
+    protected:
+        B1 &amp; operator= ( B1 const &amp; rhs );          // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   12.5.8. Make the copy assignment operator of an abstract class protected or
+   define it =delete
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 12, Rule 12-8-2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカル スコープで宣言された識別子は、クラス スコープで宣言された識別子を隠ぺいしてはならない [CODSTA-CPP-83]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカル スコープで宣言された識別子は、クラス スコープで宣言された識別子を隠ぺいしてはならない [CODSTA-CPP-83]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「内側のスコープで識別子が宣言され、外側のスコープにすでに存在する
+識別子と同じ名前を使用した場合、最も内側の宣言が外側の識別子を「隠ぺい」
+します。これは開発者の混乱を招く可能性があります。」
+
+ルールは、メンバー関数のローカル スコープで宣言された識別子が
+クラス スコープまたは クラスの親の public/protected セクションで
+宣言された識別子を隠ぺいする場合に違反をレポートします。
+
+関連ルール
+CODSTA-44, CODSTA-45, CODSTA-CPP-84, CODSTA-CPP-85,
+MISRA2004-5_2_a, MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+識別子の名前を隠ぺいすると、エラーや混乱を招くおそれがあります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A1 {
+    int m1;
+    int m2;
+    int m3;
+    typedef enum E {EN1, EN2} ET;	
+	
+    void foo1(){
+        int m1;              // 違反
+        int ET;              // 違反
+        
+        m1 = sizeof(ET);     // 誤りの可能性
+    }
+
+    void foo2();
+
+    void foo3(int m3);       // OK - 関数の定義に対して違反がレポートされる 
+
+    void foo4(){
+        int (*foo1)();       // 違反
+    }
+};
+
+void A1::foo2(){
+    int m2;                  // 違反
+}
+
+void A1::foo3(int m3){}      // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A1 {
+    int m1;
+    int m2;
+    int m3;
+    typedef enum E {EN1, EN2} ET;	
+    
+    // ローカル識別子の名前が変更された
+    void foo1(){
+        int l_m1;              // OK
+        int l_ET;              // OK
+        
+        l_m1 = sizeof(ET);
+    }
+
+    void foo2();
+
+    void foo3(int p_m3);       // OK
+
+    void foo4(){
+        void (*pfoo1)();       // OK
+    }
+};
+
+void A1::foo2(){
+    int l_m2;                  // OK
+}
+
+void A1::foo3(int p_m3){}      // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+</PRE>
+</BODY>
+</HTML>

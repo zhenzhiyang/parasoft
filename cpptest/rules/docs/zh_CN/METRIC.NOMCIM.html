@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+方法中的方法调用 [METRIC.NOMCIM]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+方法中的方法调用 [METRIC.NOMCIM]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该度量计算函数（方法）内函数（方法）
+调用的数量。
+大量的调用可能表明设计过于复杂，并
+可通过将函数分解为更小的函
+数来简化。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+10.4.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+通过函数指针进行的调用包含在调用总数中。
+
+函数体中的 lambda 和其他代码实体中的函
+数调用包含在该函数中的调用总数中。
+
+该度量不计算：
+- 对构造函数、析构函数或操作数的调用。
+- 构造函数初始化列表内的函数调用。
+- 嵌套 lamdas（lamdas 中的 lamdas）中的函数调用。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该度量有助于降低设计的复杂性，并且提高
+代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+度量指标      代码
+            
+            int glob1(int i);
+            int glob2(int i);
+            int glob3(int i);
+            
+            typedef int (*tFuncPtr)(int);
+            
+            class Foo
+            {
+            public:
+Total=1         Foo(int i) : _foo1(glob1(i))
+                {
+     +1             _foo2 = glob2(i);
+                }
+            
+                int foo1(int i);
+                int foo2(int i);
+
+Total=2         int foo3(int i) {
+     +1             int k = foo1(i);
+     +1             return k + foo2(i);
+                }
+            
+            private:
+                int _foo1;
+                int _foo2;
+            };
+            
+Total=2     int Foo::foo1(int i)
+            {
+     +2         return foo2(i) + glob1(i);
+            }
+            
+Total=1     int glob1(int i)
+            {
+                tFuncPtr fPtr = glob2;
+     +1         return fPtr(i);
+            }
+            
+Total=2     int glob3(int i)
+            {
+                Foo f(i);
+     +1         f.foo1(i);
+            
+                Foo * fPtr = new Foo(i);
+     +1         fPtr-&gt;foo2(i);
+                delete fPtr;
+                
+                return i;
+            }
+            
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+By Mark Schroeder "A Practical Guide to Object-Oriented Metrics"
+IT Pro, November/December, 1999.
+
+</PRE>
+</BODY>
+</HTML>

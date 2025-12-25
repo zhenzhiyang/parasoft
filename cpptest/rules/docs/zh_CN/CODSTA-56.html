@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'switch' 语句的所有 'case' 和 'default' 标签应该有一个显式的 'break' 或 'return' 语句， 或者 'fall through' 注释 [CODSTA-56]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'switch' 语句的所有 'case' 和 'default' 标签应该有一个显式的 'break' 或 'return' 语句， 或者 'fall through' 注释 [CODSTA-56]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+'switch' 语句中的所有 'case' 和 'default' 标签
+应该包含以下之一：
+- 一个显示的无条件地 'break' 或 'return' 语句。
+- 一个无条件地 '[[fallthrough]]' 语句。
+- 在最后一行包含 "fall through" 词组的 'fall through' 注释(区分大小写)
+
+
+例外：
+
+该规则对空的标签不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则预防未预期的程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void MyFunction(int i, int j)
+{
+    switch(i)
+    {
+    case 1:           // 违规
+        i++;
+    case 2:
+    case 3:           // 违规
+        i++;
+        /* wrong comment */
+    case 4:           // 违规 - 嵌套的 'break' 和 'return'
+    	if(j &gt; 5){
+    	    i--;
+    	    break;
+    	} else {
+    	    return i;
+    	}
+
+    default:          // 违规
+        ;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void MyFunction(int i, int j)
+{
+    switch(i)
+    {
+    case 1:            // OK
+        i++;
+        break;
+    case 2:            // OK - 空标签
+    case 3:            // OK
+        i++;
+        /* fall through */
+    case 4:            // OK
+    	if(j &gt; 5){
+    	    i--;
+    	    break;
+    	} else {
+    	    return i;
+    	}
+    	break;
+    default:           // OK
+        break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

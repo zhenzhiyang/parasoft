@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+削除の時点で不完全なオブジェクトを削除してはならない [PB-55]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+削除の時点で不完全なオブジェクトを削除してはならない [PB-55]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+削除されるオブジェクトが、削除の時点で不完全なクラス型であり、完全なクラスに
+ある程度の処理を実行するデストラクターまたは解放関数がある場合、振る舞いは
+未定義です。
+
+たとえば、一部の実装では、たとえクラス定義の時点で宣言されていたとしても、
+デストラクターもクラス固有の delete 演算子も呼び出されません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、クラスにある程度の処理を行うデストラクターや解放関数がない
+場合にも違反をレポートします、
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+テンプレートの場合、翻訳単位の最後の時点で型が完全であるかどうかだけが
+チェックされます。後方宣言が使用されている場合にだけ、違反がレポートされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class X;
+struct Y;
+void foo(X *x, Y* y) {
+    delete x; // 違反 - 削除の時点で不完全なクラス
+    delete y; // 違反 - 削除の時点で不完全なクラス
+}
+struct Y {};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 削除の前に、削除されるオブジェクトに完全なクラスがあるようにする
+class X {};
+struct Y {};
+void foo(X *x, Y* y) {
+    delete x; // OK
+    delete y; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-3-3. Pointers to incomplete class types shall not be deleted
+
+2. C++ standard (ISO/IEC 14882:2003)
+   Section 5.3.5 Delete, point 5
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.5 A pointer to an incomplete class type shall not be deleted
+
+4. SEI CERT C++ Coding Standard
+   EXP57-CPP. Do not cast or delete pointers to incomplete classes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes</A>
+
+</PRE>
+</BODY>
+</HTML>

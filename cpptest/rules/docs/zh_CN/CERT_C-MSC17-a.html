@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 语句中各 case 之间缺失 break 语句 [CERT_C-MSC17-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 语句中各 case 之间缺失 break 语句 [CERT_C-MSC17-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+switch 语句由多个 'case' 标签以及可选的
+'default' 标签组成。按惯例跟随这些标签的
+一系列语句都以 break 语句结尾；如果省略，
+控制流将流入 switch 语句块中的下一个标签。
+因为不要求 break 语句，所有即使没有 break
+语句，也不会编译异常。如果无意省略掉 break，
+它可能导致意外的控制流。
+
+如果没有一个中断 case 或 default 标签之间
+的控制流的语句，则此规则会报告一个违规行为。
+以下语句被视为中断控制流：
+- break, return
+- exit(), abort(), _Exit()
+- continue, goto, throw (如果这些语句导致
+控制流流出 switch 标签)
+
+此规则还同意用例末端放置的 "fall through"
+注释。
+同意的正则表达式为：falls?.?thro?u (ignoring case).
+(e.g. 接受以下注释：'falls through', 'fall through',
+ 'fall thru', 'FALLS THROUGH', 'FALL THRU')
+
+最后一个标签上没有违规的报告。
+
+参见: CODSTA-56, CODSTA-64, MISRA2004-15_2
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不要求将中断控制流的语句无条件地放
+在 case/default 语句的末尾。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+遵循此规则有助于防止逻辑错误和不可预测的应用程序行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 导致规则违规的代码示例：
+int foo(int i, int j)
+{
+    int x;
+    switch (i)
+    {
+        case 1:                  // 违规 - break 语句缺失
+            x = i + 1;
+        case 2:                  // 违规 - break 语句缺失
+            x = i + 2;
+        case 3:                  // 违规 - break 语句缺失
+            x = i + 3;
+        default:                 // 违规 - break 语句缺失
+            x = 0;
+        case 4:                  // OK (switch 中最后一个 case 标签)
+            x = i + 3;
+    }
+    return x;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 不会导致规则违规的代码示例：
+int foo(int i, int j)
+{
+    int x;
+    do
+    {
+        switch (i)
+        {
+            case 0:                     // OK (empty label)
+            case 1:                     // OK ("fall through" comment found)
+                x = i + 1;
+                // Control falls through
+            case 2:                     // OK ('break' found)
+                x = i + 2;
+                break;
+            case 3:                     // OK ('return' found)
+                x = i + 3;
+                if (x &gt; 123) {
+                    return 0;
+                }
+            default:                    // OK ('continue' escapes the switch)
+                continue;
+            case 4:                     // OK (last label in switch)
+                x = i + 3;
+        }
+    } while (x &gt; 0);
+    return x;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-484: Omitted Break Statement in Switch
+   <A HREF="http://cwe.mitre.org/data/definitions/484.html">http://cwe.mitre.org/data/definitions/484.html</A>
+
+2. SEI CERT C Coding Standard
+   MSC17-C. Finish every set of statements associated with a case label with a
+   break statement
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC17-C.+Finish+every+set+of+statements+associated+with+a+case+label+with+a+break+statement">https://wiki.sei.cmu.edu/confluence/display/c/MSC17-C.+Finish+every+set+of+statements+associated+with+a+case+label+with+a+break+statement</A>
+
+</PRE>
+</BODY>
+</HTML>

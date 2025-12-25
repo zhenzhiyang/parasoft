@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用用户自定义的转换函数 [CODSTA-CPP-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用用户自定义的转换函数 [CODSTA-CPP-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+小心使用用户自定义的转换函数。 如果找到用户自定义转换函数，该规则
+将给出警告。这样的访问即便在最好的情况下也可能导致创建
+和销毁临时对象， 影响运行， 同时最糟糕的情况是
+运行无意义的代码被编译。 而后者，编译时能被检
+测的问题被引入到运行时的测试阶段方能检测。
+参见: CODSTA-CPP-04
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+一般而言该规则能改善运行时效率和可预见的程序
+行为。编译器可能检测到严重的代码缺陷。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    operator const char*( ) const;  // 违规
+};
+
+void foo(){
+	A a;
+	const char* ch_ptr = a; // 隐式转换
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const char* asPointerToConstChar( ) const; // OK
+};
+
+void foo(){
+	A a;
+	const char* ch_ptr = a.asPointerToConstChar(); // 显式转换
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A13-5-3. User-defined conversion operators should not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 40
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 177
+
+4. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Operators", Item 5
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,197 @@
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+   name = "cpptest-root",
+   srcs = ["BUILD"],
+)
+
+filegroup(
+   name = "cpptest_all",
+   srcs = glob(["**/*"]),
+)
+
+filegroup(
+   name = "cpptestcc_exe",
+   srcs = ["bin/cpptestcc"],
+)
+
+filegroup(
+   name = "cpptestcov_exe",
+   srcs = ["bin/cpptestcov"],
+)
+
+filegroup(
+    name = "cpptest_professional_coverage_runtime_includes",
+    srcs = glob(["bin/engine/coverage/runtime/include/**/*.h",
+                 "bin/engine/coverage/runtime/include/cpptest/impl/**/*.inc"], allow_empty = True),
+)
+
+filegroup(
+    name = "cpptest_professional_coverage_runtime_sources",
+    srcs = ["bin/engine/coverage/runtime/src/cpptest.c"],
+)
+
+filegroup(
+    name = "cpptest_standard_coverage_runtime_includes",
+    srcs = glob(["runtime/include/**/*.h",
+                 "runtime/include/cpptest/impl/**/*.inc"], allow_empty = True),
+)
+
+filegroup(
+    name = "cpptest_standard_coverage_runtime_sources",
+    srcs = ["runtime/src/cpptest.c"],
+)
+
+
+filegroup(
+    name = "cpptest_coverage_runtime_includes",
+    srcs = glob(["runtime/include/**/*.h",
+                 "runtime/include/cpptest/impl/**/*.inc"], allow_empty = True),
+)
+
+filegroup(
+    name = "cpptest_coverage_runtime_sources",
+    srcs = ["runtime/src/cpptest.c"],
+)
+
+# tied to the select statement below
+load("@cpptest//:integration/bazel/cpptest-distribution.bzl", "installation_kind")
+
+constraint_setting (
+    name = "cpptest_installation_kind",
+    default_constraint_value = installation_kind,
+)
+
+constraint_value(
+    name = "cpptest_professional_installation",
+    constraint_setting = ":cpptest_installation_kind",
+)
+
+constraint_value(
+    name = "cpptest_standard_installation",
+    constraint_setting = ":cpptest_installation_kind",
+)
+
+constraint_value(
+    name = "cpptest_coverage_installation",
+    constraint_setting = ":cpptest_installation_kind",
+)
+
+cc_library (
+    name = "cpptest_static_runtime",
+    hdrs = select({
+        ":cpptest_standard_installation": [ ":cpptest_standard_coverage_runtime_includes" ],
+        ":cpptest_professional_installation": [":cpptest_professional_coverage_runtime_includes"],
+        ":cpptest_coverage_installation": [":cpptest_coverage_runtime_includes"],
+    }, no_match_error = "No C/C++test Installation Found"),
+    includes = select({ 
+                       ":cpptest_standard_installation": [ "runtime/include", ],
+                       ":cpptest_coverage_installation": [ "runtime/include", ],
+                       ":cpptest_professional_installation": ["bin/engine/coverage/runtime/include"]
+    }, no_match_error = "No C/C++test Installation Found"),
+    srcs = select( {
+        ":cpptest_standard_installation": [ ":cpptest_standard_coverage_runtime_sources", ],
+        ":cpptest_coverage_installation": [ ":cpptest_coverage_runtime_sources", ],
+        ":cpptest_professional_installation": [":cpptest_professional_coverage_runtime_sources"]
+    }, no_match_error = "No C/C++test Installation Found"),
+    copts = ["-DCPPTEST_SHARED=0", "-DCPPTEST_FILE_COMMUNICATION", "-DCPPTEST_NO_THREADS", "-DCPPTEST_LOG_FILE_APPEND=0"],
+
+    linkstatic=True,
+)
+
+filegroup(
+   name = "cpptest_static_runtime_file",
+   srcs = [":cpptest_static_runtime"],
+)
+
+load ("@cpptest//:integration/bazel/cpptest_bazel_utils.bzl", 
+      "compiler", 
+      "coverage", 
+      "existence_option",
+      "string_value_option",
+      "repeatable_string_list_option",
+      "workspace_option",
+      "project_name",
+)
+
+# this is a string-typed build setting. Here we set its default value to "gcc_11-64"
+compiler(name = 'compiler-config', 
+         build_setting_default = "",
+         visibility = ["//visibility:public"],
+)
+
+existence_option(name = 'quiet',
+                 build_setting_default = False,
+                 visibility = ["//visibility:public"],
+)
+
+existence_option(name = 'verbose-logging',
+                 build_setting_default = False,
+                 visibility = ["//visibility:public"],
+                 emit_name = "verbose",
+)
+
+workspace_option(name = "cpptestcc-workspace",
+                 build_setting_default = ".",
+                 visibility = ["//visibility:public"],
+)
+
+workspace_option(name = "project-workspace",
+                 build_setting_default = "/tmp",
+                 visibility = ["//visibility:public"],
+)
+
+existence_option(name = "coverage-data-variants",
+                 visibility = ["//visibility:public"],
+                 build_setting_default = False
+)
+
+repeatable_string_list_option(name = "include",
+                              visibility = ["//visibility:public"],
+                              build_setting_default = []
+)
+
+repeatable_string_list_option(name = "exclude",
+                              visibility = ["//visibility:public"],
+                              build_setting_default = []
+)
+
+coverage(name = 'line-coverage', build_setting_default = False, visibility = ["//visibility:public"],)
+
+coverage(name = 'mcdc-coverage', build_setting_default = False, visibility = ["//visibility:public"],)
+
+coverage(name = 'optimized-line-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'function-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-function-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'statement-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-statement-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'block-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-block-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'simple-condition-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-simple-condition-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'path-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'decision-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-decision-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'call-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'optimized-call-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+coverage(name = 'template-coverage', build_setting_default = False, visibility = ["//visibility:public"])
+
+project_name(
+             name = "project-name",
+             build_setting_default = "$(basename $(bazel info workspace))",
+             visibility = ["//visibility:public"],
+)

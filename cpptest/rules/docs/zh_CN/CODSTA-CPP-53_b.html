@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+尽可能将参数声明为 const [CODSTA-CPP-53_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+尽可能将参数声明为 const [CODSTA-CPP-53_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果数据被声明为 const 或 constexpr，那么它的值就不会被偶然地改变。
+而且，此类声明可以为编译器提供优化机会。" [AUTOSAR A7-1-1]
+
+该规则可以检测不可变的函数参数声明是否有 'const' 限定符。
+
+另请参见: CODSTA-CPP-43, MISRA2004-16_7
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+对于指针类型的参数，const 限定符应该应用于指针，而不是被指向的对象。
+
+该规则不报告数组类型的参数的违规情况。在数组声明中添加的 'const' 限定符
+会导致只有数组元素不能被改变。
+
+该规则不会触发 lambda 表达式通过引用捕获的参数。
+
+此规则不报告与模板有关的参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+安全、在编译时被检查且与 C++ 的类型系统集成，同时防止以后修订时无意中
+改变调用者的数据。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo1(int param1,         // 违规
+         int* param2,         // 违规
+         const int* param3)   // 违规 - 被应用于被指向的对象
+                              // 而不是指针
+{}
+
+void foo2(int param1,         // OK - param1 被修改
+         int* param2,         // OK - param2 被修改
+         const int* param3)   // OK - param3 被修改
+{
+    param1++;
+    param2++;
+    param3++;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 修复违规 - 添加 const
+int foo1(const int param1,          // OK
+         int* const param2,         // OK - const 被应用于指针
+         const int* const param3)   // OK - const 被应用于被指向的
+                                    // 对象和指针
+{}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-1. Constexpr or const specifiers shall be used for immutable data
+   declaration
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter: "Coding Style", Rule 15
+
+4. High Integrity C++ Coding Standard
+   7.1.2. Use const whenever possible
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-1-1
+
+6. SEI CERT C Coding Standard
+   DCL00-C. Const-qualify immutable objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects">https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

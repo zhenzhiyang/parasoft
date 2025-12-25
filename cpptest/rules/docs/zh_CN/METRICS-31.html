@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代码的断言密度应至少平均每个函数两个断言 [METRICS-31]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代码的断言密度应至少平均每个函数两个断言 [METRICS-31]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"代码的断言密度应至少平均每个函数两个断言。"
+用断言来检查应该发生在实际执行过程中的异常情况。
+如果 2*A &lt; F， 即 A 为断言的数目，F 为函数的数目，
+这条规则报告一个违规 
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则检测所有的以 'assert' 结尾的宏调用，例如，
+'assert', 'c_assert', 'checkAssert' 等.
+这条规则同时只检测一个文件.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用断言通常是作为代码编写策略而被强烈推荐的。
+断言可以被用来验证函数的前置条件和后置条件。
+断言是没有很多副作用的，它们可以在测试代码性能时，选择性的关闭。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 违规- 定义了两个函数，但只使用了一个断言 */
+
+#define c_assert(x) ((x) ? 1 : 0);
+void foo(int x) {
+    /* Some code */
+    c_assert(x); /* Use of assertion */
+}
+void bar(int x, int y) {
+    /* Some code */
+}
+int baz();
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* OK - 两个函数被定义，同时使用了4个断言*/
+
+#define c_assert(x) ((x) ? 1 : 0);
+void foo(int x) {
+    c_assert(x); /* Use of assertion */
+    /* Some code */    
+}
+void bar(int x, int y) {
+    c_assert(x); /* Use of assertion */
+    c_assert(y); /* Use of assertion */
+    /* Some code */
+    c_assert(x+y); /* Use of assertion */
+}
+int baz();
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 5
+
+</PRE>
+</BODY>
+</HTML>

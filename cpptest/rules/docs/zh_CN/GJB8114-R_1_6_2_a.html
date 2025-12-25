@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止将越界整数赋给整型变量 [GJB8114-R_1_6_2_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止将越界整数赋给整型变量 [GJB8114-R_1_6_2_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当字符类型（明确或模糊的声明）
+被赋予超过一定范围的值时会报告违反规则。
+字符类型赋值范围为-128~127.
+规则会检查分配和初始化。
+如果一个变量被赋予有着超出范围值的常数表达式，
+则不会报告违反规则。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止了数据遗失
+
+
+例子：
+
+Example 1:
+void foo()
+{
+  char c = 128;                       // 违反规则
+  signed char sc = -129;              // 违反规则
+  signed char sac[3] = {1, 2, 130};   // 违反规则
+
+  c = 170;                            // 违反规则
+  sc = -130;                          // 违反规则
+  sac[2] = 150;                       // 违反规则
+}
+
+Example 2:
+int main(void) 
+{ 
+    unsigned char  data1 = 256;     //违背1 
+      signed char  data2 = -129;    //违背2 
+    //... 
+    return (0); 
+} 
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+void foo()
+{
+  short c = 128;                      // OK - 变量的类型改变
+  signed short sc = -129;             // OK - 变量的类型被改变
+  unsigned char sac[3] = {1, 2, 130}; // OK - 变量的类型被改变
+
+  c = 170;                            // OK
+  sc = -130;                          // OK
+  sac[2] = 150;                       // OK
+}
+
+Example 2:
+int main(void) 
+{ 
+    unsigned short  data1 = 256;     //遵循1 
+             short  data2 = -129;    //遵循2 
+    //... 
+    return (0); 
+} 
+
+参考:
+
+1. ParaSoft推荐
+2. GJB8114  5.6.1.2 准则 R-1-6-2
+
+</PRE>
+</BODY>
+</HTML>

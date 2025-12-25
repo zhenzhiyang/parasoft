@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+A pointer to a structure should not be passed to a function that can copy data to the user space [SECURITY-46]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+A pointer to a structure should not be passed to a function that can copy data to the user space [SECURITY-46]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"When passing a pointer to a structure across a trust boundary to a different
+trusted domain, the programmer must ensure that the padding bytes and bit-field
+storage unit padding bits of such a structure do not contain sensitive
+information." [CERT-DCL39-C]
+
+This rule detects when a pointer to a structure is passed as an argument to one
+of the following functions which can copy data across a trust boundary:
+bcopy(), memcpy(), _memccpy(), memccpy(), memmove(), mempcpy(),
+fwrite(), fread(), WriteFile(), WriteFileEx(), ReadFile(),
+ReadFileEx(), send(), sendto(), recv(), recvfrom().
+
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+
+This rule assumes that every structure may contain padding bytes.
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps you prevent data leaks.
+"Padding units might contain sensitive data because the C Standard allows
+any padding to take unspecified values. A pointer to such a structure
+could be passed to other functions, causing information leakage." [CERT-DCL39-C]
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+struct sData
+{
+    int   a;
+    char  b;
+};
+
+void foo(void *buff)
+{
+    struct sData  s = {0};
+    memcpy(buff, &amp;s,  sizeof(sData));        /* Violation */
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+struct sData
+{
+    int   a;
+    char  b;
+};
+
+void foo(void *buff)
+{
+    struct sData  s = {0};
+    memcpy(buff, &amp;s.a,  sizeof(s.a));        /* OK */
+    memcpy(buff, &amp;s.b,  sizeof(s.b));        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   DCL39-C. Avoid information leakage when passing a structure across a trust
+   boundary
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL39-C.+Avoid+information+leakage+when+passing+a+structure+across+a+trust+boundary">https://wiki.sei.cmu.edu/confluence/display/c/DCL39-C.+Avoid+information+leakage+when+passing+a+structure+across+a+trust+boundary</A>
+
+2. SEI CERT C++ Coding Standard
+   DCL55-CPP. Avoid information leakage when passing a class object across a
+   trust boundary
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL55-CPP.+Avoid+information+leakage+when+passing+a+class+object+across+a+trust+boundary">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL55-CPP.+Avoid+information+leakage+when+passing+a+class+object+across+a+trust+boundary</A>
+
+3. OWASP API Security Top 10-2019
+   API3-Excessive Data Exposure
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

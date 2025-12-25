@@ -1,0 +1,181 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'+', '-', '*' 演算子の定数式における整数オーバーフローまたはアンダーフロー [MISRA2012-RULE-12_4_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'+', '-', '*' 演算子の定数式における整数オーバーフローまたはアンダーフロー [MISRA2012-RULE-12_4_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+整数のオーバーフローまたはラップ アラウンドは、整数値が関連付けられた表現で格納
+するには大きすぎる値にインクリメントされた場合に発生します。オーバーフローが
+発生すると、値は非常に小さい値または負数にラップされる場合があります。
+例: INT_MAX + 1
+
+整数値が関連付けられた表現で格納するには小さすぎる値にデクリメントされた場合にも
+類似の問題が発生します。この場合、値は非常に大きい値または正数にラップされる場合
+があります。
+例: INT_MIN - 1
+
+ラップが発生することを予期している状況では、このような処理が意図した振る舞い
+である場合もありますが、ラップが予期しないものである場合は、重大な問題が発生する
+可能性があります。
+
+関連ルール
+PB-66_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは次の演算子をチェックします。
+    +   (加算)
+    -   (減算)
+    *   (乗算)
+
+このルールは、上記の演算子のオペランドが両方とも以下のいずれかである場合にだけ
+チェックを行います。
+    * 整数リテラル
+    * 列挙定数
+    * 整数リテラルまたは列挙定数によって初期化される定数整数変数または定数列挙変数
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+
+予期しない整数のオーバーフローは、バッファー オーバーフローを引き起こし、
+任意のコードを実行するために利用されたり、メモリの破壊につながる可能性が
+あります。通常、このような状況は、プログラムの暗黙的なセキュリティ ポリシーの
+範囲を逸脱しています。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+多くの場合、予期しない整数のオーバーフローは未定義の振る舞いにつながり、
+クラッシュを引き起こす可能性があります。オーバーフローにループ インデックス
+変数が関係する場合、無限ループの可能性もおおいにあります。
+
+計算された (誤った) 値が以下のように機密性の高い領域で使用されている場合、
+予期しない整数のオーバーフローは非常に危険な可能性があります。
+- 配列のインデックス指定を含むポインター算術の整数オペランド
+- 可変長配列の宣言での代入式
+- 配列オブジェクト要素の添え字指定を表す角括弧 [] の前の後置式または角括弧 [] 内の式
+- size_t または rsize_t 型の関数引数 (メモリ割り当て関数の引数など)
+- セキュリティ上重要なコード
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo()
+{
+    // このサンプルは、int 型は 32 ビットであることを前提としている
+
+    // 演算の型は signed int: 範囲 [-2147483648, 2147483647]
+    // 演算は 2147483648 ではなく -2147483648 にラップされる
+    2147483647 + 1;         // 違反
+
+    // 演算の型は unsigned int; 範囲 [0, 4294967295]
+    // 演算は -1 ではなく 4294967295 にラップされる
+    0U - 1U;                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo()
+{
+    // このサンプルは、int 型は 32 ビットであることを前提としている
+
+    // オーバーフローのない例
+    0U + 1U;                // OK
+
+    // 接尾辞を使用すると、オペランドの型を変更でき、従って演算の型を変更できる。
+    // この場合、演算の型は unsigned int; 範囲 [0, 4294967295]
+    2147483647U + 1U;       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-19-1. Evaluation of constant unsigned integer expressions shall not lead
+   to wrap-around
+
+2. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+3. CWE-191: Integer Underflow (Wrap or Wraparound)
+   <A HREF="https://cwe.mitre.org/data/definitions/191.html">https://cwe.mitre.org/data/definitions/191.html</A>
+
+4. High Integrity C++ Coding Standard
+   4.2.2. Ensure that data loss does not demonstrably occur in an integral
+   expression
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-19-1
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 12.4
+
+7. SEI CERT C Coding Standard
+   INT30-C. Ensure that unsigned integer operations do not wrap
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap">https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap</A>
+
+8. SEI CERT C Coding Standard
+   INT32-C. Ensure that operations on signed integers do not result in
+   overflow
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow">https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+初始化器列表不应该包含持久的副作用 [CODSTA-141_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+初始化器列表不应该包含持久的副作用 [CODSTA-141_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C99允许自动聚合初始化器来包含
+在运行时进行计算的表达式。它还允许
+合成相当于匿名初始化对象的字面量。
+在初始化器列表中计算表达式的过程中发生
+副作用的顺序是未指明的，如果这些副作用
+是持久的，因此初始化是不可预知的行为。
+[MISRA C:2012规则13.1]
+
+如果初始化器列表包含下面的内容，规则将报告一个违规：
+- 赋值运算符 (简单或复合语句)
+- 自增或自减运算符
+- 使用一个 volatile 对象
+- 内存的分配和回收 ('new' 语句或 'malloc' 系列
+  语句调用 'free' 调用)
+- 调用操作文件的标准库函数 (例如
+  'fopen', 'put', 'flush'), 处理信号 ('raise', 'signal'), 设置终止
+  或意外处理程序 ('set_terminate', 'set_unexpected') 或
+  处理程序终止 (例如 'abort', 'atexit') 或执行命令 ('system')
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ISO/IEC 9899:1999 标准定义副作用为:
+
+   导致副作用的操作是访问一个不稳定的(volatile)对象，
+   修改一个对象，修改一个文件，或调用一个做任何以上
+   这些操作的函数， 这将导致调用函数的执行环境的
+   状态发生变化。
+
+这条规则并不检查函数调用(只有直接在复合初始化器
+列表中的表达式才检查)，除了在描述部分中提到的
+函数列表。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止根据标准允许的顺序而可以
+产生不同的值的写入表达式。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef struct S {
+    int ms1;
+    int ms2;
+} TS;
+
+void foo1( ) {
+    int i;
+    int j;
+    volatile int v;
+    int a1[4] = {i, j, i, j++};   // 违规
+    TS ts1 = {v, 0};              // 违规
+    (int [3]){i = 1, 0, 0};       // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef struct S {
+    int ms1;
+    int ms2;
+} TS;
+
+void foo1( ) {
+    int i;
+    int j;
+    int a[2] = {i + j, i - j};                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.1, Appendix J
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.2.5 Compound literals
+   6.7.8 Initialization
+   5.1.2.3 Program execution
+
+</PRE>
+</BODY>
+</HTML>

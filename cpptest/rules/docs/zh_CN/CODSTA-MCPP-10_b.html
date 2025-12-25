@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该使用 cbegin(), crbegin, cend(), crend() 函数 [CODSTA-MCPP-10_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该使用 cbegin(), crbegin, cend(), crend() 函数 [CODSTA-MCPP-10_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+现在 C++ (始于 C++11) 使用常量迭代器(const_iterators)
+是没有在以前 C标准的版本中的限制。当迭代器指向的对象不
+需要修改时，您就可以一直使用它们。如果根据初始化器推断
+迭代器类型，则可以更改。可以使用 const 版本的函数 cbegin(), 
+cend(), crbegin(), crend() 来替换标准库函数 begin(),end(), 
+rbegin(), rend()。
+
+如果一个本地变量与推导的迭代器类型指向一个在函数中未被
+修改的对象，并且它的初始化器包含对下列函数之一的调用:
+begin(), end(), rbegin(), rend()
+那么这条规则将会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则只检测标准库的容器成员函数 begin(), end(),
+rbegin(), rend() 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+使用 const_iterators 常量迭代器可以避免数据被修改的漏洞。
+通过 const_iterators 常量迭代器产生常量对象，可以更好的
+帮助您解析代码、优化代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    auto it = find(values.begin(), values.end(), 90);         // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+void foo()
+{
+    std::vector&lt;int&gt; values;
+    auto it = find(values.cbegin(), values.cend(), 90);       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+C++11 and C++14", Item 13
+
+</PRE>
+</BODY>
+</HTML>

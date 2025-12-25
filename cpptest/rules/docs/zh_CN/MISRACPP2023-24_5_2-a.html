@@ -1,0 +1,92 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用 &lt;cstring&gt; 中的 C++ 标准库函数 'memcpy'、'memmove' 和 'memcmp'。 [MISRACPP2023-24_5_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用 &lt;cstring&gt; 中的 C++ 标准库函数 'memcpy'、'memmove' 和 'memcmp'。 [MISRACPP2023-24_5_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果基础类型具有填充位、陷阱位或相同值的备用表示形式，那么 compare-and-exchange 运算的
+'memcpy' 和 'memcmp' 语义可能会导致使用 operator== 比较相等的值比较失败"。 
+[ISO/IEC 14882:2017]
+
+使用 'memmove' 和 'memcpy' 函数时，如果这些函数的指针参数指向可能重叠或不易复制的内存块，
+则可能导致未定义的行为。
+
+此规则会检测以 extern C 链接 (外部库或用户本地) 定义的名称包含 'memmove'、'memcpy' 或
+'memcmp' 的函数被使用 (调用或获取其地址) 的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+void foo(char* dest, char* src) {
+    memcpy(dest, src, 8);              // 违规
+    memmove(dest, src, 8);             // 违规
+    memcmp(dest, src, 8);              // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要使用 'memcpy'、'memmove' 和 'memcmp' 函数。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   32.6.1 Operations on atomic types
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 24.5.2 The C++ Standard Library functions memcpy, memmove and memcmp from &lt;cstring&gt; shall not be used
+
+</PRE>
+</BODY>
+</HTML>

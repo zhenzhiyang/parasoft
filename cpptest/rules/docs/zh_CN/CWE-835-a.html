@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免无限循环 [CWE-835-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免无限循环 [CWE-835-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+无限循环通常造成资源耗尽或程序终止错误 
+该规则将报告一个违规如果存在循环语句 (while, do while, for)
+没有退出点。 该规则假定循环将会终止如果 
+循环中包含：
+- break
+- return
+- goto 语句直接跳转到循环外
+- 在循环内 try/catch 被截获
+- 访问标准退出函数： exit, abort or _Exit
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查被调用函数 - 如果位于循环中的被 
+调用函数中存在一个退出点，该退出点将会终止该
+循环，这种情况下该规则仍然会报告一个违规。
+该规则不检查退出点是否能被触发 (例如 'break'
+在一个 if 条件中，该规则将不会考虑 if 条件是 
+否成立)。
+该规则只限于检查 'catch' 处理函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+找到可能导致不必要的程序终止或资源耗尽或电脑死掉
+的无限循环。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo(char *s) {
+    for (;;) {                 // 违规 - 无限循环           
+        switch (*s++) {
+        case 'a':  continue;
+        case '\0': break;      // 该 break 是针对 'switch'!
+        }
+    }  
+    while(true) {              // 违规 - 无限循环           
+        if (!s) {
+            // return;         // 误操作注释掉return 
+        }
+        ++s;
+    }  
+    do {                       // 违规 - 无限循环           
+        char * ptr = s;
+        for(; ptr; ++ptr) {
+            if (!*ptr) {
+                goto END_LOOP; // 在 'do while' 循环中不能退出
+            }
+        }
+        END_LOOP:
+    } while(1);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo(char *s) {
+    for (;;) {                // OK
+        switch (*s++) {
+        case 'a':  continue;
+        case '\0': break;     
+        }
+        break;
+    }  
+    while(true) {             // OK           
+        if (!s) {
+            return;        
+        }
+        ++s;
+    }  
+    do {                      // OK           
+        char * ptr = s;
+        for(; ptr; ++ptr) {
+           if (!*ptr) {
+               goto END_LOOP;
+           }
+        }
+    } while(1);
+    END_LOOP:
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. 2019 CWE Weaknesses On the Cusp
+   CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')
+   <A HREF="https://cwe.mitre.org/data/definitions/835.html">https://cwe.mitre.org/data/definitions/835.html</A>
+
+</PRE>
+</BODY>
+</HTML>

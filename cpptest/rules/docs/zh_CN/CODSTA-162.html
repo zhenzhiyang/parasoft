@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本字符类型表达式不能用于加减运算符 [CODSTA-162]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本字符类型表达式不能用于加减运算符 [CODSTA-162]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在加减运算符中使用字符类型操作数是
+不恰当的.
+
+合理使用如下:
+1.对于 + 运算符，一个操作数应具有基本字符类型，而另一个应具有基本有符号类型或基本无符号类型，其等级低于或等于 int 的等级。 操作的结果本质上是字符类型。
+2. 对于 - 运算符，第一个操作数应具有基本字符类型，第二个应具有:
+   - 基本有符号类型或基本无符号类型或基本字符类型；和
+   - 低于或等于 int 的等级 如果两个操作数是基本字符类型，则结果具有标准类型（在这种情况下通常是 int），否则结果是基本字符类型。" [MISRA C:2012 with Technical Corrigendum 2 Rule 10.2]
+
+规则检查下列运算符:
++ (二进制), -(二进制) (和适当的复合运算符: +=,-=)
+
+如果一个操作数是字符类型并且
+另一个操作数不是上面1和2列出的两种类型
+则报告违规。
+
+术语"essential type" 由 MISRA C:2012 标准定义。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止混淆并且确保字符类型表达式不以
+数学方式使用.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum {EN1, EN2} TE1;   /* essentially enum type */
+enum { EN11, EN12 } en1;       /* essentially enum type */
+
+void foo()
+{
+    char ch;
+    unsigned long ul;
+    TE1 te1;
+    float f;
+    ch   + EN1;         /* Violation - "character"     + "enum constant" */
+    ch   -= f;          /* Violation - "character"     - "floating" */
+    EN12 - ch;          /* Violation - "enum constant" - "character" */
+    en1  += ch;         /* Violation - "enum"          + "character" */
+    1    - ch;          /* Violation - "signed"        - "character" */
+    te1  -= '1';        /* Violation - "enum"          - "character" */
+    ch   + ul;          /* Violation - "character"     + "unsigned long" */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of correct code */
+enum { EN11, EN12 };    /* EN11, EN22 have essentially signed type */
+
+void foo( int res )
+{
+    char ch;
+    int  i;
+    unsigned char uch;
+    float f;
+    EN11 + ch;          /* OK - "signed"    + "character" */
+    1u   + ch;          /* OK - "unsigned"  + "character" */
+    ch   - EN12;        /* OK - "character" - signed */
+    ch   -= i;          /* OK - "character" - int */
+    ch   -= 'a';        /* OK - "character" - "character" */
+    uch  += ch;         /* OK - "unsigned character" + "character" */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.2
+
+2. MISRA C:2012 Technical Corrigendum 2, Technical clarification of MISRA C:2012
+   Section 3: Clarification of rules, 3.9 Rule 10.2
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的な列挙型のベースを使用し、それがすべての列挙子を格納するのに十分な大きさがあることを確認する [HICPP-7_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的な列挙型のベースを使用し、それがすべての列挙子を格納するのに十分な大きさがあることを確認する [HICPP-7_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「スコープがない列挙型の潜在型は処理系定義であり、制限事項は、型が列挙値を
+表現できることだけです。列挙子の最小の値と最大の値の両方に対応できる型を使用して
+明示的な列挙型のベースを指定するべきです。スコープ付きの列挙型は、暗黙的に
+int 型を潜在型に持ちますが、それでも潜在型を指定するという要件が適用されます。」
+[HIC++ v4.0, 7.2.1]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「extern "C" ブロックで宣言された列挙型 (つまり、列挙型が C で使用されることを
+意図している場合) に対しては、明示的な潜在型の指定は要求されません。」
+[HIC++ v4.0, 7.2.1]
+
+extern "C"
+{
+    enum E3 // 例外により ok
+    {
+        E3_0 ,
+        E3_1 ,
+        E3_2
+    };
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+列挙型のサイズを明示的に指定すると、コンパイラ固有の処理系定義の動作に依存
+しないため、コードの移植性が高まります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum E1 // 違反
+{ E1_0,
+  E1_1,
+  E1_2 };
+
+enum class E2 // 違反
+{ E2_0,
+  E2_1,
+  E2_2 };
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+enum E1 : int16_t // OK
+{ E1_0,
+  E1_1,
+  E1_2 };
+enum class E2 : int64_t // OK
+{ E2_0,
+  E2_1,
+  E2_2 };
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-2-2. Enumeration underlying base type shall be explicitly defined
+
+2. High Integrity C++ Coding Standard
+   7.2.1. Use an explicit enumeration base and ensure that it is large enough
+   to store all enumerators
+
+</PRE>
+</BODY>
+</HTML>

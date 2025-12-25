@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すでに所有されているポインター値を関連がないスマート ポインターに格納しない [CERT_CPP-MEM56-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すでに所有されているポインター値を関連がないスマート ポインターに格納しない [CERT_CPP-MEM56-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、1 つのポインター値を使用して 2 つ以上の無関係のスマート
+ポインターを作成している場合に違反をレポートします。
+
+「最初のスマート ポインターを後のスマート ポインター オブジェクトの初期化で
+使用した場合、2 つのスマート ポインターは関連しています。たとえば、コピー
+代入を使用して std::shared_ptr オブジェクトを別の std::shared_ptr オブジェクトに
+コピーした場合、2 つのスマート ポインターの間に関連性が作成されます。いっぽうで、
+std::shared_ptr オブジェクトが管理するポインター値から別の std::shared_ptr 
+オブジェクトを作成した場合、関連性はありません。
+
+別のスマート ポインターが所有するポインター値を使用して関連がないスマート ポインターを
+作成してはいけません。これには、reset() の呼び出しなどで、スマート ポインターの管理対象
+ポインターを既に所有されているポインター値にリセットすることなども含まれます。」
+[SEI CERT C++ MEM56-CPP. Do not store an already-owned pointer value in an unrelated smart pointer]
+
+以下のスマート ポインター型がサポートされています。
+	* std::shared_ptr
+	* std::unique_ptr
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+以下のスマート ポインター関数はサポートされていません。
+	* reset()
+	* release()
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「対になる割り当て関数で取得したものではないポインター値を解放関数に渡すと、未定義の振る舞いを
+引き起こし、悪用可能な脆弱性につながる可能性があります。」
+[SEI CERT C++ MEM56-CPP. Do not store an already-owned pointer value in an unrelated smart pointer]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+void f() {
+    int *i = new int;
+    std::shared_ptr&lt;int&gt; p1(i);
+    std::shared_ptr&lt;int&gt; p2(i);	// 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+コピー コンストラクターを使用します。すると、2 つのスマート ポインターが関連を持ちます。
+
+#include &lt;memory&gt;
+
+void f() {
+    std::shared_ptr&lt;int&gt; p1 = std::make_shared&lt;int&gt;();
+    std::shared_ptr&lt;int&gt; p2(p1);	// 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+MEM56-CPP. Do not store an already-owned pointer value in an unrelated smart pointer
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM56-CPP.+Do+not+store+an+already-owned+pointer+value+in+an+unrelated+smart+pointer">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM56-CPP.+Do+not+store+an+already-owned+pointer+value+in+an+unrelated+smart+pointer</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A20-8-1 An already-owned pointer value shall not be stored in an unrelated smart pointer
+
+</PRE>
+</BODY>
+</HTML>

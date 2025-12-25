@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+値渡し用のファンクタ クラスを設計する [STL-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+値渡し用のファンクタ クラスを設計する [STL-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「関数オブジェクトは値によって渡され、返されるため、値渡し (コピー)
+された関数オブジェクトを正しく動作させることはプログラマの責任に
+なる。これは 2 つのことを意味する。第 1 に、関数オブジェクトは小さく
+する必要がある。さもないと、コピーの負担が大きくなりすぎる。
+第 2 に、関数オブジェクトは「単相」(非多相) でなければならない。
+つまり、仮想関数を使ってはいけない。基本クラス型のパラメータに
+派生クラスオブジェクトを値で渡すと、スライシングの問題が発生
+するためである。つまり、コピー中に、派生部分が削除されてしまう。
+
+同様に、多相のファンクタを禁止することも現実的ではない。
+
+関数オブジェクトを大きくしたり、多相にし、しかも STL に広がる
+関数オブジェクトの値渡しと調和させる方法はあるだろうか。ある。
+ファンクタ クラスに入れたいデータまたは多相性の部分を異なるクラスに
+移動し、ファンクタ クラスには、この新しいクラスへのポインタを指定
+する。」
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、非静的メンバの数が 5 以下のクラスを
+小さいクラスとして許容します。 
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+スライシングの問題およびコピーの負荷が高くなることを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+// compiles with msvc 6.0, 7.1
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget;
+
+template&lt;typename T&gt;                       
+class BPFC: public unary_function&lt;T, void&gt;       // 違反
+{
+private:
+    Widget w;
+    int x;
+    int y;
+    void someFunction();
+    bool checkWidget(Widget &amp;);
+    
+public:
+    virtual void operator()(const T&amp; val) const; // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget;
+
+template &lt;typename T&gt; class BPFC{};
+
+template&lt;typename T&gt; 
+class BPFCImpl
+{
+private:
+    Widget w;
+    int x;
+    
+    virtual ~BPFCImpl();
+    virtual void operator()(const T&amp; val) const;
+    friend class BPFC&lt;T&gt;; 
+};
+
+template&lt;typename T&gt;                              // OK
+class BPFC2: public unary_function&lt;T, void&gt; 
+{ 
+private:
+    BPFCImpl&lt;T&gt; *pImpl;
+public:
+    void operator()(const T&amp; val) const
+    {
+        pImpl-&gt;operator() (val );
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 6 章  第 38 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+逻辑运算符 (&amp;&amp;, || 和 !) 的操作数应该是有效的布尔值 [MISRA2004-12_6_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+逻辑运算符 (&amp;&amp;, || 和 !) 的操作数应该是有效的布尔值 [MISRA2004-12_6_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+(&amp;&amp;, ||, !)逻辑运算符是有效的布尔型。
+一个有效的布尔类型表达式可能是构造的布尔类型
+或者是强制转换得到的布尔类型，具体定义如下。
+构造的布尔类型值是由以下操作符运算后得到的：
+- 等于运算符(== 和 !=)
+- 逻辑运算符(!, &amp;&amp; 和 ||)
+- 关系运算符(&lt;, &gt;, &lt;= 和 &gt;=)
+强制转换布尔类型值可以使用工具实现一个特定的强制类型来产生
+强制类型来产生。此时布尔类型与特定的
+typedef相关联， 并且可以用于任何布尔对象。
+
+如果使用下列逻辑运算符，规则将不会检查出违规：
+- 构造的布尔类型
+- 布尔型常量
+- 定义为0或1的整型或枚举常量
+- 变量、参数或表达式的类型：
+  - 布尔，
+  - 使用typedef定义的bool，
+  - 使用bool声明的枚举变量（忽略case）
+    和使用bool声明的包含2个枚举常量的枚举体
+  - 使用typedef定义以bool开头的char/short/enum类型（忽略case）
+  - 引用以上类型
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高代码的可读性和可维护性。
+此规则防止将逻辑运算符和位运算符之间的混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int goo();
+void foo()
+{
+    int x, y, z;
+
+    z = (x &gt; y) &amp;&amp; goo();         // 违规
+    z = (x &gt; y) || goo();         // 违规
+    z = !(x = y);                 // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int goo();
+void foo()
+{
+    int x, y, z;
+
+    z = (x &gt; y) &amp;&amp; (goo() != 0);  // OK
+    z = (x &gt; y) || (goo() != 0);  // OK
+    x = y;
+    z = (x == 0);                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+2. Origin: Misra Guidelines - Rule 36
+
+</PRE>
+</BODY>
+</HTML>

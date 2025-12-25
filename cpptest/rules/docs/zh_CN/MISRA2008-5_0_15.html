@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+数组索引应该是指针运算的唯一形式 [MISRA2008-5_0_15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+数组索引应该是指针运算的唯一形式 [MISRA2008-5_0_15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“数组下标索引是进行指针算术运算的唯一
+可接受的方式，因为它更加清楚并且也比指针
+操作更易于避免错误。此规则禁止了显式的
+指针值的计算。数组下标索引应该只适用于
+定义为数组类型的对象。任何显式地计算过的
+指针值都有无意识地访问非法内存地址的可能性。
+指针可能指向超出数组或者结构体的范围，
+或者甚至指向一个任意的地址。”
+
+
+缺点:
+
+在比较复杂的代码中，如果有索引化的
+指向数组的指针，此规则可能不能正常检查。
+在这种情况下，此规则将会报告假错误。
+例如:
+void foo( ) {
+    int a[10];
+    int* p1,* p2,* p3,* p4,* p5;
+
+    p1 = a;  p1[0] = 0;  // 正常
+    p2 = p1; p2[0] = 0;  // 正常
+    p3 = p2; p3[0] = 0;  // 正常
+    p4 = p3; p4[0] = 0;  // 违规 - 假错误
+    p5 = p4; p5[0] = 0;  // 违规 - 假错误
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则用来提高代码的安全性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void my_fn(int * p1, int p2[]) {
+    int index = 0;
+    int * p3;
+    int * p4;
+    *p1 = 0;
+
+    p1 ++;        /* 违规 - 指针递增*/
+    p1 = p1 + 5;  /* 违规 - 指针增加*/
+    p1[5] = 0;    /* 违规 - p1不是以数组格式来声明的*/
+    p3 = &amp;p1[5];  /* 违规 - p1不是以数组格式来声明的 */
+    p2[0] = 0;
+    index ++;
+    index = index + 5;
+    p2[index] = 0; /* OK */
+    p4 = &amp;p2[5];   /* OK */
+}
+
+void foo() {
+    int a1[16];
+    int a2[16];
+    int a[10];
+    int * p;
+
+    my_fn(a1, a2);
+    my_fn(&amp;a1[4], &amp;a2[4]);
+    p = a;
+    *(p+5) = 0; /* 违规 */
+    p[5] = 0;   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要对没有指向数组的指针做递增或者递减操作。
+不要对没有指向数组元素的指针使用数组索引操作。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-15. Array indexing shall be the only form of pointer arithmetic
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-15
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+</PRE>
+</BODY>
+</HTML>

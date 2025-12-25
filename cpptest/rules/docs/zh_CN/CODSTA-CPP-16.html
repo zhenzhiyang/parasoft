@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当两个操作符是对立的(例如==和!=)时，可以同时定义它们 [CODSTA-CPP-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当两个操作符是对立的(例如==和!=)时，可以同时定义它们 [CODSTA-CPP-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当一个类的客户端被允许在类上应用一个运算符，
+并期望它能在类上应用运算符的否定。
+一个很好的例子就是运算符==;它的语义反面是
+运算符!=, 如果运算符== 被定义，此运算符!=也可以被定义"
+
+默认的规则检测以下运算符：
+- '==' and '!='
+- '&lt;=' and '&gt;='
+- '&lt;' and '&gt;'
+- '++' and '--' (前置-和后置运算符)
+- '+' and '-' (一元的 和二进制)
+- '&lt;&lt;' and '&gt;&gt;'
+- '&amp;&amp;' and '||'
+
+请参见: CODSTA-CPP-86
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+用户可以自己定义需要被检测的运算符
+
+此规则包含python方法 'init'，它是 'oppositeOperatorsList'清单
+目前包含的被检测的运算符的位置
+
+oppositeOperatorsList = [
+                          ['+', '-', '1'],
+                          ['+', '-', '0'],
+                          ['&gt;', '&lt;', '1'],
+                          ['&gt;=', '&lt;=', '1'],
+                          ['==', '!=', '1'],
+                          ['&amp;&amp;', '||', '1'],
+                          ['&gt;&gt;', '&lt;&lt;', '1'],
+                          ['++', '--', '1'],
+                          ['++', '--', '0']
+                         ]
+
+如果用户不希望检测某些运算符，则包含这些运算符的位置
+应该从清单里移除（例如 如果一元的'+'和'-'
+不应该被检测，则位置 ['+', '-', '0']应该被移除）
+
+用户可以自己添加其他的运算符到清单（例如，如果二进制的运算符
+'*' 和 '/' 应该被检测，则位置['*', '/', '1']应该被添加到列表
+数字('1' or '0')表示定义的运算符恰好是一个参数（'1' -二进制运算符）
+或者没有任何参数('0' 一元运算符). 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高了代码的可读性和可维护性，并
+防止了对一个重载运算符意义的误解。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C { // Violation
+public:
+    bool operator&lt;=( C&amp; c );
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C { // OK
+public:
+    bool operator&lt;=( C&amp; c );
+    bool operator&gt;=( C&amp; c );
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.7 Operator Overloading - Rec. 36
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 85
+
+</PRE>
+</BODY>
+</HTML>

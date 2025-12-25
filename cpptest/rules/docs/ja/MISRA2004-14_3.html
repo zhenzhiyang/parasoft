@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+空の文は、それ自体だけを一行に置くか、後にコメントを続けなければならない [MISRA2004-14_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+空の文は、それ自体だけを一行に置くか、後にコメントを続けなければならない [MISRA2004-14_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「通常、空の文は故意に置くべきではありませんが、使用する場合は
+それだけで 1 行にすべきです。インデントを保つために、空の文の前に
+空白文字を置くことができます。空の文の後にコメントが続く場合、
+1 つ以上の空白文字で空の文とコメントを区切ります。 」[MISRA C++:2008]
+ルールは以下のケースを違反としてレポートします。
+- 他の空白以外の文字を含む行で空の文が使われている (適切に配置された
+  コメントを除く)
+- 不適切に配置されたコメントを含む行で空の文が使われている
+
+コメントが空の文の後にあり、空の文とコメントの間に少なくとも 1 つの
+空白がある場合、コメントは適切に配置されているとみなされます。
+
+関連ルール
+MISRA-054
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、 空の文を 'fallthrough' 属性と同じ行で使用することを
+許可します。
+
+int f1(int a) {
+  switch (a) {
+    case -1 :
+      [[fallthrough]];  // OK - 例外
+    default:
+      return 0;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「空の文と後に続くコメントを空白で区切るのは、レビュー者に重要な
+視覚的手がかりを与えるためです。このルールに従うと、静的チェック 
+ツールが他のテキストと同じ行にある空の文を警告できるようになります。
+通常これはプログラミング エラーを示唆します。」[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define ADD(i, j) i + j;
+
+void f1(int p1, int p2)
+{
+    if(p1 &gt; 0);        /* 違反 */
+    p1 = ADD(p1, p2);  /* 違反 */
+    /* 違反 */ ;
+    ;/* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+空の文を個別の行に移動します。
+
+#define ADD(i, j) i + j
+
+void f1(int p1, int p2)
+{
+    if(p1 &gt; 0)
+        ;              /* OK */
+    p1 = ADD(p1, p2);  /* OK */
+    ; /* OK */
+    ;                  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-2-3. Before preprocessing, a null statement shall only occur on a line
+   by itself; it may be followed by a comment, provided that the first
+   character following the null statement is a white-space character
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-2-3
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 14
+
+</PRE>
+</BODY>
+</HTML>

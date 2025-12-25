@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+return しない関数は、return しないことを示す属性付きで宣言する [BD-PB-NORETDECL]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+return しない関数は、return しないことを示す属性付きで宣言する [BD-PB-NORETDECL]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、return しない関数が、return しないことを示す以下の指定子なしで
+宣言されている場合に違反をレポートします。
+	* C の _Noreturn 指定子 (C11 以降)
+	* C++ の [[noreturn]] 属性 (C++11 以降)
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2021.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、ソース ファイルのビルドに使用されている言語のバージョンで
+適切な指定子の宣言が可能な場合、つまり最低でも C11 または C++11 の場合に
+だけ違反をレポートします。
+
+C++ 標準ライブラリの以下の関数は [[noreturn] 属性付きで宣言されます。
+    * std::_Exit,
+    * std::abort,
+    * std::exit, 
+    * std::quick_exit,
+    * std::unexpected, 
+    * std::terminate, 
+    * std::rethrow_exception, 
+    * std::throw_with_nested,
+    * std::nested_exception::rethrow_nested.
+   
+C 標準ライブラリの以下の関数は _Noreturn 指定子付きで宣言されます。
+    * abort,
+    * exit,
+    * _Exit,
+    * quick_exit,
+    * thrd_exit.
+    
+ルールは "main" 関数を無視します。
+
+関連ルール
+BD-PB-NORETURN
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+return しない関数が適切な指定子付きで宣言されるよう保証するのに役立ちます。
+そうすると、コンパイラがコードを最適化でき、コード解析ツールはより詳細な
+解析を実行できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+次のサンプルでは、"example" 関数は return しませんが、関数が return しないことを
+示す指定子なしで宣言されています。
+ 
+#include &lt;stdlib.h&gt;
+
+void example(void) // 違反
+{
+    exit(0);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+関数は "_Noreturn" 指定子に展開される標準の "noreturn" コンビニエンス マクロを
+使用して宣言されています。
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdnoreturn.h&gt;
+
+noreturn void example(void) // 違反ではない
+{
+    exit(0);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.3 Section 8 - Rules, 2.3.13 Rule 17.11
+
+C reference
+_Noreturn function specifier 
+<A HREF="https://en.cppreference.com/w/c/language/_Noreturn">https://en.cppreference.com/w/c/language/_Noreturn</A>
+
+C++ reference
+C++ attribute: noreturn 
+<A HREF="https://en.cppreference.com/w/cpp/language/attributes/noreturn">https://en.cppreference.com/w/cpp/language/attributes/noreturn</A>
+
+</PRE>
+</BODY>
+</HTML>

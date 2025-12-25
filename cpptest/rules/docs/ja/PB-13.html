@@ -1,0 +1,83 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非ポインタに対して delete を呼び出してはいけない [PB-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非ポインタに対して delete を呼び出してはいけない [PB-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、非ポインタに対して delete を呼び出していないかどうかをチェックします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+非ポインタに対して delete を呼び出すと、不正なオペランドになります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class Rhino {
+public:
+    Rhino();
+    Rhino (char *);
+    Rhino (const char *);
+    operator char *();
+};
+
+void func()
+{
+    Rhino r;
+    delete(r); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class Rhino {
+public:
+    Rhino( );
+    Rhino( char* );
+    Rhino( const char* );
+    operator char*( );
+};
+
+void func()
+{
+    Rhino *r = new Rhino();
+    delete r ;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

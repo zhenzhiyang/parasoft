@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+被释放的内存在任何情况下都不应该被访问 [MRM-31]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+被释放的内存在任何情况下都不应该被访问 [MRM-31]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"有3中主要类型的无效对象:
+- 被销毁的对象: 典型的例子是超出范围的和基于堆
+  被删除的自动对象。
+- 语义上无效的对象: 典型的例子是包括空悬指针
+  对象（诸如：指针P在delete P之后。）和无效的迭代。 
+  通常对一个无效对象除了指派另一个无效值，
+  其他的做法都是未定义的和不安全的。
+- 从不有效的对象
+明白对象的有效期和生命周期。从不提领一个无效的迭代器或者指针。
+不要假定关于delete做了哪些没做哪些； 被释放的内存是自由的，
+不应该被接下来的任何情况访问。"
+
+在使用指针对对象进行delete动作的情况，这条规则报告违规。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则仅对简单情况进行检查 (参数，变量的使用
+a[b], a.b, a-&gt;b, or *a 在其被delete后的表达式)。
+该规则不对流进行检查。假定指针对对象进行delete动作
+被使用，如果在delete 和使用指针之间没有诸如：
+'case','default', 'break', 'continue', 'return',
+'throw', 'goto', exit(), abort().
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免书写不安全且容易导致错误的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+char* foo1( ) {	
+    char * a = new char;
+    delete a;
+    return a;         // 违规
+};
+
+char* foo2(char * ptr){
+    char * a = new char;
+    if(a &gt; ptr){
+        delete a;
+        (*a)++;       // 违规
+    } else {
+        (*a)++;       // OK
+    }
+    a = ptr + 1;
+    return a;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不使用无效的对象。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-5. Memory management functions shall ensure the following: (a)
+   deterministic behavior resulting with the existence of worst-case execution
+   time, (b) avoiding memory fragmentation, (c) avoid running out of memory,
+   (d) avoiding mismatched allocations or deallocations, (e) no dependence on
+   non-deterministic calls to kernel
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 99
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 70.1
+
+5. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-416: Use After Free
+   <A HREF="https://cwe.mitre.org/data/definitions/416.html">https://cwe.mitre.org/data/definitions/416.html</A>
+
+</PRE>
+</BODY>
+</HTML>

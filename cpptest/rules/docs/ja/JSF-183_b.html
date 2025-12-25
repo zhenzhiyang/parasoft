@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+reinterpret_cast を使用しない [JSF-183_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+reinterpret_cast を使用しない [JSF-183_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「reinterpret_cast を使って、ある型のオブジェクトのビット列を
+異なる型のオブジェクトのビット列として再解釈するよう、コンパイラに
+強制してはならない。それは型安全の維持の対極にあり、reinterpret_cast は
+そのような再解釈や、その他どのような解釈の成功も保証していない。」
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データがどのように表現されているかを仮定しないようにします。
+そのような仮定はコードの安全性と信頼性に大きな影響を与える場合があります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class A{};
+class B{};
+
+void foo() {
+	A *a;
+	B *b=reinterpret_cast &lt;B*&gt;(a);  // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class A{};
+class B{};
+
+void foo() {
+	A *a;
+	void *pv=a;
+	B *b=static_cast &lt;B*&gt;(pv);      // OK
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-2-4. reinterpret_cast shall not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Type Safety", Rule 92
+
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+  ハーブ・サッター、アンドレイ・アレキサンドレスク著
+  浜田 真理訳 浜田 光之監修
+  2005年 ピアソン・エデュケーション刊
+   「型安全」ルール 92
+
+3. High Integrity C++ Coding Standard
+   5.4.1. Only use casting forms: static cast (excl. void*), dynamic cast or
+   explicit constructor call
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 183
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.2.5 reinterpret_cast shall not be used
+
+</PRE>
+</BODY>
+</HTML>

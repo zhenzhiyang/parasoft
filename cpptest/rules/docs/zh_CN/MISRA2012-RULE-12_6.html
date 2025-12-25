@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+原子对象的结构体和联合体成员不得直接访问 [MISRA2012-RULE-12_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+原子对象的结构体和联合体成员不得直接访问 [MISRA2012-RULE-12_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"访问原子结构或联合对象的成员会导致行为未定义。
+例如,如果对一个线程中的整个结构或联合的访问与
+对另一个线程中的成员的访问冲突,则会发生数据争
+用,其中至少一个访问是修改。可以使用分配给原子
+对象或从原子对象分配的非原子对象安全地访问成员。"
+[ISO/IEC 9899:2011]
+
+相比直接访问原子结构或联合的成员，建议使用来自C标准库的以下访问函数:
+atomic_init(), atomic_store(), atomic_load(), atomic_exchange(),
+atomic_compare_exchange()。
+
+此规则用于检测是否使用 '.' 或 '-&gt;' 运算符直接访问
+结构或联合类型的原子对象的成员。
+
+参见: CODSTA-MC-18
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果指向结构或联合的指针显式声明为指向原子对象的指针,
+则此规则将使用 '-&gt;' 运算符检测对原子对象成员的访问。
+CODSTA-MC-18规则应用于防止其他情况，例如:
+
+typedef struct {
+    int m1;
+    int m2;
+} TS;
+_Atomic TS ats;
+
+void func()
+{
+    TS *tsp = (TS*)&amp;ats;          // 违反 CODSTA-MC-18
+    tsp-&gt;m2;                      // 未违反 CODSTA-MC-17
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免未定义行为和数据争用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef struct {
+    int m1;
+    int m2;
+} TS;
+
+void func()
+{
+    _Atomic TS ts;
+    _Atomic TS *tsp;
+    ts.m1;                        // 违规
+    tsp-&gt;m2;                      // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+
+typedef struct {
+    int m1;
+    int m2;
+} TS;
+
+void func()
+{
+    _Atomic TS ts;
+    TS copy;
+    copy = atomic_load(&amp;ts);
+    copy.m1;                      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.8 Rule 12.6
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.5.2.3 Structure and union members
+
+</PRE>
+</BODY>
+</HTML>

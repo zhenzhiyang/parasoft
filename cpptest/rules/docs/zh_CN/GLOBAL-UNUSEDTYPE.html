@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+项目不应包含未使用的类型声明 [GLOBAL-UNUSEDTYPE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+项目不应包含未使用的类型声明 [GLOBAL-UNUSEDTYPE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则会检测项目中是否存在未使用的类型声明。
+如下的声明类型会被检查: classes, structures,
+unions, enumerations 和 typedefs.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会检测所选测试范围的声明和定义。由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+例外
+
+当类型是引用类型时，规则假定该类型是被使用了的。但是，如果一个类型仅在它自己的定义中
+被引用，可以认为是没有被使用的。例如:
+
+struct S {   /* 'S' 是未使用的类型 */
+  S* s;
+  void f1();
+};
+
+void S::f1() {
+  S s;
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果类型声明了但未使用，那么对于代码审查者而言是不清晰的，要么类型是多余的
+要么是不小心遗留的。" 
+[MISRA C++:2008 Rule 0-1-5]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 该规则不检查向前的声明。
+2. 当类型仅用于如下上下文时，可能会误报:
+   - 在 'using' 声明中
+   - 在模板函数中定义的局部类型
+   - 指向成员的指针类型声明
+   - 內建宏中调用出现的参数(e.g. 'va_arg' 或 'offsetof') 
+3. 但typdefs仅用于如下上下文时可能会误报:
+   - 在引用的嵌套类型，静态对象或函数中作为前缀时
+   - 作为调用class/struct 构造时
+   - 作为模板参数 (仅涉及局部typedefs)
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef int INT_T;    /* 违规 - 'INT_T' 从未使用 */
+
+class C1 {            /* 违规 - 'C1' 从未使用 */
+public:
+    int m1;
+};
+
+enum E {              /* 违规 - 'E' 从未使用 */
+    E1, E2
+};
+
+int f1(int i) {
+    return E1 + i;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef int INT_T;    /* 修复 */
+
+/* 未使用的类型声明 'C1'已经移除 */
+
+enum {                /* 修复 */
+    E1, E2
+};
+
+int f1(INT_T i) {
+    return E1 + i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-5
+
+2. AUTOSAR C++14 Coding Guidelines
+   A0-1-6. There should be no unused type declarations
+
+</PRE>
+</BODY>
+</HTML>

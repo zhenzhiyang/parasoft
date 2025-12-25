@@ -1,0 +1,86 @@
+$$
+#<Template name="Adapted string type post-condition check">
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+#    </Properties> 
+#    <Inputs>
+#        <Input name="USE_DATA_SOURCES" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseDataSourcesProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="USE_WIZARD_ASSERTIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseWizardAssertionsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="MAX_STRING_POST_CONDITION_SIZE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.MaxStringPostConditionSizeProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="DATA_SOURCE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DataSourceColumnCollector">
+#                <Argument name="VAR_NAME" value="A#S#$$VAR_NAME$$"/>
+#                <Argument name="VAR_VALUE" value="..."/>
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_WIZARD"/>
+#                <Property key="USE_DATA_SOURCES"/>
+#                <Property key="GENERATE_POST_ASSERTIONS"/>
+#            </Properties>
+#         </Input>
+#        <Input name="EXPECTED_VALUE" type="string" >
+#            <Source location="tja://builtin/str/value" />
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.generator.tja.ItemChooserProvider">
+#				 <Argument name="VALUE" value="ACTUAL" />
+#				 <Argument name="PROP_PREFFERED" value="" />
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_AUTOGEN"/>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/post_condition_str_xml.tja";\$
+$$else:\$$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_CSTR_N("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$  else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_CSTR_N("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_REPORT_CSTR_N("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$  else:\$$
+$$INDENT$$CPPTEST_REPORT_CSTR_N("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_DATA_SOURCES == "TRUE":\$$
+$$INDENT$$CPPTEST_ASSERT_CSTR_N_EQUAL(CPPTEST_DS_GET_CSTR("[OUT].$$VAR_NAME$$"), ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$ );
+$$  elif USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$$    if EXPECTED_VALUE == "ACTUAL":\$$
+$$      if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_CSTR_N("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$      else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_CSTR_N("$$MSG_PREFIX$$$TYPE_FIRST_PART$$TYPE_SECOND_PART$ $$VAR_NAME$$", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$);
+$$      end\$$
+$$    else:\$$
+$$INDENT$$CPPTEST_ASSERT_CSTR_N_EQUAL($$EXPECTED_VALUE$$, ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$ );
+$$    end\$$
+$$  else:\$$
+$$INDENT$$/* CPPTEST_ASSERT_CSTR_N_EQUAL("", ( $PRE_VALUE$$$VAR_NAME$$$POST_VALUE$ ), $$MAX_STRING_POST_CONDITION_SIZE$$); */
+$$  end\$$
+$$end\$$
+$$end\$$

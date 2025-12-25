@@ -1,0 +1,83 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要把位域和其他数据混合在同一个结构体里 [MISRA2004-3_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要把位域和其他数据混合在同一个结构体里 [MISRA2004-3_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+建议结构体应该被明确地定义为只包含
+一组特定的位域，不要在该结构体中
+包含其他数据。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可防止潜在的陷阱和一些由实现环境决定
+（也就是非可移植）的行为比如：
+- 该存数单元里位域的对齐方式是由实现环境决定的，
+  也就是说这些位域是从该存储单元的高端开始分配还是从低端
+  开始分配（通常是一个字节）
+- 一个位域是否可以跨越存储单元的边界也是由实现环境决定的
+  （例如一个6比特位域和一个4比特位域被按照此顺序声明，那么该4比特位域
+   是从一个新字节开始还是2比特在一个字节而剩下2比特在另一个字节）。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct message {  /* Violation */
+    signed int little: 4;
+    unsigned int x_set: 1;
+    int size;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct message {  /* OK */
+    signed int little: 4;
+    unsigned int x_set: 1;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 3
+
+2. Origin: Misra Guidelines - Rule 113
+
+</PRE>
+</BODY>
+</HTML>

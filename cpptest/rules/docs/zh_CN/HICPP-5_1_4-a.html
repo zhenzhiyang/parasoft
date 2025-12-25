@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在lambda中隐式地捕获变量 [HICPP-5_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在lambda中隐式地捕获变量 [HICPP-5_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+您可以捕捉变量以帮助记录您的意图，以及允许
+不同的变量可以通过拷贝捕获并通过引用捕获相
+同的lambda。 然而，没有必要用静态捕获对象
+存储持续时间或不使用ODR的常量。
+应该避免静态存储持续时间以避免混淆
+
+参见： HICPP-3_3_1-a
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高可读性，消除混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+void foo(std ::vector&lt;size_t&gt; const &amp;v) {
+    size_t sum = 0;
+    std ::for_each(v.cbegin(), v.cend(),
+                   [&amp;](size_t s) { sum += s; });    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+void foo(std ::vector&lt;size_t&gt; const &amp;v) {
+    size_t sum = 0;
+    std ::for_each(v.cbegin(), v.cend(),
+                   [&amp;sum](size_t s) { sum += s; }); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.4. Do not capture variables implicitly in a lambda
+
+</PRE>
+</BODY>
+</HTML>

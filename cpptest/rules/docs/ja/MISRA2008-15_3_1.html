@@ -1,0 +1,185 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+プログラムの起動フェーズの後、終了フェーズの前にだけ例外をスローする [MISRA2008-15_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+プログラムの起動フェーズの後、終了フェーズの前にだけ例外をスローする [MISRA2008-15_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「プログラムは main の本体の実行を開始する前の起動フェーズで静的オブジェクトを
+作成し初期化します。同様に、main から戻った後の終了フェーズでは静的オブジェクト
+を破棄します。この 2 つのフェーズで例外がスローされると、プログラムは実装定義
+の方法で終了する場合があります。」
+[MISRA C++:2008, Rule 15-3-1]
+
+「静的記憶域期間を持つオブジェクトのデストラクター、または静的記憶域
+期間を持つ名前空間スコープのオブジェクトのコンストラクターでスローされた
+例外は、main() 関数の関数 try ブロックでキャッチされません。静的記憶域
+期間を持つオブジェクトのデストラクター、または静的記憶域期間を持つ
+名前空間スコープのオブジェクトのコンストラクターでスローされた
+例外は、スレッドの初期化関数の関数 try ブロックでキャッチされません。」
+[ISO/IEC 14882:2011]
+
+このルールは、global または static メンバー オブジェクトが、作成、初期化、
+破棄フェーズで、明示的に例外セーフとして宣言されていない関数を使用して
+いる場合に違反をレポートします。
+
+関連ルール
+BD-PB-NOEXCEPT
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、throw()、noexcept または noexcept(true) 例外仕様付きで宣言された
+関数を例外セーフ関数とみなします。
+'constexpr' として宣言された関数は例外をスローできないため、例外セーフです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「起動フェーズまたは終了フェーズで例外をスローすると、プログラムが実装定義の
+方法で終了する場合があります。」
+[MISRA C++:2008, Rule 15-3-1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C ( );
+};
+
+class D
+{
+public:
+    D ( ) noexcept;
+    ~D ();
+};
+
+int foo() {
+    // ...
+    return 0;
+}
+
+C c;                        // 違反
+D d;                        // 違反
+int i = foo();              // 違反
+
+int main( ... )
+{
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+起動初期化中に使用される関数に例外セーフ仕様を追加するか、
+関数の呼び出しを削除します。
+
+class C
+{
+public:
+    C ( ) noexcept;
+};
+
+class D
+{
+public:
+    D ( ) noexcept;
+    ~D () noexcept;
+};
+
+int foo() {
+    // ...
+    return 0;
+}
+
+C c;                        // OK
+D d;                        // OK
+int i = 0;                  // OK
+
+int main( ... )
+{
+    i = foo();
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. AUTOSAR C++14 Coding Guidelines
+   M15-3-1. Exceptions shall be raised only after start-up and before
+   termination
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-1, Rule 15-5-3
+
+5. Programming languages -- C++ ISO/IEC 14882:2011
+   15.3 Handling an exception
+   15.5.1 The std::terminate() function
+
+6. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+7. SEI CERT C++ Coding Standard
+   ERR58-CPP. Handle all exceptions thrown before main() begins executing
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR58-CPP.+Handle+all+exceptions+thrown+before+main%28%29+begins+executing">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR58-CPP.+Handle+all+exceptions+thrown+before+main%28%29+begins+executing</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run tests on GHS embedded target (license required)</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <SetProperty key="grun_opts" value="" uiEditable="true" displayName="&apos;grun&apos; options" />
+        <SetProperty key="dbserv" value="sim850||simppc" uiEditable="true" displayName="Debug Server name" />
+        <SetProperty key="dbserv_opts" value="" uiEditable="true" displayName="Debug Server options" />
+        <SetProperty key="script" value="" uiEditable="true" displayName="MULTI board setup script (.mbs)" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:script}" notEquals="">
+
+        <SetProperty key="script_opt" value="setup=&quot;${cpptestproperty:script}&quot;" />
+
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <!-- in case there's something wrong with grun-ning following simpler command is left to consider (but no scripting possible) -->
+        <!--SetProperty key="run_cmd" value="${cpptestproperty:dbserv}.exe &quot;${cpptest:testware_loc}/${project_name}Test.elf&quot;" /-->
+        <SetProperty key="run_cmd" value="grun ${cpptestproperty:grun_opts} ${cpptestproperty:script_opt} ${cpptestproperty:dbserv} ${cpptestproperty:dbserv_opts} -- &quot;${cpptest:testware_loc}/${project_name}Test.elf&quot;" />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.elf"/>
+
+    </RunnableExecution>
+
+    <ExecuteTestsExecution>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="${cpptestproperty:run_cmd} --start-after=${cpptestproperty:test_case_start_number}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </ExecuteTestsExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

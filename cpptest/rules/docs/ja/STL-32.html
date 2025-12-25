@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+less&lt;T&gt; が operator&lt; を意味することを理解する [STL-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+less&lt;T&gt; が operator&lt; を意味することを理解する [STL-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「C++ プログラマは一定の仮定を許されている。
+(中略) less の使用は operator&lt; の使用に等しいと仮定する。
+operator&lt; は単位 less を実装するデフォルトの方法であるのではなく、
+「プログラマが less の動作と考えているもの」である。less に operator&lt;
+を呼び出す以外の処理を行わせると、プログラマの期待を意味もなく
+裏切ることになる。
+行うべきではない。
+less を (明示的または暗黙的に) 使う場合は、必ず operator&lt; を意味させる。
+ほかの条件を使ってオブジェクトをソートする場合は、less「以外の名前を
+持つ」特殊なファンクタ クラスを作成する。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「less に operator&lt; を呼び出す以外の処理を行わせると、プログラマの期待を
+意味もなく裏切ることになる。これは、「最小意外性の原則」と呼ばれるものに
+違反する。厚顔無恥で卑しく不正な行為だ。(中略)
+less の定義をいいかげんに扱い、こうしたすべてのプログラマを迷わせない
+ようにしよう。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget {
+public:
+  
+    size_t weight() const;
+    size_t maxSpeed() const;
+};
+
+bool operator&lt;(const Widget&amp; lhs, const Widget&amp; rhs)
+{
+    return lhs.weight() &lt; rhs.weight();
+}
+
+template&lt;&gt; 
+struct std::less&lt;Widget&gt;:                                // 違反
+public 
+std::binary_function&lt; Widget, Widget, bool&gt; 
+{
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const  
+    {
+        return lhs.maxSpeed() &lt; rhs.maxSpeed();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget {
+public:
+  
+    size_t weight() const;
+    size_t maxSpeed() const;
+};
+
+bool operator&lt;(const Widget&amp; lhs, const Widget&amp; rhs)
+{
+    return lhs.weight() &lt; rhs.weight();
+}
+
+struct maxSpeedCompare:                                  // OK
+public binary_function&lt;Widget, Widget, bool&gt; {
+    bool operator()(const Widget&amp; lhs, const Widget&amp; rhs) const
+    {
+        return lhs.maxSpeed() &lt; rhs.maxSpeed();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 6 章  第 42 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

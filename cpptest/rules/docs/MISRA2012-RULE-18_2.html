@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Subtraction between pointers shall only be applied to pointers that address elements of the same array [MISRA2012-RULE-18_2]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Subtraction between pointers shall only be applied to pointers that address elements of the same array [MISRA2012-RULE-18_2]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+This rule detects when two pointers that do not address elements of the same
+array are subtracted.
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+2020.2
+
+
+</PRE>
+<STRONG>
+SECURITY RELEVANCE
+</STRONG>
+<PRE>
+Subtracting pointers that do not address elements of the same array may cause
+undefined behavior.
+
+
+</PRE>
+<STRONG>
+PARAMETERS
+</STRONG>
+<PRE>
+If "Aggressive mode" is enabled, the rule additionally reports violations 
+in cases when Flow Analysis is unable to positively verify that the subtracted
+pointers address elements of the same array and there is probability that
+reported violations are false positives. Enabling this parameter results in better
+bug detection, but it may increase the number of false alarms.
+With this parameter disabled, the rule only triggers when Flow Analysis can
+conclusively determine that the subtracted pointers do not address elements of
+the same array. This option is disabled by default.
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+This rule helps you avoid undefined behavior that may be caused by
+subtracting pointers that do not address elements of the same array.
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+Here is an example that triggers a violation:
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    return 0 &lt; (test - r) &amp;&amp; (test - r) &lt; (std::ptrdiff_t)n; // VIOLATION x2
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    auto *cur = reinterpret_cast&lt;const unsigned char *&gt;(r);
+    auto *end = reinterpret_cast&lt;const unsigned char *&gt;(r + n);
+    auto *testPtr = reinterpret_cast&lt;const unsigned char *&gt;(test);
+  
+    for (; cur != end; ++cur) {
+        if (cur == testPtr) {
+            return true;
+        }
+    }
+    return false;
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1. Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-17. Subtraction between pointers shall only be applied to pointers that address elements of the same array
+
+High Integrity C++ Coding Standard
+3.5.1 Do not make any assumptions about the internal representation of a value or object
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-17
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.2
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.2 Subtraction between pointers shall only be applied to pointers that address elements of the same array
+
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 17, Rule 17.2
+
+SEI CERT C Coding Standard
+ARR36-C. Do not subtract or compare two pointers that do not refer to the same array
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array">https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

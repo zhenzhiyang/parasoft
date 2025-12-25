@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つ識別子は、外部定義を 1 つだけ持たなければならない [MISRA2008-3_2_4_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つ識別子は、外部定義を 1 つだけ持たなければならない [MISRA2008-3_2_4_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+外部リンケージを持つ識別子は、外部定義を持たなければならない [GLOBAL-NOEXTERNDEF]
+
+
+説明
+
+「1 つの識別子に対して複数の定義が (別のファイルに) 存在する場合、あるいは
+定義が 1 つも存在しない場合、振る舞いは未定義です。別のファイルに複数の
+定義が存在することは、たとえ定義が同一であっても、このルールでは許可されません。
+宣言が異なる場合、または識別子を別の値に初期化する場合、振る舞いは未定義です。」
+[MISRA C:2012 Rule 8.6]
+
+このルールは、外部リンケージを持つ識別子 (オブジェクトまたは関数) に
+外部定義がない場合に違反をレポートします。
+
+
+関連ルール
+GLOBAL-ONEEXTERNDEF
+
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一で完全にリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、テンプレート関数およびテンプレート クラスのメンバーをチェック
+しません。
+ルールは無名の名前空間で宣言されたオブジェクトおよび関数に対しては
+違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープには 'test.c' および 'test.h' だけが含まれる。
+
+// test.h
+extern int x1;                // 違反 - テスト スコープに 'x1' の定義が
+                              // ない
+extern void foo1(void);       // 違反 - テスト スコープに 'foo1()' の定義が
+                              // ない
+extern void foo2(void);       // 違反 - テスト スコープに 'foo2()' の定義が
+                              // ない
+// test.c
+#include "test.h"
+
+void foo2(void);              // 違反 - テスト スコープに 'foo2()' の定義が
+                              // ない
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+定義を追加するか、不要な宣言を削除します。
+
+// test.h
+extern int x1;                // OK
+extern void foo2(void);       // OK
+
+// test.c
+#include "test.h"
+int x1 = 0;                   // OK
+void foo2(void)               // OK
+{
+   // ...
+}
+
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.6
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 3, Rule 3-2-4
+
+3. AUTOSAR C++14 Coding Guidelines
+   M3-2-4. An identifier with external linkage shall have exactly one definition
+
+</PRE>
+</BODY>
+</HTML>

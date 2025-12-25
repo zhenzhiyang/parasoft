@@ -1,0 +1,183 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+3 項演算子の 2 番目および 3 番目のオペランドは同じ実質的な型カテゴリでなければならない [MISRA2012-RULE-10_4_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+3 項演算子の 2 番目および 3 番目のオペランドは同じ実質的な型カテゴリでなければならない [MISRA2012-RULE-10_4_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語では、プログラマにかなりの自由が許されており、異なる算術型の間で
+代入を自動的に行うことができます。しかし、暗黙的な変換を使用すると、意図しない結果
+につながり、値、符号、精度の損失の可能性があります。」
+
+「通常の算術変換が行われる演算子の 2 つのオペランドは、同じ実質的な型カテゴリで
+なければなりません。3 項演算子の 2 番目および 3 番目のオペランドは、
+このルールの対象になります。」[MISRA C:2012 Rule 10.4]
+
+このルールは、3 項演算子の 2 番目および 3 番目のオペランドの実質的な型が
+異なる場合に違反をレポートします。
+
+「実質的な型」という用語は、MISRA C:2012 規約で定義されていますが、
+ツールによっては、その他の「実質的なブール型」の識別方法がある場合もあります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、次のいずれかとして定義される型を「実質的なブール型」とみなします。
+  - C99 標準ライブラリ 'stdbool' で定義された _Bool 型
+  - 関係演算子、等価演算子、論理演算子の結果
+ - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+ - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+    'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義される char 型
+    -- short または int 型
+    -- 2 つの列挙子を持つ列挙型
+
+「実質的なブール型」の内部で定義された列挙定数は「実質的なブール型」を持ちます。
+
+値が '0' および '1' の整数定数は「実質的なブール型」の定数とみなされます。
+
+typedef enum {false, true}  bool;   /* 実質的なブール型 */
+void foo(unsigned int ui) {
+    bool b;
+    signed int i;
+    (ui &gt; 0) ? b : 0;   /* OK */
+    (ui &gt; 0) ? i : 0;   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「このルールが適用される演算子は、一方のオペランドが実質的な実浮動
+   小数点型であり、もう一方のオペランドが実質的な複素数浮動小数点型
+   であることが許されます。条件演算子の場合、この例外は 2 番目と 3 番目の
+   オペランドに適用されます。」 [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「MISRA の本質的な型モデルが強制するような、より厳密な型付けを使用すると、
+開発者が期待する結果を出力するものだけに暗黙的な変換を制限できます。」
+[MISRA C:2012 Rule 10.4]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、オペランドとしてネストされた条件演算子が使用されている場合
+(2 レベル以上のネスト)、違反を誤検出する場合があります。例:
+
+void foo(int a, int b) {
+    !((a &gt; b) ? a &gt; b : (a &gt; b ? 0 : (a &gt; b ? 0 : 1))); /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+signed int ret_int(void);
+
+void foo ( float f )
+{
+    char ch;
+    unsigned int ui;
+
+    (ui &gt; 0) ? 'E' : 10;        /* 違反 - "character" と "signed" */
+    (ui &gt; 0) ? ui : ret_int();  /* 違反 - "unsigned" と "signed" */
+    (ui &gt; 0) ? f : ch;          /* 違反 - "floating" と "character" */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+#include &lt;complex.h&gt;
+
+signed int ret_int(void);
+
+void foo ( float f )
+{
+    signed char sc;
+    unsigned int ui;
+    float complex cf;
+
+    (ui &gt; 0) ? ui : 10u;        /* OK */
+    (ui &gt; 0) ? sc : ret_int();  /* OK */
+    (ui &gt; 0) ? f : 10.0;        /* OK */
+    (ui &gt; 0) ? cf : f;          /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.4
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.9 Rule 10.4
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

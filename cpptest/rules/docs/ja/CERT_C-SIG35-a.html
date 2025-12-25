@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+計算例外シグナル ハンドラーから return しない [CERT_C-SIG35-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+計算例外シグナル ハンドラーから return しない [CERT_C-SIG35-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、return するべきではないシグナル ハンドラーとして登録された関数の return を
+違反としてレポートします。
+	
+「kill()、sigqueue()、または raise() によって生成されたのではない SIGBUS、SIGFPE、SIGILL、
+または SIGSEGV シグナルのキャッチする関数から通常に return した後のプロセスの動作は未定義です。」
+[SEI CERT C Coding Standard, 
+SIG35-C. Do not return from a computational exception signal handler]
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+return するべきでない関数から return すると、未定義の動作を引き起こし、
+それを悪用される可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[return するべきではないシグナル ハンドラーに対応する値] パラメーターには、シグナルに対応する整数値を
+指定します。ルールは、ここで指定されたシグナル値に登録されたシグナル ハンドラーに対してだけ違反を
+レポートします。
+デフォルト値は、一般的に使用される SIGILL(4), SIGFPE(8) and SIGSEGV(11) です。これらの値を環境固有の
+値で上書きしたり、SIGBUS など、処理系定義の計算例外シグナルを追加することができます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+実行時の予期しないエラーを防ぐのに役立ちます。規格では、return するべきでない関数が
+return した場合の動作は未定義であり、これは予期しない動作につながる可能性があります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdlib.h&gt;
+
+volatile sig_atomic_t denom;
+
+void sighandle(int s) {
+    /* Fix the offending volatile */
+    if (denom == 0) {
+        denom = 1;
+    }
+} // 違反
+
+int main(int argc, char *argv[]) {
+    if (argc &lt; 2) {
+        return 0;
+    }
+    char *end = NULL;
+    long temp = strtol(argv[1], &amp;end, 10);
+    if (end == argv[1] || 0 != *end
+            || ((LONG_MIN == temp || LONG_MAX == temp) &amp;&amp; errno == ERANGE)) {
+        /* エラー処理 */
+    }
+    denom = (sig_atomic_t) temp;
+    signal(SIGFPE, sighandle);
+    long result = 100 / (long) denom;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;signal.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    if (argc &lt; 2) {
+        return 0;
+    }
+    char *end = NULL;
+    long denom = strtol(argv[1], &amp;end, 10);
+    if (end == argv[1] || 0 != *end
+            || ((LONG_MIN == denom || LONG_MAX == denom) &amp;&amp; errno == ERANGE)) {
+        /* エラー処理 */
+    }
+    long result = 100 / denom;
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+SIG35-C. Do not return from a computational exception signal handler
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/SIG35-C.+Do+not+return+from+a+computational+exception+signal+handler">https://wiki.sei.cmu.edu/confluence/display/c/SIG35-C.+Do+not+return+from+a+computational+exception+signal+handler</A>
+
+</PRE>
+</BODY>
+</HTML>

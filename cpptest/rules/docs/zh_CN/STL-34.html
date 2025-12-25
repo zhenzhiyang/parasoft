@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+最好采用成员函数而不是采用同名算法 [STL-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+最好采用成员函数而不是采用同名算法 [STL-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"某些容器有与 STL 算法名称相同的成员函数。
+关联的容器提供 count, find, lower_bound. upper_bound, 和
+equal_range, 而列表提供 remove, remove_if, unique, sort, merge, 和
+reverse。 大部分时间，你会想要使用成员函数而不是算法。
+有两方面的原因。 首先， 成员函数的速度更快。
+其次，它们比算法来说更好地集成容器 (特别
+是关联的容器)。 这就是因为算法和成员函数共享同一个名称
+通常却不是做完全一样的东西。(...)"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高效率和稳定性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;set&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void myFunction( ) {
+   set&lt;int&gt; s; 
+   list&lt;int&gt; l;
+   list&lt;int&gt;::iterator begin = l.begin();
+   list&lt;int&gt;::iterator end = l.end();
+   set&lt;int&gt;::iterator i = find(s.begin(), s.end(), 727);  // 违规
+   reverse(begin,end);                                    // 违规
+   reverse(l.begin(),l.end());                            // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;set&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void myFunction( ) {
+   set&lt;int&gt; s;
+   list&lt;int&gt; l;
+   set&lt;int&gt;::iterator i = s.find(727); // OK
+   l.reverse();                        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 7, item 44
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将表达式的结果赋给更大整数类型的变量，这可能出现整数溢出 [PB-65]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将表达式的结果赋给更大整数类型的变量，这可能出现整数溢出 [PB-65]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果在计算表达式时发生异常条件(就是说，
+结果不是数学定义也不是这种类型可以代表
+的值的范围内)，这种行为是未定义的。"
+[ISO/IEC 9899:1999]
+
+"如果一个整型表达式包括一个赋值给更大长度整型的操作，
+那么整数表达式应该通过强制类型转换其中一个操作数
+的方式以更大长度计算。" [CERT C: INT18-C]
+
+如果整数乘法，加法，除法或者左移操作
+的结果被转换成一个更宽的整数类型， 
+那么可能会引起意外的整数溢出。
+
+如果在简单赋值语句或者在初始化过程中乘法，加法，
+减法或者左移操作的结果是来自于整型类型隐式转换到
+更宽的整数类型，这条规则报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1 = i * 1024; // 违规
+    ll1 = i + j;              // 违规
+    ll1 = j - 1024;           // 违规
+    s.ull = i &lt;&lt; 8;           // 违规
+    l = i * 10;               // 违规仅当 sizeof(long) &gt; sizeof(int)
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S {
+    unsigned long long ull;
+};
+
+void foo1(int i, int j) {
+    struct S s;
+    long l;
+    long long ll1 = (long long)i * 1024; // OK
+    ll1 = i + (long long)j;              // OK
+    ll1 = j - 1024LL;                    // OK
+    s.ull = (long long)i &lt;&lt; 8;           // OK
+    l = i * 10;                          // OK 仅当 sizeof(long) == sizeof(int)
+}
+
+//没有被规则报告的示例
+void foo2(int i, int j) {
+    short s1, s2;
+    long long ll1 = (long long)(i * 1024);  // OK - 显示转换
+    ll1 = i / j;                            // OK - 除法 
+    i = s1 * s2;                            // OK - 整型提升
+    ll1 = i &gt;&gt; j;                           // OK - 右移操作 
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   5 Expressions
+
+4. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+5. SEI CERT C Coding Standard
+   INT18-C. Evaluate integer expressions in a larger size before comparing or
+   assigning to that size
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size">https://wiki.sei.cmu.edu/confluence/display/c/INT18-C.+Evaluate+integer+expressions+in+a+larger+size+before+comparing+or+assigning+to+that+size</A>
+
+6. Origin: Misra Guidelines - Rule 48
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免由于定义不正确的格式限制而导致受污染数据的缓冲区溢出 [OWASP2019-API3-h]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免由于定义不正确的格式限制而导致受污染数据的缓冲区溢出 [OWASP2019-API3-h]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检查在写入缓冲区时检测到可能的溢出，因为缓冲区的
+大小不够，无法保存由sprintf函数产生的字符串.
+
+
+防止缓冲区溢出，确保缓冲区大小足够大.
+
+
+下列情形下将会报告违规:
+   
+   * 缓冲区大小小于输入数据  
+   * 输入数据来源不安全
+   * 输入数据大小没有与缓冲区比较
+   * 格式化字符串并没有限制输入或限制的大小
+   (允许较大的输入而不是缓冲区的大小)
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+安全性相关
+
+可能的缓冲区溢出属于非常严重的安全问题.如果应用
+程序具有此类漏洞，则可以利用它来执行任意代码，
+从而使开发人员能够完全控制应用程序.
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认为哪些数据源
+是受污染数据源。可以指定以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和来自 MFC 的 CFile)
+   * 低级输入 (Windows API, POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点函数的参数
+   * 网络
+   * 套接字
+
+“不要考虑受受污染的数字数据” 参数允许您指定规则如何
+处理数字数据。如果启用了此规则，则该规则假定数值数据
+(包括原始数据类型和对象)不会受到污染，即使它来自不可
+信的源。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经验
+证的违规。如果启用，数据流分析不会检查是否可以从函数
+的开始处到达冲突的路径。在复杂的情况下，当限制分析深
+度使流分析无法完成违反验证过程时，启用该参数可能很有
+用，但它可能导致报告误报。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void func(char *name) {
+    char filename[128];
+    sprintf(filename, "%s.txt", name); // VIOLATION
+}
+
+int main(int argc, char* argv[]) {
+    func(argv[0]);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void func(char *name) {
+    char filename[128];
+    sprintf(filename, "%.123s.txt", name); // NO VIOLATION
+}
+
+int main(int argc, char* argv[]) {
+    func(argv[0]);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+<A HREF="http://cwe.mitre.org/data/definitions/120.html">http://cwe.mitre.org/data/definitions/120.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+SEI CERT C Coding Standard
+EXP39-C. Do not access a variable through a pointer of an incompatible type
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-1 Inputs from independent components shall be validated
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-2 A C-style string shall guarantee sufficient space for data and the null terminator
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

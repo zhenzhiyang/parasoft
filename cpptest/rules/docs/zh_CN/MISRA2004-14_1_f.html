@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 'if' 或 'switch' 语句后不应存在不可访问的代码 [MISRA2004-14_1_f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 'if' 或 'switch' 语句后不应存在不可访问的代码 [MISRA2004-14_1_f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"此规则是指在任何情况下都不可到达
+的代码，并且可以在编译时识别出来。
+规则不包括可达到但不可执行的代码
+(如: 防御性编程代码)。如果没有
+从相关入口点到该代码的控制流路径，
+则无法访问部分代码。"
+如果出现以下情况，该规则将报告违规行为:
+- 在 'if/else' 结构后的分支存在无条件的 'return'
+- 'switch' 后跟着的 'case' 和 'default'
+  子句中存在无条件的 'return'
+请参阅: MISRA2004-14_1_a、MISRA2004-14_1_b、MISRA2004-14_1_c、
+          MISRA2004-14_1_d、MISRA2004-14_1_e、MISRA2004-14_1_g
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不会在循环中的代码上报告违规行为。
+规则 MISRA2004-14_1_g 报告循环内代码上
+的违规行为。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于避免不可用的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo1( int c ) {
+    if ( c &gt; 2 ) {    // 违规
+        return 0;
+    } else {
+        return 1;
+    }
+    return c;         // 不可访问的代码
+}
+
+int foo2( int i ) {
+    switch(i){        // 违规
+    case 1:
+        i++;
+        return 0;
+    case 2:
+        i = i + 2;
+        return 1;
+    default:
+        return 2;
+    }
+    return i;         // 不可访问的代码
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo1( int c ) {
+    if ( c &gt; 2 ) {    // OK
+        return 0;
+    } else {
+        return c;
+    }
+}
+
+int foo2( int i ) {
+    switch(i){        // OK
+    case 1:
+        i++;
+        return 0;
+    case 2:
+        i = i + 2;
+        return 1;
+    default:
+        return i;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-1. A project shall not contain unreachable code
+
+2. High Integrity C++ Coding Standard
+   1.2.1. Ensure that all statements are reachable
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 186
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-1
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.0.1 A function shall not contain unreachable statements
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 2.1
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 14
+
+8. SEI CERT C Coding Standard
+   MSC07-C. Detect and remove dead code
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code">https://wiki.sei.cmu.edu/confluence/display/c/MSC07-C.+Detect+and+remove+dead+code</A>
+
+9. SEI CERT C Coding Standard
+   MSC12-C. Detect and remove code that has no effect or is never executed
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

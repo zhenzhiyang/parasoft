@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当 initializer-list 构造函数是唯一的构造函数时，类只能定义一个构造函数 [MISRACPP2023-15_1_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当 initializer-list 构造函数是唯一的构造函数时，类只能定义一个构造函数 [MISRACPP2023-15_1_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+根据 C++ 标准，std::initializer_list 是匹配参数的首选方法，尤其是使用花括号
+初始化的情况。即使是需要进行隐式转换的情况也是如此。
+
+检测到重载构造函数时，如果至少有一个构造函数使用 std::initializer_list 类型，
+并且至少有一个构造函数使用其他参数类型，此规则便会报告违规。不过，如果上述非
+std::initializer_list 构造函数为特殊构造函数之一，即默认、复制或移动构造函数，
+则规则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这一规则可提高清晰度，避免程序员产生困惑，同时促进与 C++ 标准的一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+
+class C                           // 违规
+{
+public:
+  C(int);
+  C(std::initializer_list&lt;int&gt;);
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;initializer_list&gt;
+
+class C                           // OK
+{
+public:
+  C(std::initializer_list&lt;int&gt;);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.1.5 A class shall only define an initializer-list constructor when it is the only constructor
+
+</PRE>
+</BODY>
+</HTML>

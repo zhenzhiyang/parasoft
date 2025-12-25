@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C99 のキーワードと同じ名前を持つマクロを定義してはならない [CODSTA-133_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C99 のキーワードと同じ名前を持つマクロを定義してはならない [CODSTA-133_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「マクロを使用してキーワードの意味を変更すると混乱を招く恐れがあります。
+標準ヘッダーがインクルードされているときに、キーワードと同じ名前のマクロが
+定義されている場合の振る舞いは未定義です。」 [MISRA C:2012 Rule 20.4]
+
+「プログラムには、インクルードの前に現在定義されているキーワードと
+言語的に同じ名前のマクロが存在してはなりません。」 [ISO/IEC 9899:1999]
+
+このルールは、C99 標準で定義されているキーワードと同じ名前の
+マクロが定義されている場合に違反をレポートします。
+
+次のキーワードが認識されます。
+  auto  break  case  char  const  continue  default  do  double  else  enum
+  extern  float  for  goto  if  inline  int  long  register  restrict  return
+  short  signed  sizeof  static  struct  switch  typedef  union  unsigned  void
+  volatile  while  _Bool  _Complex  _Imaginary
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+RuleWizard でルールを編集してキーワードを追加し、ルールを拡張
+できます。これによって、言語拡張のキーワードのチェックを追加できます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. コマンド ラインで定義されているマクロはサポートされません - キーワード
+と同じ名前のマクロが定義されていても違反はレポートされません。
+
+2. MISRA C:2012 標準では、言語拡張を実装するキーワードと同じ名前の
+マクロを定義することも許されません。
+「このルールは、言語拡張を実装するものも含めて、すべてのキーワードに適用
+されます。」 [MISRA C:2012 Rule 20.4]
+この条件はサポートされていません - 言語拡張を実装するキーワードと同じ
+名前のマクロに対しては、違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* 次のサンプルは int キーワードの振る舞いを変更しているため、ルールに
+* 違反しています。このマクロがあるときに標準ヘッダーをインクルードすると、
+* 結果として未定義の振る舞いが発生します。*/
+
+#define int some_other_type          /* 違反 */
+#include &lt;stdlib.h&gt;
+
+/* 次のサンプルは、while キーワードの再定義はルールに違反しますが、
+* ステートメントに展開されるマクロの定義はルールに違反しないことを
+* 示しています。 */
+
+#define while( E ) for ( ; ( E ) ; ) /* 違反 */
+#define unless( E ) if ( ! ( E ) )   /* OK */
+#define seq( S1, S2 ) do { \
+    S1; S2; } while ( false )        /* OK */
+#define compound( S ) { S; }         /* OK */
+
+#define inline                       /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+キーワードと同じ名前のマクロを定義しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.4
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.4.1 Keywords, 7.1.2 Standard headers
+
+</PRE>
+</BODY>
+</HTML>

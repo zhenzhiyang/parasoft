@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ループ本体内の文で変更されるループ カウンタ以外のループ制御変数はブール型でなければならない [MISRA2008-6_5_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ループ本体内の文で変更されるループ カウンタ以外のループ制御変数はブール型でなければならない [MISRA2008-6_5_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「for 文で変更されるループ カウンタ以外のループ制御変数はブール型で
+なければなりません。
+ループ制御変数とは、for ループの初期化文、条件文、式で使用されて
+いる任意の変数です。
+ループ カウンタは次の条件を満たすループ制御変数です。
+- for ループの初期化文で、またはその前に初期化されている。
+- 条件式の比較演算子のオペランドである。
+- 更新式で変更されている。
+通常、ループ制御変数はループを早期に終了させるためのフラグです。
+フラグにはブール値を使用すると、コードが分かりやすくなります。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、オブジェクトが非 const オブジェクトへの参照 (ユニバーサル参照を除く) として
+関数に渡された場合、またはオブジェクトのアドレスが非 const オブジェクトへの
+ポインターとして関数に渡された場合 (関数ポインターを介して呼び出される関数を除く)、
+オブジェクトは変更されたとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int x, unsigned int u8a, bool flag)
+{
+    for ( x = 0; ( x &lt; 10 ) &amp;&amp; ( u8a != 3U ); ++x )
+    {
+        u8a = 5;                         // 違反
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(int x, unsigned int u8a, bool flag)
+{
+    for ( x = 0; ( x &lt; 10 ) &amp;&amp; flag; ++x )
+    {
+        u8a = 5;                         // OK
+        flag = u8a != 3U;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-5-6. A loop-control-variable other than the loop-counter which is
+   modified in statement shall have type bool
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 6, Rule 6-5-6
+
+</PRE>
+</BODY>
+</HTML>

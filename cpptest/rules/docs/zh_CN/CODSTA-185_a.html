@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标准库函数 'localeconv'、'getenv'、'setlocale' 或 'strerror' 返回的指针仅当它们具有指向 const 限定类型的指针时使用 [CODSTA-185_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标准库函数 'localeconv'、'getenv'、'setlocale' 或 'strerror' 返回的指针仅当它们具有指向 const 限定类型的指针时使用 [CODSTA-185_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'localeconv' 函数返回一个类型为 'struct lconv*' 的指针。
+该指针应被视为其类型为 'const struct lconv*'。
+一个 'struct lconv' 对象包括类型为 'char*' 的指针
+以及 'getenv'、'setlocale' 和 'strerror' 函数，
+每个函数返回类型为 'char*' 的指针。
+这些指针用于访问字符串(类型为 char 的以空结尾的数组)。
+出于这个规则的目的，这些指针应该被视为具有 'const char*' 类型。
+
+该标准声明，将发生未定义的行为，如果一个程序修改:
+- 由 'localeconv' 返回的值所指向的结构;
+- 由 'getenv'、'setlocale' 或 'strerror' 返回的字符串。
+
+该标准没有详细说明导致的行为
+如果 'localeconv' 返回的值所指向的结构引用的字符串被修改。
+该规则禁止对这些字符串进行任何更改，因为它们被认为是不可取的。"
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+本规则检测到以下情况:
+- 函数 'localeconv'、'getenv'、'setlocale' 或 'strerror' 
+	返回的指针被分配给非常量限定类型的指针，
+- 函数 'localeconv' 引用的结构 'lconv' 的成员被分配给指向 non-const 限定类型的指针。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"如果需要修改版本，则程序应创建和修改本规则所涵盖的任何值的副本。"
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"将各个函数返回的指针当作是常量限定的，
+允许分析工具检测通过其中一个指针修改对象的任何尝试。
+另外，将函数的返回值赋给 const 限定的指针
+将导致编译器在试图修改对象时发出诊断。"
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;stdlib.h&gt;
+
+void getString(char* c1);
+
+char* foo(char* s1) {
+    struct lconv* conv = localeconv();     /* 违规 */
+    char* c = localeconv()-&gt;decimal_point; /* 违规 */
+    s1 = setlocale(LC_ALL, 0);             /* 违规 */
+    getString(getenv("PATH"));             /* 违规 */
+    return strerror(1);                    /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;stdlib.h&gt;
+
+void getString(const char* c1);
+
+const char* foo(const char* s1) {
+    const struct lconv* conv = localeconv();     /* OK */
+    const char* c = localeconv()-&gt;decimal_point; /* OK */
+    s1 = setlocale(LC_ALL, 0);                   /* OK */
+    getString(getenv("PATH"));                   /* OK */
+    return strerror(1);                          /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+2. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.19
+
+3. SEI CERT C Coding Standard
+   ENV30-C. Do not modify the object referenced by the return value of certain
+   functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV30-C.+Do+not+modify+the+object+referenced+by+the+return+value+of+certain+functions">https://wiki.sei.cmu.edu/confluence/display/c/ENV30-C.+Do+not+modify+the+object+referenced+by+the+return+value+of+certain+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

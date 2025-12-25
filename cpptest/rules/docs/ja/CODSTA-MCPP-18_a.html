@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ラムダ式では不要なデフォルト キャプチャ モードを避ける [CODSTA-MCPP-18_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ラムダ式では不要なデフォルト キャプチャ モードを避ける [CODSTA-MCPP-18_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ラムダ キャプチャは、以下のいずれかのデフォルト キャプチャ モードを含むことが
+できます。
+- by-reference[&amp;] モードは、現在のオブジェクト (もし存在すれば) およびラムダ
+   ボディ内のすべての自動変数を参照でキャプチャします。
+- the by-value [=] モードは、 現在のオブジェクト (もし存在すれば) およびラムダ
+   ボディ内のすべての自動変数を値でキャプチャします。
+
+キャプチャは、ラムダが作成される場所のスコープから参照できる非静的ローカル
+変数 (パラメーターを含む) にだけ適用されます。
+
+このルールは、ラムダ キャプチャにキャプチャ デフォルトだけが含まれており、
+ラムダ式に自動変数がない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの可読性を改善し、混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int g_i;
+void func(void)
+{
+    [=]{ return 1;};        /* 違反 - キャプチャされる変数がない */
+    [&amp;]{ return g_i;};      /* 違反 - グローバル変数はキャプチャされない */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int g_i;
+void func(void)
+{
+    []{ return 1;};        /* OK */
+    []{ return g_i;};      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+</PRE>
+</BODY>
+</HTML>

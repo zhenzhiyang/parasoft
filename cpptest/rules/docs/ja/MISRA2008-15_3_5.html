@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラス型の例外は常に参照でキャッチする [MISRA2008-15_3_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラス型の例外は常に参照でキャッチする [MISRA2008-15_3_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラス型の例外を値でキャッチした場合、スライシングが発生します。つまり、
+例外オブジェクトが派生クラスの型であり、基底クラスでキャッチされた場合、
+仮想関数も含め基底クラスの関数だけが呼び出せます。また派生クラスで追加された
+メンバ データにはアクセスできません。」
+このルールは、クラスまたは構造体型の例外オブジェクトが値でキャッチされている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「例外を参照でキャッチすれば、スライシングは発生しません。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase b ) // 違反 - 派生型のオブジェクトが基底型
+    // としてキャッチされる
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase &amp;b ) // OK - 例外は参照としてキャッチされる
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-5. A class type exception shall be caught by reference or const
+   reference
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-5
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.2 An exception of class type shall be caught by const reference or reference
+
+5. SEI CERT C++ Coding Standard
+   ERR61-CPP. Catch exceptions by lvalue reference
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference</A>
+
+</PRE>
+</BODY>
+</HTML>

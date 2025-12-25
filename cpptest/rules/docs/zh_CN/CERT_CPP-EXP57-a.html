@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在删除点上时删除类不完整的对象 [CERT_CPP-EXP57-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在删除点上时删除类不完整的对象 [CERT_CPP-EXP57-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果被删除的对象在删除时具有不完整
+的类类型，而完整的类具有非平凡析构
+函数或重分配函数，则行为是未定义的。
+
+例如，在某些实现中，即使它们是在定
+义类时声明的，也不会调用析构函数或特
+定于类的 delete 运算符。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+即使类没有非平凡析构函数或重分配
+函数，规则也会报告违规。
+
+
+例外:
+
+对于模板规则，只有在转换单元结束
+时类型完成的时候才检查 — 如果只
+提供前置声明，就会报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则预防未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class X;
+struct Y;
+void foo(X *x, Y* y) {
+    delete x; // 违规 - 删除时具有不完整的类
+    delete y; // 违规 - 删除时具有不完整的类
+}
+struct Y {};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 确保已删除的对象在删除之前具有完整的类
+class X {};
+struct Y {};
+void foo(X *x, Y* y) {
+    delete x; // OK
+    delete y; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-3-3. Pointers to incomplete class types shall not be deleted
+
+2. C++ standard (ISO/IEC 14882:2003)
+   Section 5.3.5 Delete, point 5
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.5 A pointer to an incomplete class type shall not be deleted
+
+4. SEI CERT C++ Coding Standard
+   EXP57-CPP. Do not cast or delete pointers to incomplete classes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP57-CPP.+Do+not+cast+or+delete+pointers+to+incomplete+classes</A>
+
+</PRE>
+</BODY>
+</HTML>

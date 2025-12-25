@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+範囲をチェックしないため安全ではない文字列関数を使用しないようにする [AUTOSAR-A27_0_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+範囲をチェックしないため安全ではない文字列関数を使用しないようにする [AUTOSAR-A27_0_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、次の安全ではない文字列関数を使用するコードを検出します。
+scanf、fscanf、sscanf、vscanf、vsscanf、vfscanf、realpath、
+getopt、getpass、streadd、strecpy、strtrns、getwd、snprintf
+
+ David A. Wheeler ( 下記の関連資料を参照) によると、
+「範囲を絶対に超えないことがはっきりわかっているのでない限り、C 関数のユーザは範囲を
+チェックしない危険な関数を使用してはいけません。 終了の NIL 文字があることがわかって
+いるのでない限り、関数 strlen() の使用は避けるべきです。 
+scanf() とその関連関数 (scanf()、fscanf()、sscanf()、vscanf()、vsscanf()、および vfscanf() ) の
+使用はしばしば危険です。これらの関数を使って、最大長を制御せずに文字列にデータを
+渡してはいけません ( 書式の %s は特によくある問題です)。 また、使用によっては
+バッファ オーバーランを引き起こす可能性がある他の危険な関数として、
+realpath()、getopt()、getpass()、streadd()、strncpy()、および strtrns() があります。
+getwd() の使用には注意しなければなりません。getwd() に送られるバッファは、少なくとも
+PATH_MAX バイトの長さがなければなりません。select() ヘルパー マクロである FD_SET()、FD_CLR()、
+および FD_ISSET() はインデックス fd が範囲内かどうかをチェックしません。fd &gt;= 0 でありかつ
+fd &lt;= FD_SETSIZE であることを必ず確認してください。( これは pppd で悪用されたことがあります)。
+残念ながら、snprintf() のバリアントには他にも問題があります。
+ 正式には、snprintf() は ISO 1990 (ANSI 1989) において 標準 C 関数ではありません 
+( sprintf() は標準 C 関数です)。そのため、すべてのシステムが snprintf() を採用している
+わけではなく、直接 sprintf() を呼び出すものもあります。これはひどい結果をもたらす可能性があります。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+バッファ オーバーフローの原因になる可能性がある関数の使用を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+
+void main( void ) {
+    char* str = 0;
+    scanf( "%s", str );   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+安全でない文字列関数を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. <A HREF="http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/dangers-c.html">http://www.dwheeler.com/secure-programs/Secure-Programs-HOWTO/dangers-c.html</A>
+
+2. AUTOSAR C++14 Coding Guidelines
+   A27-0-4. C-style strings shall not be used.
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. SEI CERT C Coding Standard
+   INT05-C. Do not use input functions to convert character data if they
+   cannot handle all possible inputs
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT05-C.+Do+not+use+input+functions+to+convert+character+data+if+they+cannot+handle+all+possible+inputs">https://wiki.sei.cmu.edu/confluence/display/c/INT05-C.+Do+not+use+input+functions+to+convert+character+data+if+they+cannot+handle+all+possible+inputs</A>
+
+5. SEI CERT C Coding Standard
+   STR07-C. Use the bounds-checking interfaces for string manipulation
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR07-C.+Use+the+bounds-checking+interfaces+for+string+manipulation">https://wiki.sei.cmu.edu/confluence/display/c/STR07-C.+Use+the+bounds-checking+interfaces+for+string+manipulation</A>
+
+</PRE>
+</BODY>
+</HTML>

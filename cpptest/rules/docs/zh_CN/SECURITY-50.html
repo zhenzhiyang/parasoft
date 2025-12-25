@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当多个线程在等待同一个条件变量时，不要使用 'notify_one()' 函数 [SECURITY-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当多个线程在等待同一个条件变量时，不要使用 'notify_one()' 函数 [SECURITY-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"'notify_one()'成员函数释放调用时在指定条件变量上被阻塞的一个
+线程. 如果多个线程在等待相同的条件变量，调度器可以选择要唤醒的
+任何一个线程(假设所有线程的优先级相同). 'notify_all()'成员
+函数释放调用时在指定条件变量上被阻塞的所有线程."
+[CERT-CON55-CPP]
+
+"如果每个线程都使用唯一的条件变量，那么使用'notify_one()'是安全的. 
+如果多个线程共享一个条件变量，那么使用'notify_one()'只有在满足以下
+条件时才是安全的:
+- 所有线程都必须在唤醒后执行相同的操作集，这意味着
+  可以选择任何线程来唤醒并继续进行‘notify_one()’的单个调用。
+- 接收到信号后只需要唤醒一个线程
+如果使用'notify_one()'是不安全的，那么'notify_all()'函数可用于
+解除在指定条件变量上被阻塞的所有线程的阻塞。" [CERT-CON55-CPP]
+
+规则检查在全局条件变量上调用'notify_one()'函数时，如果多个
+线程共享相同的条件变量，可能会违反'liveness'属性的情况
+
+修复违规的解决方案是使用'notify_all()'函数，或者确保
+每个线程都使用唯一的条件变量.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助您在使用条件变量时保持线程活动性.
+"liveness属性要求每个操作或函数调用都能
+在不中断的情况下完成;例如，没有死锁。"
+[CERT-CON55-CPP]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+std::condition_variable cond;
+
+void f1( ) {
+    //...
+    cond.notify_one();         // Violation
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+std::condition_variable cond;
+
+void f1( ) {
+    //...
+    cond.notify_all();         // OK
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   CON55-CPP. Preserve thread safety and liveness when using condition
+   variables
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON55-CPP.+Preserve+thread+safety+and+liveness+when+using+condition+variables">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON55-CPP.+Preserve+thread+safety+and+liveness+when+using+condition+variables</A>
+
+</PRE>
+</BODY>
+</HTML>

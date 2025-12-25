@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免对 list 和标准关联容器使用 remove 算法 [STL-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免对 list 和标准关联容器使用 remove 算法 [STL-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在擦除选项中仔细选择。如果你有一个连续内存的
+容器 (vector，deque，or string)，最好的方式
+就是有 erase-remove 习惯:
+
+c.erase( remove(c.begin(), c.end(), 1963), c.end());
+
+这个选择对于列表同样有用，但是队列成员的删除更多
+作用: 
+
+c. remove(1963);
+
+当c是一个标准的关联容器 (比如说.. set. multiset, map. 
+or multimap), 使用任何名为remove的事情都是完全错误的。
+这样的容器没有任何成员函数名为remove,并且使用remove
+算法会覆盖容器的值，会有潜在可能性损坏容器。"
+规则不允许使用任何关于list 的remove操作的算法以及相关于容器的 
+标准。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则能提高代码效率和防止损坏数据的可能性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+bool goo( int x );
+
+void foo( ) {
+    list&lt;int&gt; list_int;
+
+    list_int.erase( remove( list_int.begin( ),                     // 违规
+                            list_int.end( ), 1963 ), list_int.end( ) );      
+    list_int.erase( remove_if( list_int.begin( ),                  // 违规
+                               list_int.end( ),  goo ), list_int.end( ) );   
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+bool goo( int x );
+
+void foo( ) {
+    list&lt;int&gt; list_int;
+
+    list_int.remove( 1963 );    // OK
+    list_int.remove_if( goo );  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 1, item 09
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

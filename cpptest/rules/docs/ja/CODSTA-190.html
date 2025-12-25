@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+浮動小数点値の比較にオブジェクト表現を使用しない [CODSTA-190]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+浮動小数点値の比較にオブジェクト表現を使用しない [CODSTA-190]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「memcmp() やその同類を使用するなどして、浮動小数点型のオブジェクト表現を
+直接比較してはいけません。代わりに等価演算子 (== および !=) を使用して
+2 つの浮動小数点値が等価であるかを確認するべきです。」[CERT-FLP37-C]
+
+「すべての浮動小数点型のオブジェクト表現は、特定のビット パターンを使用して、
+表現する浮動小数点値をエンコードします。しかし、浮動小数点値の等価性は
+値を表現するのに使用されるビット パターンだけでは決まりません。」[CERT-FLP37-C]
+
+このルールは、memcmp() または bcmp() 関数で、浮動小数点型のオブジェクトまたは
+浮動小数点型のメンバーを含むオブジェクトを比較している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+クラス/構造体/共用体型のオブジェクトの場合、ネストされた構造体のメンバーである
+浮動小数点値もチェックされます。ルールは、ネストされた構造体を 3 レベルまで
+チェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+浮動小数点値のオブジェクト表現を比較に使用すると、誤った結果になる
+可能性があります。このルールは、浮動小数点値の比較にオブジェクト表現が
+使用されないようにするのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+int equalDouble(double *a, double *b)
+{
+    return memcmp(a, b, sizeof(double));           /* 違反 */
+}
+
+struct S {
+  int i;
+  float f;
+};
+
+int equalStructure(struct S s1, struct S s2)
+{
+  return memcmp(&amp;s1, &amp;s2, sizeof(struct S));       /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+int equalDouble(double *a, double *b)
+{
+    return ((*a == *b) ? 1 : 0);                    /* OK */
+}
+
+struct S {
+  int i;
+  float f;
+};
+
+int equalStructure(struct S s1, struct S s2)
+{
+    if ( s1.i == s2.i &amp;&amp; s1.f == s2.f )            /* OK */
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Dir 0.3.1 Floating-point arithmetic should be used appropriately
+
+2. SEI CERT C Coding Standard
+   FLP37-C. Do not use object representations to compare floating-point values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP37-C.+Do+not+use+object+representations+to+compare+floating-point+values">https://wiki.sei.cmu.edu/confluence/display/c/FLP37-C.+Do+not+use+object+representations+to+compare+floating-point+values</A>
+
+</PRE>
+</BODY>
+</HTML>

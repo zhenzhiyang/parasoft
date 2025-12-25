@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+字符串字面量不应该被修改 [CERT_C-STR30-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+字符串字面量不应该被修改 [CERT_C-STR30-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"以下声明
+
+      char s[] = "abc", t[3] = "abc";
+
+ 定义了 '字面量' char 数组对象的 's' 和 't' ，它们的元素是用字符串字面量
+ 初始化的。此声明相当于
+
+      char s[] = { 'a', 'b', 'c', '\0' },
+      t[] = { 'a', 'b', 'c' };
+
+ 数组的内容是可修改的。
+
+ 另一方面，声明
+
+      char *p = "abc";
+
+ 该声明定义了类型为 '指针指向 char' 的 p，并初始化它，
+ 使其指向类型为 'char 数组' 的对象，长度为4，其元素是用字符串字面量
+ 初始化的。如果试图使用 p 来修改数组的内容，
+ 则该行为是未定义的。"
+
+"由于字符串字面量是常量，它们应该只分配给常量指针"
+
+如果字符串字面量或宽字符串字面量是以下情况，规则将会报告违规：
+  - 直接修改
+  - 初始化指向 non-const 对象的指针
+  - 分配给指向 non-const 对象的指针
+  - 作为指向 non-const 对象的指针或作为 non-const 数组传递给函数
+  - 作为指向 non-const 对象的指针从函数返回
+  - 被转换为指向 non-const 对象的指针
+
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则可以防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void getcharptr(char* ptc);
+void getchararr(char arr[]);
+
+char* foo() {
+  char* c1 = "Hello";    // 违规
+  char* c2;
+  int* p1;
+  c2 = "Hello";          // 违规
+  p1 = (int*)"Hello";    // 违规
+  getcharptr("Hello");   // 违规
+  getchararr("Hello");   // 违规
+
+  return "Hello";        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void getcharptr(const char* ptc);
+void getchararr(const char arr[]);
+
+const char* foo() {
+  const char* c1 = "Hello"; // OK
+  char arr1[] = "Hello";    // OK
+  char arr2[6] = "Hello";   // OK
+  const char* c2;
+  c2 = "Hello";             // OK
+  getcharptr("Hello");      // OK
+  getchararr("Hello");      // OK
+
+  return "Hello";           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-13-4. String literals shall not be assigned to non-constant pointers
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   6.1.4 String literals
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   6.4.5 String literals
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.18 Constants, AV Rule 151.1
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 7.4
+
+7. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.15 Rule 7.4
+
+8. SEI CERT C Coding Standard
+   STR05-C. Use pointers to const when referring to string literals
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR05-C.+Use+pointers+to+const+when+referring+to+string+literals">https://wiki.sei.cmu.edu/confluence/display/c/STR05-C.+Use+pointers+to+const+when+referring+to+string+literals</A>
+
+9. SEI CERT C Coding Standard
+   STR30-C. Do not attempt to modify string literals
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR30-C.+Do+not+attempt+to+modify+string+literals">https://wiki.sei.cmu.edu/confluence/display/c/STR30-C.+Do+not+attempt+to+modify+string+literals</A>
+
+</PRE>
+</BODY>
+</HTML>

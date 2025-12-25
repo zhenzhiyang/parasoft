@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトの要素を複数回初期化してはならない [PB-69]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトの要素を複数回初期化してはならない [PB-69]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「集成体初期化子には、同じサブオブジェクトを指す 2 つの指示子が含まれて
+いてはいけません。集成体初期化子は、現在のオブジェクトが以前に初期化子
+リストで初期化された要素を暗黙的に初期化することを許してはいけません。」
+[MISRA C:2012 Amendment 4]
+
+このルールは、配列要素、あるいは構造体または共用体のメンバーが複数回
+初期化されている場合に違反をレポートします。要素を複数回初期化できるのは、
+指示付き初期化子を使用する場合だけです。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは C99 規格のコードに適用されます。
+
+「このルールは、オブジェクトおよびサブオブジェクトの初期化子に適用されます。」
+[MISRA C:2012 Rule 9.4]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「指示付きの初期化子を使用する場合、注意が必要です。なぜなら、意図せずに
+オブジェクト要素の初期化が繰り返される可能性があるからです。C 言語規格は
+リスト中で要素を指す構文的に最後の初期化子が使用され、それ以前の初期化子は
+上書きされると指定しています。規格は、上書きされた初期化子が評価されるか
+どうかを規定していないため、初期化式の副作用が発生するかどうかも未規定です。」
+[MISRA C:2012 Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、以下をチェックしません。
+- 4 階層以上ネストされた初期化子
+
+  typedef struct {
+    int ms1;
+    int ms2;
+  }TS;
+
+  TS arr[2][3][4] = { { { {.ms1 = 1, .ms1 = 1} } } }; /* 違反は検出されない */
+
+- 複合リテラルで使用される初期化子
+
+  int *p = (int [4]){2, [0] = 4};  /* 違反は検出されない */
+
+- ネストされた型のメンバーを初期化する初期化子。例:
+
+  struct S1 {
+    int a1;
+    union {
+      int b1;
+      short b2;
+    };
+    int a2;
+  };
+  struct S1 s1 = {.a1 = 0, .b1 = 1, .b1 = 2, .a2 = 3 };  /* 違反は検出されない */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int a1[ 2 ] = { [ 0 ] = 1, [ 0 ] = 2 };                /* 違反 */
+float a2[ 2 ][ 2 ] = { 1, 2, 1, [ 0 ][ 0 ] = 2 };      /* 違反 */
+
+struct S
+{
+    int  m1;
+    char m2;
+};
+
+struct S s2 = { 1, 'a', .m1 = 1 };                     /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int a1[ 2 ] = { [ 0 ] = 1, 2 };                        /* OK */
+float a2[ 2 ][ 2 ] = { [ 0 ][ 0 ] = 1, 2, 1, 2 };      /* OK */
+
+struct S
+{
+    int  m1;
+    char m2;
+};
+
+struct S s1 = { 1, 'a'};                     /* OK */
+struct S s2 = {.m1 = 1, .m2 = 'a'};          /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 9.4
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 3.1.6 Rule 9.4
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.7.8 Initialization
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,49 @@
+/*
+ * (C) Copyright Parasoft Corporation 1998 - 2024.  All rights reserved.
+ * The use of this source code is governed by the general Parasoft License Agreement.
+ * Redistribution strictly prohibited.
+ */
+
+#define CPPTEST_GCC 1
+
+#ifndef CPPTEST_EXPORT
+#  define CPPTEST_EXPORT
+#endif
+
+#ifndef CPPTEST_IMPORT
+#  define CPPTEST_IMPORT
+#endif
+
+#ifndef CDECL_CALL
+#  define CDECL_CALL
+#endif
+
+#ifndef CPPTEST_TIME_MODE
+#  define CPPTEST_TIME_MODE CPPTEST_TIME_NXT_SYSTICK
+#endif
+
+#define CPPTEST_SETJMP_ENABLED 0
+#define CPPTEST_THREADS_ENABLED 0
+#define CPPTEST_WCHAR_ENABLED 0
+#define CPPTEST_USE_UNCAUGHT_EXCEPTION_CHECKING 0
+#define CPPTEST_RUNTIME_LOG_ENABLED 0
+#define CPPTEST_CSV_DATA_SOURCE_ENABLED 0
+#define CPPTEST_C_STREAMS_REDIRECT_ENABLED 0
+#define CPPTEST_CPP_STREAMS_REDIRECT_ENABLED 0
+#define CPPTEST_EXTERNAL_ASSERTS_AND_POST_CONDITIONS_ENABLED 0
+
+#define CPPTEST_ALLOC_IMPL 1
+#define CPPTEST_PRINTF_IMPL 1
+#define CPPTEST_USE_ABORT_FOR_EXIT
+
+#ifndef CPPTEST_HAS_LONG_DOUBLE
+#  define CPPTEST_HAS_LONG_DOUBLE 0
+#endif
+
+#define CPPTEST_FLOAT double
+#define CPPTEST_PRINTF_FLOAT CPPTEST_FLOAT
+#define CPPTEST_PRINTF_FLOAT_FMT "*** no floats ***"
+
+#ifndef CPPTEST_MULTI_PROCESSES_COVERAGE_ENABLED
+#  define CPPTEST_MULTI_PROCESSES_COVERAGE_ENABLED 0
+#endif

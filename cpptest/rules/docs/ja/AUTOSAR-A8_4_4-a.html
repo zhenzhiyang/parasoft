@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数の複数の出力値は構造体またはタプルとして返すべきである [AUTOSAR-A8_4_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数の複数の出力値は構造体またはタプルとして返すべきである [AUTOSAR-A8_4_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+関数から複数の値を返す場合、構造体またはタプルとして返すべきです。
+そうすると、関数の出力パラメーターが明確に表明されます。
+こうすることで、関数呼び出し時に値を参照として渡すという混乱を
+防ぐこともできます。
+
+戻り値の最適化をサポートしているコンパイラの場合、構造体またはタプルの
+処理に関して追加のオーバーヘッドはありません。
+
+このルールは、非 void 関数で出力パラメーターが検出された場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは以下のように仮定します。
+ - 出力パラメーターは非 const 参照型である
+ - パラメーターは関数内で演算子によって代入される
+ - パラメーターは代入された関数内で代入以外の方法で使用されない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+出力パラメーターの誤用を防ぎ、コードの明確さと可読性を改善するのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、非 void 関数で 'remainder' 出力パラメーターが使用
+されています。
+
+int divide(int dividend, int divisor, int&amp; remainder) // 違反
+{
+    remainder = dividend % divisor;
+    return dividend / divisor;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+剰余を出力パラメーターではなくタプルの一部として返します。
+
+#include &lt;tuple&gt;
+
+std::tuple&lt;int, int&gt; divide(int dividend, int divisor, int remainder) // OK
+{
+    return std::make_tuple(dividend / divisor, dividend % divisor);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-4 Multiple output values from a function should be returned as a struct
+   or tuple.
+
+</PRE>
+</BODY>
+</HTML>

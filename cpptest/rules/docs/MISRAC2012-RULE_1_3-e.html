@@ -1,0 +1,257 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Avoid overflow when writing to a buffer [MISRAC2012-RULE_1_3-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Avoid overflow when writing to a buffer [MISRAC2012-RULE_1_3-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+The rule detects when code writes to a buffer and the write operation can go beyond
+the buffer boundary.
+
+Specifically, a violation is reported if an execution path with obvious buffer overflow
+is possible. This occurs: 
+  * for functions with explicit 'size' parameter: when the value of the 'size' parameter 
+    is negative or greater than the destination buffer size, or 
+  * for functions without explicit 'size' parameter: when the destination buffer is not 
+    big enough to contain the source
+
+This rule checks for buffer overflows for uses of the following functions:
+
+&lt;cstdio&gt;
+    char* fgets (char * str, int num, FILE * stream);
+    int setvbuf (FILE * stream, char * buffer, int mode, size_t size);
+    int snprintf (char * s, size_t n, const char * format, ...);
+    int vsnprintf (char * s, size_t n, const char * format, va_list arg);
+        
+&lt;cstdlib&gt;
+    size_t mbstowcs (wchar_t* dest, const char* src, size_t max);
+    int mbtowc (wchar_t* pwc, const char* pmb, size_t max);
+    size_t wcstombs (char* dest, const wchar_t* src, size_t max);
+
+&lt;cstring&gt;
+    void* memcpy (void * destination, const void * source, size_t num);
+    void* memmove (void * destination, const void * source, size_t num);
+    void* memset (void * ptr, int value, size_t num);
+    char* strcat (char * destination, const char * source);
+    char* strcpy (char * destination, const char * source);
+    char* strncat (char * destination, const char * source, size_t num);
+    char* strncpy (char * destination, const char * source, size_t num);
+    
+&lt;ctime&gt;
+    size_t strftime (char* ptr, size_t maxsize, const char* format, const struct tm* timeptr);
+    
+&lt;cwchar&gt;
+    wchar_t* fgetws (wchar_t* ws, int num, FILE* stream);
+    size_t mbrtowc (wchar_t* pwc, const char* pmb, size_t max, mbstate_t* ps);
+    size_t mbsrtowcs (wchar_t* dest, const char** src, size_t max, mbstate_t* ps);
+    int swprintf (wchar_t* ws, size_t len, const wchar_t* format, ...);
+    int vswprintf (wchar_t * ws, size_t len, const wchar_t * format, va_list arg);
+    size_t wcsftime (wchar_t* ptr, size_t maxsize, const wchar_t* format, const struct tm* timeptr);
+    wchar_t* wcsncat (wchar_t* destination, const wchar_t* source, size_t num);
+    wchar_t* wcsncpy (wchar_t* destination, const wchar_t* source, size_t num);
+    size_t wcsrtombs (char* dest, const wchar_t** src, size_t max, mbstate_t* ps);
+    size_t wcsxfrm (wchar_t* destination, const wchar_t* source, size_t num);
+    wchar_t* wmemchr (wchar_t* ptr, wchar_t wc, size_t num);
+    wchar_t* wmemcpy (wchar_t* destination, const wchar_t* source, size_t num);
+    wchar_t* wmemmove (wchar_t* destination, const wchar_t* source, size_t num);
+    wchar_t* wmemset (wchar_t* ptr, wchar_t wc, size_t num);
+    
+&lt;stdio.h&gt;
+    void setbuffer (FILE *stream, char *buf, size_t size);
+        
+&lt;string.h&gt;
+    size_t strlcat (char * restrict dst, const char * restrict src, size_t size);
+    size_t strlcpy (char * restrict dst, const char * restrict src, size_t size);
+    
+&lt;strings.h&gt;
+    void bcopy (const void *src, void *dest, size_t n);
+
+&lt;syslog.h&gt;
+    void syslog (int priority, const char *format, ...);
+    
+&lt;unistd.h&gt;
+    ssize_t read (int fildes, void *buf, size_t nbyte);
+    
+&lt;wchar.h&gt;
+    wchar_t* wcpncpy (wchar_t *dest, const wchar_t *src, size_t n);
+    size_t wcsnrtombs (char *dest, const wchar_t **src, size_t nwc, size_t len, mbstate_t *ps);
+    
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+v7.1
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+SECURITY RELEVANCE
+</STRONG>
+<PRE>
+The possibility of buffer overflow is a severe security threat.
+If an application has a vulnerability of this kind, it can be exploited to
+execute arbitrary code and gain full control over the application.
+
+
+</PRE>
+<STRONG>
+PARAMETERS
+</STRONG>
+<PRE>
+The "Report violations when access within the bounds of the structure is out of the array bounds"
+parameter enables reporting violations in two cases:
+- the buffer that is accessed out of bounds is the last field of the structure and it is an array
+with size declared to have a length of 0 or 1,
+- the buffer that is accessed out of bounds is a field of the structure, but the access points to
+a location within the structure.
+
+This option is enabled by default.
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+DRAWBACKS
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+Here is an example that will trigger a violation:
+
+Example 1:
+
+#include &lt;string.h&gt;
+
+void example()
+{
+    int src[200];
+    int dest[100];
+    // ...
+    memcpy(dest, src, sizeof(src)); // VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+The following code will not trigger a violation:
+
+#include &lt;string.h&gt;
+
+void example()
+{
+    int src[200];
+    int dest[100];
+    // ...
+    memcpy(dest, src, sizeof(dest)); // NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-787: Out-of-bounds Write
+<A HREF="http://cwe.mitre.org/data/definitions/787.html">http://cwe.mitre.org/data/definitions/787.html</A>
+
+CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+<A HREF="http://cwe.mitre.org/data/definitions/120.html">http://cwe.mitre.org/data/definitions/120.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.17
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.1 Pointer arithmetic shall not form an invalid pointer
+
+SEI CERT C Coding Standard
+API01-C. Avoid laying out strings in memory directly before sensitive data
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/API01-C.+Avoid+laying+out+strings+in+memory+directly+before+sensitive+data">https://wiki.sei.cmu.edu/confluence/display/c/API01-C.+Avoid+laying+out+strings+in+memory+directly+before+sensitive+data</A>
+
+SEI CERT C Coding Standard
+ARR38-C. Guarantee that library functions do not form invalid pointers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers">https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers</A>
+
+SEI CERT C Coding Standard
+ENV01-C. Do not make assumptions about the size of an environment variable
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV01-C.+Do+not+make+assumptions+about+the+size+of+an+environment+variable">https://wiki.sei.cmu.edu/confluence/display/c/ENV01-C.+Do+not+make+assumptions+about+the+size+of+an+environment+variable</A>
+
+SEI CERT C Coding Standard
+STR31-C. Guarantee that storage for strings has sufficient space for character data and the null terminator
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/c/STR31-C.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+SEI CERT C++ Coding Standard
+STR50-CPP. Guarantee that storage for strings has sufficient space for character data and the null terminator
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-2 A C-style string shall guarantee sufficient space for data and the null terminator
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

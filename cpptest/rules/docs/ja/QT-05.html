@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シグナルの発信をキーワード emit でマークし、シグナルの発信と他のメソッド呼び出しを区別する [QT-05]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シグナルの発信をキーワード emit でマークし、シグナルの発信と他のメソッド呼び出しを区別する [QT-05]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+シグナルの発信をキーワード emit でマークし、シグナルの
+発信と他のメソッド呼び出しを区別すべきです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+emit は展開されないので、必要ではありませんが、優れたスタイルと考えられます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+class QFigure : public QObject
+{
+    Q_OBJECT
+
+public:
+    void someSignal(double);
+    void test();
+
+signals:
+    void someSignal(int);
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+void QFigure::test()
+{
+    emit someSignal(1);
+    emit someSignal(1.5); // 違反 - someSignal(double) はシグナルではない
+    someSignal(1);        // 違反 - emit キーワードがない
+    someSignal(1.5);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+class QFigure : public QObject
+{
+    Q_OBJECT
+
+public:
+    void someSignal(double);
+    void test();
+
+signals:
+    void someSignal(int);
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+void QFigure::test()
+{
+    emit someSignal(1);
+    someSignal(1.5);       // OK
+    emit someSignal(1);    // OK
+    someSignal(1.5);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,237 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカルまたは関数プロトタイプ スコープで宣言された識別子は、グローバルまたは名前空間のスコープで宣言された識別子を隠蔽してはならない [CERT_C-DCL01-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカルまたは関数プロトタイプ スコープで宣言された識別子は、グローバルまたは名前空間のスコープで宣言された識別子を隠蔽してはならない [CERT_C-DCL01-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「識別子が内側のスコープで宣言されているが、外側のスコープに既に存在する
+識別子と区別されていない場合、内側の宣言が外側の宣言を「隠蔽」します。
+これは、開発者の混乱を招く恐れがあります。」
+
+このルールは、ローカルまたは関数プロトタイプのスコープで宣言された識別子名が、
+グローバルまたは名前空間のスコープで宣言された識別子名と同じである場合に
+違反をレポートします。
+
+関連ルール
+CODSTA-CPP-83、CODSTA-CPP-84、CODSTA-CPP-85、MISRA2004-5_1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+グローバル識別子を隠蔽すると、エラーや混乱を招く恐れがあります。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1.
+C 言語規格は、4 つの名前空間を定義しています。名前が同じだが名前空間の異なる識別子は、
+互いを隠蔽しません。ルールはこれを完全にはサポートしていないため、違反が誤検出される場合が
+あります。
+
+C で定義されている名前空間は以下の 4 つです。
+- "ラベル":
+  ラベル名 (ラベルの宣言および使用構文で区別される)
+- "タグ":
+  構造体、共用体、および列挙型のタグ (次のいずれかのキーワードで
+  区別されます: struct、union または enum)
+- "メンバー":
+  構造体または共用体のメンバー。各構造体または共用体は、そのメンバーのための
+  個別の名前空間を持ちます (. または  -&gt; 演算子によってメンバーにアクセスするために
+  使用される式の型によって区別される)
+- "その他すべて":
+  通常の識別子と呼ばれるその他すべての識別子 (通常の宣言内で、または
+  列挙定数として宣言される)。
+
+次の名前空間の識別子に対して違反が誤検出される場合があります。
+- "タグ" と "その他すべて"
+  例:
+    struct S {
+        int i;
+    };
+    void foo() {
+        int S;              /* 違反が誤検出される */
+    }
+- "タグ" と "ラベル"
+  例:
+    struct S {
+        int i;
+    };
+    void foo() {
+      S:                    /*  違反が誤検出される */
+      return;
+    }
+- "ラベル" と "その他すべて"
+  例:
+    int my_label;
+    void foo() {
+        if (my_label) {
+            my_label:       /* 違反が誤検出される */
+            return;
+        }
+    }
+
+MISRA C:2012 Rule 5.7 「タグ名はユニークな識別子でなければらない」は、
+上記の最初の 2 つのケースを禁止していることに注意してください:
+「タグはすべての名前空間でユニークでなければならない」
+
+
+2.
+ルールは識別子のすべての文字を比較します。そのため、非常に長い識別子名
+に対しては、違反があっても検出されない場合があります。
+
+C 言語規格によれば、識別子先頭の特定数の文字だけが有効であると保証されています。
+たとえば、C90 規格では、内部識別子の先頭の 31 文字だけが有効であると保証されています。
+つまり、コンパイラは有効でない文字を無視できることを意味しています。
+
+そのようなコンパイラでは、次のグローバル変数およびローカル変数識別子は、
+同一である可能性があり、ローカル変数の宣言がグローバル変数の宣言を隠蔽
+します。
+    // 有効な文字が同じ
+    int var4567890123456789012345678901_abc;
+    void foo() {
+        //有効な文字が同じ
+        int var4567890123456789012345678901_xyz; // 違反はレポートされない
+
+        // 次のコードは、実際にはローカル変数を変更する可能性がある
+        var4567890123456789012345678901_abc = 0;
+    }
+
+この場合、実際は違反ですが、違反はレポートされません。
+
+MISRA2004-5_1 ルールを使用すると、31 文字より長い識別子を検出できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int x = 10;
+typedef enum {value1, value2} E;
+void func();
+
+void foo( ) {
+    int x;             // 違反
+    int value1;        // 違反
+    void(*func)();     // 違反
+}
+
+struct S {int i;};
+
+void foo2(){
+    int S;   // 違反 - 'S' は構造体名を隠蔽しないが、
+             // 混乱を招く可能性がある
+}
+    
+#ifdef __cplusplus
+namespace N{
+    struct NS {};
+    void foo(int NS);  // 違反 - 'NS' は構造体名を隠蔽しないが、
+                       // 混乱を招く可能性がある
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int x = 10;
+typedef enum {value1, value2} E;
+void func();
+
+void foo( ) {
+    extern int x;      // OK - 'x' はグローバルな 'x' を参照する
+    int foo_value1;    // OK - 名前が変更された
+    void(*p_func)();   // OK - 名前が変更された
+}
+
+typedef struct {int i;}ST;
+
+void foo2(){
+    int S;         // OK - 構造体の名前が変更された
+}
+
+void foo1(){
+    int var1;      // OK - 'var1' はグローバル変数を隠蔽しない
+}
+
+int var1;
+
+#ifdef __cplusplus
+namespace N1{
+    struct NS {};
+}
+
+namespace N2{
+    void foo(int NS);   // OK - 'NS' は別の名前空間で宣言されている
+}
+#endif
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 2, Rule 2-10-2
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.3
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 5, Rule 5.2
+
+8. Origin: Misra Guidelines - Rule 21
+
+9. SEI CERT C Coding Standard
+   DCL01-C. Do not reuse variable names in subscopes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL01-C.+Do+not+reuse+variable+names+in+subscopes">https://wiki.sei.cmu.edu/confluence/display/c/DCL01-C.+Do+not+reuse+variable+names+in+subscopes</A>
+
+</PRE>
+</BODY>
+</HTML>

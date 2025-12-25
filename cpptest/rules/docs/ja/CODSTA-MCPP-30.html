@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカル オブジェクトに対して 'std::shared_ptr' ではなく 'std::unique_ptr' を使用することを検討する [CODSTA-MCPP-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカル オブジェクトに対して 'std::shared_ptr' ではなく 'std::unique_ptr' を使用することを検討する [CODSTA-MCPP-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「'std::unique_ptr' は、オーナーシップの移転が起こらないかぎり、スコープの
+最後でオブジェクトが破棄されるため、オブジェクトの破棄という点で予想
+が容易です。また、内部的な参照カウントを保持しないため、'std::shared_ptr'
+よりもオーバーヘッドが少なくなります。」[AUTOSAR A20-8-4]
+
+このルールは、ローカルの shared ポインター 'std::shared_ptr'  が
+以下の条件にあてはまる場合に違反をレポートします。
+- ポインターが 'std::make_shared' で作成されたか、別のオブジェクトのオーナーシップを
+  共有せず、デリーターを使用しないコンストラクターによって作成された。
+- ポインターが関数から返されていない。
+- ポインターが別の関数 (スレッドのコンストラクターを除く) への引数として渡されていない。
+- ポインターが複数のスレッド コンストラクターへの引数として渡されていない。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードを簡略化し、予想を容易にし、パフォーマンスを改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;thread&gt;
+#include &lt;memory&gt;
+
+class C {
+public:
+    C() {}
+    C(int x) : x(x){}
+private:
+    int x;
+};
+
+void f1() {
+    std::shared_ptr&lt;C&gt; p = std::make_shared&lt;C&gt;();           // 違反
+    C* c = p.get();
+}
+
+void BAR(std::shared_ptr&lt;C&gt; obj) { }
+
+void f2(void)
+{
+    std::shared_ptr&lt;C&gt; sp{new C(1)};                        // 違反
+    std::thread th{&amp;BAR, sp};
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::shared_ptr' ではなく 'std::unique_ptr' を使用します。
+
+#include &lt;thread&gt;
+#include &lt;memory&gt;
+
+class C {
+public:
+    C() {}
+    C(int x) : x(x){}
+private:
+    int x;
+};
+
+void f1() {
+    std::unique_ptr&lt;C&gt; p = std::make_unique&lt;C&gt;();           // OK
+    C* c = p.get();
+}
+
+void BAR(std::shared_ptr&lt;C&gt; obj) { }
+
+void f2(void)
+{
+    std::shared_ptr&lt;C&gt; sp{new C(1)};             // OK - 'shared_ptr' は
+                                                 // 複数のスレッドに渡されている
+    std::thread th1{&amp;BAR, sp};
+    std::thread th2{&amp;BAR, sp};
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-4 A std::unique_ptr shall be used over std::shared_ptr if ownership sharing is not required
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+按传递值来设计 functor 类 [STL-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+按传递值来设计 functor 类 [STL-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"因为函数对象是按值传递和返回的，所以你的需要做的
+就是确保您的函数对象当通过这种方式传递时行为正常
+(例如，复制的)。 这意味着两件事。首先， 你的函数
+对象必须要小。否则复制起来非常麻烦。 其次，您的
+函数对象必须是单态性 (例如，不是多态性) — 它们
+必须要不使用虚函数。 这是因为派生类对象按值传递到
+基类类型的参数正面临这样的切割问题: 在复制过程中，
+其派生的部分被删除。对多态仿函数的禁止同样是
+不现实的。可以肯定的是有一种方式让函数对象更大
+和/或多态性， 但是仍然允许它们符合遍布整个 STL 的
+按值传递仿函数的原则。 这样， 获得你想要放置在
+你的仿函数类中的数据和/或多态性，并将其移动到一个
+不同的类。然后给你的仿函数类提供一个指向此新类的指针。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+按照小的类仿函数规则意味着其
+包含非静态成员的数量不超过 5。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止切割问题和代价很大的复制。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// compiles with msvc 6.0, 7.1
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget;
+
+template&lt;typename T&gt;                       
+class BPFC: public unary_function&lt;T, void&gt;       // 违规
+{
+private:
+    Widget w;
+    int x;
+    int y;
+    void someFunction();
+    bool checkWidget(Widget &amp;);
+    
+public:
+    virtual void operator()(const T&amp; val) const; // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget;
+
+template &lt;typename T&gt; class BPFC{};
+
+template&lt;typename T&gt; 
+class BPFCImpl
+{
+private:
+    Widget w;
+    int x;
+    
+    virtual ~BPFCImpl();
+    virtual void operator()(const T&amp; val) const;
+    friend class BPFC&lt;T&gt;; 
+};
+
+template&lt;typename T&gt;                              // OK
+class BPFC2: public unary_function&lt;T, void&gt; 
+{ 
+private:
+    BPFCImpl&lt;T&gt; *pImpl;
+public:
+    void operator()(const T&amp; val) const
+    {
+        pImpl-&gt;operator() (val );
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 6, item 38
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのポインタが指しているすべての関数において、引数の数と型、および戻り値の型は等しくなければならない [MISRA-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのポインタが指しているすべての関数において、引数の数と型、および戻り値の型は等しくなければならない [MISRA-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、以下のいずれかの関数ポインタに対して違反をレポートします。
+- 他の関数ポインタに代入されている
+- 他の関数ポインタで初期化されている
+- 関数ポインタの型にキャストされている
+ルールは、2 つの関数のパラメータの数と型および戻り値の型が同じである場合、同一の関数であると見なします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、C 言語コードにだけ適用されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関数ポインタは、型の整合性を破壊しがちです。したがって、関数
+ポインタが指している関数はすべて同じ型にするべきです。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+typedef int(*PTF1)(int, char*);
+typedef void(*PTF2)(int, char*);
+typedef int(*PTF3)(int, int);
+typedef int(*PTF4)(int, char*, ...);
+
+int foo1(int, char*);
+void foo2(int, char*);
+int foo3(int, int);
+int foo4(int, char*, ...);
+
+void test(void)
+{
+    PTF1 p1;
+    PTF2 p2 = foo1; /* 違反 */
+    PTF3 p3;
+    PTF4 p4;
+
+    p1 = p2;          /* 違反 */
+    p1 = p3;          /* 違反 */
+    p1 = (PTF1)p4;    /* 違反 */
+    p1 = foo2;        /* 違反 */
+    p1 = (PTF1)foo3;  /* 違反 */
+    p1 = foo4;        /* 違反 */
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+typedef int(*PTF1)(int, char*);
+typedef void(*PTF2)(int, char*);
+typedef int(*PTF3)(int, int);
+typedef int(*PTF4)(int, char*, ...);
+
+int foo1(int, char*);
+void foo2(int, char*);
+int foo3(int, int);
+int foo4(int, char*, ...);
+
+void test(void)
+{
+    PTF1 p1;
+    PTF2 p2 = foo2;  /* OK */
+    PTF3 p3;
+    PTF4 p4;
+
+    p1 = (PTF1)foo1; /* OK */
+    p3 = foo3;       /* OK */
+    p4 = (PTF4)foo4; /* OK */
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+Misra Guidelines - Rule 105
+
+</PRE>
+</BODY>
+</HTML>

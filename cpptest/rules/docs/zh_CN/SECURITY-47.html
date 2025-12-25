@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+检查 shift 操作符的右指针操作数时，请使用正确的整数精度 [SECURITY-47]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+检查 shift 操作符的右指针操作数时，请使用正确的整数精度 [SECURITY-47]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C中的整数类型具有大小和精度。 大小表示对象使用的字节数，
+可以使用sizeof运算符检索任何对象或类型。 整数类型的精度是
+用于表示值的位数，不包括任何符号和填充位。 填充位有助于整
+数的大小，但不是其精度。
+ 因此，从其大小推断整数类型的精度可能导致太大的值，这可能导
+致关于这些类型的数值范围的错误假设。 程序员应该在其代码中使
+用正确的整数精度，特别是在使用填充位或严格符合（即便携式）程
+序的体系结构中，不应使用sizeof运算符来计算整数类型的精度。"
+[CERT-INT35-C]
+
+如果满足以下所有条件，该规则报告违规：
+- 整数类型的变量在'if'条件下与包含乘法的表达式进行比较，当操作数是“sizeof”运算符时
+- 该变量用作移位运算符的右手操作数
+- 移位运算符的左手操作数的类型与“sizeof”运算符的操作数的类型相同。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当整数类型的大小和精度使用不同的位数时，
+这个规则可以防止对系统进行错误的移位操作。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;limits.h&gt;
+
+unsigned int pow2(unsigned int exp) {
+    if (exp &gt;= sizeof(unsigned int) * CHAR_BIT) {    /* 违规 */
+        /* Handle error */
+    }
+    /* ... */
+    return 1 &lt;&lt; exp;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;limits.h&gt;
+
+/* Returns the number of set bits */
+size_t popcount(uintmax_t num) {
+    size_t precision = 0;
+    while (num != 0) {
+        if (num % 2 == 1) {
+            precision++;
+        }
+        num &gt;&gt;= 1;
+    }
+    return precision;
+}
+
+#define PRECISION(umax_value) popcount(umax_value)
+unsigned int pow2(unsigned int exp) {
+    if (exp &gt;= PRECISION(UINT_MAX)) {                 /* OK */
+        /* Handle error */
+    }
+    /* ... */
+    return 1 &lt;&lt; exp;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   INT35-C. Use correct integer precisions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT35-C.+Use+correct+integer+precisions">https://wiki.sei.cmu.edu/confluence/display/c/INT35-C.+Use+correct+integer+precisions</A>
+
+</PRE>
+</BODY>
+</HTML>

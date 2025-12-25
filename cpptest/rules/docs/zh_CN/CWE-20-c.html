@@ -1,0 +1,175 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将未经验证的二进制数据传递给日志方法 [CWE-20-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将未经验证的二进制数据传递给日志方法 [CWE-20-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+任意数据（比如来自外部数据源的数据）不应该被认为是安全的而允许记录到文件中。
+这些数据应该被过滤掉，或者最好在日志记录之前转换成十六进制值。
+这条规则检测当类型 const char* 或 const char[] 的未经验证的
+二进制数据被传递给日志函数的情况。
+
+规则必须用日志记录和验证函数的列表来参数化。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+只有当数据值是未知时才触发这条规则。例如它不会报告以下数据的日志记录:
+const char* logInfo = "some info".
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+"验证函数" 参数允许您定义将二进制数据转换为安全值的函数。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁
+用，则规则不认为该方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明
+方法的类型的完全限定名。您可以对任何类型中
+声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中
+配置的信息将应用于在给定类的子类中定义的
+具有指定名称的方法。请注意，这适用于实例
+和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将
+清除调用它的对象。
+- "返回已验证数据" - 如果启用，该方法将清
+除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。
+   列出由逗号分隔从1开始的参数索引，或使用
+   '*' 指定所有已清除的方法参数。
+   
+“日志函数”参数允许您指定日志函数。当将二
+进制数据作为参数传递给这些函数之一时，规
+则将触发。默认情况下，下列函数的参数被认
+为是危险的:
+- "*[Ll]og*" 类型的 "*log*" 函数
+- "*[Ll]og*" 类型的 "*info*" 函数
+- "*[Ll]og*" 类型的 "*warn*" 函数
+- "*[Ll]og*" 类型的 "*error*" 函数
+  
+填写以下列以配置其他方法。
+- "已启用" - 启用或禁用验证方法。如果禁
+用，则规则不认为该方法是验证方法。 
+- "完全限定类型名称或命名空间（通配符）" - 
+指定声明方法的类型的完全限定名。您可以对
+任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中
+配置的信息将应用于在给定类的子类中定义的
+具有指定名称的方法。请注意，这适用于实例
+和非实例方法。
+- “危险参数” - 指定哪些函数参数是危险的。
+列出由逗号或使用“*”分隔的参数的基于1的索引
+指定已清除所有函数参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+将二进制数据直接记录为字符串可能会导致由于字符串终止而导致不完整的日志文件。
+这个规则帮助您确保日志文件包含预期的数据。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+这里有一个触发违规的例子:
+
+const char* GetData();
+
+void test01(Logger log){
+	const char* data = GetData();
+	log.error(data);	// VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+为了修复示例，定义验证函数:
+BD-SECURITY-LOG-validatingMethods=active=true|rv=true|name=ToHex|type=*|paramsn\=*|defsInSubClasses=false|;
+并且使用这个验证函数将字节数组转换为十六进制值。
+ 
+const char* GetData();
+const char* ToHex(const char* data);
+
+void test01(Logger log){
+	const char* data = GetData();
+	log.error(ToHex(data));	// NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+APSC-DV-003235: The application must not be subject to error handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

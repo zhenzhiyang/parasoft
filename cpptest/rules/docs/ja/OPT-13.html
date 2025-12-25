@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+メンバ変数を大きさの降順に宣言する [OPT-13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+メンバ変数を大きさの降順に宣言する [OPT-13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+64 ビット アプリケーションでは、long やポインタはより大きくなるので、
+それらのデータ型を含む構造体も大きくなります。構造体要素の配置は、
+構造体に必要なスペースを決定します。たとえば、1 つの integer の後に
+ 1 つの long がある構造体は、32 ビット アプリケーションでは 8 バイトです。
+しかし、64 ビットでは、2 番目の要素を自然境界に位置合わせするため、
+最初の要素に 4 バイトがパディングされます。パディングを最小にするには、
+データ構造要素を大きいものから小さいものにソートします。
+
+このルールは次の依存関係を前提としています。
+bool &lt; long, long long
+float &lt; double &lt; long double
+char &lt; short &lt; int &lt; reference, pointer, long, long long
+配列およびオブジェクトはメンバー リストの先頭に置きます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+データ構造要素がバイト ストリームとしてアクセスされる場合、コード ロジック
+を変更して、データ構造要素の新しい順序に合わせる必要があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、メモリ消費を最小にするのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S1 {   // 違反- long は int の前に宣言しなければならない
+              //     - double は float の前に宣言しなければならない
+    int i;
+    long j;   
+    float f;
+    double d; 
+};
+
+struct S2 {   // 違反 - ポインタは int の前に宣言しなければならない
+    int i;
+    int* j;   
+    int k;
+};
+
+struct S3 {   // 違反 - オブジェクトは先頭で宣言しなければならない
+    int i;
+    S2 s2;     
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S1 {   // OK - long は int の前に宣言しなければならない
+              //    - double は float の前に宣言しなければならない
+    long j;
+    int i;
+    double d;    
+    float f;
+};
+
+struct S2 {   // OK - ポインタは int の前に宣言しなければならない
+    int* j;
+	int i;
+    int k;
+};
+
+struct S3 {   // OK - オブジェクトと配列は先頭で宣言しなければならない
+    S2 s2; 
+    int a[10];
+    int i;
+    
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+<A HREF="http://www.ddj.com/184406427">http://www.ddj.com/184406427</A>
+
+</PRE>
+</BODY>
+</HTML>

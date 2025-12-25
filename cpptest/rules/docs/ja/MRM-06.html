@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+対応する new/malloc および delete/free の呼び出しでは、同じ形式を使用する [MRM-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+対応する new/malloc および delete/free の呼び出しでは、同じ形式を使用する [MRM-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+対応する new/malloc および delete/free の呼び出しでは、同じ形式を使用します。
+このルールは、 new、delete、malloc および free の呼び出しをチェックし、
+同じ形式が使用されているかを確認します。
+new と free() を呼び出している場合、エラーがレポートされます。
+対応する new、delete、malloc および free の呼び出しに同じ形式を使用して
+いない場合、不適切な数のデストラクタが呼び出される可能性があります。
+
+関連ルール
+MRM-08、MRM-09、MRM-10、MRM-11、MRM-30
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、同一の関数内で、同じ変数が互換性のない異なる方法でメモリを
+割り当てられている場合、エラーをレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+異なる種類の new/malloc および delete/free が呼び出されるのを防ぎます。 
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdlib.h&gt;
+void foo( ) {
+    char* ptr1 = (char*) malloc( 19 );
+    char* ptr2 = new char[ 10 ];
+    delete ptr1;                     // 違反
+    free( ptr2 );                    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdlib.h&gt;
+void foo( ) {
+    char* ptr1 = (char*) malloc( 19 );
+    char* ptr2 = new char[ 10 ];
+    free( ptr1 );                    // OK
+    delete[] ptr2;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-5. Memory management functions shall ensure the following: (a)
+   deterministic behavior resulting with the existence of worst-case execution
+   time, (b) avoiding memory fragmentation, (c) avoid running out of memory,
+   (d) avoiding mismatched allocations or deallocations, (e) no dependence on
+   non-deterministic calls to kernel
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   MEM51-CPP. Properly deallocate dynamically allocated resources
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM51-CPP.+Properly+deallocate+dynamically+allocated+resources</A>
+
+</PRE>
+</BODY>
+</HTML>

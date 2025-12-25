@@ -1,0 +1,153 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if 文の制御式と反復文の制御式は本質的にブール型でなければならない [MISRA2012-RULE-14_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if 文の制御式と反復文の制御式は本質的にブール型でなければならない [MISRA2012-RULE-14_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+データ値をゼロと比較する必要がある場合、明示的に比較します。C 言語ではブール値は
+事実上整数ですが、データがブール値を表す場合はこのルールから除外されます。
+
+"実質的なブール型" の式とは、以下で定義するように、"構造によるブール型"
+または "強制によるブール型" のいずれかです。
+
+構造によるブール型の値は、以下の演算子によって作成されます。
+- 等価演算子 (== および !=)
+- 論理演算子 (!、&amp;&amp; および !=)
+- 関係演算子 (&lt;、&gt;、&lt;= および &gt;=)
+
+強制によるブール型の値は、ツールによって特定の型強制メカニズムを実装する
+ことにより導入されます。ブール型を特定の typedef と関連付け、bool 型の
+任意のオブジェクトに対し使用することができます。
+
+このルールは、以下のものが論理演算子のオペランドとして使用されている場合、
+違反をレポートしません。
+- 構造によるブール型の値
+- ブール型の定数
+- 0 または 1 として定義された整数または列挙定数
+- 以下の型の変数、パラメータ、式
+  - bool
+  - bool への typedef
+   - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+  - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+     'boolean' を含むもの (大文字/小文字は区別しない)
+   -- 明示的に signed または unsigned として定義された char 型
+    -- short または int 型
+    -- 2 つの列挙定数を含む列挙型
+ - 上記の型への参照
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールは 3 項演算子 "?:" の最初のオペランドをチェックします。   MISRA C:2012 Rule 14.4 は 3 項演算子のチェックを要求しません。しかし、
+   MISRA C:2012 Rule 10.1 は 3 項演算子の最初のオペランドがブール型である
+   ことを要求します。
+   例:
+    void foo (int i) {
+        i ? 1 : 0;  // 違反がレポートされる
+    }
+
+2. ルールは式が単一の定数である場合、違反をレポートしません。
+   例:
+    if (0)      // 単一の定数 "0" - 違反はレポートされない
+    if (123)    // 単一の定数 "123" - 違反はレポートされない
+    if (120+3)  // 違反がレポートされる
+
+3. ルールは式が関数を指す場合、違反をレポートしません。
+   For example:
+    void foo1(void);
+    void foo2(void) {
+        if (foo1);   // 違反はレポートされない
+        if (*foo1);  // 違反はレポートされない
+    }
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは明快さを目的とし、整数と論理値の区別を明確にします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int goo()
+{
+    return 1;
+}
+
+void foo( int x, int y )
+{
+  if (goo()) {}	// 違反
+  if (y) {}     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int goo()
+{
+    return 1;
+}
+
+void foo( int x, int y )
+{
+  if (goo() != 0) {}	// OK
+  if (y != 0) {}        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.4
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 13
+
+3. Misra Guidelines - Rule 49
+
+4. SEI CERT C Coding Standard
+   EXP20-C. Perform explicit tests to determine success, true and false, and
+   equality
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP20-C.+Perform+explicit+tests+to+determine+success%2C+true+and+false%2C+and+equality">https://wiki.sei.cmu.edu/confluence/display/c/EXP20-C.+Perform+explicit+tests+to+determine+success%2C+true+and+false%2C+and+equality</A>
+
+</PRE>
+</BODY>
+</HTML>

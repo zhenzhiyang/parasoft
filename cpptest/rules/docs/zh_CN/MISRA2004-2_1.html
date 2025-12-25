@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+汇编代码应该是封装且独立的 [MISRA2004-2_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+汇编代码应该是封装且独立的 [MISRA2004-2_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当需要使用到汇编语言指令时，
+强烈建议使用独立的和封装的语言。
+- 汇编语言函数;
+- C 语言函数 (C99首选内联函数);
+- C 语言宏。
+处于效率角度考虑，在内联函数中
+有时需要使用嵌入汇编语言指令，例如开启或关闭中断。
+如果有必要，建议使用宏命令来实现，
+或者使用C99中的内联函数。"
+
+该规则报告违规如果在函数中同时 
+使用汇编语言指令和C/C++代码。
+
+参见： CODSTA-114
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"封装的汇编语言更有优势，因为：
+- 提高代码可读性;
+- 封装的宏或者函数的名称，文本
+  使汇编语言的意图更加明确。
+- 所有使用的汇编语言对给定意图
+  可以共享其相同的封装结构以提高代码可维护性。;
+- 汇编语言可以轻松的被不同的静态分析的目标
+  或者目的所取代。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void fn1 (int i)             /* 违规*/
+{
+    if(i &gt; 0)
+    {
+        asm ( "NOP" );      
+    }
+    else
+    {
+        asm ( "mov eax, 01h" );
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define ASM_NOP asm ( "NOP" )
+#define ASM_MOV asm ( "mov eax, 01h" )
+
+void fn1 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        ASM_NOP;            /* assembler code in macro */
+    }
+    else
+    {
+        ASM_MOV;            /* assembler code in macro */
+    }
+}
+
+inline void asm_nop()       /* OK - no other code than assembler in function */
+{
+    asm ( "NOP" );
+}
+
+void asm_mov()              /* OK - no other code than assembler in function */
+{
+    asm ( "mov eax, 01h" );
+}
+
+void fn2 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        asm_nop();          /* assembler code in inline function - recommended */
+    }
+    else
+    {
+        asm_mov();          /* assembler code in function */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 2, Rule 2.1
+
+2. Misra Guidelines - Rule 3
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果指向一个结构体或联合体的指针在一个编译单元内从未被间接引用，那么该对象的实现应该被隐藏起来 [MISRAC2012-DIR_4_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果指向一个结构体或联合体的指针在一个编译单元内从未被间接引用，那么该对象的实现应该被隐藏起来 [MISRAC2012-DIR_4_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"隐藏实现细节会创建一个隐含类型。 此隐含
+类型可能会被内容不会被访问的指针所间接引用。
+一个对象的实现应该通过指向不完整类型的指针
+来隐藏。" [MISRA C:2012]
+
+如果一个结构体或联合体的实现在编译单元
+内不是必需的，则这条规则会报告违规.如果结构体
+在一个头文件中被定义, 则它的实现在所在的这个
+编译单元内是被需要的，而在其他编译单元则不需要,
+所以用户在重构代码的时候需要小心。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则仅适用于 C 语言。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果指向一个结构体或联合体的指针从未被间接引用， 
+则该对象的实现细节不是必需的，它的内容应该被保护，
+防止意外的变化。" [MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* test.h */
+struct S                  // 违规 - 结构体 'S' 的实现
+                          // 在编译单元 'test1.c' 中不是必需的
+{
+    int i;
+};
+
+void foo1(struct S* s);
+void foo2(struct S* s);
+
+struct S* get();
+void use(struct S* p);
+
+/* test1.c */
+#include "test.h"
+
+void foo2(struct S* s)
+{
+    foo1(s);
+}
+
+/* test2.c */
+#include "test.h"
+
+void foo1(struct S* s)
+{
+    int i = s-&gt;i;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* test1.h */
+struct S;                  // OK
+
+void foo1(struct S* s);
+void foo2(struct S* s);
+
+/* test2.h */
+struct S                   // OK - 结构体 'S' 的实现
+                           // 只在编译单元 'test2.c'中是必需的
+{
+    int i;
+};
+
+
+/* test1.c */
+#include "test1.h"
+
+void foo2(struct S* s)
+{
+    foo1(s);
+}
+
+/* test2.c */
+#include "test1.h"
+#include "test2.h"
+
+void foo1(struct S* s)
+{
+    int i = s-&gt;i;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.8
+
+2. SEI CERT C Coding Standard
+   DCL12-C. Implement abstract data types using opaque types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL12-C.+Implement+abstract+data+types+using+opaque+types">https://wiki.sei.cmu.edu/confluence/display/c/DCL12-C.+Implement+abstract+data+types+using+opaque+types</A>
+
+</PRE>
+</BODY>
+</HTML>

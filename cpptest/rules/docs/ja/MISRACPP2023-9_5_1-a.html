@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+従来の for 文はシンプルであるべき [MISRACPP2023-9_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+従来の for 文はシンプルであるべき [MISRACPP2023-9_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、'for' 文がシンプルではない場合に違反をレポートします。
+
+「以下を満たす場合、従来の for 文はシンプルです。
+1. 初期化文は整数型のループカウンターの宣言と初期化だけを行う
+2. 条件は関係演算子を使用したループカウンターとループ上限/下限の比較
+   だけを行う
+3. ループカウンターは変更される。ただし、for 文の式の中でループ増分/減分値
+   のインクリメントまたはデクリメントによってのみ変更される
+4. ループ上限/下限およびループカウンターは同じ型であるか、ループ上限/下限は
+   定数式でありループカウンターの型はループ上限/下限値を表現するのに十分な
+   大きさの範囲を持つ
+5. ループ上限/下限およびループ増分/減分値は定数式であるか、for 文の中で
+   変更されない変数である
+6. ループカウンター、ループ上限/下限、およびループ増分/減分値は非定数参照に
+   バインドされず、それらのアドレスが非定数ポインターに代入されない」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+従来の for 文とは、範囲 for 文ではない for 文を表します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「従来の for 文の繰り返し回数はユーザー指定のループ条件によって決定されるので、
+ループが期待どおり動作することを確認するにはコード レビューが必要ですが、
+これは簡単ではない場合もあります。イテレーターベースのアルゴリズムまたは
+範囲 for 文では、繰り返しの回数はユーザー指定のループ条件によって決定されないため、
+このレビューは必要ありません。
+そのため、従来の for 文は、シンプルなものでないかぎり、使用するべきではありません。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f1()
+{
+    // ループカウンターが非整数型
+    for (float f = 0.0f; f &lt;= 1.0f; f += 0.1f)             // 違反
+    {
+    }
+    // ループ型がループ本体で変更されている
+    for (int i = 0; i &lt;= 10; i += 2)                       // 違反
+    {
+        i++;
+    }
+}
+
+void fmod(int* ptr);
+void f2()
+{
+    int loop_bound = 10;
+    int loop_step = 2;
+    // ループカウンターとループ上限の型が異なる
+    for (signed char i = 0; i &lt;= loop_bound; i += 2)       // 違反
+    {
+    }
+    // ループ増分値のアドレスが非定数ポインターに代入されている
+    for (int i = 0; i &lt;= 10; i += loop_step)               // 違反
+    {
+        fmod(&amp;loop_step);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+シンプルな従来の for 文だけを使用します。
+
+void use(int p);
+void f1()
+{
+    // ループカウンターが整数型であり、ループ本体で変更されていない
+    for (int i = 0; i &lt;= 10; i += 2)                                // OK 
+    {
+        use(i);
+    }
+}
+
+void fmod(const int* ptr);
+void f2()
+{
+    int loop_step = 2;
+    // ループカウンターおよびループ上限が同じ型であり、ループ上限は
+    // 定数式でループカウンターの型はループ上限を表現するのに十分な
+    // 大きさの範囲を持つ
+    for (signed char i = 0; i &lt;= 10; i += 2)                        // OK
+    {
+    }
+    // ループ増分値のアドレスが定数ポインターに代入されている
+    for (int i = 0; i &lt;= 10; i += loop_step)                        // OK
+    {
+        fmod(&amp;loop_step);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.5.1 Legacy for statements should be simple
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+同一のエンティティのすべての宣言で同一の型エイリアスを使用する必要がある [CODSTA-67_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+同一のエンティティのすべての宣言で同一の型エイリアスを使用する必要がある [CODSTA-67_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+再宣言で型エイリアスが以前の宣言と異なっていると、再宣言が
+同じエンティティを指しているのかどうかが不明確になる可能性があります。
+
+このルールは、翻訳単位内で同一のエンティティの宣言に使用されている
+エイリアスが異なる場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、型エイリアスだけをチェックし、関数パラメーターで
+使用される 'const' および 'volatile' 修飾子などのその他の違いを
+無視します。
+
+extern void foo(const int i);
+       void foo(      int i){}  // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. constexpr 指定子付きのメンバー変数で、定義と宣言の型が異なっている
+   場合、ルールは違反をレポートしません。
+
+typedef int INT;
+
+struct S
+{
+    static constexpr INT i = 1;   // 違反ではない
+};
+
+constexpr int S::i;
+
+2. ルールはテンプレート関数内の型をチェックしません。
+
+template&lt;typename T&gt; int ft1();
+template&lt;typename T&gt; INT ft1()   // 違反ではない
+{
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+using INT = int;
+
+INT i;
+extern int i;                   // 違反
+
+void f1(INT p1);
+void f1(int p1){}               // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+using INT = int;
+
+INT i;
+extern INT i;                   // OK
+
+void f1(int p1);
+void f1(int p1){}               // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.9.1 The same type aliases shall be used in all declarations of the same entity
+
+</PRE>
+</BODY>
+</HTML>

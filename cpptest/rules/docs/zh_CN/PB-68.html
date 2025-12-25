@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+由于只有零或非零常量的枚举，布尔条件总是计算为相同的值 [PB-68]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+由于只有零或非零常量的枚举，布尔条件总是计算为相同的值 [PB-68]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当在布尔条件中使用枚举类型具有以下的特点时，
+这条规则报告一个违规：
+   * 所有的枚举器常量都为非零值, 或者
+   * 有枚举器常数为零值
+在第一种情况中布尔值总是转换为 "true"，
+而在第二个（在第二种情况中）则为 "false"。
+
+参见: CODSTA-151, CODSTA-CPP-89
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+如果一个布尔条件总是计算为相同的值，有可能
+有一个编码错误，有可能存在一些不可到达的代码
+(无用代码)。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 所有的枚举是 0 值
+enum E1 {
+    E1C1 = 0, E1C2 = 0
+} e1;
+
+// 所有的枚举成员都是非零值
+typedef enum {
+    E2C1 = 1, E2C2 = -1
+} E2;
+
+E2 e2;
+int foo0();
+static void foo(enum E1 a1)
+{
+    int b = !e2;        // 违规
+    if (a1);            // 违规
+    E1C2 &amp;&amp; foo0();     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 枚举成员具有0值和非0值
+enum E3 {
+    E3C1 = 0, E3C2 = 10
+} e3;
+
+int foo0();
+static void foo(enum E3 a3)
+{
+    int b = !e3;       // OK
+    if (a3);            // OK
+    E3C2 &amp;&amp; foo0();     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-398 
+   <A HREF="http://cwe.mitre.org/data/definitions/398.html">http://cwe.mitre.org/data/definitions/398.html</A>
+
+</PRE>
+</BODY>
+</HTML>

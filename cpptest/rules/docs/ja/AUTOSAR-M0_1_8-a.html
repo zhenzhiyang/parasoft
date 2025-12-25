@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+void 型の戻り値を持つ空ではないすべての関数には外部的な副作用がなければならない [AUTOSAR-M0_1_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+void 型の戻り値を持つ空ではないすべての関数には外部的な副作用がなければならない [AUTOSAR-M0_1_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「値を返さず外部的な副作用もない空ではない関数は、時間を消費するだけで、
+出力の生成に寄与しないため、開発者の期待を満たしません。
+以下は外部的な副作用の例です。
+- ファイルやストリームなどの読み込みまたは書き込み
+- ローカルでない変数の値の変更
+- 参照型を持つ引数の値の変更
+- volatile オブジェクトの使用
+- 例外のスロー」[MISRA C++:2008]
+
+このルールは、void 型の戻り値を持つ空ではない関数に外部的な副作用が
+ない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 関数の呼び出しは、すべて副作用と見なされます。
+
+int f1(int i) {
+    // 副作用がない
+    return i;
+}
+
+class C
+{
+public:
+    C(){}
+};
+
+void fs1() {        // 'f1' に副作用がなくても違反ではない
+    int i = f1(0);
+}
+
+void fs2() {        // 違反ではない - 暗黙的な 'C()' コンストラクターの呼び出しは
+                    // コンストラクターに副作用がなくても検出される
+   C c;
+}
+
+2. 空の関数に対しては、違反はレポートされません。
+
+void f3() {}       // 違反ではない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱と不必要な時間の消費を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( void ) // 違反
+{
+    int local;
+    local = 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+関数を修正または削除します。
+
+int foo( int p ) // OK
+{
+    int local;
+    local = 10*p;
+    /* ... */
+    return local;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-8. All functions with void return type shall have external side
+   effect(s)
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-8
+
+</PRE>
+</BODY>
+</HTML>

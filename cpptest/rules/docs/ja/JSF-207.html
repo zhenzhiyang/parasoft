@@ -1,0 +1,163 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+カプセル化されていないグローバル データを避ける [JSF-207]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+カプセル化されていないグローバル データを避ける [JSF-207]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、変数が名前空間 (グローバル、名前付きまたは匿名の名前空間) で宣言
+されている場合、または public static クラス/構造体メンバーとして宣言されている場合に
+違反をレポートします。
+
+「グローバル データにはデータに対するアクセス保護がないため危険です。」
+ 
+グローバル変数を避けるべき理由はいくつかあります。
+- 誰がどのように変数を利用するかを制御できない
+- 複数の場所で使用でき、ローカル スコープの変数より追跡が難しい
+- グローバル変数を使用する関数が暗黙的にグローバル変数と結合される
+- 複数のスレッドからアクセス可能な変数は、同時実行性の問題を防ぐため、
+  同期が必要な場合がある。
+- グローバル変数はグローバル名前空間を汚染する。グローバル変数が誤って使用され、
+  リンク中に問題を引き起こす可能性がある。
+- 初期化の順序が明確ではない
+
+関連ルール
+CODSTA-CPP-18
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+JSF は次のように提案しています。
+
+「複数のクライアントが 1 つのリソースにアクセスする必要がある場合、リソースを
+クラスにラップして、リソースへのアクセスを管理するべきです。たとえば、
+無制限のアクセスを禁止するセマンティックな制御を提供できます (シングルトン
+および入力ストリームなど)。」
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下の場合、違反はレポートされません。
+- 単純型の定数変数:
+  const int x; // OK
+  const float * const ptr; // OK
+- 定数関数ポインター:
+  void (* const fp)(); // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+グローバル変数はプログラムをより複雑にします。グローバル変数は複数の関連性のない
+箇所で使用できます。誰がどのように変数を使用するかを制御できません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int x = 0;                  // 違反
+void foo(); // x を使用/変更する
+void bar(); // x を使用/変更する
+
+namespace N {
+struct S {
+public:
+    // ...
+    static int y;   // 違反
+};
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// コードを「修正」する唯一の方法はありません。
+// 変数がグローバルにアクセス可能でなければならないかを確認します。
+// 変数を使用する 1 つの関数またはクラスに移動可能な場合もあるでしょう。また、共通コードを
+// 1 つのクラスにリファクタリングすることもできるかもしれません。シングルトンなどの共通パターン
+// を使用して変数へのアクセスを制御することも検討してください。
+
+// 例:
+class Util {
+public:
+    void foo(); // x を使用/変更する
+    void bar(); // x を使用/変更する
+private:
+    // 変数を使用するすべてのコードをこのクラスに置く
+    int x;  // OK
+};
+
+namespace N {
+class S {
+public:
+    // ...
+private:
+    // 分析の結果、変数が public である必要がないことが判明
+    static int y;   // OK
+};
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Cunningham &amp; Cunningham, Inc.
+   <A HREF="http://c2.com/cgi/wiki?GlobalVariablesAreBad">http://c2.com/cgi/wiki?GlobalVariablesAreBad</A>
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.26 Memory Allocation, AV Rule 207
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.7.2 Global variables shall not be used
+
+</PRE>
+</BODY>
+</HTML>

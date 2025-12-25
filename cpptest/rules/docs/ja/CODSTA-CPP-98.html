@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー演算はソース オブジェクトを変更してはならない [CODSTA-CPP-98]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー演算はソース オブジェクトを変更してはならない [CODSTA-CPP-98]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「コピー演算 (コピー コンストラクターおよびコピー代入演算子) では、ソース オブジェクトの
+特徴的なプロパティが宛先オブジェクトにコピーされ、結果のオブジェクトがオリジナルの
+「コピー」となることが期待されます。」
+
+「コピー演算子を実装するとき、ソース オブジェクト オペランドの外部的に観察可能な
+メンバーまたはグローバルにアクセス可能な情報を変更してはいけません。
+外部的に観察可能なメンバーには、比較または等価演算に関連するメンバー、
+パブリック API を通じて値が公開されるメンバー、グローバル変数などが含まれますが、
+これだけに限りません。」[CERT-OOP58-CPP]
+
+このルールは、コピー コンストラクターまたはコピー代入演算子がグローバル変数
+または const 参照型の最初のパラメーターとして渡されるソース オブジェクト 
+オペランドを変更している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、オブジェクトに対して非 const メンバー関数が呼び出されている場合、
+オブジェクトが変更されているとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int globVar = 0;
+
+class C {
+    mutable int m;
+
+public:
+    C(const C &amp;other) : m(other.m) {
+        other.m = 0;                                // 違反
+        globVar++;                                  // 違反
+    }
+
+    C&amp; operator=(const C &amp;other) {
+        if (&amp;other != this) {
+            m = other.m;
+            other.m = 0;                            // 違反
+            globVar++;                              // 違反
+        }
+        return *this;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+コピー コンストラクターおよびコピー代入演算子の中で、ソース オブジェクト オペランド
+およびグローバル変数を変更しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP58-CPP. Copy operations must not mutate the source object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP58-CPP.+Copy+operations+must+not+mutate+the+source+object">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP58-CPP.+Copy+operations+must+not+mutate+the+source+object</A>
+
+</PRE>
+</BODY>
+</HTML>

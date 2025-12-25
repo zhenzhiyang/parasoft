@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要销毁另一个线程的互斥对象 [CERT_CPP-CON50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要销毁另一个线程的互斥对象 [CERT_CPP-CON50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查当锁被销毁时，不能确保所有可能使用此锁的线程都已完成的情况。 
+必须用一个用户定义函数的列表参数化该规则，来确保线程已经完成。
+如果没有提供该列表，则规则将在代码中每次使用锁销毁函数时报告违规。 
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.3.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+一些函数可能被定义为销毁锁功能的简单包装器，并不能确保所有使用锁的
+线程都已完成。 如果没有在测试配置中自定义多线程 API，并在其中将包装
+器定义为销毁锁函数，则会在这类包装器中报告违规。
+
+
+安全性相关
+"在被锁定时销毁互斥锁可能导致无效的控制流和数据损坏"。
+SEI CERT C Coding Standard,
+CON31-C. 当互斥锁锁定时不要销毁它们
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+参数 “确保所有线程都已完成” 允许您指定一个函数列表，该列表可以用来
+检查所有使用锁的线程是否已经完成。当其中一个函数在销毁锁之前被调用时，
+将不会报告一个违规行为。
+
+如下是允许您定义表中函数的不同方面: 
+
+* '启用' 列可以用来临时禁用某些已定义的函数。
+
+* “完全限定类型名称或名称空间(通配符)” 列应该用于提供声明函数的
+类型或名称空间的完全限定名称。 使用 '*' 来表示任意类型。
+
+* “函数名(通配符)”列应该包含所描述函数的名称。
+
+* “在子类的列中的 + 定义” 用来指示当前行是否适用于给定类的子类
+中定义的给定名称的函数。 注意，这适用于实例和非实例函数。
+  
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+规则帮助您防止数据损坏和数据完整性的破坏，以及保持良好的控制流。 
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t theLock;
+int data;
+ 
+int cleanupAndFinish(void) {
+    int result;
+   
+    if ((result = pthread_mutex_destroy(&amp;theLock)) != 0) { // VIOLATION
+        /* Handle error */
+    }
+    data++;
+    return data;
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+可以通过添加一个函数来修复这个示例，该函数确保在锁被销毁之前
+完成所有线程。
+
+#include &lt;pthread.h&gt;
+
+void wait_for_all_threads_to_finish();
+
+pthread_mutex_t theLock;
+int data;
+ 
+int cleanupAndFinish(void) {
+    int result;
+   
+    wait_for_all_threads_to_finish();
+    if ((result = pthread_mutex_destroy(&amp;theLock)) != 0) { // NO VIOLATION
+        /* Handle error */
+    }
+    data++;
+    return data;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+CON31-C. Do not destroy a mutex while it is locked,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/c/CON31-C.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+SEI CERT C Coding Standard
+POS48-C. Do not unlock or destroy another POSIX thread's mutex,
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex">https://wiki.sei.cmu.edu/confluence/display/c/POS48-C.+Do+not+unlock+or+destroy+another+POSIX+thread's+mutex</A>
+
+SEI CERT C++ Coding Standard
+CON50-CPP. Do not destroy a mutex while it is locked
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON50-CPP.+Do+not+destroy+a+mutex+while+it+is+locked">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON50-CPP.+Do+not+destroy+a+mutex+while+it+is+locked</A>
+
+</PRE>
+</BODY>
+</HTML>

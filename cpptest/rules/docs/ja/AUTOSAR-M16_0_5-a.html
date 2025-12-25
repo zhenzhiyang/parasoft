@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数形式マクロの引数には、前処理指令のような字句を記述してはならない [AUTOSAR-M16_0_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数形式マクロの引数には、前処理指令のような字句を記述してはならない [AUTOSAR-M16_0_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「関数形式マクロの引数には、前処理指令のような字句があってはなりません。
+他の場合は前処理指令として働く一連のトークンを引数に含めると、未定義の
+振る舞いにつながります。」
+[MISRA C:2012, Rule 20.6]
+
+「前処理指令は、ソース ファイルの最初の文字 (改行文字を含まない空白の
+後であってもよい) であるか、または少なくとも 1 つの改行コードを含む空白に続く
+# 前処理トークンで始まり、次の改行文字で終わる一連の前処理トークンで構成されます。」
+[ISO/IEC 9899:1999]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは、関数マクロの引数にハッシュ記号 (#) が含まれている場合に違反を
+レポートします。ハッシュ記号が前処理指令の開始を意味していない場合も
+違反がレポートされます。
+例:
+    #define EMPTY( x )
+    EMPTY( # include &lt;file.h&gt; ) /* 違反*/ 
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. 一部の関数マクロはサポートされません。
+   - 事前定義マクロ
+   - コマンド ラインで定義されたマクロ
+   これらのマクロの引数はチェックされません。
+
+2. ルールはマクロの可能性があるすべてのものに対して違反をレポートします。
+    #ifdef XXX
+    #define M(x)
+    #else
+    void M(int);
+    #endif
+    M(#pragma) /* 現在の翻訳単位に "#define M(" があるため、
+                    M はマクロの可能性があると判断される */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void p(const char *);
+#define M( A ) p( #A )
+
+void foo1(int x) 
+{
+    M (
+#ifdef SW                // 違反
+          x
+#else                    // 違反
+          x+1
+#endif                   // 違反
+      );
+}
+
+#define M1(x) x 
+void foo2(void) {
+    M1 (
+#define X 20             // 違反
+            X
+#                        // 違反
+        );
+}
+
+#define M2(x) 10
+void foo3(void) {
+     M2(#X);             // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void p(const char *);
+#define M( A ) p ( #A )
+
+void foo1(int x)
+{
+#ifdef SW
+    M (x);               // OK
+#else
+    M (x+1);             // OK
+#endif
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M16-0-5. Arguments to a function-like macro shall not contain tokens that
+   look like pre-processing directives
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.8 Preprocessing directives
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.10 Preprocessing directives
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-0-5
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 19.3.5 Tokens that look like a preprocessing directive shall not occur within a macro argument
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.6
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 19, Rule 19.9
+
+8. Origin: Misra Guidelines - Rule 95
+
+9. SEI CERT C Coding Standard
+   PRE32-C. Do not use preprocessor directives in invocations of function-like
+   macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE32-C.+Do+not+use+preprocessor+directives+in+invocations+of+function-like+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE32-C.+Do+not+use+preprocessor+directives+in+invocations+of+function-like+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

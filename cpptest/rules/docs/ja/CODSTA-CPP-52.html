@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+代入バージョンの演算子と単独バージョンの演算子の自然な関係を使用することを考慮する [CODSTA-CPP-52]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+代入バージョンの演算子と単独バージョンの演算子の自然な関係を使用することを考慮する [CODSTA-CPP-52]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「代入バージョンの演算子 (+=) と単独バージョンの演算子 (+) が自然な関係になる
+よう保証する良い方法は、次の例のように、前者を使用して後者を実装することです。
+
+class Rational {
+public:
+  Rational&amp; operator+=(const Rational&amp; rhs);
+};
+
+const Rational operator+(const Rational&amp; lhs,
+                         const Rational&amp; rhs)
+{
+  return Rational(lhs) += rhs;
+}
+」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「この例では、演算子 += は (別の場所で) スクラッチから作成されており、
+演算子 + は、それを呼び出して自身の機能を提供しています。このようにデザイン
+すると、演算子の代入バージョンを保守するだけで済みます。さらに、代入バージョンの
+演算子がクラスのパブリック インターフェースに含まれることを前提にすれば、
+単独バージョンの演算子をクラスのフレンドにする必要がありません。」
+
+関連ルール
+OOP-11、CODSTA-CPP-29
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A operator+=( A&amp; b );
+    A operator-=( A&amp; b );
+    A operator*=( A&amp; b );
+    friend A operator*( A&amp; a, A&amp; b );   // 違反
+};
+
+A operator+( A&amp; a, A&amp; b ){    // 違反
+    return A( a );
+}
+
+A operator-( A&amp; a, A&amp; b ){    // 違反
+    return A( a );
+}
+
+A operator*( A&amp; a, A&amp; b ){    // OK
+    return A( a ) *= b;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A operator+=( A&amp; b );
+    A operator-=( A&amp; b );
+    A operator*=( A&amp; b );
+    // OK - removed friend declaration
+};
+
+A operator+( A&amp; a, A&amp; b ){    // OK
+    return A( a ) += b;
+}
+
+A operator-( A&amp; a, A&amp; b ){    // OK
+    A result( a );
+    return result -= b;
+}
+
+A operator*( A&amp; a, A&amp; b ){    // OK
+    return A( a ) *= b;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+Chapter: "Efficiency", Item 22
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

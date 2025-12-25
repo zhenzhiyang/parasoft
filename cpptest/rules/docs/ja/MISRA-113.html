@@ -1,0 +1,102 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+構造体 ( またはクラス/共用体) のすべてのメンバには名前を付けなければならない [MISRA-113]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+構造体 ( またはクラス/共用体) のすべてのメンバには名前を付けなければならない [MISRA-113]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+構造体 (またはクラス/共用体) のすべてのメンバーには名前を付けるべきであり、その名前を
+介してだけアクセスするべきです。メモリ中で名前のない場所に対して読み取り/書き込みを
+行うと、エラーが発生しやすくなります。
+
+構造体の要素がその名前によってだけアクセスされる場合、プログラマは、構造体にビット 
+フィールドがどのように格納されるかについて推測する必要がありません。
+
+クラス/構造体/共用体の中で、ビット フィールド型の名前のないメンバー変数が宣言され
+ている場合、このルールは違反をレポートします。
+
+関連ルール
+MISRA2004-3_5, MISRA2004-6_4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+幅がゼロの場合、名前のないビット フィールドは許可されます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+アクセスできないデータの使用を防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef signed int t;
+
+struct S {
+    unsigned :4;          /* 違反 */
+    const t:5;            /* 違反 */
+    enum E{E1, E2} :5;    /* 違反 */
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+typedef signed int t;
+
+struct S {
+    unsigned       bf1:4;    /* OK */
+    const t        bf2:5;    /* OK */
+    enum E{E1, E2} bf3:5;    /* OK */
+    
+    unsigned :0; /* OK - 例外 */
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Misra Guidelines rule 113
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 156
+
+</PRE>
+</BODY>
+</HTML>

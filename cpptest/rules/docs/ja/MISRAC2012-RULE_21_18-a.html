@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+string.h の関数に渡される size_t 引数には適切な値がなければならない [MISRAC2012-RULE_21_18-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+string.h の関数に渡される size_t 引数には適切な値がなければならない [MISRAC2012-RULE_21_18-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、下記のいずれかの関数に渡された "num" 引数の値が、ポインター パラメーター
+によって関数に渡されるいずれかのオブジェクトのサイズより大きい場合、または "num" 引数が 0 に
+等しい場合に違反をレポートします。
+
+このルールは下記の関数に渡される値をチェックします。
+    void * memchr (void * ptr, int value, size_t num );
+    int memcmp ( const void * ptr1, const void * ptr2, size_t num );
+    void * memcpy ( void * destination, const void * source, size_t num );
+    void * memmove ( void * destination, const void * source, size_t num );
+    void * memset ( void * ptr, int value, size_t num );
+    char * strncat ( char * destination, const char * source, size_t num );
+    int strncmp ( const char * str1, const char * str2, size_t num );
+    char * strncpy ( char * destination, const char * source, size_t num );
+    size_t strxfrm ( char * destination, const char * source, size_t num );
+"strxfrm" 関数については、"destination" ポインターだけがチェックされ、"num"
+引数は 0 に等しくても構いません。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+デフォルトでは、以下のどちらかに渡される Null 終端文字列オブジェクトのサイズ
+よりも "num" 引数の値が大きい場合に違反はレポートされません。
+        * 'strncmp'関数への任意のポインター パラメーター
+        * 'strncat' または 'strncpy'関数への任意のパラメーター
+カスタマイズによってデフォルトの動作を変更できます。「パラメーター」を参照してください。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「上記に挙げた関数を誤って使用すると、パラメーターとして渡されたオブジェクトの境界外への
+読み取りまたは書き込みアクセスが発生する場合があり、結果として未定義の振る舞いが発生
+します。」
+[MISRA C:2012 Amendment 1 Rule 21.18]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[Null 終端文字列オブジェクトが安全に使用されている場合に違反をレポートする] 
+オプションがオンの場合、安全に使用されたゼロ終端文字列オブジェクトの
+サイズが "num" 引数よりも小さい場合にも違反をレポートします。
+「注意」を参照してください。
+
+[構造体の境界内のアクセスが配列の境界外である場合に違反をレポートする] パラメーターをオンにすると、
+以下の 2 つの場合に違反をレポートできます。
+- ポインター パラメーターが、"構造体の最後のフィールドであり、サイズが 0 または 1 と宣言された配列
+オブジェクトの境界外"を指している
+- ポインター パラメーターが、"構造体の配列フィールドであるオブジェクトの境界外だが、まだ構造体の
+内部に位置する場所"を指している
+このオプションは、デフォルトではオフです。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関数の誤った使用方法による API 違反を防ぐのに役立ちます。そのような違反は
+実行時エラーを発生させる場合があります。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+char buf1[ 5 ] = "12345";
+char buf2[ 10 ] = "1234567890";
+
+void f ( void )
+{
+    if ( memcmp ( buf1, buf2, 6 ) == 0 )    // 違反
+    { }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+char buf1[ 5 ] = "12345";
+char buf2[ 10 ] = "1234567890";
+
+void f ( void )
+{
+    if ( memcmp ( buf1, buf2, 5 ) == 0 )    // 違反ではない
+    { }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.18
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+等価演算子 (== または !=) のオペランドは、仮想メンバー関数へのポインターであってはならない [JSF-097.1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+等価演算子 (== または !=) のオペランドは、仮想メンバー関数へのポインターであってはならない [JSF-097.1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、等価演算子 (== または !=) のどちらかのオペランドが仮想
+メンバー関数へのポインターである場合に違反をレポートします。このような演算の
+結果は、C++ 標準のセクション 5.10(2) では未指定です。
+
+  「両方のオペランドが null の場合、比較結果は等価になります。
+   その他の場合、一方だけが null のとき、比較結果は不等価になります。
+   その他の場合、一方が仮想メンバー関数へのポインターのとき、
+   結果は未指定です。」
+
+標準では、null を持つメンバーへのポインターの比較は許可されていますが、
+このルールは違反をレポートすることに注意してください。そのような比較は
+常に false になるため無意味です。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    virtual void foov();
+};
+class B : public A {
+public:
+    virtual void foov();
+};
+typedef void (A::*MFP)();
+int bar(MFP fp){
+    if(fp == A::foov){ // 違反
+        return 1;
+    }
+    if(A::foov == B::foov){ // 違反
+        return 0;
+    }
+    if(0 != &amp;A::foov){ // 違反
+        return 1;
+    }
+    if(A::foov == 0){ // 違反
+        return 0;
+    }
+    if(fp != 0){ // OK - ルールは変数をチェックしない
+        return 1;
+    }
+    if(!A::foov) { // OK - ルールは明示的な "=="、"!=" 演算子をチェックする
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+等価演算子 (== または !=) のオペランドは、どちらも仮想メンバー関数への
+ポインターであってはなりません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Libraries, AV Rule 97.1
+
+</PRE>
+</BODY>
+</HTML>

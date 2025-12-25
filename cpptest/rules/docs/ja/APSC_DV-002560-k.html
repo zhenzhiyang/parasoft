@@ -1,0 +1,177 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+信頼性のないデータをループの境界として使用してはならない [APSC_DV-002560-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+信頼性のないデータをループの境界として使用してはならない [APSC_DV-002560-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ユーザの入力が直接にループの境界として使用されている
+場合に違反をレポートします。ユーザの入力をループ条件として使用する
+と、サービス拒否状態につながる可能性があります。
+以下の関数およびオブジェクトは、信頼性のないユーザ データを返すと
+見なされます。
+  extern istream cin;
+  int scanf(const char *format, ...);
+  int fscanf( FILE *stream, ...);
+  int fwscanf( FILE *stream, ...);
+
+このルールは、以下の場合には違反をレポートしません。
+
+* ユーザの入力が間接的に使用されている (例えば、下記のサンプル
+コードの num 値は limit 変数に代入されており、limit 変数が
+ループ条件として使用されている)。
+
+/* ... */
+scanf("%u",&amp;num);
+limit = num;
+  
+for (i = 0; i &lt; limit; i++)  // ユーザ入力は間接的に使用されている
+{
+
+}
+
+* ユーザ入力がポインタまたは参照として関数に渡されているか、
+代入文で値が変更されている。
+
+
+bool validateData(int, float, char*);
+    
+void example()
+{    
+    int n, i; float x; char name[50];
+    n = scanf("%d%f%s", &amp;i, &amp;x, name);      // ユーザ入力
+
+    validateData(i, x, name)                // 'name' はポインタとして validateData に渡されている
+    while(name[param]);                     // OK
+    while(name[i]);                         // 違反 'i'
+ 
+    x = 10;
+    while(name[x]);                         // OK - ユーザ入力 x に新しい値が代入されている
+
+}
+
+関連ルール
+SECURITY-20
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+バッファ オーバーフローおよび SQL インジェクション攻撃の可能性を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo();
+
+void iterateFoo()
+{
+  unsigned num;
+  int i;
+  scanf("%u",&amp;num);
+  
+  for (i = 0; i &lt; num; i++){  // 違反
+    foo();
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo();
+
+bool validate(unsigned int param);
+
+void iterateFoo()
+{
+  unsigned int num;
+  int i, limit;
+  scanf("%u",&amp;num);
+
+  if(validate(num))
+  {
+    limit = num;
+  }else{
+  
+   limit = 0;
+  }
+  
+  for (i = 0; i &lt; limit; i++){  // OK
+    foo();
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+2. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-20: Improper Input Validation
+   <A HREF="https://cwe.mitre.org/data/definitions/20.html">https://cwe.mitre.org/data/definitions/20.html</A>
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002520: The application must protect from canonical representation vulnerabilities
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002530: The application must validate all input
+
+6. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks
+
+7. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002560: The application must not be subject to input handling vulnerabilities
+
+</PRE>
+</BODY>
+</HTML>

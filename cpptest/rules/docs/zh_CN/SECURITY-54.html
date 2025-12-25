@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要对字符串对象使用 'c_str()' 和 'data()' 函数 [SECURITY-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要对字符串对象使用 'c_str()' 和 'data()' 函数 [SECURITY-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 风格字符串的底层缓冲区必须有足够的大小来容纳
+字符数据和空结束符。此外，C 风格的字符串还意味着
+内置数组的所有其他缺点。" [AUTOSAR A27-0-4]
+
+此规则检测为字符串对象调用 'c_str()' 和 'data()' 
+函数的情况。这些函数将指针返回到字符串对象值的 c 
+字符串表示。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免调用可能导致缓冲区溢出的函数。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+#include &lt;cstdio&gt;
+void f1(){
+    std::string s1;
+    printf("%s", s1.data()); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+void f1(){
+    std::string s1;
+    std::cout &lt;&lt; s1;        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A27-0-4. C-style strings shall not be used.
+
+</PRE>
+</BODY>
+</HTML>

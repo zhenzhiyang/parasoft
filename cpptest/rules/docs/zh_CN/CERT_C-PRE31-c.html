@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+断言不应该包含函数调用或者类似于函数的宏调用 [CERT_C-PRE31-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+断言不应该包含函数调用或者类似于函数的宏调用 [CERT_C-PRE31-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"用作标准 assert() 宏参数的表达式不应有其他影响。 assert() 宏的行为取决于定义
+类对象宏 NDEBUG。如果宏 NDEBUG 未定义，则定义 assert() 宏来评估其表达式参数，如果表达式的结果比较等于 0，则调用 abort() 函数。如果定义了 NDEBUG，
+assert 被定义为扩展到 ((void)0)。因此，断言中的表达式不会被计算，并且不会在代码的非调试执行中产生其他影响。" [CERT C: PRE31-C]
+
+当规则检测到名称以'assert'结尾的类似函数的宏时，以及当宏的参数包含函数调用或类似函数的宏调用时，规则会报告违规。 函数调用或类似函数的宏调用可能会导致一些可能会也可能不会被评估的其他影响。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可维护性并防止混淆。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 该规则检测宏和函数的调用。 如果将函数调用用作名称以'assert'结尾的函数的参数，则会报告违规。
+
+   void fassert(int);
+   int fcall(int);
+
+   void foo(){
+      int x;
+      fassert(fcall(x));   // Violation reported
+   }
+
+2.如果在不是类似函数的宏的宏中使用了函数调用，则该规则不会报告违规。
+
+   #include &lt;assert.h&gt;
+   int fcall(int);
+
+   #define FC fcall(0)
+
+   void foo(){
+      int x;
+      assert(FC);  // Not reported if a function call is used in macro
+   }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+
+int gx;
+int fcall1(){ return gx++; }  // Function contains side effect
+int fcall2(){ return 0; }     // Function does not contain side effect
+
+#define FL_MACRO_SE(x) x++  // Function-like macro contains side effect
+#define FL_MACRO_WSE(x) x   // Function-like macro does not contain side effect
+
+
+void foo(){
+    int x;
+    assert(fcall1() == 0);         // Violation
+    assert(fcall2() == 0);         // Violation
+    assert(FL_MACRO_SE(x) == 0);   // Violation
+    assert(FL_MACRO_WSE(x) == 0);  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+如果可能，避免在断言中调用函数调用和类似函数的宏
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   PRE31-C. Avoid side effects in arguments to unsafe macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

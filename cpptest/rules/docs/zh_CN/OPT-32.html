@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有具有 viod 返回类型的非空函数应该具有外部作用 [OPT-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有具有 viod 返回类型的非空函数应该具有外部作用 [OPT-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个没有外部返回值也没有外部作用的函数
+只会增加时间的耗费而不会产生任何输出，
+而这可能不能满足开发者的预期。
+以下是外部作用的例子:
+- 读或写一个文件或数据流等.;
+- 改变一个非局部变量的值;
+- 改变一个具有引用类型的参数值;
+- 使用一个 volatile 可变对象;
+- 引发异常." [MISRA C++:2008]
+
+此规则检测具有 void 返回类型的非空函数何时没有外部副作用。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 函数的每次调用检测为一个外部作用。
+
+int f1(int i) {
+    // No side effect
+    return i;
+}
+
+class C
+{
+public:
+    C(){}
+};
+
+void fs1() {        // No violation even if 'f1' does not have a side effect
+    int i = f1(0);
+}
+
+void fs2() {        // No violation - implicit call to the 'C()' constructor
+                    // is detected even if it does not have a side effect
+   C c;
+}
+
+2. 不在空函数上报告违规。
+
+void f3() {}       // 没有违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免不必要的时间消耗和开发人员混淆。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( void ) // 违规
+{
+    int local;
+    local = 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过改进或删除函数来修复代码。
+
+int foo( int p ) // OK
+{
+    int local;
+    local = 10*p;
+    /* ... */
+    return local;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-8. All functions with void return type shall have external side
+   effect(s)
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 0, Rule 0-1-8
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+FILE オブジェクトへのポインターをライブラリ関数から間接参照してはいけない [MISRA2012-RULE-22_5_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+FILE オブジェクトへのポインターをライブラリ関数から間接参照してはいけない [MISRA2012-RULE-22_5_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「FILE オブジェクトへのポインターは、直接的にも間接的にも間接参照しては
+いけません (memcpy または memcmp などによって)。」[MISRA C:2012 Rule 22.5]
+
+このルールは、以下のいずれかで FILE オブジェクトへのポインターが使用されている
+場合に違反をレポートします。
+- 'memset'、'memchr' または 'realloc' 関数の呼び出しの第 1 引数
+- 'memcpy'、'memcmp' または 'memmove' 関数の呼び出しの第 1 または第 2 引数
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「規格 (C90 Section 7.9.3(6)、C99 Section 7.19.3(6)) は、ストリームを制御
+するために使用されるFILE オブジェクトのアドレスが有効でも、オブジェクトの
+コピーが同じ振る舞いをしない可能性があると定めています。このルールは、そのような
+コピーを作成しないことを保障します。」[MISRA C:2012 Rule 22.5]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void foo()
+{
+    FILE *fp;
+    char *pch = "data";
+
+    memcpy(fp, pch, 4); /* 違反 - 最初の引数の型が
+                                       'FILE*' */
+    memcpy(pch, fp, 4); /* 違反 - 2 番目の引数の型が
+                                       'FILE*' */
+    memchr(fp, 'p', 4); /* 違反 - 最初の引数の型が
+                                       'FILE*' */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ライブラリ関数 'memset'、'memchr'、'realloc'、'memcpy'、'memcmp' または 'memmove'
+への引数として FILE オブジェクトへのポインターを使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 22.5
+
+</PRE>
+</BODY>
+</HTML>

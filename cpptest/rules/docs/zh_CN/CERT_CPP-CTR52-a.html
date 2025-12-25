@@ -1,0 +1,161 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将空容器迭代器作为目标传递给 std 算法 [CERT_CPP-CTR52-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将空容器迭代器作为目标传递给 std 算法 [CERT_CPP-CTR52-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检查一个指向空容器的迭代器作为一个目标/输出迭代器
+传递给以下来自于 &lt;algorithm&gt; 头文件的某个函数时的情况:
+    std::copy
+    std::copy_backward
+    std::copy_if
+    std::copy_n
+    std::fill_n
+    std::generate_n
+    std::merge
+    std::move
+    std::move_backward
+    std::partition_copy
+    std::remove_copy
+    std::remove_copy_if
+    std::replace_copy
+    std::replace_copy_if
+    std::reverse_copy
+    std::rotate_copy
+    std::set_difference
+    std::set_intersection
+    std::set_symmetric_difference
+    std::set_union
+    std::transform
+    std::unique_copy
+
+这条规则检查以下类型的容器:
+    std::deque
+    std::forward_list
+    std::list
+    std::multiset
+    std::unordered_set
+    std::unordered_multiset
+    std::set
+    std::vector
+   
+这条规则假设容器是空的，如果它是使用默认值构造函数创建的
+或者通过调用包含参数等于 0 的 clear() 或 resize()
+来将其大小降为 0。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"将数据复制到容器中，而容器的大小不足以容纳该数据
+时会导致缓冲区溢出。为了防止这种错误，将数据复制到
+目标容器必须根据目标容器的大小进行限制，最好是目标
+容器必须得到保证大到足以容纳要复制的数据。"
+[SEI CERT C++ Coding Standard, CTR52-CPP]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则帮助您避免可能由缓冲区溢出引起的安全威胁，
+比如执行任意代码或暴露敏感数据。
+参见 安全相关性
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+当使用默认构造函数创建 std::forward_list 对象时，
+规则可能会漏报。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int&gt; &amp;src) {
+    std::vector&lt;int&gt; dest;
+    std::copy(src.begin(), src.end(), dest.begin()); // VIOLATION
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+目标向量(vector)应该被初始化，以便能够保存复制的元素。
+
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+void f(const std::vector&lt;int&gt; &amp;src) {
+    // Initialize dest with src.size() default-inserted elements
+    std::vector&lt;int&gt; dest(src.size());
+    std::copy(src.begin(), src.end(), dest.begin()); // NO VIOLATION
+    // ...
+}
+
+
+参照资料
+SEI CERT C++ Coding Standard
+CTR52-CPP. Guarantee that library functions do not overflow
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR52-CPP.+Guarantee+that+library+functions+do+not+overflow">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR52-CPP.+Guarantee+that+library+functions+do+not+overflow</A>
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+</PRE>
+</BODY>
+</HTML>

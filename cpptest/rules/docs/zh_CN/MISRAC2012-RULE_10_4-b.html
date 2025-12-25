@@ -1,0 +1,178 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+第二个和第三个三元操作符的操作数有相同的基本类型类别 [MISRAC2012-RULE_10_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+第二个和第三个三元操作符的操作数有相同的基本类型类别 [MISRAC2012-RULE_10_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C语言给了程序员极大的自由，允许在不同类型之间
+进行自动转换。然而, 隐式转换可能会导致非预期的
+结果,部分值丢失, 符号或精度缺失等。"
+
+"算数类型转换的两个操作数通常应该为相同的基本类
+型。三元运算符的第二和第三个操作数由本条规则检查。" 
+[MISRA C:2012 Rule 10.4]
+
+规则检查三元操作符的第二和第三个操作数是不同基本
+类型的情况。
+
+术语 "essential type" 由 the MISRA C:2012 标准定义, 
+同时工具也提供其他方式来识别"essentially Boolean" 类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定 "essentially Boolean" 类型定义为如下之一:
+  - C99 标准库 'stdbool'中定义的_Bool  类型
+  - 关系运算符，逻辑运算符和等式运算符的结果
+  - 以 'bool' 作为命名开始的枚举类型(不区分大小写)
+    或包含'bool'（不区分大小写）并且包含两个以上的枚举常量
+  - 以'bool'开头的命名定义为 (不区分大小写)
+    或包含'bool'（不区分大小写）:
+    -- 字符类型明确指定为有符号或无符号类型
+    -- short 或 int 类型
+    -- 包含两个枚举常量的枚举类型
+
+有 "essentially Boolean" 类型的枚举常量 定义在
+"essentially Boolean" 类型。
+
+值为 '0' 和 '1' 的整型常量被认为是"essentially Boolean" 类型。
+
+typedef enum {false, true}  bool;   /* 基本布尔类型 */
+void foo(unsigned int ui) {
+    bool b;
+    signed int i;
+    (ui &gt; 0) ? b : 0;   /* OK */
+    (ui &gt; 0) ? i : 0;   /* OK */
+}
+
+
+例外:
+
+"本规则所涵盖的运算符可能有一个操作数具有基本实数
+浮动类型，另一个操作数具有基本复数浮动类型。在条件
+运算符的情况下，这种例外适用于第二和第三操作数。" 
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"使用更强类型, 执行 MISRA 的基本类型模型,
+对隐式转换进行限制，避免产生非预期的结果." 
+[MISRA C:2012 Rule 10.4]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+当操作数为当多级条件运算符嵌套时（多层嵌套）
+ 规则可能会产生误报. 例如:
+
+void foo(int a, int b) {
+    !((a &gt; b) ? a &gt; b : (a &gt; b ? 0 : (a &gt; b ? 0 : 1))); /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+signed int ret_int(void);
+
+void foo ( float f )
+{
+    char ch;
+    unsigned int ui;
+
+    (ui &gt; 0) ? 'E' : 10;        /* 违规 - "character" and "signed" */
+    (ui &gt; 0) ? ui : ret_int();  /* 违规 - "unsigned" and "signed" */
+    (ui &gt; 0) ? f : ch;          /* 违规 - "floating" and "character" */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+#include &lt;complex.h&gt;
+
+signed int ret_int(void);
+
+void foo ( float f )
+{
+    signed char sc;
+    unsigned int ui;
+    float complex cf;
+
+    (ui &gt; 0) ? ui : 10u;        /* OK */
+    (ui &gt; 0) ? sc : ret_int();  /* OK */
+    (ui &gt; 0) ? f : 10.0;        /* OK */
+    (ui &gt; 0) ? cf : f;          /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.4
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.9 Rule 10.4
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

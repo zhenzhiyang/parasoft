@@ -1,0 +1,209 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在覆盖的虚函数中的参数应该使用同他们所覆盖的函数一样缺省的实参，否则不得指定任何缺省实参 [MISRA2008-8_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在覆盖的虚函数中的参数应该使用同他们所覆盖的函数一样缺省的实参，否则不得指定任何缺省实参 [MISRA2008-8_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不要重定义继承的默认参数值，因为默认参数值是静态绑定的，
+而虚函数是动态绑定的（它是你应该覆盖的唯一的函数）。"
+[Effective C++: Third Edition, Item 37]
+
+"如果一个默认参数跟在一个覆盖函数中的参数是不同的，
+当通过基类或者派生对象调用时，在调用中使用的值将有
+所不同，这可能与开发人员的期望相反。"
+[MISRA C++:2008 Rule 8-3-1]
+
+如果在继承的虚函数中有一个参数使用一个不同的默认参
+数值重新定义，则这条规则报告一个违规。只有当两个
+表达式都用作默认值具有相同的表示法时，这条规则
+才允许重新定义默认参数值。如果默认参数值不是为
+一个覆盖函数的参数定义的，那么将报告违规。 
+
+参见: OOP-32, OOP-33
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+只有在函数调用中使用默认值时，才会检查依赖于模板参数的缺省参数值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能预防对默认传递的参数进行错误解释的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void func1(int i = 1);
+};
+
+class Derived: public Base
+{
+public:
+    virtual void func1(int i = 0);    // Violation
+};
+
+void foo(Derived&amp; d){
+    Base&amp; b = d;
+    b.func1();         // will use default of 1
+    d.func1();         // will use default of 0
+}
+
+// Examples of code reported by the rule
+
+int fcall1(int);
+int fcall2(int);
+const int x = 1;
+
+class Base2
+{
+public:
+    virtual void func1(int i = 1u);
+    virtual void func2(int i = 1+2);
+    virtual void func3(short i = (short)1);
+    virtual void func4(int i = x);
+    virtual void func5(int i = fcall1(1));
+};
+
+class Derived2: public Base2
+{
+public:
+    virtual void func1(int i = 1);         // Violation
+    virtual void func2(int i = 2+1);       // Violation
+    virtual void func3(short i = 1);       // Violation
+    virtual void func4(int i = 1);         // Violation
+    virtual void func5(int i = fcall2(1)); // Violation
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    virtual void func1(int i = 1);
+};
+
+class Derived: public Base
+{
+public:
+    virtual void func1(int i = 1);    // OK
+};
+
+void foo(Derived&amp; d){
+    Base&amp; b = d;
+    b.func1();         // will use default of 1
+    d.func1();         // will use default of 1
+}
+
+// Examples of correct code
+
+int fcall1(int);
+int fcall2(int);
+const int x = 1;
+
+class Base2
+{
+public:
+    virtual void func1(int i = 1u);
+    virtual void func2(int i = 1+2);
+    virtual void func3(short i = (short)1);
+    virtual void func4(int i = x);
+    virtual void func5(int i = fcall1(1));
+    virtual void func6(int i);
+    virtual void func7(int i = 1);
+};
+
+class Derived2: public Base2
+{
+public:
+    virtual void func1(int i = 1u);          // OK - the suffix was added
+    virtual void func2(int i = 1+2);         // OK - the expression was changed
+    virtual void func3(short i = (short)1);  // OK - the cast was added
+    virtual void func4(int i = x);           // OK - the same variable is used
+    virtual void func5(int i = fcall1(1));   // OK - the same function call  with
+                                             //      the same argument is used
+    virtual void func6(int i = 1);           // OK - default value not defined
+                                             //      in base class
+    virtual void func7(int i);               // OK - the value is not redefined
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M8-3-1. Parameters in an overriding virtual function shall either use the
+   same default arguments as the function they override, or else shall not
+   specify any default arguments
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards,"
+   Addison-Wesley, (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 38
+
+4. High Integrity C++ Coding Standard
+   9.1.2. Make default arguments the same or absent when overriding a virtual
+   function
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 95
+
+6. MISRA C++:2008 - Guidelines for the use of the C++ language
+   in critical systems, Chapter 6, Section 8, Rule 8-3-1
+
+7. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter: "Inheritance
+   and Object-Oriented Design", Item 38
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 37
+
+</PRE>
+</BODY>
+</HTML>

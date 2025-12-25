@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+意味のある値で初期化できる時まで、変数を宣言しない [JSF-143]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+意味のある値で初期化できる時まで、変数を宣言しない [JSF-143]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+意味のある値で初期化できる時まで、変数を宣言しないようにします。
+このルールは、以下の条件に該当する場合に違反をレポートします。
+- ローカル変数に初期化で代入した値が使用されていない (初期化から新しい
+値の代入の間で変数を使用していない)。
+- ローカル変数が前もって宣言されているが、for ループでしか使用されていない
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは C++ 言語でだけ有効です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+クライアントが意味のない値を持つ変数にアクセスするのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int f(int);
+
+void fun_1(int x)
+{
+   int i;             // 違反: i の宣言が早すぎる
+                      // (i は for ループでだけ使用される)
+
+   int max=0;         // 違反: max がダミーの値で初期化されている
+
+   max = f(x);
+   for (i=0 ; i&lt;max ; ++i)
+   {
+   }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int f(int);
+
+void fun_2(int x)
+{
+
+   int max = f(x);   // 修正: 意味のある値が利用できるようになるまで
+                     // max を宣言しない
+
+   for(int i = 0; i &lt; max; i++) // 修正
+   {
+   }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.16 Initialization, AV Rule 143
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

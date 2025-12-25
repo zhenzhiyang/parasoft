@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run DS-5 Application with Memory Monitoring (FVP simulator)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+    
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+        
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="sm_exe" value="FVP_VE_Cortex-A9x1||FVP_Base_Cortex-A32x1||FVP_Base_Cortex-A35x1||FVP_Base_Cortex-A53x1||FVP_Base_Cortex-A55x1||FVP_Base_Cortex-A55x4+Cortex-A75x2||FVP_Base_Cortex-A57x1||FVP_Base_Cortex-A57x2-A53x4||FVP_Base_Cortex-A72x1||FVP_Base_Cortex-A72x2-A53x4||FVP_Base_Cortex-A73x1||FVP_Base_Cortex-A73x2-A53x4||FVP_Base_Cortex-A75x1||FVP_BaseR_Cortex-R52x1||FVP_Base_AEMv8A||FVP_MPS2_AEMv8M||FVP_MPS2_Cortex-M0||FVP_MPS2_Cortex-M0plus||FVP_MPS2_Cortex-M23||FVP_MPS2_Cortex-M3||FVP_MPS2_Cortex-M33||FVP_MPS2_Cortex-M4||FVP_MPS2_Cortex-M7||FVP_VE_Cortex-A15x1||FVP_VE_Cortex-A15x4-A7x4||FVP_VE_Cortex-A17x1||FVP_VE_Cortex-A5x1||FVP_VE_Cortex-A7x1||FVP_VE_Cortex-A9x4||FVP_VE_Cortex-R4||FVP_VE_Cortex-R5x1||FVP_VE_Cortex-R7x1||FVP_VE_Cortex-R8x1" uiEditable="true" displayName="FVP simulator"/>
+        <SetProperty key="sm_param1" value="" uiEditable="true" displayName="FVP additional parameters"/>
+
+        <PrecompileStep />
+        
+        <HarnessInstrumentationStep />
+        
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <UserStubsInstrumentationStep />
+           
+        <ReadSymbolsDataStep />
+        
+        <LsiStep />
+        
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+        
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.axf"/>
+
+    
+    
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+        
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Running Test Executable..."
+            commandLine="${cpptestproperty:sm_exe} -a &quot;${cpptest:testware_loc}/${project_name}Test.axf&quot; ${cpptestproperty:sm_param1}"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+    
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

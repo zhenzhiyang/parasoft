@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应该执行从指针到无效指针对象的转换 [MISRA2012-RULE-11_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应该执行从指针到无效指针对象的转换 [MISRA2012-RULE-11_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向空的指针与指向对象指针之间的转换可能会导致
+指针未能正确匹配, 造成意外的运行状况."
+[MISRA C:2012 Rule 11.5]
+
+如果从指向空类型的指针到指向对象类型的指针的 
+转换被使用，则报告违规.
+
+在以下情况中，指针的隐性转换被检测出来：
+- 赋值表达式
+- 初始化(仅简单变量或数组)
+- 将参数传递给函数调用
+- 从函数返回值
+
+此规则仅检测到指向对象类型的指针的转换，所以到指向
+函数类型的指针和到指向不完整类型指针的转换不会被报告.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"指向空的指针与指向对象的指针之间的转换应该尽量被避免
+但在某些情况下是必要的，如处理内存分配功能 
+如果从指向对象的指针到指向空的指针的转换被使用
+则要小心，确保产生的任何指针都不会引起
+意外的运行状况" [MISRA C:2012 Rule 11.5]
+
+
+例外:
+
+"一个有0值得整数常量表达式和传递到
+类型void *的类似表达式,被称为空指针常量." [ISO/IEC 9899:1999]
+"有到空的类型指针的空指针常量可能被转换为
+指向对象的指针." [MISRA C:2012 Rule 11.5]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止意外的运行状况
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/*不正确的示例代码 */ 
+void f1 (int*);
+
+char* foo (void* vptr)
+{
+    const void* cvptr;
+    signed int* ptr = vptr;  /* Violation - implicit conversion from pointer
+                                to void to pointer to signed int type 
+                                in initialization */
+  
+    ptr = (int*)cvptr;       /* Violation - explicit cast is not allowed */
+
+    f1(vptr);                /* Violation - implicit conversion from pointer
+                                to void to pointer to int type in function
+                                call */
+
+    return cvptr;            /* Violation - implicit conversion from pointer
+                                to void to pointer to char type in function
+                                return */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 代码不报告的规则的例子 */ 
+#define NULL (void*)0
+
+typedef void (*FP)(int);
+typedef void* VOID_PTR;
+void f1 (VOID_PTR);
+
+FP foo (int* ptr1, void* vptr)
+{
+    int* ptr2 = NULL;   /* OK - exception for null pointer constant */
+
+    vptr = (void*)ptr2; /* OK - conversion to pointer to void type is allowed */
+    
+    f1(vptr);           /* OK - no conversion - the same types are used */
+    
+    if (ptr1 == vptr);  /* OK - conversion to pointer to void */
+
+    return vptr;        /* OK - conversion from pointer to void to pointer
+                           to function type - the rule checks only conversions
+                           to pointer to object type */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.5
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5 Expressions
+
+4. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

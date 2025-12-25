@@ -1,0 +1,199 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+抽象类中的复制操作符重载必须是保护的或私有的 [GJB8114-CPP-R_2_1_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+抽象类中的复制操作符重载必须是保护的或私有的 [GJB8114-CPP-R_2_1_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+抽象类中的复制操作符重载必须是保护的或私有的。
+“抽象类代表了层次结构的接口部分。
+在这类层次结构顶层调用拷贝赋值运算
+符会旁路掉潜在实现，从而导致仅有基
+子类型被复制。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+用户定义的拷贝赋值运算符X::operator=
+是类X的非静态、非模板成员函数，该类
+仅有一个类型为X，X&amp;，常数X&amp;，非易失性
+X&amp;或常数非易失性X&amp;的参数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“将抽象拷贝赋值运算符设置为保护类型
+将允许从衍生类而非层次结构之外进行访
+问。将拷贝赋值运算符设置为私有是一个
+常用的限制拷贝该类类型的方法。”
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt; 
+using namespace std; 
+class B 
+{ 
+public: 
+    B(void); 
+    virtual ~B(void); 
+    virtual void f(void) = 0; 
+    B &amp; operator = (B const &amp;rhs);     //违背 1 
+private: 
+    int kind; 
+}; 
+B::B(void) : kind(0) 
+{ 
+} 
+B::~B(void) 
+{ 
+} 
+B &amp; B::operator = (B const &amp;rhs) 
+{ 
+    kind = rhs.kind; 
+    return (*this); 
+} 
+class D : public B 
+{ 
+public: 
+    D(void); 
+    virtual ~D(void); 
+    virtual void f(void) {}; 
+    D &amp; operator = (D const &amp; rhs); 
+private: 
+    int member; 
+}; 
+D::D(void) : B(), member(0) 
+{ 
+}
+D::~D(void) 
+{ 
+} 
+D &amp; D::operator = (D const &amp;rhs) 
+{ 
+    member = rhs.member; 
+    return (*this); 
+} 
+int main(void) 
+{ 
+    D d1; 
+    D d2; 
+    B &amp;b1 = d1; 
+    B &amp;b2 = d2; 
+    b1 = b2;                           //违背 2 
+    return (0); 
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt; 
+using namespace std; 
+class B 
+{ 
+public: 
+    B(void); 
+    virtual ~B(void); 
+    virtual void f(void) = 0; 
+protected: 
+    B &amp; operator = (B const &amp;rhs);     //遵循 1 
+private: 
+    int kind; 
+}; 
+B::B(void) : kind(0) 
+{ 
+} 
+B::~B(void) 
+{ 
+} 
+B &amp; B::operator = (B const &amp;rhs) 
+{ 
+    kind = rhs.kind; 
+    return (*this); 
+} 
+class D : public B 
+{ 
+public: 
+    D(void); 
+    virtual ~D(void); 
+    virtual void f(void) {}; 
+    D &amp; operator = (D const &amp; rhs); 
+private: 
+    int member; 
+}; 
+D::D(void) : B(), member(0) 
+{ 
+} 
+D::~D(void) 
+{ 
+} 
+D &amp; D::operator = (D const &amp;rhs) 
+{ 
+    member = rhs.member; 
+    return (*this); 
+} 
+int main(void) 
+{ 
+    D d1; 
+    D d2; 
+    B &amp;b1 = d1; 
+    B &amp;b2 = d2; 
+    b1 = b2;                           //由于采取了保护，此用法被禁止，编译报错 
+    return (0); 
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C++：2008 在关键系统中使用C++语言的准则
+第6章，第12节，第12-8-2条规则
+
+2. GJB8114 6.1.1.4 准则R-2-1-4
+
+</PRE>
+</BODY>
+</HTML>

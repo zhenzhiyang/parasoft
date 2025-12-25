@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+マジック ナンバーを使用しない [AUTOSAR-A5_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+マジック ナンバーを使用しない [AUTOSAR-A5_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+コード中でリテラル定数を使用しないようにします。
+リテラル定数は自己記述的ではありません。
+代わりにシンボル値を使用します。
+
+このルールは C++ 言語に対してだけ有効です。C 言語のコードに対しては、
+CODSTA-29 ルールを使用します。
+
+関連ルール
+CODSTA-29
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+初期化子で直接使用されているリテラル定数に対しては、違反は
+レポートされません
+
+リテラル定数 0 および 1 は、コードの基本的なロジックの一部として使用されている
+場合が多いため (たとえば、0 が NULL ポインターを表すなど)、これらに対しても
+違反はレポートされません。
+
+void fooExceptions() {
+    int i = 2;         // OK - 定数は単純な初期化子として使用されている
+    int j = i + 2;     // 違反 - 定数が式の中で使用されている
+    int a1[2];         // OK - 定数は配列の次元として使用されている
+    int a2[2+2];       // 違反 - 定数が式の中で使用されている
+    i = 0;             // OK - '0' 値は例外
+    i = a1[1];         // OK - '1' 値は例外 
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの可読性と保守性を向上させます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void bar(int);
+
+int fooV(int i, int a[]) {
+    unsigned int ui;
+    float f;
+     
+    ui = 2u;      // 違反
+    ui = i + 2;   // 違反
+    a[2] = i;     // 違反
+    f = 1.1f;     // 違反
+    bar(2);       // 違反
+    return 0x2;   // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void bar(int);
+
+const int MAX = 2;       // OK
+const float MAXF = 1.1;  // OK
+
+int fooOK(int i, int a[]) {
+    unsigned int ui;
+    float f;
+     
+    ui = MAX;       // OK
+    ui = i + MAX;   // OK
+    a[MAX] = i;     // OK
+    f = MAXF;       // OK
+    bar(MAX);       // OK
+    return MAX;     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-1. Literal values shall not be used apart from type initialization,
+   otherwise symbolic names shall be used instead
+
+2. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「コーディング スタイル」ルール 17
+
+3. High Integrity C++ Coding Standard
+   5.1.1. Use symbolic names instead of literal values in code
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.18 Constants, AV Rule 151
+
+</PRE>
+</BODY>
+</HTML>

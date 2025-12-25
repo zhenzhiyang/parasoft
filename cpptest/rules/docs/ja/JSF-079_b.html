@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デストラクタ中でポインタ メンバに対して delete を呼び出す [JSF-079_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デストラクタ中でポインタ メンバに対して delete を呼び出す [JSF-079_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「動的メモリ配置を実行するクラスは、コンストラクタで new を使用して
+メモリを割り当て、後にデスクトラクタで delete を使用してメモリを解放
+します。
+デストラクタでポインタを削除しなくても、明らかな外部症状は表れないことが
+多くあります。しかし、わかりにくいメモリエラーとして問題が表面化する場合が
+あります。」
+
+このルールは、メンバー関数で new によって割り当てられたポインタ メンバーに
+対応する delete がデストラクタ中にない場合に警告を出します。 
+
+関連ルール
+MRM-42
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+デストラクタから呼び出される関数の中でポインター メンバーを削除することが
+できます。
+このルールは、2 階層までのネストされた関数呼び出しをチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+現在だけでなく、今後コードが発展するときにもメモリ リークを防止できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( );
+    ~A( );
+    void init();
+private:
+    int* ptr1;  // 違反
+    int* ptr2;  // 違反
+    int* ptr3;  // 違反
+    int* ptr4;  // OK - null ポインター
+};
+
+A::A() : ptr1(new int), ptr4(0){
+	ptr3 = new int;
+	init();
+}
+
+void A::init(){
+	ptr2 = new int;
+}
+
+A::~A(){
+	// 削除処理
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( );
+    ~A( );
+    void init();
+    void freeMem();
+private:
+    int* ptr1;  // OK
+    int* ptr2;  // OK
+    int* ptr3;  // OK
+    int* ptr4;  // OK - null ポインター
+};
+
+A::A() : ptr1(new int), ptr4(0){
+	ptr3 = new int;
+	init();
+}
+
+void A::init(){
+	ptr2 = new int;
+}
+
+void A::freeMem(){
+	delete ptr1;
+	delete ptr2;
+}
+
+A::~A(){
+	freeMem();
+	delete ptr3;
+	delete ptr4; // 不要
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+Your Programs and Design", Second Edition, Addison-Wesley,
+(C) 2005 Pearson Education, Inc., Chapter: "Memory Management", Item 6
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 79
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

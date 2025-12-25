@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+用户提供的类的复制成员函数和移动成员函数应有正确的签名 [MISRACPP2023-15_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+用户提供的类的复制成员函数和移动成员函数应有正确的签名 [MISRACPP2023-15_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当发现类中用户提供的复制成员函数或移动成员函数的
+签名不正确时，此规则会报告违规。
+
+以下为正确的签名:
+  X( X const &amp; );                         // 复制构造函数
+  X( X &amp;&amp; ) noexcept;                     // 移动构造函数
+  X &amp; operator=( X const &amp; ) &amp;;           // 复制赋值运算符
+  X &amp; operator=( X &amp;&amp; ) &amp; noexcept;       // 移动赋值运算符
+
+允许:
+* 在这些运算中添加 'constexpr'
+* 在这些构造函数中添加 'explicit'
+* 在复制运算中添加 'noexcept'
+
+允许将赋值运算符声明为 void 返回类型。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+'const X &amp;' 也可以用于替代 'X const &amp;'。
+
+此规则不检查默认 ("=default") 或删除 ("=delete") 的函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免意外和未定义的行为。
+例如:
+* 修改复制构造函数或复制赋值运算符参数对象可能会出现意外
+* 复制构造函数和移动构造函数的默认参数会增加代码审查的难度
+* 在对临时对象赋值时，可能会暴露对该对象的垂悬左值引用，如
+   果在访问临时对象前该对象被销毁，则使用该引用访问该对象会
+   导致未定义的行为
+* 从移动运算中抛出会导致 moved-from 对象的预期状态变得不明确
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S
+{
+    // 参数不是对 const-qualified 类型的引用:
+    S( S &amp; );                                       // 违规
+
+    // 缺少 noexcept 限定:
+    S( S &amp;&amp; );                                      // 违规
+
+    // 运算符没有被标记为左值引用限定符:
+    S &amp; operator=( S const &amp; );                     // 违规
+
+    // 运算符返回 const 限定类型:
+    const S &amp; operator=( S &amp;&amp; ) &amp; noexcept;         // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S
+{
+    S( S const &amp; );                     // OK
+    S( S &amp;&amp; ) noexcept;                 // OK
+    S &amp; operator=( S const &amp; ) &amp;;       // OK
+    S &amp; operator=( S &amp;&amp; ) &amp; noexcept;   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.0.2 User-provided copy and move member functions of a class should have appropriate signatures
+
+</PRE>
+</BODY>
+</HTML>

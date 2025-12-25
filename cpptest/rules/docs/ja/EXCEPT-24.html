@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つの try-catch 文または function-try-block に複数のハンドラーがある場合、省略記法  (catch-all) ハンドラーは最後に置く [EXCEPT-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つの try-catch 文または function-try-block に複数のハンドラーがある場合、省略記法  (catch-all) ハンドラーは最後に置く [EXCEPT-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「catch-all ハンドラーが他のハンドラーの前にあると、catch-all ハンドラーの
+処理が実行されます。catch-all ハンドラーの後にあるハンドラーは到達不可能な
+コードであり、決して実行されません。」[MISRA C++:2008, Rule 15-3-7]
+
+catch-all 句 'catch (...)' は、任意の型の例外に一致します。catch-all 句が存在
+する場合、複数のハンドラーの最後の catch でなければなりません。
+'catch (...)' 句が最後の例外ハンドラーではない場合、たいていのコンパイラは
+エラーをレポートします。
+
+このルールは、catch-all ハンドラーが 'try-catch' 文または 'function-try-block' 文の
+複数のハンドラーのうち最後のハンドラーではない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+到達できないコードを識別し、すべてのハンドラーが実行されるようにするのに
+役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、'catch (...)' 句が 'try-catch' 文の最後のハンドラー
+ではありません。
+
+void foo() {
+    try {
+    } catch (...) {                        // 違反
+    } catch (int e) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+catch-all ハンドラーを複数のハンドラーの最後に置きます。
+
+void foo() {
+    try {
+    } catch (int e) {
+    } catch (...) {                        // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-7 Where multiple handlers are provided in a single try-catch statement
+   or function-try-block, any ellipsis (catch-all) handler shall occur last.
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-7
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 0.0.1 A function shall not contain unreachable statements
+
+</PRE>
+</BODY>
+</HTML>

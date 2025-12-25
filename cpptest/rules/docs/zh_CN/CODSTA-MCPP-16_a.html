@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+建议使用智能指针成员而不是原始指针成员 [CODSTA-MCPP-16_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+建议使用智能指针成员而不是原始指针成员 [CODSTA-MCPP-16_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果声明一个成员指针变量并且在类的析构函数中释放，
+请使用智能指针来避免无意中的内存泄漏，保证任何情况
+下内存被正确的释放。
+
+当一个指针成员变量在析构函数中被释，
+该指针不是一个智能指针，在下列条件下
+将会报告一个违规
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则检测以下条件中成员指针被释放的情况
+- 非空指针成员变量在只包含简单条件的if语句中
+   被删除
+  if (!ptr), if(ptr != 0), if (ptr != nullptr)
+- 非空指针成员变量在只包含简单条件的if语句中，
+   在else语句中被删除
+  if (ptr), if(ptr == 0), if (ptr == nullptr)
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+智能指针通过自动化内存管理可以在大多数情况下
+避免内存泄漏问题
+
+该规则可以帮助您简化代码，除了 unique_ptr之外，
+不需要添加任何成员
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef struct
+{
+    int m1;
+    float m2;
+} S;
+
+class A1
+{
+    int *m1;                  // 违规
+    int* m2;                  // 违规
+    S*   m3;                  // 违规
+
+    void doDelete();
+
+    ~A1()
+    {
+        delete m1;
+        delete this-&gt;m2;
+        doDelete();
+    }
+};
+
+void A1::doDelete()
+{
+    if( m3 != nullptr )
+    {
+        delete m3;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+typedef struct
+{
+    int m1;
+    float m2;
+} S;
+
+class A1
+{
+    std::unique_ptr&lt;int&gt; m1;   // OK
+    std::unique_ptr&lt;int&gt; m2;   // OK
+    std::unique_ptr&lt;S&gt;   m3;   // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: Smart Pointers, Item 21: "Prefer std::make_unique and
+   std::make_shared to direct use of new"
+
+</PRE>
+</BODY>
+</HTML>

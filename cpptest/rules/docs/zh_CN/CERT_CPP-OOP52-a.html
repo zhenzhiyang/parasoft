@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在具有虚函数的基类中定义虚拟析构函数 [CERT_CPP-OOP52-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在具有虚函数的基类中定义虚拟析构函数 [CERT_CPP-OOP52-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+所有用作基类并有虚函数的类都必须定义一个虚析构函数。 
+如果一个有虚函数但没有虚析构函数的类被用作基类，那么如果使用指向该类的指
+针可能会令人惊讶。 如果将这样的指针赋值给派生类的实例，并且如果在该指针
+上使用了delete，则只有基类的析构函数会被调用。 
+如果程序依赖于派生类得析构函数被调用，程序将失败。
+另请参见： OOP-23, OOP-24, OOP-31
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+定义虚析构函数以防止数据损坏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base            // 违规
+{
+    public:
+        virtual void foo( );
+        ~Base( );
+};
+
+class Derived : public Base{};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base           // OK
+{
+    public:
+        virtual void foo( );
+        virtual ~Base( );
+};
+
+class Derived : public Base{};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.5 Constructors and Destructors - Rule 26
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 78
+
+3. SEI CERT C++ Coding Standard
+   OOP52-CPP. Do not delete a polymorphic object without a virtual destructor
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP52-CPP.+Do+not+delete+a+polymorphic+object+without+a+virtual+destructor">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP52-CPP.+Do+not+delete+a+polymorphic+object+without+a+virtual+destructor</A>
+
+4. 2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-772: Missing Release of Resource after Effective Lifetime
+   <A HREF="https://cwe.mitre.org/data/definitions/772.html">https://cwe.mitre.org/data/definitions/772.html</A>
+
+</PRE>
+</BODY>
+</HTML>

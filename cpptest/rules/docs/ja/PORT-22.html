@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+long 型の大きな配列の代わりに int 型の配列を使用する [PORT-22]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+long 型の大きな配列の代わりに int 型の配列を使用する [PORT-22]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「long 型または unsigned long 型の大きな配列は、LP64 データ型モデルでは、
+int 型または unsigned int 型の配列と比較して深刻なパフォーマンスの劣化を
+招く場合があります。long 型の大きな配列は、よりキャッシュ ミスヒットしやすく
+メモリを消費します。
+このため、int 型が long 型と同様にアプリケーションの目的に適う場合は、
+long ではなく int 型を使用することを推奨します。」
+
+関連ルール
+PORT-23、PORT-24
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、要素が 2^16-1 を超える long 型の静的配列をチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メモリ消費を削減し、パフォーマンスの劣化の可能性を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+typedef long LONG;
+
+long tab1[12];                            // OK
+long tab2[65536];                         // 違反
+long int tab3[65536];                     // 違反
+long tab4[256][32][16];                   // 違反
+unsigned long int tab5[65536];            // 違反
+LONG tab6[100000];                        // 違反 
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+long tab1[12];                            // OK
+int tab2[65536];                          // OK
+int tab4[256][32][16];                    // OK
+unsigned int tab5[65536];                 // OK
+int tab6[100000];                         // OK 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Converting 32-bit Applications Into 64-bit Applications: Things to Consider
+    <A HREF="http://developers.sun.com/prodtech/cc/articles/ILP32toLP64Issues.html">http://developers.sun.com/prodtech/cc/articles/ILP32toLP64Issues.html</A>
+     
+2. Multiplatform Porting to 64 Bits
+    <A HREF="http://www.ddj.com/184406427">http://www.ddj.com/184406427</A>
+
+</PRE>
+</BODY>
+</HTML>

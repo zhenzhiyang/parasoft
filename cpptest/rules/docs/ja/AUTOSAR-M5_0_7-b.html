@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数型の複合式の値は、式の潜在型と同じ符号属性をもつ、より小さな型へのキャストだけが許される [AUTOSAR-M5_0_7-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数型の複合式の値は、式の潜在型と同じ符号属性をもつ、より小さな型へのキャストだけが許される [AUTOSAR-M5_0_7-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、整数型の複合式の値が、式の潜在型と符号属性の異なる型、またはより広い型に
+キャストされている場合に違反をレポートします。
+'複合式' とは、以下のもの以外の式を指します。
+  - 定数式
+  - lvalue (オブジェクトなど)
+  - 関数の戻り値
+
+'潜在型' とは、汎整数拡張の影響がない場合に、式を評価した結果として
+取得される型を指します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の期待と異なる振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void myFunction()
+{
+    unsigned int ui1, ui2;
+    signed int si1, si2;
+    unsigned short us1, us2;
+    double d;
+	
+    ui1 = (unsigned int)(si1 + si2); /* 違反 - signed 型から unsigned 型へのキャスト */
+    si1 = (signed int)(ui1 / ui2);   /* 違反 - unsigned 型から signed 型へのキャスト */
+    ui1 = (unsigned int)(us1 - us2); /* 違反 - 狭い型から広い型へのキャスト */
+    d = (double)(ui1 * ui2);         /* 違反 - 整数型から浮動小数点型へのキャスト */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void myFunction()
+{
+    unsigned int ui1, ui2;
+    signed int si1, si2;
+    unsigned short us1, us2;
+    double d;
+	
+    ui1 = (unsigned int)si1 + (unsigned int)si2; /* OK */
+    si1 = (signed int)ui1 / (signed int)ui2;     /* OK */
+    ui1 = (unsigned int)us1 - (unsigned int)us2; /* OK */
+    d = (double)ui1 * (double)ui2;               /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-7. There shall be no explicit floating-integral conversions of a
+   cvalue expression
+
+2. AUTOSAR C++14 Coding Guidelines
+   M5-0-8. An explicit integral or floating-point conversion shall not
+   increase the size of the underlying type of a cvalue expression
+
+3. AUTOSAR C++14 Coding Guidelines
+   M5-0-9. An explicit integral conversion shall not change the signedness of
+   the underlying type of a cvalue expression
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-7
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-8
+
+6. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-9
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

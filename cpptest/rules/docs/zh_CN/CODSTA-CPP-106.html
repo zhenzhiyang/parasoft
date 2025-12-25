@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用委托构造函数来减少代码重复 [CODSTA-CPP-106]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用委托构造函数来减少代码重复 [CODSTA-CPP-106]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+委托构造函数使您可以将初始化步骤合并为单个目标构造函数。 这可以帮助您减少代码重复并消除与使用’init’方法相关的潜在性能问题，在该方法中，某些成员的初始化发生两次。
+
+该规则检测满足以下条件的类：
+- 该类至少包含一个非常量成员变量的声明。
+- 该类具有多个构造函数 （复制和移动构造函数除外）
+  不会从构造函数初始化程序列表中的该类调用另一个构造函数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您减少代码重复并提高代码效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {                                 // Violation
+  public:
+    C() { init(10, 20); }
+    C(int i) { init(i, 20); }
+  private:
+    void init(int i, int j);
+
+    int m_i;
+    int m_j;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {                                 // OK
+  public:
+    C() : C(10, 20) {}
+    C(int i) : C(i, 20) {} // OK
+  private:
+    C(int i, int j) : m_i(i), m_j(j) {}
+
+  private:
+    int m_i;
+    int m_j;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-5. Common class initialization for non-constant members shall be done
+   by a delegating constructor
+
+2. High Integrity C++ Coding Standard
+   12.4.5. Use delegating constructors to reduce code duplication
+
+</PRE>
+</BODY>
+</HTML>

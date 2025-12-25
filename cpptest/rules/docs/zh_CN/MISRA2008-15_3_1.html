@@ -1,0 +1,186 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该只能在程序启动之后和终止之前引起异常 [MISRA2008-15_3_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该只能在程序启动之后和终止之前引起异常 [MISRA2008-15_3_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在程序开始执行 main 主函数之前，它处于
+启动阶段，构建和初始化 static 静态对象。
+同样，main 返回后，它处于终止阶段，此时
+静态对象被销毁。如果在这两个阶段中都抛出
+异常，就会导致程序以实现定义的方式终止。”
+[MISRA C++:2008, Rule 15-3-1]
+
+”main() 上的 function-try-block 不会
+捕获在具有静态存储持续时间的对象的析
+构函数中或在具有静态存储持续时间的命
+名空间作用域对象的构造函数中引发的异常。
+在具有线程存储持续时间的对象的析构函数
+中或在具有线程存储持续时间的命名空间范
+围对象的构造函数中引发的异常不会被线程
+的初始函数上的 function-try-block 捕获。“ [ISO/IEC 14882:2011]
+
+该规则检测在构造、初始化或销毁阶段全局
+或静态成员对象何时使用未明确声明为异常
+安全的函数。
+
+另请参见: BD-PB-NOEXCEPT
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定异常安全函数是使用 throw(),
+ noexcept, 或 noexcept(true) 异常规范声明的函数。
+ 声明为'constexpr'的函数是异常安全的，因为它们不能抛出异常。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“在启动或终止过程中引发异常会导致程序
+以实现定义的方式终止。”
+[MISRA C++:2008, Rule 15-3-1]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C ( );
+};
+
+class D
+{
+public:
+    D ( ) noexcept;
+    ~D ();
+};
+
+int foo() {
+    // ...
+    return 0;
+}
+
+C c;                        // Violation
+D d;                        // Violation
+int i = foo();              // Violation
+
+int main( ... )
+{
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过在启动初始化期间使用的函数中
+添加异常安全规范或删除对这些函数的调用来修复代码。
+
+class C
+{
+public:
+    C ( ) noexcept;
+};
+
+class D
+{
+public:
+    D ( ) noexcept;
+    ~D () noexcept;
+};
+
+int foo() {
+    // ...
+    return 0;
+}
+
+C c;                        // OK
+D d;                        // OK
+int i = 0;                  // OK
+
+int main( ... )
+{
+    i = foo();
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. AUTOSAR C++14 Coding Guidelines
+   M15-3-1. Exceptions shall be raised only after start-up and before
+   termination
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-1, Rule 15-5-3
+
+5. Programming languages -- C++ ISO/IEC 14882:2011
+   15.3 Handling an exception
+   15.5.1 The std::terminate() function
+
+6. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+7. SEI CERT C++ Coding Standard
+   ERR58-CPP. Handle all exceptions thrown before main() begins executing
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR58-CPP.+Handle+all+exceptions+thrown+before+main%28%29+begins+executing">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR58-CPP.+Handle+all+exceptions+thrown+before+main%28%29+begins+executing</A>
+
+</PRE>
+</BODY>
+</HTML>

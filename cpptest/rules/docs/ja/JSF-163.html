@@ -1,0 +1,88 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+符号なしの算術を使用してはならない [JSF-163]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+符号なしの算術を使用してはならない [JSF-163]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「符号なしの値は、符号付きの値と混合されることがあるでしょう。
+符号付きの値と符号なしの値を混合することはエラーを招きやすく、
+また演算が多数の数値変換および汎整数拡張ルールの対象となります。」
+このルールは、二項算術演算式のオペランドが符号なし型である場合に
+違反をレポートします。
+ 
+以下の二項算術演算子がチェックされます。
+  '+'、'-'、'*'、'/'、'%'、'^'、'&amp;'、'|'、
+  '+='、'-='、'*='、'/='、'%='、'^='、'&amp;='、'|='
+
+関連ルール
+CODSTA-99、CODSTA-100、CODSTA-101、MISRA2004-10_1_a
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、コードがより安全で読みやすくなります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned int foo1(unsigned int ui, signed int si)
+{
+    si += 10U;      // 違反
+    si = si * ui;   // 違反
+    return ui * ui; // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 違反を修正する「正しい」方法はありません。各違反をレビューして
+// 適切に変更/抑制/キャストします。
+unsigned int foo1(unsigned int ui, signed int si)
+{
+    si += 10;                   // OK
+    si = si * (signed int)ui;   // OK
+    return ui * ui;             // parasoft-suppress PB-25 "reason"
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.21 Operators, AV Rule 163
+
+</PRE>
+</BODY>
+</HTML>

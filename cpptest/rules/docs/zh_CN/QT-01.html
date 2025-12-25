@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+每个QObject子类都应该包含一个Q_OBJECT宏 [QT-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+每个QObject子类都应该包含一个Q_OBJECT宏 [QT-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+每个QObject子类都应该包含一个Q_OBJECT宏。
+否则，Qt元类型系统将无法使用该类。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+虽然可以在不使用Q_OBJECT宏和元对象代码的情况下使用QObject作为基类，
+如果不使用Q_OBJECT宏，则信号和插槽以及任何其他基于元类型的特性(属性、类名、继承检查、I18N、动态QObject转换)都不可用。
+从元对象系统的角度来看，一个没有元代码的QObject子类等价于它最近的祖先有元对象代码。
+这意味着，例如，QMetaObject::className()不会返回类的实际名称，而是祖先的类名称。
+此外，使用动态转换函数T qobject_cast (QObject * object)将只能转换为祖先类类型。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class QFigure: public QObject
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+class QCircle: public QFigure       // 违规 - 没有Q_OBJECT宏
+{
+private:
+    Q_DISABLE_COPY(QCircle)
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;QtCore/QObject&gt;
+
+class QFigure: public QObject
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QFigure)
+};
+
+class QCircle: public QFigure       // OK
+{
+    Q_OBJECT
+
+private:
+    Q_DISABLE_COPY(QCircle)
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

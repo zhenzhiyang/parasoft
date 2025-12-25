@@ -1,0 +1,227 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+main() を除く戻り値の型が非 void の関数の場合、すべての出口で、式を持つ明示的な return 文を記述しなければならない [HICPP-6_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+main() を除く戻り値の型が非 void の関数の場合、すべての出口で、式を持つ明示的な return 文を記述しなければならない [HICPP-6_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「戻り値の型が非 void の関数からのすべての出口に、式をもつ明示的な 
+return 文がなければなりません。
+戻り値の型が非 void の関数では、return 式が関数の戻り値を提供します。
+式を持つ return 文がないと、未定義の振る舞いを引き起こしますが、
+コンパイラがエラーを出さない場合があります。」 [AUTOSAR A8-4-2]
+
+
+このルールは、すべての出口で値を返していない main() 以外の関数を違反として
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「main 関数の終わりの } に達すると、値 0 が返されます。」
+[ISO/IEC 9899:2011]
+
+「main 関数の return 文は、main 関数を出て (自動記憶域期間を持つ
+オブジェクトを破棄し)、戻り値を引数として std::exit を呼び出す効果を
+持ちます。return 文に遭遇せずに制御が main 関数の終わりに達した場合、
+効果は return 0 を実行するのと同じです。」
+[ISO/IEC 14882:2011]
+
+return、goto、throw 文および stdlib ライブラリの exit 関数が
+出口とみなされます。
+
+ルールはコルーチン関数をチェックしません。
+
+ルールはフローを追跡しません。各パスは条件式の条件とは無関係に到達可能で
+あると仮定されます。
+出口がない、到達できないパスがコード中にある場合、
+偽陽性がレポートされる可能性があります。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、関数からの return 文がありません。
+
+int foo1(int x)                             // 違反
+{
+    if(x == 0)
+    {
+        if(x == 0)
+        {
+            // 'return' 文がない
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+int foo2(int x)                             // 違反
+{
+    switch(x)
+    {
+    case 0:
+        return x + 1;
+    case 1:
+        return x + 2;
+    case 2:
+        return x + 3;
+    // 'return' がある "default' 文がない
+    }
+}
+
+int foo3(int x)
+{
+    // missing value in 'return'
+    return;                                 // 違反
+}
+
+int foo4(int x)                             // 違反
+{
+    if (x &gt; 10)
+    {
+        return 0;
+    }
+    if (x &lt;= 10)
+    {
+        return 1;
+    }
+    // 到達不可能なパス - ルールはフローを追跡しない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo1(int x)                             // OK
+{
+    if(x == 0)
+    {
+        if(x == 0)
+        {
+            return x;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+int foo2(int x)                             // OK
+{
+    switch(x)
+    {
+    case 0:
+        return x + 1;
+    case 1:
+        return x + 2;
+    case 2:
+        return x + 3;
+    default:
+        return x;
+    }
+}
+
+int foo3(int x)
+{
+    return 0;                               // OK
+}
+
+int foo4(int x)                             // OK 
+{
+    if (x &gt; 10)
+    {
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
+    // 到達不可能なパス
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-2. All exit paths from a function with non-void return type shall have
+   an explicit return statement with an expression
+
+2. High Integrity C++ Coding Standard
+   6.3.2. Ensure that execution of a function with a non-void return type ends
+   in a return statement with a value
+
+3. ISO/IEC 9899:2011 Programming languages -- C
+   5.1.2.2.3
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.6.5 A function with non-void return type shall return a value on all paths
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 17.4
+
+6. Programming languages -- C++ ISO/IEC 14882:2011
+   3.6.1 Main function
+
+7. SEI CERT C Coding Standard
+   MSC37-C. Ensure that control never reaches the end of a non-void function
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC37-C.+Ensure+that+control+never+reaches+the+end+of+a+non-void+function">https://wiki.sei.cmu.edu/confluence/display/c/MSC37-C.+Ensure+that+control+never+reaches+the+end+of+a+non-void+function</A>
+
+8. SEI CERT C++ Coding Standard
+   MSC52-CPP. Value-returning functions must return a value from all exit
+   paths
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC52-CPP.+Value-returning+functions+must+return+a+value+from+all+exit+paths">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC52-CPP.+Value-returning+functions+must+return+a+value+from+all+exit+paths</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+動的に割り当てられるクラス オブジェクトを適切に初期化するため、ユーザ定義コンストラクタを提供する [INIT-08]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+動的に割り当てられるクラス オブジェクトを適切に初期化するため、ユーザ定義コンストラクタを提供する [INIT-08]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは動的に割り当てられるクラス オブジェクトが適切に初期化されて
+いることを確認するため、ユーザ定義コンストラクタが提供されているかどうかを
+チェックします。クラスに 1 つもコンストラクタを記述しない場合、コンパイラは
+デフォルトでパブリック コンストラクタを作成します。
+このルールは 1 つもコンストラクタを定義していない場合にエラーを検出します。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+静的メンバーのみを持つクラス、またはメンバーを持たないクラスは
+このルールの対象外です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールに従うと、クラスの初期化が明示的に行われ、特にポインターに対して
+コンパイラが不適切なメンバーの初期化を行うことを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class B
+{
+    public:
+        static int s;
+        int b;
+        int a;
+};
+B* foo(B* b)
+{
+    B* a=new B(); // 違反
+    return new B(); // 違反
+}
+
+int main() 
+{
+    foo(new B()); // 違反
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+    public:
+        A(){}
+        static int w;
+        int b;
+        int a;
+};
+
+A* foo2()
+{
+    A* a=new A(); // OK
+    return new A(); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+除非是在函数和类中，否则不要使用 static 关键字 [HICPP-7_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+除非是在函数和类中，否则不要使用 static 关键字 [HICPP-7_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在 C 和旧的 C++ 语言中，关键字 'static' (容易混淆) 用于表示
+'使用内部链接'。 除非是在函数和类中，否则不要使用 'static'。可以使
+用未命名的命名空间将名称限定于某个编译单元。未命名的命名空间的作用
+与内部链接十分类似。"
+
+"用 'static' 表示 '限定于编译单元' 的方法已在 C++ 语言中被弃用，
+同时被未命名的命名空间替代。" [C++ 编程语言]
+
+如果一个非 const 全局对象或一个全局函数被显式声明为 static，此规则
+将检测到相应情况。
+
+
+例外:
+
+"在已命名的命名空间中或全局命名空间中声明的匿名联合应被声明为 static。"
+[ISO/IEC 14882]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可防止使用已被弃用的语言结构。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+static const int glob = 10;  // 违规
+static int goo( );           // 违规
+static int goo( ){           // 违规
+    return 1;
+} 
+
+namespace N {
+    static int glob;         // 违规
+    static int goo( );       // 违规
+    static int goo( ){       // 违规
+        return 1;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+namespace {
+    enum {
+        glob = 10      // OK
+    };
+    
+    int goo( );        // OK
+    int goo( ){        // OK
+        return 1;
+    } 
+}
+
+namespace N {
+    int glob;          // OK
+    int goo( );        // OK
+    int goo( ){        // OK
+        return 1;
+    }
+}
+
+class A {
+public:
+    static const int mem;   // OK
+};
+
+void foo() {
+    static int i;           // OK
+}
+
+static union {              // OK
+    int memU;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Bjarne Stroustrup, "The C++ Programming Language - Third Edition"
+   Chapter: 9.2 Linkage, B.2.3 Deprecated Features
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   7.4.1. Ensure that any objects, functions or types to be used from a single
+   translation unit are defined in an unnamed namespace in the main source
+   file
+
+4. ISO/IEC 14882 Programming languages -- C++
+   Annex C - Compatibility, C.1.2 Clause 3: basic concepts
+   9.5 Unions
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.2 Internal linkage should be specified appropriately
+
+</PRE>
+</BODY>
+</HTML>

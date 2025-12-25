@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ラムダで変数を暗黙的にキャプチャしない [HICPP-5_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ラムダで変数を暗黙的にキャプチャしない [HICPP-5_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+意図をドキュメント化するために変数をキャプチャできます。また同じラムダ式の中で
+異なる変数をコピーによってキャプチャ、または参照によってキャプチャできます。
+しかし、静的記憶域期間を持つオブジェクトまたは ODR-used されない定数をキャプチャ
+する必要はありません。混乱を避けるため、静的記憶域期間を持つオブジェクトの使用を
+避けるべきです。
+
+関連ルール
+HICPP-3_3_1-a
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+可読性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+void foo(std ::vector&lt;size_t&gt; const &amp;v) {
+    size_t sum = 0;
+    std ::for_each(v.cbegin(), v.cend(),
+                   [&amp;](size_t s) { sum += s; });    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+void foo(std ::vector&lt;size_t&gt; const &amp;v) {
+    size_t sum = 0;
+    std ::for_each(v.cbegin(), v.cend(),
+                   [&amp;sum](size_t s) { sum += s; }); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   5.1.4. Do not capture variables implicitly in a lambda
+
+</PRE>
+</BODY>
+</HTML>

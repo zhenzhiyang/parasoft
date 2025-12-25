@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+errno に代入される値はリテラル値のゼロだけでなければならない [MISRACPP2023-22_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+errno に代入される値はリテラル値のゼロだけでなければならない [MISRACPP2023-22_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+関数で 'errono' にゼロ以外の値が設定される場合があります。これは、エラーが
+検出されたことを意味する場合があります。C++ にはより優れたエラー処理の
+仕組みがあるため、エラーをレポートするために 'errono' を使用するべきでは
+ありません。
+
+このルールは、'errono' にリテラルのゼロ以外の値が代入されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+よりエラー処理に適した仕組みを使用するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cerrno&gt;
+void f1(){
+    errno = EINVAL;    // 違反
+}
+
+static const int VALUE = 0;
+
+void f2(){
+    errno = VALUE;    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// 正しいコードの例
+
+#include &lt;cerrno&gt;
+void f1(){
+    errno = 0;      // OK
+}
+
+#define VALUE 0
+
+void f2(){
+    errno = VALUE; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 22.4.1 The literal value zero shall be the only value assigned to errno
+
+</PRE>
+</BODY>
+</HTML>

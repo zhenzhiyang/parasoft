@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在源文件中不要定义内联函数 [CODSTA-CPP-51]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在源文件中不要定义内联函数 [CODSTA-CPP-51]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+不要在源文件中定义 inline 函数 - inline 函数 
+必须在每一个被使用的传输单元中相等的被定义. 
+因此, inline 函数应该只在头文件中被定义，或者是 .i 文件。
+
+
+例外:
+
+静态内联函数以及内联函数定义在匿名 namespace 中是允许的。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助来防止无法预测的程序动作.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+inline int foo( ) {     // 违规
+    return 10;
+}
+
+class LocalClass {
+public:
+    int bar( ) {        // 违规
+        return 20;
+    }
+};
+
+int test( ) {
+    LocalClass lc;
+    return foo() + lc.bar();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+static inline int foo( ) {  // OK
+    return 10;
+}
+
+namespace {
+    class LocalClass {
+    public:
+        int bar( ) {        // OK
+            return 20;
+        }
+    };
+}
+
+int test( ) {
+    LocalClass lc;
+    return foo() + lc.bar();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Stroustroup C++ Programming Language 3rd Edition. 9.2, p199.
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

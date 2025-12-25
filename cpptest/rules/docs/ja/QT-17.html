@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+列挙型のプロパティは Q_ENUMS を使用する [QT-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+列挙型のプロパティは Q_ENUMS を使用する [QT-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+列挙型のプロパティは Q_ENUMS を使用する必要があります。それにより、
+Qt Designer や Qt イントロスペクションを使用する他のツールがプロパティを
+適切に認識できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+Q_ENUM は、Qt メタオブジェクト システムに列挙型を登録し、その型の
+プロパティが適切に内部検査されるようにします。これにより、Qt Designer は
+値がウィジェットのメンバである場合に値を修正することが可能になり、
+また QSA がプロパティ値を変更できるようになります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // 違反
+{
+    Q_OBJECT
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;QtCore/QObject&gt;
+
+enum MyEnum { FirstVal, SecondVal, ThirdVal };
+
+class MyQObject: public QObject  // OK
+{
+    Q_OBJECT
+    Q_ENUMS(MyEnum)
+    Q_PROPERTY(MyEnum id READ id WRITE setId)
+
+public:
+    MyEnum id();
+    void setId(MyEnum);
+
+private:
+    Q_DISABLE_COPY(MyQObject)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Based on QT Best Practices (v4.3)
+   <A HREF="https://doc.qt.io/">https://doc.qt.io/</A>
+
+</PRE>
+</BODY>
+</HTML>

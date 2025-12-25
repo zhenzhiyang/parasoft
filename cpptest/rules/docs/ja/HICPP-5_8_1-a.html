@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+条件演算子を副式として使用するべきではない [HICPP-5_8_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+条件演算子を副式として使用するべきではない [HICPP-5_8_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「三項条件演算子の結果をオペランドとして使用したり、条件演算子をネスト
+すると、コードの可読性が低下し、保守が難しくなります。」[AUTOSAR A5-16-1]
+
+このルールは、条件演算子が以下のコンテキスト以外で使用されている場合に
+違反をレポートします。
+- 単独
+- 関数呼び出しの引数
+- return 式
+- メンバー初期化リスト内の初期化子
+- オブジェクト初期化
+- 代入の右辺のオペランド
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、マクロ展開によるものであっても、条件演算子が不適切な
+コンテキストで使用されている場合に違反をレポートします。
+
+#define COND1(p1, p2, p3) (p1 &gt; 0) ? p2 : p3
+
+void f1(int i)
+{
+    int x1 = (COND1(i, 0, 1)) + 1;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の改善に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int f1();
+int f2();
+
+int func(int i)
+{
+    int x1 = (i &gt; 0) ? (i &lt; 10) ? f1() : f2() : f2();  // 違反
+    return x1;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int f1();
+int f2();
+
+void func(int i)
+{
+    int x1 = 0;
+    if(i &gt; 0) {
+        x1 = (i &lt; 10) ? f1() : f2();  // OK
+    } else {
+        x1 = f2();
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-16-1. The ternary conditional operator shall not be used as a sub-expression
+
+2. High Integrity C++ Coding Standard
+   5.8.1. Do not use the conditional operator (?:) as a sub-expression
+
+</PRE>
+</BODY>
+</HTML>

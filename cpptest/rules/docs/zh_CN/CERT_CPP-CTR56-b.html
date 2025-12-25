@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指向派生类对象数组的指针不应转换为基类指针 [CERT_CPP-CTR56-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指向派生类对象数组的指针不应转换为基类指针 [CERT_CPP-CTR56-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“如果你把派生类对象数组传递给基类
+指针，你的编译器可能是错误的。在这
+种情况下，他们会假设数组中的每个对
+象都是基类的大小，但实际上每个对象
+都是派生类的大小。派生类通常拥有比
+基类更多的数据成员，因此派生类对象
+通常比基类对象大。如果是的话，对于
+派生类对象的数组来说，基类的指针算
+法是错误的。
+  如果您试图通过基类指针删除派生类对
+象数组，那么问题将以另一种形式出现。
+“语言规范”说，通过基类指针删除派
+生类对象数组的结果是未定义的，但我
+们知道这到底意味着什么:执行代码几
+乎肯定会导致问题。
+  多态性和指针运算不会混合在一起。
+数组操作几乎总是涉及指针运算，
+所以数组和多态性不会混合在一起。”
+
+参见: PB-10
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则只检查直接转换。如果指向派生
+类对象数组的指针首先被转换为指向
+派生类对象的指针，然后再转换为基
+类对象，则不会报告违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止意外和未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A();
+    int i;
+};
+
+class B : public A {
+public:
+    B();
+    int i;
+    int j;
+};
+
+void b1(A* a);
+
+void foo1(){
+    A* ap = new B[3];          // Violation
+    B bt[5];
+	
+    ap = bt;                   // Violation
+    ap = static_cast&lt;A*&gt;(bt);  // Violation
+	
+    b1(bt);                    // Violation
+}
+
+void foo2(){
+    B* bp = new B[3];
+    A* ap = bp;          // No Violation - not direct conversion
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要将派生类对象数组转换为基类指针。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-4. Pointer arithmetic shall not be used with pointers to non-final
+   classes
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 96
+
+3. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996,
+   Chapter: "Basics", Item 3
+
+4. SEI CERT C++ Coding Standard
+   CTR56-CPP. Do not use pointer arithmetic on polymorphic objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR56-CPP.+Do+not+use+pointer+arithmetic+on+polymorphic+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

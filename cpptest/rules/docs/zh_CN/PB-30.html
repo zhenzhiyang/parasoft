@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+多于一个枚举('enum')类型应该用作 switch 的条件或 case 语句的标签 [PB-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+多于一个枚举('enum')类型应该用作 switch 的条件或 case 语句的标签 [PB-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+由于不同枚举类型的枚举成员可以有相同的值， 
+在switch表达式中使用不同的枚举类型可能会导致错误。
+由于枚举值有不同的范围，
+在switch表达式和标签中使用不同的枚举类型
+可能会造成代码不可到达因为两个枚举类型可能是不同范围。
+该规则在使用不同枚举类型作为switch表达式的标签
+或使用多个类型作为switch表达式的情况下会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免不可到达代码，提高代码可读性与可维护性。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+在C语言下，该规则可能不能完全检测所有违规情况。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef enum E1 {EA, EB, EC} E1;
+typedef enum F1 {FA = 3, FB = 4, FC = 5} F1;
+
+void MyFunction(E1 e, int i) {
+    switch(e) 
+    {
+    case FA :            // 违规  
+        i++; 
+    case FB :            // 违规
+        break; 
+    default:            
+    i++; 
+    break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef enum E1 {EA, EB, EC} E1;
+typedef enum F1 {FA = 3, FB = 4, FC = 5} F1;
+
+void MyFunction(E1 e, int i) {
+    switch(e) 
+    {
+    case EA :            // OK
+        i++; 
+    case EB :            // OK
+        break; 
+    default:            
+    i++; 
+    break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

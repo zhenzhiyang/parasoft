@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不能在指向对象类型的指针和指向不同对象类型的指针之间执行强制转换 [MISRA2012-RULE-11_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不能在指向对象类型的指针和指向不同对象类型的指针之间执行强制转换 [MISRA2012-RULE-11_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"传递指向对象的指针到指向不同对象的指针可能会
+导致指针未正确匹配, 引起意外的运行状况，
+即使转换已知会产生正确匹配的指针。
+如果该指针被用于访问一个对象，则可能出现意外的运行状况。
+例如,如果一个整数类型的对象被作为短型被访问，则 
+可能出现意外的运行状况，即使整形和短型有相同的表达和
+匹配要求。" [MISRA C:2012 Rule 11.3 with Amendment 4]
+
+如果指向一个对象类型的指针被作为一个指向
+不同类型的指针被传递，则报告违规. 此规则应用于被指针
+指向的不完全限定类型。
+
+
+例外:
+
+"允许将非原子限定对象类型的指针转换为
+对象类型char、有符号char或无符号char的指针。
+该标准确保指向这些类型的指针可被用于
+访问一个对象的单个字节。"
+[MISRA C:2012 Rule 11.3 with Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止意外的运行状况
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+如果在指向类型定义的指针和不同未命名类型直接执行传递，
+该规则不会报告违规.
+
+typedef struct {int i; int j;} *TS1;
+typedef struct {int i; float j;} *TS2;
+
+void func()
+{
+    TS1 ps1;
+    (TS2)ps1;     /* 应报告违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void func()
+{
+    unsigned char* uc;
+    unsigned int*  ui;
+    const int* const* cpci;
+    
+    (unsigned int*)uc;       /* 违规 */
+    (signed int*)ui;         /* 违规 */
+    (int* const*)cpci;       /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void func()
+{
+    unsigned char* uc;
+    signed int* si;
+    const int* const* cpci;
+    
+    (char*)uc;               /* OK - 例外 */
+    (int*)si;                /* OK - 类型相同 */
+    (const int**)cpci;       /* OK - 该规则适用于非限定类型 */
+    (int)si;                 /* OK - 未强制转换为指向指针类型 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.3
+
+2. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.5 Rule 11.3
+
+3. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+
+4. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.2.3 Pointers, 6.5 Expressions
+
+5. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

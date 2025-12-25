@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免使用魔数 [CODSTA-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免使用魔数 [CODSTA-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+避免在代码中使用文字常量。这些文字常量不具备自我解释的能力。
+使用符号常量代替。
+
+这条规则仅适用于C++。针对C语言应该使用 CODSTA-29。
+
+参见: CODSTA-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不会报告直接在初始化器中使用的文字常量上的违规行为。
+
+规则不报告文本常量“0”和“1”的违规行为，
+因为它们经常被用作代码基本逻辑的一部分。
+(例如:'0'表示一个空指针)。
+
+void fooExceptions() {
+    int i = 2;         // OK - 常量被用作简单的初始化器
+    int j = i + 2;     // 违规 - 常量被使用在表达式中
+    int a1[2];         // OK - 常量被作为数组维数使用
+    int a2[2+2];       // 违规 - 常量被使用在表达式中
+    i = 0;             // OK - '0'值例外
+    i = a1[1];         // OK - '1'值例外
+}
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了可读性和可维护性。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void bar(int);
+
+int fooV(int i, int a[]) {
+    unsigned int ui;
+    float f;
+     
+    ui = 2u;      // 违规
+    ui = i + 2;   // 违规
+    a[2] = i;     // 违规
+    f = 1.1f;     // 违规
+    bar(2);       // 违规
+    return 0x2;   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void bar(int);
+
+const int MAX = 2;       // OK
+const float MAXF = 1.1;  // OK
+
+int fooOK(int i, int a[]) {
+    unsigned int ui;
+    float f;
+     
+    ui = MAX;       // OK
+    ui = i + MAX;   // OK
+    a[MAX] = i;     // OK
+    f = MAXF;       // OK
+    bar(MAX);       // OK
+    return MAX;     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-1-1. Literal values shall not be used apart from type initialization,
+   otherwise symbolic names shall be used instead
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Coding Style", Rule 17
+
+3. High Integrity C++ Coding Standard
+   5.1.1. Use symbolic names instead of literal values in code
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.18 Constants, AV Rule 151
+
+</PRE>
+</BODY>
+</HTML>

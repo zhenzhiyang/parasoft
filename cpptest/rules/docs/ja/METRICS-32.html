@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+20 行を超える関数には、少なくとも 2 つのアサーションが含まれるべきである [METRICS-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+20 行を超える関数には、少なくとも 2 つのアサーションが含まれるべきである [METRICS-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、 M 行を超える関数に少なくとも N 個のアサーションがあるか
+どうかをチェックします。M および N はパラメーターであり、ルールの python 
+メソッド setValue で設定できます。
+デフォルトの設定値は次のとおりです。
+  MinimalNumberOfAssertions = 2
+  MinimalNumberOfFunctionLines = 20
+この場合、20 行を超える関数に 2 つ以上のアサーションが含まれていない場合、
+違反がレポートされます。
+関連ルール
+METRICS-31
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、名前が 'assert' で終わるすべての関数および関数マクロをアサーションとして
+検出します。例えば 'assert'、'c_assert'、'checkAssert' などが検出されます。
+
+開き括弧 '{' が含まれる行が関数の 1 行目であり、閉じ括弧 '}' が含まれる行が
+関数の最終行となります。空の行やコメントアウトされた行を含め、すべての行が
+カウントされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「業界のコーディング作業の統計によると、通常、単体テストでは 10 から 100 行に
+ 1 つのバグが見つかります。バグを検出できる確率は、アサーションの密度に従って
+増加します。また、防御性を高めるためのコーディング戦略の観点からも、アサーションの
+使用が推奨されます。アサーションを使用して、関数の事前条件や事後条件、
+パラメーター値、戻り値、ループ不変式などを検証できます。アサーションには
+副作用がないため、テスト終了後は、パフォーマンスが重要なコードに対しては
+選択的に無効にすることができます。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define c_assert(x) ((x) ? 1 : 0);
+
+void foo(int x, int y) {  // 違反 - 21 行に対して 1 つのアサーションが使用されている
+    /* Some code */
+    c_assert(x);  /* アサーションの使用 */
+    /*
+     * code
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     * code
+     *
+     *
+     *
+     *
+     */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define c_assert(x) ((x) ? 1 : 0);
+
+void foo(int x, int y) {  // OK - 21 行に対して 2 つのアサーションが使用されている
+    /* Some code */
+    c_assert(x); /* アサーションの使用 */
+    c_assert(x); /* アサーションの使用 */
+    /*
+     * code
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     *
+     * code
+     *
+     *
+     *
+     *
+     */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 5
+
+</PRE>
+</BODY>
+</HTML>

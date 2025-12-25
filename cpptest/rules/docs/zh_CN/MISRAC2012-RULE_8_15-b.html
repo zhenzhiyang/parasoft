@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有内部链接的对象的所有声明中的显示对齐说明符应相同 [MISRAC2012-RULE_8_15-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有内部链接的对象的所有声明中的显示对齐说明符应相同 [MISRAC2012-RULE_8_15-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个对象定义中存在对齐说明符，则该
+对象的任何其他声明都应指定等效对齐或者没
+有对齐说明符。如果一个对象定义中不存在对
+齐说明符，则该对象的任何其他声明也应没有
+对齐说明符。" [ISO/IEC 9899:2011]
+
+"如果对象的任何声明（包括定义）包含显式对
+齐说明符，则同一对象的所有其他声明也应包含
+相同的显式对齐说明符。
+如果两个对齐说明符在宏展开后在词法上相同，
+则它们是相同的。
+此规则既适用于由表达式直接指定的对齐，也
+适用于通过命名类型指定的对齐。" [MISRA C:2012 Amendment 3]
+
+此规则检测具有内部链接的同一变量声明存在
+不同对齐说明符的情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"由于具有内部链接的对象只能从单个翻译单元
+中按名称访问，因此不存在不兼容的对齐规范导
+致未定义行为的直接风险。但是，如果以后修改
+代码以改为提供对象外部链接，则此规则可降低
+在维护期间意外引入未定义行为的风险。"
+[MISRA C:2012 Amendment 3]
+
+此规则有助于提高代码的一致性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdalign.h&gt;
+
+typedef float float32_t;
+typedef int int32_t;
+
+static alignas (16) int32_t var1;
+static int32_t var1;                     // Violation
+
+static alignas (float) int32_t var2;
+static alignas (float32_t) int32_t var2; // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+若要修复代码，请在所有声明中使用相同的对齐说明符。
+
+#include &lt;stdalign.h&gt;
+
+typedef float float32_t;
+typedef int int32_t;
+
+static alignas (16) int32_t var1;
+static alignas (16) int32_t var1;        // OK
+
+static alignas (float32_t) int32_t var2;
+static alignas (float32_t) int32_t var2; // OK
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.5 Rule 8.15
+
+2. Programming languages -- C ISO/IEC 9899:2011
+   6.7.5 Alignment specifier
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,75 @@
+$$
+$if UNION_INIT && len(FIELDS) == 1:\$
+#<Template name="$FIELDS[0]["TYPE_FIRST_PART_XML"]$ $FIELDS[0]["NAME"]$ $FIELDS[0]["TYPE_SECOND_PART_XML"]$">
+$else:\$
+#<Template name="Member wise">
+$end\$
+#    <Inputs>
+$ if INITIALIZER: \$
+#        <Input name="UNIQUE_ID" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseUniqueIdProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+$ end \$
+$for field in FIELDS:\$
+#        <Input name="FIELD_MODIFIER_$field["NUM"]$" type="string" userName="$field["TYPE_FIRST_PART_XML"]$ $field["NAME"]$ $field["TYPE_SECOND_PART_XML"]$" >
+#            <Source location="tja://types/$${TYPE_DIR:$field["TYPE_UNIQUE_ID_XML"]$}/modf">
+$ if INITIALIZER: \$
+#                <Argument name="VAR_NAME" value="$field["TYPE_FIRST_PART_XML"]$ $$VAR_NAME$$_$field["NAME"]$_$$UNIQUE_ID$$$field["TYPE_SECOND_PART_XML"]$ = $$VAR_NAME$$.$quote(field["NAME"])$"/>
+$ else: \$
+#                <Argument name="VAR_NAME" value="$$VAR_NAME$$.$quote(field["NAME"])$"/>
+$ end \$
+#                <Argument name="INDENT" value="$$INDENT$$"/>
+#            </Source>
+#            <Properties>
+#               <Property key="NOT_REQUIRED" value="LEAVE NOT INITIALIZED" />
+$   if field["IS_NONPUBLIC"] : \$
+#               <Property key="USE_ACCESS_TO_NONPUBLIC_MEMBERS" />
+$   end \$
+#            </Properties>
+#        </Input>
+$end\$
+#    </Inputs>
+#    <Properties>
+#        <Property key="MEMBER_WISE_INITIALIZATION" />
+$ if USES_NONPUBLIC_DATA : \$
+#        <Property key="USE_ACCESS_TO_NONPUBLIC_MEMBERS" />
+$ end \$
+$ if INITIALIZER: \$
+#        <Property key="CREATE_OBJ_MEMBER_WISE" />
+$ end \$
+#    </Properties>
+#</Template>
+\$$
+$$
+$ if INITIALIZER: \$
+print INDENT,;
+if TYPENAME == "":
+    $$$quote(TYPE_FIRST_PART)$$$
+else:
+    print TYPENAME,;
+end;
+print " ", VAR_NAME, " ",;
+if TYPENAME == "":
+    $$$quote(TYPE_SECOND_PART)$$$
+end;
+print ";";
+$ end \$
+\$$
+$ 
+  print "$firstModifier = 1;\\$";
+  for field in FIELDS:
+    print "$if FIELD_MODIFIER_", field["NUM"], " != \"\": \\$";
+    print "$   if firstModifier != 1:\\$";
+    print "$      print \"\";\\$";
+    print "$   end\\$";
+    print "$   firstModifier = 0;\\$";
+    print "$   print FIELD_MODIFIER_", field["NUM"], ",;\\$";
+    print "$end\\$";
+  end
+  print "$\\$",;
+\$
+

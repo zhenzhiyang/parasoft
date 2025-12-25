@@ -1,0 +1,163 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+継承された非仮想関数を再定義してはいけない [OOP-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+継承された非仮想関数を再定義してはいけない [OOP-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「仮想ではない関数は、静的にバインドされます。つまり、仮想ではない
+関数は、基底クラスの対応するバージョンの関数を隠蔽します。このため、
+1 つの派生クラス オブジェクトは、どのようにアクセスされたかに応じて、
+基底クラスのオブジェクトとして、あるいは派生クラスのオブジェクトとして
+振る舞います。つまり基底クラスのポインター/参照でアクセスされたか、
+派生クラスのポインター/参照でアクセスされたかということです。
+このような振る舞いの二重性を避けるには、仮想ではない関数を再定義
+しないようにします。」[3]
+
+派生クラスでメンバー関数が宣言されていて、この関数が同じ名前であり、cv 修飾子 
+(const/volatile 関数) および同等のパラメーターが基底クラスの非仮想メンバー関数
+として宣言されている場合、このルールは違反をレポートします。
+
+基底クラスのメンバー関数が仮想ではないため、オーバーライドはありません。
+派生クラスの関数は基底クラスの関数を隠します。
+
+派生クラスのメンバー関数が基底クラスのメンバー関数を隠していて、
+cv 修飾子が異なるか、パラメーター宣言が同等ではないケースを検出するには、
+OOP-53 ルールを使用してください。
+
+関連ルール: OOP-53
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+同等のパラメーター宣言とは、以下のケースです:
+- 同一である
+- 同等の typedef “types” の使用だけが異なる
+- ポインター * に対して配列 [] だけが異なる
+- 一方は関数型であり、もう一方は同じ関数型へのポインターであるという
+  点だけが異なる
+- const あるいは volatile の存在または不在だけが異なる
+- デフォルト引数だけが異なる
+
+ルールは static 関数の違反もレポートします:
+  struct Base {
+    static void foo();
+    void bar();
+  };
+  struct Derived : public Base {
+    void foo();         // 違反
+    static void bar();  // 違反
+  };
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+どの関数が呼び出されたのかが誤って解釈されるのを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class Base{
+public:
+    void foo1();
+};
+
+class Derived : public Base{
+public:
+    void foo1();                                 // 違反
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();   // Base::foo1() を呼び出す
+    d-&gt;foo1();   // Derived::foo1() を呼び出す
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1();
+};
+
+class Derived : public Base{
+public:
+    void foo1();                                 // OK
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();   // Derived::foo1() を呼び出す
+    d-&gt;foo1();   // Derived::foo1() を呼び出す
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-2-1. Non-virtual public or protected member functions shall not be
+   redefined in derived classes
+
+2. C++ standard (ISO/IEC 14882:2003)
+   Section 10.3 Virtual functions, Section 13.1 Overloadable declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 94
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.2 Derived classes shall not conceal functions that are inherited from their bases
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Inheritance and Object-Oriented Design", Item 37
+
+6. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 6 章 36 項
+
+</PRE>
+</BODY>
+</HTML>

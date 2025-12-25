@@ -1,0 +1,188 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+There should be no mismatch between the '%s' and '%c' format specifiers in the format string and their corresponding arguments in the invocation of a string formatting function [CERT_C-FIO47-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+There should be no mismatch between the '%s' and '%c' format specifiers in the format string and their corresponding arguments in the invocation of a string formatting function [CERT_C-FIO47-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"The variable arguments to a variadic function are not checked for type by
+the compiler. As a result, the programmer is responsible for ensuring that
+they are compatible with the corresponding parameter after the default argument
+promotions." [DCL11-C.]
+
+This rule identifies a mismatch between the type specified by the format
+specifier included in the string argument and the type of the corresponding
+argument that is passed to the invocation of a string formatting function.
+
+The rule detects 'printf' function calls where:
+a) a function argument that corresponds to a "%s" format specifier in
+the string argument is other than:
+- pointer to a signed/unsigned/plain char or void type
+- array of signed/unsigned/plain char type
+- class that contains 'String' in its name and a member function conversion
+  operator
+- typedefs or references to the above types
+- constant '0' (null)
+
+b) a function argument that corresponds to a "%c" format specifier in
+the string argument is other than:
+- signed/unsigned/plain char type
+- typedefs or references to the above types
+- integer constant whose value is positive and less than 256
+
+c) a function argument that corresponds to a "%ls" format specifier in
+the string argument is other than:
+- pointer to wchar_t type
+- array of wchar_t type
+- typedefs or references to the above types
+
+d) a function argument that corresponds to a "%lc" format specifier in
+the string argument is other than:
+- wchar_t or wint_t type
+- typedefs or references to the above types
+
+The rule detects 'scanf' function calls where:
+a) a function argument that corresponds to a "%s" format specifier in
+the string argument is other than:
+- pointer to a signed/unsigned/plain char type
+- array of signed/unsigned/plain char type
+- typedefs or references to the above types
+
+b) a function argument that corresponds to a "%c" or "%[characters]"
+format specifier in the string argument is other than:
+- pointer to plain char type
+- array of plain char type
+- typedefs or references to the above types
+
+c) a function argument that corresponds to a "%ls" or "%lc" format
+specifier in the string argument is other than:
+- pointer to wchar_t type
+- array of wchar_t type
+- typedefs to the above types
+
+This rule checks the string formatting functions that fulfill the following
+conditions:
+- their names include "printf" or "scanf", for example, printf(), fprintf(),
+scanf(), fscanf() (case insensitive)
+- they are variadic functions with the ellipsis preceded by a parameter of
+string type
+
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+
+The rule does not check if the number of format specifiers in the argument
+of string type and the number of optional function arguments are equal (see
+PB-50 rule to compare the numbers).
+
+This rule only detects mismatching "%s", "%c" and "%[characters]" format
+specifiers (see the following rules to check other format specifier types:
+PB-46, PB-47, PB-48,PB-49).
+
+This rule assumes the following values in the string argument to be format
+specifiers:
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n, %[
+Other values are not supported and will be ignored while determining
+the corresponding arguments of the function call.
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+This rule helps you prevent abnormal program termination or unintended
+information disclosure.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    double arr[3];
+    char c;
+    unsigned char* uc;
+    scanf("Name %s", arr);                      // Violation
+    scanf("Letter %c", c);                      // Violation
+    scanf("Letter %[abc]", uc);                 // Violation
+    printf("file %s, number %s", name, value);  // Violation
+    printf("file %s, letter %c", name, value);  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+You can fix the code by changing the format specifier or the argument type.
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    char arr[3];
+    char c;
+    unsigned char* uc;
+    scanf("Name %s", arr);                      // OK
+    scanf("Letter %c", &amp;c);                     // OK
+    scanf("Letter %[abc]", (char*)uc);          // OK
+    printf("file %s, number %u", name, value);  // OK
+    printf("file %s, letter %c", name, c);      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

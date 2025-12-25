@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+throw 文の代入式は例外がスローされる原因になってはならない [MISRA2008-15_1_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+throw 文の代入式は例外がスローされる原因になってはならない [MISRA2008-15_1_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「例外オブジェクトを作成しているとき、または例外オブジェクトを初期化する代入
+式を評価しているときに例外がスローされると、その例外がスローしようとしていた
+例外より先に伝播されます。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class E
+{
+public:
+    E ( )
+    {
+        throw 10;
+    }
+};
+int foo1()
+{
+    try
+    {
+        if ( 0 )
+        {
+            throw E ( ); // 違反
+        }
+    }
+    catch(...)
+    {
+    	
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class E
+{
+public:
+    E ( ){ }
+};
+
+int foo()
+{
+    try
+    {
+        if ( 0 )
+        {
+            throw E ( ); // OK
+        }
+    }
+    catch(...)
+    {
+    	
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-1-1. The assignment-expression of a throw statement shall not itself
+   cause an exception to be thrown
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-1-1
+
+</PRE>
+</BODY>
+</HTML>

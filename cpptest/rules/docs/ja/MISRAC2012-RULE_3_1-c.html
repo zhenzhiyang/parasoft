@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字シーケンス  /* を C++ スタイル コメントの中で使用してはいけない [MISRAC2012-RULE_3_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字シーケンス  /* を C++ スタイル コメントの中で使用してはいけない [MISRAC2012-RULE_3_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、"/*" が "//" コメント内に埋め込まれている場合に
+違反をレポートします。
+
+
+MISRA C:2012 標準より:
+   // コメントの中に C スタイルのコメント開始シーケンスが存在する場合、
+  その理由はおそらく // を使ってコードの一部がコメントアウトされているからである。
+
+関連ルール: MISRA2004-2_3, COMMENT-11
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+MISRA C:2012 標準は、コメント アウトされたコード セクションを許可しません:
+コード セクションをコンパイルしないようにする必要がある場合、
+条件コンパイル (たとえばコメントがある #if または #ifdef 構造) を使用するべきである。
+この目的で開始および終了コメント マーカーを使用するのは危険である。その理由は、
+C はネストされたコメントをサポートしないこと、およびコード セクション中にすでに
+存在するコメントが結果を変更するかもしれないことである。
+
+C99 は "//" コメントを追加した。
+
+埋め込まれたコメントの他の組み合わせについては、 MISRA2004-2_3 および
+COMMENT-11 ルールを参照してください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コメント アウトされたコード セクションの可能性を検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// /* 違反 - C++ スタイル コメントの中に埋め込まれた C スタイル コメント */
+// some_code();
+
+void foo ( int a, int b, int c )
+{
+  // 次のコードは "a = b + c" を実行するが、"//" コメントがない場合、
+  // "a = b" になる:
+  a = b // /* 違反 - C++ スタイル コメント中に埋め込まれた C スタイル コメント
+  + c;
+  // */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// "コメントアウト" されたコード部分に条件コンパイルを使用
+#if 0
+/* OK */
+some_code();
+#endif
+
+// 別の方法として、使用するコンパイラとコーディング スタンダードが許す場合、
+// C++ スタイル コメントを使用することもできる:
+// // OK
+// some_code();
+
+void foo ( int a, int b, int c )
+{
+  a = b; /* OK - コメントが埋め込まれていない
+  + c
+  */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 3.1
+
+2. SEI CERT C Coding Standard
+   MSC04-C. Use comments consistently and in a readable fashion
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion">https://wiki.sei.cmu.edu/confluence/display/c/MSC04-C.+Use+comments+consistently+and+in+a+readable+fashion</A>
+
+</PRE>
+</BODY>
+</HTML>

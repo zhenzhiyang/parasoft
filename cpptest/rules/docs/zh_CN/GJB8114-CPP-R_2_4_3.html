@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止非纯虚函数被纯虚拟函数重写 [GJB8114-CPP-R_2_4_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止非纯虚函数被纯虚拟函数重写 [GJB8114-CPP-R_2_4_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+禁止非纯虚函数被纯虚拟函数重写。
+“虚拟函数仅能被自身声明为纯虚拟的纯虚拟
+函数进行覆盖”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+示例1：
+
+class A
+{
+    public:
+    virtual void foo ( );
+};
+class B: public A
+{
+    public:
+    virtual void foo ( ) = 0; // Violation
+};
+
+示例2：
+
+#include &lt;iostream&gt;
+using namespace std;
+class A
+{
+	public:
+    A(void);
+    virtual ~A(void);
+    virtual void foo(void) = 0;
+};
+A::A(void)
+{
+}
+A::~A(void)
+{
+}
+class B: public A
+{
+public:
+    B(void);
+    virtual ~B(void);
+    virtual void foo(void);
+};
+B::B(void)
+{
+}
+B::~B(void)
+{
+}
+void B::foo(void)
+{
+}
+class C: public B
+{
+public:
+    C(void);
+    virtual ~C(void);
+    virtual void foo(void) = 0;  //违背 1
+};
+C::C(void)
+{
+}
+C::~C(void)
+{
+}
+int main(void)
+{
+    B myb;
+    myb.foo();
+    return (0);
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+本规则能防止编写出与开发者本意向未被的代码。
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+禁止使用纯虚拟函数覆盖非纯虚拟函数
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+MISRA C++:2008 在关键系统中使用C++语言的准则
+第6章，第10节，第10-3-3条规则
+
+2. GJB8114 6.4.1.3 准则R-2-4-3
+
+</PRE>
+</BODY>
+</HTML>

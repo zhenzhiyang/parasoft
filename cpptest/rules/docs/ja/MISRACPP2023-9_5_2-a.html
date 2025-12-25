@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for 範囲初期化子には最大で 1 つの関数呼び出しだけを含めることができる [MISRACPP2023-9_5_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for 範囲初期化子には最大で 1 つの関数呼び出しだけを含めることができる [MISRACPP2023-9_5_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、範囲 for 文の初期化子に複数の関数呼び出しが
+含まれている場合に違反をレポートします。
+
+以下の式が関数呼び出しであるとみなされます。
+- 明示的な関数呼び出し
+- 暗黙的な関数呼び出し (コンストラクターや演算子など)
+- クラス型のオブジェクトを作成する式。実際にはコンストラクターが
+  呼び出されない場合も含みます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+範囲 for 文の for 範囲初期化子が一時オブジェクトを作成する場合に
+オブジェクト生存期間の違反に関連する予期しない動作を防ぐのに役立ちます。
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    const char* begin() const;
+    const char* end() const;
+    const S&amp; operator[](int) const;
+    operator int() const;
+    const S&amp; baz() const;
+};
+int bar();
+S make(int);
+void foo(S s)
+{
+    for (auto i: make(bar()));      // 違反: make(), bar()
+    for (auto i: make(0)[1]);       // 違反: make(), operator[]
+    for (auto i: (new S)-&gt;baz());   // 違反: class creation, baz()
+    for (auto i: make(s));          // 違反: operator int(), make()
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+for 範囲初期化子では最大で 1 つの関数呼び出しを使用します。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.5.2 A for-range-initializer shall contain at most one function call
+
+</PRE>
+</BODY>
+</HTML>

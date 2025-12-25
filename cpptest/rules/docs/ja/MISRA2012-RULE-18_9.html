@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+生存期間外にオブジェクトを使用してはならない [MISRA2012-RULE-18_9]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+生存期間外にオブジェクトを使用してはならない [MISRA2012-RULE-18_9]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「構造体または共用体型を持つ非 lvalue 式のメンバーである配列は、
+添え字演算子への直接の後置式オペランドとして使用する場合を除き、
+値として使用してはいけません。変更可能な lvalue を作成するために添え字
+演算子を使用してはいけません。」[MISRA C:2012 Amendment 3]
+
+「構造体または共用体型の非 lvalue 式で、構造体または共用体に配列型のメンバー
+が含まれている場合 (すべての構造体および共用体に再帰的に含まれるメンバーも
+含む)、自動記憶域期間および一時的生存期間を持つオブジェクトを参照します。
+その生存期間は、式の評価が開始されたときに始まり、初期値は式の値です。
+完全な式または完全な宣言子の評価が終わったときに生存期間が終了します。
+一時的な生存期間を持つオブジェクトを変更する試みは、未定義の振る舞いにつながり
+ます。」 [ISO/IEC 9899:2011]
+
+ルールは、関数呼び出しの結果として作成された、または条件、代入、カンマ演算子を
+使用した結果として作成された一時的生存期間を持つ構造体または共用体オブジェクトの
+配列メンバーにアクセスしている場合に違反をレポートします。ただし、変更可能な lvalue 
+を作成しない添え字演算子への直接の後置式オペランドとして使用する場合は除きます。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作および誤ったプログラムの動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    int arr[5];
+};
+
+struct S retS() {
+    struct S s;
+    return s;
+}
+
+void f1(int i) {
+    struct S s1, s2;
+    int* ptr = retS().arr;              // 違反
+    ptr = (s1 = s2).arr;                // 違反
+    ptr = (i &gt; 0 ? s1 : s2).arr;        // 違反
+    ptr = (s1, s2).arr;                 // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S {
+    int arr[5];
+};
+struct S retS() {
+    struct S s;
+    return s;
+}
+
+void foo(int i) {
+    struct S s1, s2;
+    struct S tmpS = retS();
+    int* ptr = tmpS.arr;                // OK
+    s1 = s2;
+    ptr = s1.arr;                       // OK
+    ptr = (i &gt; 0 ? s1.arr : s2.arr);    // OK
+    tmpS = (s1, s2);
+    ptr = tmpS.arr;                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   EXP35-C. Do not modify objects with temporary lifetime
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP35-C.+Do+not+modify+objects+with+temporary+lifetime">https://wiki.sei.cmu.edu/confluence/display/c/EXP35-C.+Do+not+modify+objects+with+temporary+lifetime</A>
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.16 Rule 18.9
+
+3. ISO/IEC 9899:2011 Programming languages -- C
+   6.2.4 Storage durations of objects
+
+</PRE>
+</BODY>
+</HTML>

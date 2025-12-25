@@ -1,0 +1,220 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+总是检查 non-void 函数的返回值 [MISRA2012-DIR-4_7_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+总是检查 non-void 函数的返回值 [MISRA2012-DIR-4_7_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测未被验证的函数返回值。
+下列库函数的返回值应该被验证：
+- void* bsearch(const void* key, const void* base, size_t num, size_t size,
+                 int (*compar)(const void*, const void*))
+- void* calloc(size_t num, size_t size)
+- int fgetc(FILE* stream)
+- char* fgets(char* str, int num, FILE* stream)
+- FILE* fopen(const char* filename, const char* mode)
+- size_t fread(void* ptr, size_t size, size_t count, FILE* stream)
+- void* malloc(size_t size)
+- void* aligned_alloc(size_t alignment, size_t size)
+- (const)void* memchr ((const)void* ptr, int value, size_t num)
+- void* realloc (void* ptr, size_t size)
+- (const)char* strchr((const)char * str, int character)
+- (const)char* strpbrk((const)char* str1, const char* str2)
+- (const)char* strrchr((const)char* str, int character)
+- (const)char* strstr((const)char* str1, const char* str2)
+- char* strtok(char* str, const char* delimiters)
+- (const)wchar_t* wcschr((const)wchar_t* ws, wchar_t wc)
+- (const)wchar_t* wcspbrk((const)wchar_t* wcs1, const wchar_t* wcs2)
+- (const)wchar_t* wcsrchr((const)wchar_t* ws, wchar_t wc)
+- (const)wchar_t* wcsstr((const)wchar_t* wcs1, const wchar_t* wcs2)
+- wchar_t* wcstok(wchar_t* wcs, const wchar_t* delimiters(, wchar_t **ptr))
+- (const)wchar_t* wmemchr((const)wchar_t* ptr, wchar_t wc, size_t num)
+
+可以通过下列方法验证返回值：
+- 在条件语句中验证(if, switch, while 等)
+- 在二元运算符表达式中（&gt;, &lt;, &gt;=, &lt;=, !=, == ）验证
+- 返回值作为实参传递给验证函数
+
+使用返回值的含义：
+- 将返回值作为实参传递给非验证函数
+- 指针解引用、访问字段、调用其函数等
+
+下列情况的返回值不被检测：
+- 在验证之前使用
+- 从未被检测
+- 未使用
+
+此规则仅适用于一个方法的范围，因此传递到另一个
+方法的返回值不被检查。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+如果返回值不做检测，攻击者可能让函数失败或返回
+异常值，这将导致程序不可预知的行为。如：一个程
+序调用一个函数来删除特权，但是不检查返回代码以
+确保特权被成功删除，那么程序可能会继续使用更高
+的权限运行。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"分析的库函数" 选项用于指定默认检测的库函数（
+上述列表）是否进行检测。该选项默认开启
+
+"验证函数" 选项用于配置验证返回值的验证函数列
+表，列表中的函数形参将被认定为被验证的返回值
+
+"应检查返回值的其他函数" 选项用于配置更多的需
+要检测返回值的函数
+
+"不需要检查返回值的库函数" 选项用于禁用某些内置
+函数返回值检测。
+
+下述选项可以配置函数详情：
+
+* '启用' 选项可以临时的禁用一些函数
+
+* '完整的类型名或命名空间' 选项可以输入
+  函数声明完整的类型名称或命名空间可以
+  使用通配符 '*' 来表示该函数在任意的类
+  型或命名空间中，或者是全局函数
+
+* '函数名称' 即为函数名
+
+* '+ 在子类中定义' 用来表明该函数定义在
+  该类或者是其子类中
+  注意这些函数可以是实例化的也可以是未实例化的
+  
+“报告未经验证的违规”选项可以报告更多的违规
+信息，但是这将可能产生一些误报。该模式下数
+据流分析不检测违规路径的始末是否可以达到。
+在一些复杂情况下，受限的检测深度可能阻止分
+析进程，该情况下需要启用该选项。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+检测函数返回值可以帮助避免由于异常状态或
+条件导致的程序崩溃、不可预知的行为
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+这里有一个会触发违规的例子:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void uncheckedFread(FILE* file, int size, char* buffer)
+{
+    int result = fread(buffer, 1, size, file); // VIOLATION
+    fclose(file);
+}
+
+fread 函数可能返回错误状态
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void uncheckedFreadOk(FILE* file, int size, char* buffer)
+{
+    int result = fread(buffer, 1, size, file);
+    if (result != size) {
+        fputs("Reading error", stderr);
+        return;
+    }
+    fclose(file);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+CWE-252: Unchecked Return Value
+<A HREF="http://cwe.mitre.org/data/definitions/252.html">http://cwe.mitre.org/data/definitions/252.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.7
+
+SEI CERT C Coding Standard
+ERR33-C. Detect and handle standard library errors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR33-C.+Detect+and+handle+standard+library+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

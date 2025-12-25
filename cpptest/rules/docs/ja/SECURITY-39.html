@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+安全な一時ファイル名関数を使用する [SECURITY-39]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+安全な一時ファイル名関数を使用する [SECURITY-39]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、次の安全でない関数を使用して、一時ファイルとして使用される可能性がある
+パス名を作成している場合、違反としてレポートします。
+    mktemp、tempnam、tmpnam、tmpnam_r、tmpnam_s
+
+これらの関数は、パス名を作成するだけです。ファイルを作成して削除するのは、アプリケーション
+の責任です。パス名が作成されてからファイルが開かれるまでの間に、別のプロセスが同じ名前で
+ファイルを作成する可能性があります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+これらの関数には、別の問題もあります。
+
+1. tmpnam は、1 つのプロセスで TMP_MAX 回を超えて呼び出すと、実装定義の
+    振る舞いの可能性があります。
+
+2. tmpnam は、null ポインターを指定して呼び出すと、内部的な静的バッファーを指す
+    文字列を返しますが、その後同じプロセスから繰り返しこの関数を呼び出すと、バッファーが
+    上書きされます。
+
+3. tmpnam_r は、POSIX ドラフトで提案され、一部のシステムでだけ実装された
+    関数です。内部的に tmpnam を呼び出すため、tmpnam と同じセキュリティの
+    問題があります。
+
+4. tmpnam_s は、Windows で実装されたわずかに改善されたバージョンです。
+    tmpnam と同じセキュリティの問題があります。
+
+5. tempnam は、一部の実装では内部的に tmpnam を使用しており、tmpnam と
+    同じセキュリティの問題があります。
+
+6. tempnam は、 Open Group Base Specifications (POSIX) の第 7 版で非推奨として
+    マークされ、将来のバージョンで削除される可能性があります。
+
+7. mktemp は、 Open Group Base Specifications (POSIX) の第 7 版で削除されました。
+
+8. mktemp は、一部の実装では 4.3BSD に従い、現在のプロセス ID および 1 文字から成る
+    パス名を作成します。結果として、返すことのできる名前は最大で 26 通りです。
+
+次の関数を使用することを検討してください。次の関数はパス名を作成するだけではなく、ファイルを開きます。
+tmpfile、mkstemp、mkdtemp
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+一時ファイル名の作成に関してセキュリティの問題があることが知られている関数の
+使用を検出します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+char filename[L_tmpnam + 1];
+static FILE * foo()
+{
+    /* tmpnam の使用は推奨されない */
+    tmpnam(filename);       /* 違反 */
+    return fopen(filename, "w");
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+static FILE * foo()
+{
+    /* セキュリティの問題がない関数の使用を検討する */
+    return tmpfile();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. C standard ISO/IEC 9899:1999
+   7.19.4.3 The tmpfile function
+   7.19.4.4 The tmpnam function
+
+2. The Open Group Base Specifications Issue 7, IEEE Std 1003.1, 2013 Edition
+   <A HREF="http://pubs.opengroup.org/onlinepubs/9699919799/functions/tempnam.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/tempnam.html</A>
+
+3. The Open Group Base Specifications Issue 6, IEEE Std 1003.1, 2004 Edition
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/mktemp.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/mktemp.html</A>
+
+4. CWE-377: Insecure Temporary File
+   <A HREF="http://cwe.mitre.org/data/definitions/377.html">http://cwe.mitre.org/data/definitions/377.html</A>
+
+</PRE>
+</BODY>
+</HTML>

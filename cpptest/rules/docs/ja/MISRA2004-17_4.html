@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタ算術で許される形式は、配列添え字付けだけでなければならない [MISRA2004-17_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタ算術で許される形式は、配列添え字付けだけでなければならない [MISRA2004-17_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+配列添え字付けは唯一許されるポインタ算術の形式です。添え字付けはポインタの
+操作より明確であり、エラーを発生させる可能性が少なくなります。このルールは
+ポインタ値の明示的な計算を禁止します。配列添え字付けは、配列型として定義された
+オブジェクトにのみ適用すべきです。明示的にポインタ値を計算すると、
+意図しないまたは無効なメモリ アドレスにアクセスする可能性があります。
+ポインタが配列や構造体の境界の外を指したり、実質的に不定の場所を指したり
+する可能性があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードの安全性が向上します。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+このルールは、より複雑なコードに対しては、配列を指すポインタに対して
+添え字付けが使用されているかどうかをチェックできません。
+このような場合、ルールは誤って違反を検出することがあります。
+例
+void foo( ) {
+    int a[10];
+    int* p1,* p2,* p3,* p4,* p5;
+
+    p1 = a;  p1[0] = 0;  // OK
+    p2 = p1; p2[0] = 0;  // OK
+    p3 = p2; p3[0] = 0;  // OK
+    p4 = p3; p4[0] = 0;  // 違反 - 誤検出
+    p5 = p4; p5[0] = 0;  // 違反 - 誤検出
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void my_fn(int * p1, int p2[]) {
+    int index = 0;
+    int * p3;
+    int * p4;
+    *p1 = 0;
+
+    p1 ++;        /* 違反 - ポインタのインクリメント */
+    p1 = p1 + 5;  /* 違反 - ポインタのインクリメント */
+    p1[5] = 0;    /* 違反 - p1 は配列として宣言されていない */
+    p3 = &amp;p1[5];  /* 違反 - p1 は配列として宣言されていない */
+    p2[0] = 0;
+    index ++;
+    index = index + 5;
+    p2[index] = 0; /* OK */
+    p4 = &amp;p2[5];   /* OK */
+}
+
+void foo() {
+    int a1[16];
+    int a2[16];
+    int a[10];
+    int * p;
+
+    my_fn(a1, a2);
+    my_fn(&amp;a1[4], &amp;a2[4]);
+    p = a;
+    *(p+5) = 0; /* 違反 */
+    p[5] = 0;   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+配列要素を指すポインタ以外に配列添え字付けを適用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-15. Array indexing shall be the only form of pointer arithmetic
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-15
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,230 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+嵌套块深度不应高于 5 [METRICS-23]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+嵌套块深度不应高于 5 [METRICS-23]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在读取代码时，每一层嵌套都会增加智力开
+销，因为您需要维护一个脑力堆栈。倾向于更
+好的功能分解，以帮助避免强迫读者一次记住
+尽可能多的上下文。"
+
+如果函数中的嵌套级别高于 5，该规则将报告
+违规行为。
+
+以下代码元素被识别为级别：
+- if-else 构造
+- try-catch 构造
+- for, while, do-while 循环
+- switch 声明语句
+- 非任何以上语句的“块”部分 {}
+
+参见: METRICS-40
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+在 Rule Wizard 中修改某个规则元素可能
+改变所许的嵌套级。级别由最后一个 'Count'
+节点来检测。默认 "$$==5" 表达式强制最
+大嵌套级别为 5。例如，如果要在嵌套级别
+大于 10 时报告违规行为，则修改表达式为
+"$$==10"。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"块嵌套深度过大（如 if, for, while, 和
+try 块）使得功能更难理解和维护，而且常
+常是不必要的。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo1(int i)
+{
+    if(i &gt; 1){
+        if(i &gt; 2){
+            if(i &gt; 3){
+                if(i &gt; 4){
+                    if(i &gt; 5){         // OK - 5 level
+                        ++i;
+                        if(i &gt; 6){     // 违规 - 6 level
+                            ++i;
+                            if(i &gt; 7){ // OK - 7 level - level 6 上已报告违规
+                                return i;
+                            }
+                        }
+                    } else {
+                        ++i;
+                        if(i == 6){     // 违规 - 6 level
+                            return 6;
+                        }
+                    }
+                 }
+             }
+        }
+    }
+}
+
+int foo2(int i)
+{
+    if(i == 1)
+        return i;
+    else if(i == 2)
+        return i;
+    else if(i == 3)
+        return i;
+    else if(i == 4)
+        return i;
+    else if(i == 5)  // OK - 5 level
+        return i;
+    else if(i == 6)  // 违规 - 6 level
+        return i;
+    else if(i == 7)  // OK - 7 level - level 6 上已报告违规
+        return i;
+
+    // 上述声明实际上与下列内容相同：
+
+    if(i == 1) {
+        return i;
+    } else {
+        if(i == 2) {
+            return i;
+        } else {
+            if(i == 3) {
+                return i;
+            } else {
+                if(i == 4) {
+                    return i;
+                } else {
+                    if(i == 5) { // OK - 5 level
+                        return i;
+                    } else {
+                        if(i == 6) { // 违规 - 6 level
+                            return i;
+                        } else {
+                            if(i == 7) { // OK - 7 level - level 6 上已报告违规
+                                return i;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+int foo3(int i)
+{
+    {
+        {
+            {
+                {
+                    {       // OK - 5 level
+                        {   // 违规 - 6 level
+                            return i;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void foo4()
+{
+    // try-catch is linear and introduces one level, same as if-else:
+    try {                       // OK - 1 level
+    } catch(char) {     // OK - 1 level
+    } catch(int) {        // OK - 1 level
+    } catch(long) {     // OK - 1 level
+    } catch(float) {     // OK - 1 level
+    } catch(double) { // OK - 1 level
+    } catch(...) {          // OK - 1 level
+    }
+}
+
+int foo5(int i)
+{
+   while(i) { // 1
+       for(;;) { // 2
+           if(i) { // 3
+           } else { // still 3
+               switch(i) { // 4
+               case 1: // still 4
+                   ++i;
+                   {  // 5
+                       do { // 6 - 违规
+                           return i;
+                       } while(0);
+                   }
+               }
+           }
+       }
+   }
+}
+
+#define MACRO(x) { { { { { { return x; } } } } } }
+int foo6(int i)
+{
+    // 来自宏的代码可能会产生违规
+    MACRO(i);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Do not nest statements more than 5 levels.
+"Avoid nested consecutive ifs where an &amp;&amp; condition will do.
+Prefer automatic cleanup via destructors over try blocks.
+Prefer algorithms: They're flatter than loops, and often better."
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Coding Style", Rule 20
+
+</PRE>
+</BODY>
+</HTML>

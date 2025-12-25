@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+保持类型和函数在单独的命名空间中，除非它们确实需要一起运行 [CODSTA-CPP-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+保持类型和函数在单独的命名空间中，除非它们确实需要一起运行 [CODSTA-CPP-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"我们都遇到过这样的情况，可能出现前述的问题，
+当 ADL 不适当的拉起一个其他命名空间的名称，
+仅仅是因为这些在命名空间中的名称在其附近。
+这个问题不单单出现在使用标准库时. 这个确实 
+会发生在c++中，当使用任何定义在同样的命名空间中
+的类型和函数时。
+ - 特别是模板函数，以及一些操作符 - 
+这些和类型无关。不要这样做。
+跳开这些类型问题的最简单方法是，不要将非成员函数
+（即不是类型x的接口的一部分）放入和类型x一样的命名空间中，
+并且，永远不要放置模板函数或者操作符到有用户定义类型的命名空间中。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则预防无法解释的及令人费解的编译问题， 
+主要是当使用标准库时.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+namespace NS1 {
+    class Class {};
+    void foo01( );          // 违规
+    void foo02( int x );    // 违规
+    void foo03( Class x );  // OK
+    void foo04( Class* x ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+namespace NS1 {
+    class Class {};
+    void foo03( Class x );  // OK
+    void foo04( Class* x ); // OK
+}
+namespace NS2 {
+    void foo01( );          // OK
+    void foo02( int x );    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+(C) 2005 Pearson Education, Inc.
+Chapter: "Namespaces and Modules", Rule 58
+
+</PRE>
+</BODY>
+</HTML>

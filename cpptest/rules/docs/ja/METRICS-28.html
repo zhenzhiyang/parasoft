@@ -1,0 +1,180 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Cyclomatic 複雑度の限度 20 に従う [METRICS-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Cyclomatic 複雑度の限度 20 に従う [METRICS-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ユーザが定義した Cyclomatic 複雑度の要件を満たしていない
+メソッドを違反としてレポートします。
+
+サイクロマティック複雑度は次の式に従って算出されます。
+
+CC = デシジョンの数 + 1
+
+以下のものがデシジョンになります。
+-if
+-for
+-while
+-do-while
+-case
+-catch
+-条件式 a?b:c
+-論理演算子 &amp;&amp; および ||
+関数のサイクロマティック複雑度が 20 を超える場合、エラーがレポートされます。
+
+関連ルール
+METRICS-18、METRICS-29、METRICS-33、METRICS-34、METRICS-35
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+デフォルトの Cyclomatic 複雑度の限度を変更するには、ルールのメイン (コレクター A) の
+Count 式を "$$ &gt; 20" から "$$ &gt; N" に変更します。N には任意のしきい値を
+使用します。合わせてルールのヘッダーも変更します。
+
+Cyclomatic 複雑度を計算する際に switch 文を無視するには、case 文 (コレクター C) の 
+Count 式を "$$ &gt; 0" から "$$ == 0" に変更します。
+
+
+Cyclomatic 複雑度を計算する際に N 個以上の case を持つ switch 文を無視するには、
+case 文 (コレクター C) の Count 式を "$$ &gt; 0" から  "$$ &lt;= N" に変更します。
+N には任意のしきい値を使用します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+Cyclomatic 複雑度の高いメソッドはエラーを起こしやすいことが研究により
+明らかにされています。
+
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo2(int i, int a, int b, int j, int k)   // 違反 - CC value: 21
+{
+    switch (i)
+    {
+        case 1:  // 1
+            i++;
+        default:
+            i++;
+    }
+    switch (j)
+    {
+        case 1:  // 2
+            j++;
+        default:
+            j++;
+    }
+    switch (k)
+    {
+        case 1:  // 3
+            k++;
+        default:
+            k++;
+    }
+
+    if(a||b)      // 4, 5
+    {
+    }
+    if((a||b)&amp;&amp;(a&amp;&amp;b)) // 6, 7, 8, 9
+    {
+    }
+    do                // 10
+    {
+    }while(0);
+    switch (i)
+    {
+        case 1:  // 11
+            i++;
+        default:
+            i++;
+    }
+    switch (j)
+    {
+        case 1:  // 12
+            j++;
+        default:
+            j++;
+    }
+    switch (k)
+    {
+        case 1:  // 13
+            k++;
+        default:
+            k++;
+    }
+
+    if(a||b)      // 14, 15
+    {
+    }
+    if((a||b)&amp;&amp;(a&amp;&amp;b)) // 16, 17, 18, 19
+    {
+    }
+    do                // 20
+    {
+    }while(0);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+Cyclomatic 複雑度の値を 20 未満にします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 3.2 Code Size and Complexity, AV Rule 3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+后缀增量和减量应该依据其前缀的实际情况实现 [CODSTA-CPP-07]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+后缀增量和减量应该依据其前缀的实际情况实现 [CODSTA-CPP-07]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"前缀和后缀形式的操作符返回不同的类型。
+特别的，前缀形式返回一个引用，后缀形式返回
+一个常量对象。 让我们针对前缀和后缀增量操作符
+做更深入的观察。除了他们的返回值，同时：
+他们将自增。也就是说，他们原本将做自增运算。 
+你如何能确定后缀增量运算和前缀增量运算保
+持一致？ 你应该保证的是你代码实现功能不随
+时间而发生变化， 不同的程序员针对这些代码的
+维护或增强，功能还能保持一致吗？ 除非你遵守 
+如下代码的设计原则，否则你不能做任何保证。 
+原则就是后缀增量和减量应该依据其前缀的实际
+情况实现。 你仅仅需要维护前缀版本， 
+因为后缀版本将会自动的与其保持一致的行为。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规划预防代码错误发生并增加代码坚固性和灵活性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    explicit A( int i = 0 ) : _i( i ) {}
+    ~A( ) {}
+    A operator++( )                  // 违规 - return type is not reference
+    {
+        ++_i;
+        return *this;
+    }
+    A operator++( int )              // 违规 - return type is non const
+    {
+        A temp = *this;
+        ++(*this);
+        return temp;
+    }
+private:
+    int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    explicit A( int i = 0 ) : _i( i ) {}
+    ~A( ) {}
+    A&amp; operator++( ) {              // OK    Prefix  increment operator
+        ++_i;
+        return *this;
+    }
+    const A operator++( int ) {   // OK    Postfix increment operator
+        A temp = *this;
+        ++(*this);
+        return temp;
+    }
+private:
+    int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Operators", Item 6
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

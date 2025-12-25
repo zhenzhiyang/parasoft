@@ -1,0 +1,237 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+論理演算子 &amp;&amp; または || の右側のオペランドには、副作用があってはならない [HICPP-5_1_6-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+論理演算子 &amp;&amp; または || の右側のオペランドには、副作用があってはならない [HICPP-5_1_6-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語のコードで式の一部分が評価されない状況があります。それらの副式が副作用を持つ
+場合、他の副式の結果により、それらの副作用は起こったり起こらなかったりします。
+この問題が起こる可能性があるのは、&amp;&amp;、|| 、 ?: です。最初の 2 つの論理演算子では、
+右辺のオペランドの評価は左辺の値に依存します。」
+[MISRA C:2012 Rule 13.5]
+
+「副作用を起こす演算は、volatile オブジェクトのアクセス、オブジェクトの変更、ファイルの変更、
+または実行環境の状態が変わる原因となる、これらの演算を行なう関数の呼び出しです。」
+[ISO/IEC 9899:1999]
+
+「右辺のオペランドの評価によって、式が実行される時点で非永続的な副作用が
+起こる場合、右辺のオペランドが評価されるかどうかは問題になりません。」
+[MISRA C:2012 Rule 13.5]
+
+「プログラム実行の特定の時点の実行状態に影響を与える副作用を、その時点で
+永続的な副作用と呼びます。次の副作用は、いずれもプログラム実行の特定の
+時点で永続的です。
+- ファイルの変更
+- オブジェクトの変更
+- volatile オブジェクトへのアクセス
+関数の呼び出しには副作用がある可能性があります。ファイルの変更や
+volatile オブジェクトへのアクセスは、関数の呼び出し側から見ると、永続的な
+変更です。一方、呼び出された側の関数が、関数から復帰した時に生存期間の
+終了するオブジェクトを変更しても、呼び出し側の実行環境には影響を与えません。
+そのようなオブジェクトの変更によって発生する副作用は、呼び出し側から見ると、
+永続的ではありません。」
+[MISRA C:2012 Appendix J]
+
+このルールは、論理演算子の右辺のオペランドに以下が含まれる場合に違反をレポート
+します。
+- 代入演算子
+- インクリメントまたはデクリメント演算子
+- volatile オブジェクトへのアクセス
+- new、delete または throw 文
+-  永続的な副作用を起こす関数の呼び出し (3 レベルまでの関数呼び出しが
+  チェックされます)。関数ポインターによる呼び出しはチェックされません。
+
+関数呼び出しの永続的な副作用として以下のものが検出されます。
+- グローバル、メンバー、または static オブジェクトの変更
+- 間接参照ポインターの変更
+- 参照渡しされた引数の変更
+- volatile オブジェクトの使用
+- new、delete または throw 文
+
+関連ルール
+MISRA2004-12_2_a、CODSTA-105
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「?: 演算子の場合、2 番目または 3 番目のいずれかのオペランドが評価されますが、
+両方は評価されません。?: 演算子は、2 つの部分式のいずれかを選択するために
+特に用意されているものであり、したがって、間違いにつながる可能性は高くありません。」
+
+?: 演算子は CODSTA-105 ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者が副作用が起こるものと思い込んでいる場合、問題を起こしやすい
+右辺のオペランドの条件評価を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1( ) {
+    int i;
+    int j;
+    if ((j == i) || (0 == i++)) ;                // 違反
+    if ((j == i) || (0 == (i = j))) ;            // 違反
+}
+
+int global_object;
+int side_effect_function1(){
+    global_object = 0;
+    //...
+    return global_object;
+}
+
+int side_effect_function2(int* ptr){
+    *ptr = 0;
+    //...
+    return *ptr;
+}
+
+int side_effect_function3(int i){
+    int* ptr = &amp;i;
+    *ptr = 0;
+    //...
+    return *ptr;
+}
+
+volatile int vi;
+int side_effect_function4(int i){
+    i = vi;
+    //...
+    return i;
+}
+
+void foo2( ) {
+    int i;
+    int j;
+    if ((j == i) &amp;&amp; side_effect_function1()) ;   // 違反
+    
+    if ((j == i) &amp;&amp; side_effect_function2(&amp;i)) ; // 違反
+    
+    // 間接参照ポインターの変更は、常に永続的な副作用と見なされます。
+    // たとえばポインターがローカル変数を指している場合でも永続的な副作用と見なされます。
+    if ((j == i) &amp;&amp; side_effect_function3(i)) ;  // 違反
+    
+    if ((j == i) &amp;&amp; side_effect_function4(i)) ;  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1( ) {
+    int i;
+    int j;
+    if ((j == i) || (0 == i))   // OK
+    	i++;
+}
+
+int global_object;
+int side_effect_function(){
+    global_object = 0;
+    //...
+    return 1;
+}
+
+void foo2( ) {
+    int i;
+    int j;
+    
+    if (j == i){
+    	if(side_effect_function()); // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M5-14-1. The right hand operand of a logical &amp;&amp;, || operators shall not
+    contain side effects
+
+2.  High Integrity C++ Coding Standard
+    5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+    sizeof, typeid or a function passed to condition variable::wait
+
+3.  ISO/DIS 26262
+    point 8.4.4
+
+4.  ISO/IEC 14882:1998 Programming languages -- C++
+    5.14 Logical OR operator
+    5.14 Logical OR operator
+    1.9 Program execution
+
+5.  ISO/IEC 9899:1990 Programming languages -- C
+    6.3.13 Logical AND operator
+    6.3.14 Logical OR operator
+    5.1.2.3 Program execution
+
+6.  ISO/IEC 9899:1999 Programming languages -- C
+    6.5.13 Logical AND operator
+    6.5.14 Logical OR operator
+    5.1.2.3 Program execution
+
+7.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.21 Operators, AV Rule 157
+
+8.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-14-1
+
+9.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 8.14.1 The right-hand operand of a logical &amp;&amp; or || operator should not contain persistent side effects
+
+10. MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Section 8: Rules, Rule 13.5, Appendix J
+
+11. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12, Rule 12.4
+
+12. Origin: Misra Guidelines - Rule 33
+
+13. SEI CERT C Coding Standard
+    EXP02-C. Be aware of the short-circuit behavior of the logical AND and OR
+    operators
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP02-C.+Be+aware+of+the+short-circuit+behavior+of+the+logical+AND+and+OR+operators">https://wiki.sei.cmu.edu/confluence/display/c/EXP02-C.+Be+aware+of+the+short-circuit+behavior+of+the+logical+AND+and+OR+operators</A>
+
+</PRE>
+</BODY>
+</HTML>

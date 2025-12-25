@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトの配列の要素を指すポインターを単一のオブジェクト型のスマート ポインターに渡してはならない [AUTOSAR-A18_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトの配列の要素を指すポインターを単一のオブジェクト型のスマート ポインターに渡してはならない [AUTOSAR-A18_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「単一オブジェクト型のスマート ポインター (たとえば std::unique_ptr&lt;T&gt; や
+std::shared_ptr&lt;T&gt;) には、デフォルトで関連付けられたデリーターがあり、
+それらのデリーターは単一のオブジェクトだけを削除することができます。
+そのため、配列オブジェクトの要素を指すポインターがそのようなスマート
+ポインターに渡された場合、動作は未定義です。」[AUTOSAR A18-1-4]
+
+このルールは、単一オブジェクト型のスマート ポインターに配列ポインターが
+渡されている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、適切にメモリを解放できるカスタム デリーターとともにスマート
+ポインターが使用されている場合にも違反をレポートします。
+
+「さらに、オブジェクトの配列を処理するカスタム デリーターを持つ単一オブジェクト
+型のスマート ポインターを作成することも可能なことに注意してください。これは、
+スマート ポインターが実際にオブジェクトの配列を管理しているかぎりはうまく
+動作します。ただし、このような使用はエラーを起こしやすいものです。なぜなら、
+リセット関数でスマート ポインターにふたたび単一オブジェクトが割り当てられる
+可能性があるからです。これは C++17 では不可能になります (std::unique_ptr&lt;T[]&gt; を
+std::shared_ptr&lt;T&gt; に移動することはもう許可されません)。C++17 ではより
+よい代替物に置き換えられました (std:shared_ptr&lt;T[]&gt; が利用可能です)。
+そのため、このような使用方法はこのルールに準拠していないとみなされます。」
+[AUTOSAR A18-1-4]
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+単一オブジェクト型のスマート ポインターに配列ポインターを渡すと、メモリ
+リークの原因になり、未定義の動作につながる可能性があります。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メモリ リークおよび未定義の動作を防ぐのに役立ちます (「セキュリティとの関連」
+を参照)。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+void foo() {
+    int* ptr = new int[100];
+    std::unique_ptr&lt;int&gt; s(ptr); // 違反
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+配列型のスマート ポインターを使用します。
+
+#include &lt;memory&gt;
+
+void foo() {
+    int* ptr = new int[100];
+    std::unique_ptr&lt;int[]&gt; s(ptr); // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A18-1-4 A pointer pointing to an element of an array of objects shall not be passed to a smart pointer of single object type
+
+</PRE>
+</BODY>
+</HTML>

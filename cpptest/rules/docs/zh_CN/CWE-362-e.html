@@ -1,0 +1,244 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用具有不同的锁集的全局变量 [CWE-362-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用具有不同的锁集的全局变量 [CWE-362-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则检查关键位置全局变量使用的次数。 全局变量通常
+被用于关键部分，获取一系列的互斥锁。  
+当这些变量以这种方式使用，并随后在关键部分之外使用，
+或者使用不同的锁定对象集时，就可能在不同步的情况下
+访问该变量，从而使应用程序处于不正确的状态。
+ 
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.1.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+变量的使用按照每个方法来计数, 因此如果一个变量在
+同一方法中使用了多次, 则只计数一次。
+
+int index;
+pthread_mutex_t* mutex;
+
+void Foo()
+{
+    index = 12;
+    lock(mutex);
+    index++;
+    //...
+    if(index &gt; 12){
+        //...
+    }
+    unlock(mutex);
+    
+    index = 0;
+}
+
+在上述示例中, 规则将会识别到两次变量 'index' 的使用。 
+第一次使用在 critical section 外。 第二次在持有 'mutex' 对象
+的 critical section 中。
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+"critical section中不允许使用的比例" 定义了报告违规的使用阈值。
+默认值是 30%。例如, 变量在一个方法中被使用了 10 次: 7次在带有相同锁定
+对象集的 critical section 中, 3次在critical sections外或是
+使用了不同的锁定对象集. 基于变量使用的模式匹配, 这种情况将会报告违规 
+(这种情况下使用了 70% )。 但也存在变量以不同方式使用并且不超过 30% 的情况。
+    
+"比较 critical sections 内外的使用，而不考虑正在使用的锁对象" 关闭对锁定对象的检查. 
+规则将会计算所有critical section的使用率并将其与critical section之外的使用率进行对比。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止非同步的全局变量访问。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下面是一个会引发违规的例子：
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+int variable;
+
+void foo()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 0) {
+        variable = 1;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Bar()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 1) {
+        variable = 2;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Baz() 
+{
+    if (variable == 2) { // 违规
+        variable = 3;    // 违规
+    }
+}
+
+void Qux()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 3) {
+        variable = 0;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+在方法 'Baz' 中，可以通过临界段修复实例:
+
+#include &lt;pthread.h&gt;
+
+pthread_mutex_t* mutex;
+
+int variable;
+
+void foo()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 0) {
+        variable = 1;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Bar()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 1) {
+        variable = 2;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Baz() 
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 2) {
+        variable = 3;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+void Qux()
+{
+    pthread_mutex_lock(mutex);
+    if (variable == 3) {
+        variable = 0;
+    }
+    pthread_mutex_unlock(mutex);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.1 Section 7 - Directives, Dir 5.1
+
+High Integrity C++ Coding Standard
+18.2.2 Synchronize access to data shared between threads using a single lock
+
+SEI CERT C Coding Standard
+CON43-C. Do not allow data races in multithreaded code 
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON43-C.+Do+not+allow+data+races+in+multithreaded+code">https://wiki.sei.cmu.edu/confluence/display/c/CON43-C.+Do+not+allow+data+races+in+multithreaded+code</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+空でない switch 節は無条件の throw 文または break 文で終了しなければならない [MISRA2008-6_4_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+空でない switch 節は無条件の throw 文または break 文で終了しなければならない [MISRA2008-6_4_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「空でない switch 節は、無条件の throw 文または break 文で終了しなければ
+なりません。開発者が switch 節の最後に break 文を書き忘れた場合、制御フローは
+次の switch 節に移ってしまいます。それが意図した動作である場合もありますが、
+通常はエラーです。このようなエラーを検出できるよう、すべての switch 節の最後の
+文は break 文でなければなりません。あるいは switch 節が複合文の場合は、複合文の
+最後の文は break 文でなければなりません。switch 節が空の場合は特別な case であり、
+同じ文を持つ節のグループを作成できます。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムの予想できない振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // 違反
+            i = 4;
+            break;
+            i++;
+        case 1 :         // 違反
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+        case 2 :         // 違反
+            {
+                i = 3;
+            }
+        default:         // 違反
+            i = 8;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // OK
+            i = 4;
+            i++;
+            break;
+        case 1 :         // OK
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+            break;
+        case 2 :         // OK
+            {
+                i = 3;
+                break;
+            }
+        case 3 :         // OK - 空の case
+        default:         // OK
+            i = 8;
+            throw;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-4-3. A switch statement shall be a well-formed switch statement
+
+2. AUTOSAR C++14 Coding Guidelines
+   M6-4-5. An unconditional throw or break statement shall terminate every
+   non-empty switch-clause
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-3
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-4-5
+
+</PRE>
+</BODY>
+</HTML>

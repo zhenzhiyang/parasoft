@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用包含函数调用或类似函数的宏调用的流参数调用 'getc()'、 'putc()'、 'getwc()' 或 'putwc()' [CODSTA-228_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用包含函数调用或类似函数的宏调用的流参数调用 'getc()'、 'putc()'、 'getwc()' 或 'putwc()' [CODSTA-228_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不要使用有副作用的流参数调用 getc() 或 putc() 或其宽字符类似
+物 getwc() 和 putwc()。如果将这些函数实现为不安全宏,则传递给
+这些宏的流参数可能会被多次计算。" [SEI CERT C Coding Standard]
+
+此规则检测，在调用'getc()'、'putc()'、'getwc()'或'putwc()'函数
+或类似函数的宏时，传递的流参数是否包含函数调用或类似函数的宏调用。
+使用此类调用可能会导致非期望的副作用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检测每个包含后跟左括号 '(' 的 '标识符'的模式。
+
+"此规则不适用于 'putc()' 中的字符参数或 putwc() 中的宽字符参数，
+这些参数确保仅被计算一次。" [CERT-C-FIO41]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则帮助你防止意外和未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+void func(const char *file_name)
+{
+    int c = getc(fopen(file_name, "r"));                    // 违规
+    putc(c++, fopen(file_name, "w"));                       // 违规
+
+    wint_t c2 = getwc(fopen(file_name, "r"));               // 违规
+    putwc(L'A', fopen(file_name, "w"));                     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#include &lt;wchar.h&gt;
+void func(const char *file_name)
+{
+    FILE *fptr  = fopen(file_name, "r");
+    if (!fptr)
+    {
+        // 处理错误
+    }
+
+    int c = getc(fptr);                                     // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "w");
+    if (!fptr)
+    {
+        // 处理错误
+    }
+    putc(c++, fptr);                                        // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "r");
+    if (!fptr)
+    {
+        // 处理错误
+    }
+    wint_t c2 = getwc(fptr);                                // OK
+    fclose(fptr);
+
+    fptr = fopen(file_name, "w");
+    if (!fptr)
+    {
+        // 处理错误
+    }
+    wchar_t wc;
+    putwc(L'A', fptr);                                      // OK
+    fclose(fptr);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   FIO41-C. Do not call getc(), putc(), getwc(), or putwc() with a stream
+   argument that has side effects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO41-C.+Do+not+call+getc(),+putc(),+getwc(),+or+putwc()+with+a+stream+argument+that+has+side+effects">https://wiki.sei.cmu.edu/confluence/display/c/FIO41-C.+Do+not+call+getc(),+putc(),+getwc(),+or+putwc()+with+a+stream+argument+that+has+side+effects</A>
+
+</PRE>
+</BODY>
+</HTML>

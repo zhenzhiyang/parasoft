@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ブール型への変換があってはならない [MISRACPP2023-7_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ブール型への変換があってはならない [MISRACPP2023-7_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、暗黙的または明示的な変換によって (ブール型以外の) 任意の型から
+ブール型に変換されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「ブール型へのコンテキスト的な変換は、基本型のオペランドが以下のいずれかとして
+使用された場合に発生します。
+* 論理演算子へのオペランド
+* 条件演算子の第 1 オペランド
+* if 文または反復文の条件
+
+このような変換の結果は、開発者が意図したものと異なる場合があります (たとえば、
+if 文の条件として誤って代入が使用された場合など)。そのため、ブール型への
+コンテキスト的な変換が発生する可能性がある場合、対応する式はブール型でなければ
+なりません (たとえば、明示的なテストの結果として)。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「* 明示的なブール演算子を持つクラス型の場合、ブール型への static_cast キャストが
+   許可されます。
+ * ポインター、または明示的なブール演算子を持つクラス型からのコンテキスト的な
+   ブール型への変換は許可されます。
+ * サイズが 1 のビットフィールドはブール型に変換できます。これは、ハードウェア
+   レジスターへのアクセスでよく使用されるイディオムであり、誤解のリスクがありません。
+ * 当面の間、型指定宣言子形式の条件は、同じ効果を実現する代替メカニズムでは
+   オブジェクトのスコープが必要以上に広くなければならないため、ブール型であることを
+   要求されません。if 文の場合は C++17 で if ( init-statementopt condition ) 構文が
+   導入されたため、この例外は必要ではないことに注意してください。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+潜在的なエラーを防ぎ、混乱を避けるのに役立ちます。
+
+「基本型 ([basic.fundamental] を参照) からブール型への変換は、非ゼロ値が true と
+解釈されることに依存しています ([conv.bool] を参照)。しかし、この解釈は、POSIX などの
+ブール型の戻り値を使用しない API では適切ではない場合があります。」
+[MISRA C++:2023]
+
+「さらに、基本型、スコープなしの列挙型、ポインターはブール型への代入時に暗黙的に
+変換されます。このような暗黙的な変換の結果は、開発者の意図と異なる場合があります。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S
+{
+    int b:1;
+    explicit operator bool();
+};
+
+void f()
+{
+  int i1 = 1;
+  bool b1 = i1;               // 違反
+  if (i1) {}                  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct S
+{
+    int b:1;
+    explicit operator bool();
+};
+
+void f()
+{
+  int i1 = 1;
+  bool b1 = i1 != 0;          // OK
+  if (i1 != 0) {}             // OK
+}
+
+
+// 例外によりルールに準拠するコードの例
+
+void f1()
+{
+  int* p1 = nullptr;
+  if (p1) {}                  // 例外 - コンテキスト的変換でのポインター
+
+  S s;
+  if (s) {}                   // 例外 - 明示的な変換演算子
+  if (s.b) {}                 // 例外 - ビットフィールド
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.2 There shall be no conversion to type bool
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,184 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+特別なメンバー関数を適切に用意する [CODSTA-MCPP-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+特別なメンバー関数を適切に用意する [CODSTA-MCPP-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、以下の要件を満たしていないクラスを違反として
+レポートします。
+
+「クラスは厳密に以下のいずれかのカテゴリに所属する必要があります 
+(他の組み合わせは許容されません)。
+* Unmovable - コピー コンストラクト可能ではなく、ムーブ コンストラクト
+  可能ではなく、コピー代入可能ではなく、ムーブ代入可能ではないクラス
+* Move-only - ムーブ コンストラクト可能 (オプションとしてムーブ代入可能)
+  だが、コピー コンストラクタ可能ではなく、コピー代入可能でもないクラス
+* Copy-enabled — コピー コンストラクト可能かつムーブ コンストラクト可能であり、
+  オプションとしてコピー代入可能かつムーブ代入可能なクラス
+   
+クラスがカスタマイズされたコピーまたはムーブ演算子を持つ場合、カスタマイズ
+されたデストラクターを持つ必要があります。
+
+カスタマイズされたデストラクターを持つクラスは [...]:
+* クラスが move-only の場合、カスタマイズされたムーブ コンストラクターを持つ
+  必要があります。ムーブ代入が可能な場合、カスタマイズされたムーブ代入演算子も
+  持つ必要があります。[...]
+* クラスが copy-enabled の場合、カスタマイズされたコピー コンストラクターを持ち、
+  ムーブ コンストラクターがカスタマイズされているか、宣言されていない必要があります。
+  クラスがコピー代入可能な場合、カスタマイズされたコピー代入演算子を持ち、ムーブ演算が
+  両方ともカスタマイズされているか、両方とも宣言されていない必要があります。[...]
+   
+public 基底クラスとして使用されるクラスは以下のどちらかである必要があります。
+1. (おそらく継承された) public 仮想デストラクターを持つ unmovable クラスである
+2. protected 非仮想デストラクターを持つ
+注意: これらのデストラクターは =default として定義されるかカスタマイズされる必要がある」
+[MISRA C++:2023]
+   
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールでは、特別なメンバー関数は、ユーザー定義でありデフォルトではない場合に
+カスタマイズされているとみなされます。」
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「ユーザー定義のデストラクターを持つことができない集成体は、
+public 基底クラスとして使用できます。」[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+暗黙的に生成された特別なメンバー関数の意味についての混乱を防ぐのに
+役立ちます。また、一貫性のあるカスタマイズされた関数の定義を保証
+します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C { // 違反 - unmovable、move-only、copy-enabled のいずれでもない
+public:
+    C&amp; operator=(const C&amp;) = default;
+    C&amp; operator=(C&amp;&amp;) = default;
+    C(const C&amp;) = delete;
+    C(C&amp;&amp;) = delete;
+};
+
+class B { // 違反 - カスタマイズされたデストラクターを持たない基底クラス
+    B();
+private:
+    int* ptr;
+};
+
+class D: public B
+{
+public:
+    D();
+};
+
+struct S { // 違反 - デストラクターを持ち、カスタマイズされた
+           //             ムーブ コンストラクターを持たない move-only クラス
+    S(S&amp;&amp;) = default;
+    S&amp; operator=(S&amp;&amp;) = delete;
+    S(const S&amp;) = delete;
+    S&amp; operator=(const S&amp;) = delete;
+    ~S();
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C { // OK - Copy-enabled
+public:
+    C&amp; operator=(const C&amp;) = default;
+    C&amp; operator=(C&amp;&amp;) = default;
+    C(const C&amp;) = default;
+    C(C&amp;&amp;) = default;
+};
+
+class B { // OK - protected 非仮想デストラクターを持つ基底クラス
+public:
+    B();
+protected:
+    ~B() = default;
+private:
+    int* ptr;
+};
+
+class D: public B {
+public:
+    D();
+};
+
+struct S { // OK - デストラクターを持ち、カスタマイズされた
+           //      ムーブコンストラクターを持つ move-only クラス
+    S(S&amp;&amp;);
+    S&amp; operator=(S&amp;&amp;) = delete;
+    S(const S&amp;) = delete;
+    S&amp; operator=(const S&amp;) = delete;
+    ~S();
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.0.1 Special member functions shall be provided appropriately
+
+</PRE>
+</BODY>
+</HTML>

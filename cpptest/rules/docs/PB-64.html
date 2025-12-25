@@ -1,0 +1,128 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+The values returned by string comparison functions should be compared only to zero [PB-64]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+The values returned by string comparison functions should be compared only to zero [PB-64]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"The 'memcmp', 'strcmp', 'strncmp', 'strcoll' functions return an integer
+greater than, equal to, or less than zero." [ISO/IEC 9899:1999]
+
+"The function basic_string::compare returns the nonzero result if the result
+of the comparison is nonzero." [ISO/IEC 14882:2003]
+
+The rule reports a violation if the result of global function 'memcmp',
+'strcmp', 'strncmp', 'strcoll' or member function 'compare' from class
+'basic_string' is compared to an expression other than:
+- integer or enumeration constant with value '0'
+- const variable of integer type that was initialized by integer
+  or enumeration constant with value '0'
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+Following this rule prevents unintentional behavior.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void foo1() {
+    char* ch1 = "str1";
+    char* ch2 = "str2";
+    int x = 0;
+    
+    if (strcmp(ch1, ch2) == 1) {                    // Violation
+        // ... 
+    }
+    
+    if (memcmp(ch1, ch2, sizeof(ch1)) &gt; -1) {       // Violation
+        // ... 
+    }
+    
+    if (strcmp(ch1, ch2) == x) {                    // Violation
+        // ... 
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+void foo1() {
+    char* ch1 = "str1";
+    char* ch2 = "str2";
+    const int x = 0;
+    
+    if (strcmp(ch1, ch2) &lt; 0) {                    // OK
+        // ... 
+    }
+    
+    if (memcmp(ch1, ch2, sizeof(ch1)) &gt;= 0) {      // OK
+        // ... 
+    }
+
+    if (strcmp(ch1, ch2) == x) {                   // OK
+        // ... 
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   7.11.4 Comparison functions
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   7.21.4 Comparison functions
+
+3. ISO/IEC 14882:2003 Programming languages -- C++
+   21.3.6.8 basic_string::compare
+
+</PRE>
+</BODY>
+</HTML>

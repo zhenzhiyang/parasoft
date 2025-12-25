@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在头文件中不能定义具有链接属性的实体 [AUTOSAR-A3_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在头文件中不能定义具有链接属性的实体 [AUTOSAR-A3_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"头文件应该用来声明对象、函数、内联函数、
+函数模板、类型定义 (typedef)、宏、类和类模板。
+并不得包含或者产生需要占据存储空间的对象或者函数的定义
+(或者函数或者对象的片段)。"
+请参阅:MISRA2004-8_5
+
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+作为头文件，规则检测包含如下扩展名的文件 ".h"、".hh"、".hxx"、".i"
+(例如: "file.h"、"file.hh"、"file.hxx"、"file.i")。
+
+
+例外:
+
+在头文件允许下面的定义:
+- 内联函数
+- 函数模板
+- 类模板的静态数据成员
+- const 变量 (如果它们有内部或没有连接) (C++ 模式)
+- 静态 const 变量
+- 内联变量
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提高可读性和可维护性。
+通过不在头文件中包含定义，
+可以在多个翻译单元包含头文件。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* file.h */
+void f1(){}            // 违规
+int var;               // 违规
+class C {
+   void f2();
+};
+void C::f2() {}        // 违规
+
+/* file.cpp */
+#include "file.h"
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* file.h */
+void f1();             // OK
+extern int var;        // OK
+class C {
+   void f2();
+};
+template &lt;typename T&gt;
+void f3 ( T ) { }      // OK
+
+/* file.cpp */
+#include "file.h"
+void f1(){}
+int var;
+void C::f2() {}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-1-1. It shall be possible to include any header file in multiple
+   translation units without violating the One Definition Rule
+
+2. AUTOSAR C++14 Coding Guidelines
+   A3-3-1. Objects or functions with external linkage (including members of
+   named namespaces) shall be declared in a header file
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Namespaces and Modules", Rule 61
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.7 Header Files, AV Rule 39
+
+5. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 3, Rule 3-1-1
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.4 A header file shall not contain definitions of functions or objects that are non-inline and have external linkage
+
+</PRE>
+</BODY>
+</HTML>

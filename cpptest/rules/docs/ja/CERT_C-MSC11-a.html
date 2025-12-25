@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Assert を多く使用して内部的な仮定条件や不変条件を文書化する [CERT_C-MSC11-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Assert を多く使用して内部的な仮定条件や不変条件を文書化する [CERT_C-MSC11-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「assert や類似のツールを使って、常に成立するか、成立しない場合は
+プログラムエラーとなるモジュールの内部的な仮定を文書化しよう。
+assert(false) ではなく assert(!"情報メッセージ")を使おう。ほとんどの
+コンパイラは、エラー出力の中にこの文字列を表示する。また、もっと複雑な assert には、
+コメントを書くよりは「&amp;&amp; "情報メッセージ"」を追加しよう。」
+[『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク、ルール 68]
+このルールは、以下のいずれかの assert マクロに対して違反を
+レポートします。
+- 'false' 識別子 (大文字/小文字は区別されない) だけを含む
+- 数値定数 '0' だけを含む
+- 論理演算子 ('&amp;&amp;' または '||') を含み、その他の文字列が含まれない
+このルールは、以下の関数の少なくとも 1 つがマクロ定義中で使用されている場合に
+だけ assert マクロを検出できます。
+__assert_fail, __assert, __assert_func, _assert, _wassert, __aeabi_assert,
+__rxabi_assert
+
+関連ルール
+CODSTA-150, CODSTA-150_b
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、コードの可読性を向上させ、アサートが失敗したときに
+より多くの情報を得られるようにします。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+ルールは assert の呼び出しで直接的に使用されている識別子および演算子
+だけを検出します。
+
+#include &lt;assert.h&gt;
+#define STR "string"
+void f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0 &amp;&amp; STR);                    /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+int f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0);                           /* 違反 */
+    if (id1 &lt; id2) {
+        return id1;
+    } else {
+        return id2;
+    }
+    assert(0);                                              /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;assert.h&gt;
+int f1( int id1, int id2 ) {
+    assert(id1 != 0 &amp;&amp; id2 != 0 &amp;&amp; "id1 and id2 can not be '0'");  /* OK */
+    if (id1 &lt; id2) {
+        return id1;
+    } else {
+        return id2;
+    }
+    assert("The end of function 'foo' was reached");               /* OK */
+}
+
+/* ルールで違反がレポートされない例 */
+#define ZERO 0
+void f2(int id) {
+    assert(id != 0);  /* OK - 単純な代入 */
+    assert(ZERO);     /* OK - 直接的な 'false' および '0' だけが検出される */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「エラー処理と例外処理」ルール 68
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C Coding Standard
+   MSC11-C. Incorporate diagnostic tests using assertions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC11-C.+Incorporate+diagnostic+tests+using+assertions">https://wiki.sei.cmu.edu/confluence/display/c/MSC11-C.+Incorporate+diagnostic+tests+using+assertions</A>
+
+4. OWASP API Security Top 10-2019
+   API9-Improper Assets Management
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md</A>
+
+</PRE>
+</BODY>
+</HTML>

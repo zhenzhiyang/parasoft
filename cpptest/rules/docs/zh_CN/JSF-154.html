@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+位域只应该有显式的无符号整数或者枚举类型 [JSF-154]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+位域只应该有显式的无符号整数或者枚举类型 [JSF-154]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"位域只应该有显式的无符号整数或者枚举类型。不论是无格式的
+（即不是显式的 signed 也不是 unsigned）char, short, int
+或 long 位域是有符号的还是无符号的都应该是确定的实现。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+使用 wchar_t 和 bool 类型作为位域类型是禁止的，因为
+ISO/IEC 14882:2003 没有明确地定义作为有符号或无符号
+的底层实现。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"显式的声明一个位域是无符号的，可以阻止意外的符号扩展或溢出。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef signed int SINT;
+
+struct S
+{
+    char         b1:2;  /* 违规 */
+    short        b2:2;  /* 违规 */
+    int            :2;  /* 违规 */
+    signed long  b4:2;  /* 违规 */
+    SINT         b5:2;  /* 违规 */
+    bool         b6:2;  /* 违规 */
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef unsigned int UINT;
+typedef enum E {
+    E1, E2
+} ET;
+
+struct S
+{
+    unsigned char  b1:2;  /* OK */
+    unsigned short b2:2;  /* OK */
+    unsigned int     :2;  /* OK */
+    unsigned long  b4:2;  /* OK */
+    UINT           b5:2;  /* OK */
+    ET             b6:2;  /* OK */
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   9.2.1. Declare bit-fields with an explicitly unsigned integral or
+   enumeration type
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.20 Unions and Bit Fields, AV Rule 154
+
+</PRE>
+</BODY>
+</HTML>

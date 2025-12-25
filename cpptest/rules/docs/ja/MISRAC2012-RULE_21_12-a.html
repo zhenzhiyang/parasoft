@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;fenv.h&gt; が提供する機能を使用するべきではない [MISRAC2012-RULE_21_12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;fenv.h&gt; が提供する機能を使用するべきではない [MISRAC2012-RULE_21_12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準ヘッダー ファイル &lt;fenv.h&gt; を #include してはならず、&lt;fenv.h&gt; が
+提供すると指定されている機能を使用してはなりません。
+無効な引数を使用して fesetenv または feupdateenv 関数を呼び出すと、
+未定義の動作につながります。
+以下の理由から、fesetround の呼び出しには注意するべきです。
+1. 丸めモードの設定が予期しない結果につながる場合があります。たとえば、
+   現在の丸めモードを切り上げに設定した場合、式の評価結果が実数での
+   式の値の切り上げ近似値であることは保証されません。
+2.  &lt;math.h&gt; で宣言された関数の一部の実装は、round-to-nearest だけを
+   サポートするよう設計されています。異なる丸めモードを設定しているときに
+   そのような関数を呼び出すと、結果は予測不能です。」
+[MISRA C:2012 Rule 21.12 with Amendment 3]
+
+ルールは以下のグローバル関数の使用を違反としてレポートします。
+- feclearexcept
+- fegetenv
+- fegetexceptflag
+- fegetround
+- feholdexcept
+- feraiseexcept
+- fesetenv
+- fesetexceptflag
+- fesetround
+- fetestexcept
+- feupdateenv
+
+ルールは以下の識別子を違反としてレポートします。
+- FE_ALL_EXCEPT
+- FE_DFL_ENV
+- FE_DIVBYZERO
+- FE_DOWNWARD
+- FE_INEXACT
+- FE_INVALID
+- FE_OVERFLOW
+- FE_TONEAREST
+- FE_TOWARDZERO
+- FE_UNDERFLOW
+- FE_UPWARD
+- FENV_ACCESS
+- fenv_t
+- fexcept_t
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「状況によっては、浮動小数点ステータス フラグの値は指定されません。そのような値に
+アクセスしようとすると、未定義の振る舞いになる場合があります。
+feraiseexcept 関数によって例外が送出される順序は指定されません。したがって、
+ある順序に合わせて設計されたプログラムが正しく動作しないことがあります。」
+[MISRA C:2012 Rule 21.12]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;fenv.h&gt;
+
+void foo ( float x, float y )
+{
+    float z;
+
+    feclearexcept ( FE_DIVBYZERO );         // 違反
+
+    z = x / y;
+
+    if ( fetestexcept ( FE_DIVBYZERO ) )    // 違反
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+&lt;fenv.h&gt; ライブラリで定義された識別子を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.12
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.18 Rule 21.12
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   7.6 Floating-point environment &lt;fenv.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

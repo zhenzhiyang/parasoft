@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+自動記憶域期間を持つすべての非クラス変数を明示的に初期化するべきである [MISRACPP2023-11_6_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+自動記憶域期間を持つすべての非クラス変数を明示的に初期化するべきである [MISRACPP2023-11_6_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、自動記憶域期間を持つ変数に明示的な初期化子がない場合に
+違反をレポートします。
+
+関連ルール
+INIT-03
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+ルールは、クラス、構造体、または共用体型の変数に対しては
+違反をレポートしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作または未定義の動作を防ぐのに役立ちます。
+すべての変数を初期化すると、値が代入されていない変数が
+使用されるリスクが低減されます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int test()
+{
+    int i;           // 違反
+    if (i &gt; 0) {
+        int j;       // 違反
+        int a[10];   // 違反
+        return a[i];
+    }
+    int* p;          // 違反
+    return *p;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int test()
+{
+    int i(0);        // OK
+    if (i &gt; 0) {
+        int j = i;   // OK
+        int a[10]{}; // OK
+        return a[j];
+    }
+    int* p{&amp;i};      // OK
+    return *p;
+}
+
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 11.6.1 All variables should be initialized
+
+</PRE>
+</BODY>
+</HTML>

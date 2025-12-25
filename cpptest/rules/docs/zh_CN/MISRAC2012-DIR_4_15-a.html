@@ -1,0 +1,195 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用浮点表达式，这可能产生 NaN 和 infinity 值 [MISRAC2012-DIR_4_15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用浮点表达式，这可能产生 NaN 和 infinity 值 [MISRAC2012-DIR_4_15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+该规则检查浮点表达式可能产生未检测到
+的无穷大值或 NaN 的情况，有以下两种:
+- 除以 0.0
+- 用无效参数调用 math.h 库中一个函数
+
+下列函数可能会返回一个无穷大值:
+
+    返回无穷大值的条件: x==0
+        log  ( x );
+        logf  ( x );
+        logl  ( x );
+        log10  ( x );
+        log10f  ( x );
+        log10l  ( x );
+        log2  ( x );
+        log2f  ( x );
+        log2l  ( x );
+        logb  ( x );
+        logbf  ( x );
+        logbl  ( x );
+
+    返回无穷大值的条件: x==-1
+        log1p  ( x );
+        log1pf  ( x );
+        log1pl  ( x );
+
+    返回无穷大值的条件: x==-1 || x==1
+        atanh  ( x );
+        atanhf  ( x );
+        atanhl  ( x );
+
+
+下列函数可能会返回 NaN 值:
+
+    返回 NaN 值的条件: x&lt;1
+        acosh  ( x );
+        acoshf  ( x );
+        acoshl  ( x );
+
+    返回 NaN 值的条件: x&lt;0
+        sqrt  ( x );
+        sqrtf  ( x );
+        sqrtl  ( x );
+        log  ( x );
+        logf  ( x );
+        logl  ( x );
+        log10  ( x );
+        log10f  ( x );
+        log10l  ( x );
+        log2  ( x );
+        log2f  ( x );
+        log2l  ( x );
+
+    返回 NaN 值的条件: x&lt;-1
+        log1p  ( x );
+        log1pf  ( x );
+        log1pl  ( x );
+
+    返回 NaN 值的条件: x&lt;-1 || x&gt;1
+        acos  ( x );
+        acosf  ( x );
+        acosl  ( x );
+        asin  ( x );
+        asinf  ( x );
+        asinl  ( x );
+        atanh  ( x );
+        atanhf  ( x );
+        atanhl  ( x );
+
+    返回 NaN 值的条件:  denom == 0
+        fmod  ( numer, denom );
+        fmodf  ( numer, denom );
+        fmodl  ( numer, denom );
+        remainder  ( numer, denom );
+        remainderf  ( numer, denom );
+        remainderl  ( numer, denom );
+        remquo  ( numer, denom, quot );
+        remquof  ( numer, denom, quot );
+        remquol  ( numer, denom, quot );
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2022.2
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+无意中使用无穷大值或 NaN 值会导致未定义的行为
+(例如: 数值也许会被传递给设计上不支持这些数值的代码中)。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于预防未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+对可能返回无穷大值的函数的调用。
+
+#include &lt;math.h&gt;
+
+double returnZero(){
+    return 0.0;
+}
+
+void example() {
+    double someValue = returnZero();
+    double result = log(someValue); // 违规
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+避免使用不适当的参数调用函数。
+
+#include &lt;math.h&gt;
+
+double returnZero(){
+    return 0.0;
+}
+
+void repair() {
+    double someValue = returnZero();
+    if (someValue &gt; 0.0){
+        double result = log(someValue); // 没有违规
+    }
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018 Phase 2 - New C11/C18 Features
+2.2 Section 7 - Directives, 2.2.4 Directive 4.15
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Dir 0.3.1 Floating-point arithmetic should be used appropriately
+
+</PRE>
+</BODY>
+</HTML>

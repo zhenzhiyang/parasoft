@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在一个内部类作用域中声明的标识符不应该隐藏在外部类作用域中声明的标识符 [MISRACPP2023-6_4_1-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在一个内部类作用域中声明的标识符不应该隐藏在外部类作用域中声明的标识符 [MISRACPP2023-6_4_1-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果一个标示符在一个内部范围内声明并且它跟在外部
+作用域中已经存在的标示符使用同样的名称，那么最里面的
+作用域 "隐藏" 外面那个。这可能导致开发人员的困惑。"
+
+如果一个声明在内部类范围的标示符隐藏了 
+一个声明在外部类范围或在父类的 public/protected 部分 
+的标示符，该规则将报告一个违规。
+
+请参阅: CODSTA-CPP-83、CODSTA-CPP-84、MISRA2004-5_2_a、MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+隐藏标识符的名称可能会导致错误和混乱。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C();
+    typedef enum E {EN} ET;
+	
+    class D {
+    public:
+        struct ET{       // 违规 - 枚举型的 typedef 被隐藏
+            int m;
+        };
+    private:
+        int x;           // 违规 - 静态变量被隐藏
+    };
+	
+private:
+    static int x;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C();
+    typedef enum E {EN} ET;
+	
+    class D {
+    public:
+        struct ST{       // OK - 结构体的名称已更改
+            int m;
+        };
+    private:
+        int x;           // OK - 非静态成员没有被隐藏
+    };
+	
+private:
+    int x;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シフト演算子の右辺のオペランドは、ゼロと左辺のオペランドの実質型のビット数より 1 少ない数の間でなければならない [MISRA2012-RULE-12_2_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シフト演算子の右辺のオペランドは、ゼロと左辺のオペランドの実質型のビット数より 1 少ない数の間でなければならない [MISRA2012-RULE-12_2_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「右辺のオペランドが負値であるか、左辺のオペランド以上の幅である場合の
+動作は未定義です。
+たとえば、左シフトまたは右シフトの左辺のオペランドが 16 ビットの整数である
+場合、0 から 15 の数値でシフトすることが重要です。」
+[MISRA C:2012]
+
+このルールは、シフト演算子の両方のオペランドが定数式であり、右辺のオペランド
+の値が以下のいずれかである場合に違反をレポートします。
+- 負値
+- 左辺のオペランドの実質型の幅 (ビット数) と同じかそれより大きい値
+
+「実質型」の定義は MISRA C:2012 標準によります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* このサンプルは、'char'は 8 ビット型、'short' は 16 ビット型、
+    'int' は 32 ビット型であると仮定します。 */ 
+void foo() 
+{
+   1u &lt;&lt; 8;    /* 違反 - '1u' の実質型は unsigned char であり、
+                  8 ビット型である */
+
+   300 &gt;&gt; 16;  /* 違反 - '300' の実質型は signed short であり、
+                  16 ビット型である */
+
+   10 &lt;&lt; -1;   /* 違反 - 負値によるシフト */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* このサンプルは、'char'は 8 ビット型、'short' は 16 ビット型、
+    'int' は 32 ビット型であると仮定します。 */ 
+void foo() 
+{
+   1u &lt;&lt; 7;         /* OK - '1u' の実質型は unsigned char であり、
+                       8 ビット型である */
+
+   300 &gt;&gt; 15;       /* OK - '300' の実質型は signed short であり、
+                       16 ビット型である */
+
+   (int)300 &gt;&gt; 16;  /* OK - '(int)300' の実質型は signed int であり、
+                       32 ビット型である */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.7 Bitwise shift operators
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.7 Bitwise shift operators
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 12.2
+
+</PRE>
+</BODY>
+</HTML>

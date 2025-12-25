@@ -1,0 +1,147 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリ関数 memcmp へのポインター引数は、ポインター型、実質的な signed 型、実質的な unsigned 型、実質的なブール型、または実質的な列挙型を指していなければならない [CODSTA-184]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリ関数 memcmp へのポインター引数は、ポインター型、実質的な signed 型、実質的な unsigned 型、実質的なブール型、または実質的な列挙型を指していなければならない [CODSTA-184]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは memcmp() 関数に渡された引数が次のいずれかの型を指すポインター
+である場合に違反をレポートします。
+- 実質的な文字型
+- 実質的な浮動小数点型
+- 構造体/共用体
+- 関数
+- void
+
+「実質的な型」は MISRA C:2012 規約で定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+標準ライブラリ関数 memcmp は、最初の 2 つの引数が指す 2 つのオブジェクトの
+先頭 n バイトに対してバイト単位で比較を行います。その際、次の問題が発生する
+場合があります。
+- 構造体のメンバーが同じ値を保持していても等しいと判断されない。これは、構造体のメンバー
+  の間にパディングとして不定の値が含まれる場合があり、memcmp はこれらの値も
+  比較の対象とするからです。構造体のメンバーの値が等しくても、パディングが等しい
+  とは仮定できません。
+- 共用体にも同様の問題があるほか、異なるオーバーラップするメンバーの表現が
+  偶然に同じである場合、誤って同じ値を持つと判断される可能性があるという問題も
+  あります。
+- 実質的な浮動小数点型のオブジェクトは、同じ値が異なる表現を使用して格納されている
+  場合があります。
+- 実質的な文字型の配列は、文字列を格納するためによく使用されますが、memcmp を
+  使用してこのような配列を比較するのは誤りである場合があります。なぜなら、
+  比較される文字数は文字列の終端として使用される null 文字の位置ではなく、size_t
+  引数の値によって決定されるからです。結果はそれぞれの文字列の一部ではない文字の
+  比較結果に依存する場合があります。 
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+struct S
+{
+    int i;
+    float f;
+};
+
+union U
+{
+    int i;
+    float f;
+};
+
+void f1(struct S *s1,
+        struct S *s2,
+        union U  *u1,
+        union U  *u2)
+{
+    memcmp( s1, s2, sizeof(struct S) );    /* 違反 */
+    memcmp( u1, u2, sizeof(union U) );     /* 違反 */
+}
+
+void f2()
+{
+    char str1[] = "task";
+    char str2[] = {'t', 'a', 's', 'k'};
+    memcmp( str1, str2, 4);                /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 適切なコードの例 */
+#include &lt;string.h&gt;
+
+struct S
+{
+    int i;
+    unsigned short *us;
+};
+
+void f1(struct S *s1, struct S *s2)
+{
+    memcmp(&amp;s1-&gt;i, &amp;s2-&gt;i, sizeof(int));                    /* OK */
+    memcmp(s1-&gt;us, s2-&gt;us, sizeof(unsigned short));         /* OK */
+}
+
+void f2(unsigned int *uiArr1,
+        unsigned int *uiArr2)
+{
+    memcmp( uiArr1, uiArr2, sizeof(uiArr1) );               /* OK */
+    memcmp( &amp;uiArr1[0], &amp;uiArr2[0], sizeof(uiArr1[0]) );    /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.16
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,142 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非 aggregate 类的所有直接非 static 数据成员都应在构造函数主体的顶部进行初始化 [MISRACPP2023-15_1_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非 aggregate 类的所有直接非 static 数据成员都应在构造函数主体的顶部进行初始化 [MISRACPP2023-15_1_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+对象应在构造函数中完整初始化。建议使用默认成员初始值或构造函数初始化列表。
+
+当非 aggregate 类包含未在构造函数主体的顶部初始化的非 static 数据成员时，
+此规则会检测到该情况。
+
+数据成员在构造函数的顶部通过下列方式之一初始化:
+ - 数据成员有默认的成员初始化值
+ - 数据成员在构造函数初始化列表中初始化
+ - 数据成员的类型包含构造函数的显式声明。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不适用于委托构造函数。
+
+aggregate 是一个类或结构，并且
+  - 没有用户提供的、显式的或继承的构造函数，
+  - 没有 private 或 protected 的非 static 数据成员，
+  - 没有虚拟函数，
+  - 没有虚拟、private 或 protected 基类
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于降低构建成功后存在无效状态的风险。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C1
+{
+public:
+    C1();
+    C1(int i);
+private:
+    int m1;
+    int m2;
+};
+
+C1::C1() : m1(0) {}    // 违规
+C1::C1(int i) {}       // 违规
+
+class C2               // 违规
+{
+public:
+    void f();
+private:
+    int m1;
+    int m2;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C1
+{
+public:
+    C1();
+    C1(int i);
+private:
+    int m1;
+    int m2;
+};
+
+C1::C1() : m1(0), m2(0) {}    // OK
+C1::C1(int i) : C1() {}       // OK
+
+class C2                      // OK
+{
+public:
+    void f();
+private:
+    int m1 = 0;
+    int m2 = 0;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   11.6.1 Aggregates
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.1.4 All direct, non-static data members of a class should be initialized before the class object is accessible
+
+</PRE>
+</BODY>
+</HTML>

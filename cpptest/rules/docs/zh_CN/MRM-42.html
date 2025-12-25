@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在析构函数中调用 fclose() 函数来关闭用于打开文件的指针成员 [MRM-42]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在析构函数中调用 fclose() 函数来关闭用于打开文件的指针成员 [MRM-42]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当使用指针成员打开一个文件(使用  'fopen' 函数)并且
+该文件没有在析构函数(使用 'fclose' 函数)中被关闭时，
+此规则报告一个违规消息。
+
+参见: MRM-33, BD-RES_LEAKS
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+本规则认为只有当析构函数直接调用下面的函数时才是关闭一个文件:
+- 在一个指针成员上调用 'fclose' 函数或者
+- 在一个指针成员上包含直接调用 'fclose' 函数的成员函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"预防资源泄漏，尤其是在出现错误的情况下。
+在析构函数中释放资源为资源管理提供了一种便捷的方法，
+尤其针对一些例外情况。而且，如果存在某个资源泄漏的可
+能性，那么该资源应该在自动清除该资源的析构函数的类中
+被包裹起来。" [JSF]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+class A
+{
+public:
+    A (const char *n, const char * a) 
+    { 
+        fp = fopen(n,a); 
+    }
+    
+    ~A ()                               // 违规
+    {
+    }
+
+private:
+    FILE *fp;
+};
+
+class B                                 // 违规
+{
+public:
+    B ();
+    void init(const char *n, const char * a);
+
+private:
+    FILE *fp;
+};
+
+void B::init(const char *n, const char * a) {
+    this-&gt;fp = fopen(n,a);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+class A
+{
+public:
+    A (const char *n, const char * a) 
+    { 
+        fp = fopen(n,a); 
+    }
+    
+    ~A ()                                // OK
+    {
+        fclose(fp);
+    }
+
+private:
+    FILE *fp;
+};
+
+class B                                  // OK
+{
+public:
+    B ();
+    ~B();
+    void init(const char *n, const char * a);
+    void finish();
+
+private:
+    FILE *fp;
+};
+
+void B::init(const char *n, const char * a) {
+    this-&gt;fp = fopen(n,a);
+}
+
+void B::finish() {
+    fclose(this-&gt;fp);
+}
+
+B::~B() {
+    finish();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 79
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

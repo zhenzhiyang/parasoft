@@ -1,0 +1,190 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在运算表达式中或函数调用参数中使用++或--操作符 [GJB8114-R_1_6_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在运算表达式中或函数调用参数中使用++或--操作符 [GJB8114-R_1_6_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在组合中使用增加和减少操作
+附带其他操作符是不被推荐的，因为：
+  - 他会显著的降低代码可读性；
+  - 他会引用额外的副作用到语句中
+    并可能导致未定义的行为。
+从任何其他操作符中使用独立的
+这些操作会更清晰。" [MISRA C:2012]
+
+"访问一个不稳定的对象，修改一个对象, 
+修改一个文件, 或者调用一个函数任何一种操作
+都是这些副作用，可能会改变执行
+环境的状态。" [ISO/IEC 9899:1999]
+
+该规则报告违规在一个全表达式中的++或者--操作符
+被使用到和至少有一个副作用操作数。
+该规则假定每个函数调用（隐藏的或明确的）
+会导致一个副作用。
+
+参见: MISRA2004-12_13
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"本规则的目的是认为一个函数调用都是一个副作用。
+所有充分表达的子表达式都被视为
+评估此规则的目的，
+即使是指定为不被该规则进行评估。" [MISRA C:2012]
+
+在C++ 代码中，该规则不进行报告违规当
+调用操作符++和--的函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则避免未定义的行为并且增强代码可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+Example 1:
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    a = ++b + c--;             /* 违规*/
+    
+    if (a++ &gt; fooint(2))       /* 违规*/
+    {
+        //...
+    }
+    
+    c = fooint(--b);           /* 违规*/
+}
+
+Example 2:
+int fun(int p); 
+int main(void) 
+{ 
+    int x = 1, y = 2, z = 3;     
+    int r;     
+    y = y + (x++);   //违背1 
+    z = z + (++y);   //违背2 
+    z = fun(--z);    //违背3 
+    r = fun(z--);    //违背4 
+    return (0); 
+} 
+int fun(int p) 
+{ 
+    int ret; 
+    ret = 2*p; 
+    return ret; 
+} 
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+Example 1:
+int fooint(int);
+
+void foo(){
+    int a, b, c;
+    ++b;                       /* OK */
+    a = b + c;
+    c--;                       /* OK */
+    
+    ++a;                       /* OK */
+    if (a &gt; fooint(2))         /* OK */
+    {
+        //...
+    }
+    
+    b--;                       /* OK */
+    c = fooint(b);             /* OK */
+}
+
+Example 2:
+int fun(int p); 
+int main(void) 
+{ 
+    int x = 1, y = 2, z = 3;     
+    int r;     
+    y = y + x;        
+    x++;             //遵循1 
+    y++;             //遵循2 
+    z = z + y;        
+    z--;             //遵循3 
+    z = fun(z);       
+    r = fun(z);       
+    z--;             //遵循4 
+    return (0); 
+} 
+int fun(int p) 
+{ 
+    int ret; 
+    ret = 2*p; 
+    return ret; 
+} 
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 13.3
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3 Expressions
+   5.1.2.3 Program execution
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.5 Expressions
+   5.1.2.3 Program execution
+
+4. GJB8114 5.6.1.5 准则 R-1-6-5
+
+</PRE>
+</BODY>
+</HTML>

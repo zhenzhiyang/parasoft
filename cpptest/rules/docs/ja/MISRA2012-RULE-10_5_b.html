@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+実質的なブール型から、また実質的なブール型にキャストしてはならない [MISRA2012-RULE-10_5_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+実質的なブール型から、また実質的なブール型にキャストしてはならない [MISRA2012-RULE-10_5_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「明示的なキャストは、正当な機能的理由がある場合に利用できます。
+ただし、一部の明示的なキャストは不適切とみなされます。
+- C99 では、_Bool へのキャストまたは代入の結果は常に 0 または 1 です。
+  これは実質的なブール型として定義された他の型へのキャストの場合には、
+  常に該当するとはかぎりません。
+- 実質的なブール型から他の型へのキャストは、意味がない可能性が高いでしょう。
+ [MISRA C:2012 Rule 10.5]
+
+このルールは、以下の場合に違反をレポートします。
+- ブール型以外の実質的な型の式を明示的に実質的なブール型にキャストしている。
+- 実質的なブール型の式を明示的にブール型以外の実質的な型にキャストしている。
+ 
+「実質的な型」という用語は、MISRA C:2012 規約で定義されていますが、
+ツールによっては、その他の「実質的なブール型」の識別方法がある場合もあります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、次のいずれかとして定義される型を「実質的なブール型」とみなします。
+  - C99 標準ライブラリ 'stdbool' で定義された _Bool 型
+  - 関係演算子、等価演算子、論理演算子の結果
+  - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+  - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+     'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義される char 型
+    -- short または int 型
+    -- 2 つの列挙子を持つ列挙型
+
+「実質的なブール型」の内部で定義された列挙定数は「実質的なブール型」を持ちます。
+
+値が '0' および '1' の整数定数は「実質的なブール型」の定数とみなされます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「値が 0 または正および負の 1 の整数定数式は、実質的なブール型として定義された
+型にキャストできます。これにより、非 C-99 ブール型モデルの実装が許されます。」
+[MISRA C:2012 Rule 10.5]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱を防ぎ、不要な明示的キャストを避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef enum {false, true} bool;    /* 実質的なブール型 */
+typedef enum { e1, e2  }   etype;   /* 実質的な列挙型 */
+
+void foo()
+{
+    bool            b;
+    etype           e;
+    char            ch;
+    unsigned int    ui;
+    double          d;
+
+    (bool)2;        /* 違反 - "signed constant"   から "boolean" */
+    (bool)ch;       /* 違反 - "character"         から "boolean" */
+    (bool)e;        /* 違反 - "enum"              から "boolean" */
+    (bool)ui;       /* 違反 - "unsigned"          から "boolean" */
+    (bool)d;        /* 違反 - "floating"          から "boolean" */
+    (int)b;         /* 違反 - "boolean"           から "signed" */
+    (float)false;   /* 違反 - "boolean constant"  から "floating" */
+    (char)b;        /* 違反 - "boolean"           から "character" */
+    (etype)b;       /* 違反 - "boolean"           から "enum" */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 違反がレポートされないコードの例 */
+typedef enum {false, true} bool;    /* 実質的なブール型 */
+
+void foo()
+{
+    bool            b;
+
+    (bool)1;        /* OK - 例外 */
+    (bool)0;        /* OK - 例外 */
+    (bool)true;     /* OK - "boolean constant" から "boolean" */
+    (int)1;         /* OK - "signed constant"  から "signed" */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.5
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.10 Rule 10.5
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインターが指す型から変換によって 'const'、'volatile'、'_Atomic' 修飾子を取り除いてはならない [MISRAC2012-RULE_11_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインターが指す型から変換によって 'const'、'volatile'、'_Atomic' 修飾子を取り除いてはならない [MISRAC2012-RULE_11_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ポインターが指す型から変換によって 'const'、'volatile'
+または '_Atomic' 修飾子を取り除いている場合に違反をレポートします。
+暗黙的な変換と明示的なキャストの両方がチェックされます。
+
+「指し示される型に関連付けられた修飾子を取り除こうとする試みは、すべて
+型修飾の原則の違反です。」[MISRA-C:2012]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「_Atomic 修飾子は atomic 型を指定します。atomic 型のサイズ、
+表現、アライメントは、対応する未修飾型のサイズ、表現、アライメントと
+同じである必要はありません。」[ISO/IEC 9899:2017]
+
+このルールは C 言語でだけ有効です - C++ のファイルに対しては違反は
+レポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+以下の問題を防ぐのに役立ちます。
+
+「指し示されるオブジェクトから修飾子が取り除かれた場合に発生する可能性が
+ある問題には、以下のようなものがあります。
+* 'const' 修飾子を取り除くと、オブジェクトの読み取り専用ステータスが外れ、
+  オブジェクトが変更される可能性があります
+* 'const'修飾子を取り除くと、オブジェクトにアクセスしたときに例外が発生する
+  可能性があります
+* 'volatile' 修飾子を取り除くと、最適化によって消去されたオブジェクトにアクセス
+   する可能性があります
+* _Atomic 修飾子を取り除くと、オブジェクトのロック ステータスが外れ、
+  メモリ破壊が起こる可能性があります」
+[MISRA C:2012 Rule 11.8 with Amendment 4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+volatile int* v1;
+const volatile int* v2;
+void bar(int*);
+int* foo1(_Atomic int* v3) {
+    const int* v4 = v1;         // 違反 (volatile が取り除かれている)
+    v4 = v2;                    // 違反 (volatile が取り除かれている)
+    bar(v3);                    // 違反 (_Atomic が取り除かれている)
+    return v2;                  // 違反 (const、volatile が取り除かれている)
+}
+int* foo2(_Atomic int* v3) {
+    const int* v4 = (const int*)v1;   // 違反 (volatile が取り除かれている)
+    v4 = (const int*)v2;              // 違反 (volatile が取り除かれている)
+    bar((int*)v3);                    // 違反 (_Atomic が取り除かれている)
+    return (int*)v2;                  // 違反 (const、volatile が取り除かれている)
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+volatile int* v1;
+const volatile int* v2;
+void bar(_Atomic int*);
+const volatile int* foo1(_Atomic int* v3) {
+    const volatile int* v4 = v1;    // OK
+    v4 = v2;                        // OK
+    bar(v3);                        // OK
+    return v2;                      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018
+   Phase 3 - Multi-threading and atomics
+   2.2 Section 8 - Rules, 2.2.6 Rule 11.8
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 11.8
+
+3. ISO/IEC 9899:2017 Programming languages -- C
+   6.2.5 Types
+
+</PRE>
+</BODY>
+</HTML>

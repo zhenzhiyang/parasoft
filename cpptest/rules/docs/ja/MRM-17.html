@@ -1,0 +1,77 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラスで operator delete[] のオーバーロードを定義する場合、プレーン、配置構文、および nothrow のすべてを提供しなければならない [MRM-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラスで operator delete[] のオーバーロードを定義する場合、プレーン、配置構文、および nothrow のすべてを提供しなければならない [MRM-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「クラスで operator delete[] のオーバーロードを定義する場合、プレーン、
+配置構文、および nothrow (例外を投げない) のすべてを提供しなければ
+ならない。これに従わないと、組み込みの operator delete[] が隠蔽されて、
+クラスのユーザから利用できない」
+
+関連ルール
+MRM-16、MRM-15、MRM-14
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+他のオーバーロードされた delete[] 演算子が隠蔽されるのを防ぎます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;new&gt;
+class MyClass    // 違反 
+{												       
+public:
+	static void operator delete[](void* _Ptr) throw( );
+};
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;new&gt;
+class MyClass1   // OK
+{																
+public:
+	static void operator delete[](void* _Ptr) throw( );
+	static void operator delete[](void* _Ptr, const std::nothrow_t&amp;) throw( );
+	static void operator delete[](void*, void*) throw( );
+};
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「クラス設計と継承」ルール 46
+
+</PRE>
+</BODY>
+</HTML>

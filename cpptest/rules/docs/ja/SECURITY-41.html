@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+chroot を呼び出す場合、chdir を呼び出す [SECURITY-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+chroot を呼び出す場合、chdir を呼び出す [SECURITY-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+chroot(dir) 関数は、関数が呼び出されたプロセスのみかけのルート ディレクトリを、
+指定されたディレクトリに変更します。このディレクトリは、スラッシュで始まるパス名の
+ルートとして使用されます。
+
+chroot で始まるディレクトリ構造は、プロセスを定義されたエリアに制限するため、ジェイル
+と呼ばれます。しかし、chroot の呼び出しは、実際に作業ディレクトリを変更するわけでは
+ありません。そのため、新しいルートがカレント ディレクトリの子である場合、アプリケーションは
+依然として範囲外のリソースにアクセスできます。
+
+アプリケーションは、chroot を実行する前に、以下のようにジェイル内のディレクトリに
+明示的に移動するべきです。
+    chdir(dir);
+    chroot(dir);
+あるいは、chroot を呼び出した後に、新しいルート ディレクトリの相対ディレクトリに
+移動するべきです。
+    chroot(dir);
+    chdir("/");
+
+このルールは、chroot が呼び出されているが、同じ関数のどこにも 
+chdir の呼び出しがない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+カレント ディレクトリが chroot ジェイルの外に取り残されるために発生するジェイル ブレイクの
+リスクを軽減します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void Example(const char *path)
+{
+    chroot(path); /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void Repair(const char *path)
+{
+    chdir(path);
+    chroot(path); /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. CWE-243: Creation of chroot Jail Without Changing Working Directory
+   <A HREF="http://cwe.mitre.org/data/definitions/243.html">http://cwe.mitre.org/data/definitions/243.html</A>
+
+2. Best Practices for UNIX chroot() Operations
+   <A HREF="http://www.unixwiz.net/techtips/chroot-practices.html">http://www.unixwiz.net/techtips/chroot-practices.html</A>
+
+3. How to break out of a chroot() jail
+   <A HREF="http://www.bpfh.net/simes/computing/chroot-break.html">http://www.bpfh.net/simes/computing/chroot-break.html</A>
+
+</PRE>
+</BODY>
+</HTML>

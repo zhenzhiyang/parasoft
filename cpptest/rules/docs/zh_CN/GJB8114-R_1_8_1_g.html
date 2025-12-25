@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 while/for/do...while 循环内的 "if" 或 "switch" 语句后不应存在不可达代码 [GJB8114-R_1_8_1_g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 while/for/do...while 循环内的 "if" 或 "switch" 语句后不应存在不可达代码 [GJB8114-R_1_8_1_g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"这条规则涉及到在任何情况下都不能覆盖到、
+在编译时能被识别的代码。也包括能够覆盖到但是从不执行的代码.
+一部分代码如果没有控制流路径从相关的输入点进入是覆盖不到的的."
+如果出现下面的情况这条规则就会报错:
+-在'if/else'结构中每条分支都没有'break', 'continue' or 'return'
+-switch结构中每条'case'和'default'中都没有 'return' 
+参考:MISRA2004-14_1_a, MISRA2004-14_1_b, MISRA2004-14_1_c,
+          MISRA2004-14_1_d, MISRA2004-14_1_e, MISRA2004-14_1_f
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则预防无用的代码.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo( int c ) {
+    while ( c &gt; 1 ) {
+        if ( c &gt; 2 ) {    // Violation
+            continue;
+        } else {
+            break;
+        }
+        c++;              // 不可达代码
+    }
+
+    for (int i = 0; i &gt; 1; i++ ) {
+        switch(i){        // 违规
+        case 1:
+            i++;
+            return i;
+        case 2:
+            i = i + 2;
+            return i;
+        default:
+            return i;
+        }
+        c++;              // 不可达代码
+    }
+    return c;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo( int c ) {
+    while ( c &gt; 1 ) {
+        c++;
+        if ( c &gt; 2 ) {    // OK
+            continue;
+        } else {
+            break;
+        }
+    }
+
+    for (int i = 0; i &gt; 1; i++ ) {
+        c++;
+        switch(i){        // OK
+        case 1:
+            i++;
+            return i;
+        case 2:
+            i = i + 2;
+            return i;
+        default:
+            return i;
+        }
+    }
+    return c;
+}
+
+
+参考文献:
+
+1. MISRA-C:2004 C语言在关键系统中的使用指南
+    第六章节,第14部分
+
+2. 联合攻击战斗机, 飞行器, C++ 编码规范
+    第4.24 控制流结构章节, AV 第186条规则
+
+3. MISRA-C:2004 C语言在关键系统中的使用指南
+    第六章节,第0部分,第0-1-1条规则
+
+4. GJB8114 5.8.1.1 准则 R-1-8-1 
+
+</PRE>
+</BODY>
+</HTML>

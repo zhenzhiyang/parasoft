@@ -1,0 +1,179 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不允许从析构、释放和交换中抛出异常 [EXCEPT-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不允许从析构、释放和交换中抛出异常 [EXCEPT-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+绝不允许从析构函数、资源释放函数(例如，
+操作符删除)或交换函数中报告错误。这些
+关键函数不能失败，因为它们对于事务性
+编程中的两个关键操作是必需的:
+在处理过程中遇到问题时退出工作，和
+在没有问题时提交工作。如果来自析构函数、
+操作符删除或交换函数的异常被抛出或被称
+为可以抛出异常的函数，则该规则将报告违规。
+参见:EXCEPT-03
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果有外部'C'链接，或在声明中使用
+空异常规范throw()或noexcept，
+函数不能抛出任何异常。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止在析构函数、运算符删除和交换函数之外传播异常。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Exceptions{};
+
+class A{
+    A();
+    ~A();
+    void operator delete(void*);
+};
+
+A::~A(){
+    throw Exceptions();            // Violation
+}
+
+void A::operator delete(void*){
+    throw Exceptions();            // Violation
+}
+
+class B {
+public:
+    B();
+    ~B();
+    void operator delete(void*);
+    void foo();        // can throw exceptions
+    static void soo(); // can throw exceptions
+};
+
+B::~B(){
+    foo();                         // Violation
+}
+
+void B::operator delete(void*){
+    soo();                         // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A{
+    A();
+    ~A();
+    void operator delete(void*);
+    void foo() throw();        // can not throw exceptions
+    static void soo() throw(); // can not throw exceptions
+};
+
+A::~A(){
+    foo();                         // OK
+}
+
+void A::operator delete(void*){
+    soo();                         // OK
+}
+
+class B {
+public:
+    B();
+    ~B();
+    void operator delete(void*);
+    void foo();        // can throw exceptions
+    static void soo(); // can throw exceptions
+};
+
+B::~B(){
+    try{
+        foo();                     // OK
+    } catch (...){
+    }
+}
+
+void B::operator delete(void*){
+    try{
+        soo();                     // OK
+    } catch (...){
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 51
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-5-3
+
+5. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+6. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 8
+
+7. SEI CERT C++ Coding Standard
+   DCL57-CPP. Do not let exceptions escape from destructors or deallocation
+   functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL57-CPP.+Do+not+let+exceptions+escape+from+destructors+or+deallocation+functions</A>
+
+8. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

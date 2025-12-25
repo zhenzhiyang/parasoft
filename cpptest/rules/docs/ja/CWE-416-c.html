@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+解放されたメモリはいかなる場合でもその後にアクセスしてはならない [CWE-416-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+解放されたメモリはいかなる場合でもその後にアクセスしてはならない [CWE-416-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+"無効なオブジェクトには、主に次の 3 つの状態がある。:
+- 削除済みオブジェクト：典型的な例としては、スコープから抜けた後のスタック上の
+  オブジェクトや解放後のフリーストア上のオブジェクトがある。
+- 意味的に無効化されたオブジェクト：典型的な例としては、削除済みオブジェクトを指す
+  ダングリング (ぶら下がり) ポインタ (例：delete p; とした直後のポインタ p) や、無効化
+  されたイテレータがある。一般に、無効化されたオブジェクトに代わる有効な値を代入する
+  以外は、何をしても未定義で、安全ではない。
+- 決して有効にならないオブジェクト
+オブジェクトの生存期間と有効性に注意しよう。無効なイテレータやポインタを決して参照しないこと。
+delete が行うこと、または行わないことに関して、仮定を設けてはならない。解放済みのメモリーは
+解放されたのであり、どのような状況であっても引き続いてアクセスするべきではない。
+
+このルールは、削除されたオブジェクトへのポインターが使用されている場合、
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、単純なケースだけをチェックします。変数、
+パラメータ、a[b]、a.b、a-&gt;b、*a 式が、削除された後に使用
+されている場合、エラーをレポートします。
+このルールは、フローをチェックしません。delete とポインターの使用の間に
+case、default、break、continue、return、throw、goto、exit()、abort() がない場合に
+削除されたオブジェクトへのポインターが使用されているとみなします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+安全でなくエラーを起こしやすいコードが記述されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+char* foo1( ) {	
+    char * a = new char;
+    delete a;
+    return a;         // 違反
+};
+
+char* foo2(char * ptr){
+    char * a = new char;
+    if(a &gt; ptr){
+        delete a;
+        (*a)++;       // 違反
+    } else {
+        (*a)++;       // OK
+    }
+    a = ptr + 1;
+    return a;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+無効なオブジェクトを使用してはいけません。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-5. Memory management functions shall ensure the following: (a)
+   deterministic behavior resulting with the existence of worst-case execution
+   time, (b) avoiding memory fragmentation, (c) avoid running out of memory,
+   (d) avoiding mismatched allocations or deallocations, (e) no dependence on
+   non-deterministic calls to kernel
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「型安全」ルール 99
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 70.1
+
+5. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-416: Use After Free
+   <A HREF="https://cwe.mitre.org/data/definitions/416.html">https://cwe.mitre.org/data/definitions/416.html</A>
+
+</PRE>
+</BODY>
+</HTML>

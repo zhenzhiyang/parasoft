@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+一个 for-range-initializer 应最多包含一个函数调用 [MISRACPP2023-9_5_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+一个 for-range-initializer 应最多包含一个函数调用 [MISRACPP2023-9_5_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当基于范围的 'for' 语句的初始值表达式包含一个以上的函数调用时，
+此规则将报告该情况。
+
+以下表达式被视为函数调用:
+- 显式函数调用
+- 隐式函数调用（例如构造函数和运算符）
+- 任何创建 class 类型对象的表达式 (即使没有实际调用的构造函数)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当基于范围的 'for' 语句的 for-range-initializer 创建临时对象时，
+此规则有助于防止与对象生命周期违规相关的未定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    const char* begin() const;
+    const char* end() const;
+    const S&amp; operator[](int) const;
+    operator int() const;
+    const S&amp; baz() const;
+};
+int bar();
+S make(int);
+void foo(S s)
+{
+    for (auto i: make(bar()));      // 违规: make(), bar()
+    for (auto i: make(0)[1]);       // 违规: make(), operator[]
+    for (auto i: (new S)-&gt;baz());   // 违规: class creation, baz()
+    for (auto i: make(s));          // 违规: operator int(), make()
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+在 for-range-initializer 中最多使用一次函数调用。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.5.2 A for-range-initializer shall contain at most one function call
+
+</PRE>
+</BODY>
+</HTML>

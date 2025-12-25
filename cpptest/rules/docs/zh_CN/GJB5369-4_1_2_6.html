@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+禁止在块中使用 #define 或 #undef [GJB5369-4_1_2_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+禁止在块中使用 #define 或 #undef [GJB5369-4_1_2_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+尽管在一个代码文件的任何地方放置 #define 或者
+#undef 是合法的，但是把他们放在程序块中是一个误导，
+因为这样意味着给那段程序块一个范围限制，
+但是本意却不是那样的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高代码的可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int* x ) {
+#define CHECKPARAM(p) (p != 0)  // 违规
+    if (CHECKPARAM(x)) {
+	/* ... */
+    }
+#undef CHECKPARAM               // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define CHECKPARAM(p) (p != 0) // OK- 宏在任何块的外面定义
+void foo( int* x ) {
+    if (CHECKPARAM(x)) {
+        /* ... */
+    }
+}
+#undef CHECKPARAM              // OK- 宏在任何块的外面撤销定义
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 C语言在关键系统中的使用指南
+    第6,章 第19部分
+
+2. 来源: Misra指南-第91条规则
+
+3. MISRA C++:2008 C++语言在关键系统中的使用指南
+   第6章，第16部分，第16-0-2条规则
+
+4.  国家军用标准GJB 5369－2005 航天型号软件 C 语言安全子集
+4.1.2.5  避免在一个程序块中单独使用"#define"
+
+4.  国家军用标准GJB 5369－2005 航天型号软件 C 语言安全子集
+4.1.2.6 避免在一个程序块中单独使用"#undef"
+
+</PRE>
+</BODY>
+</HTML>

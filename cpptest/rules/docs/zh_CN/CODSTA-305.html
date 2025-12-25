@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有枚举值都应能在位域的宽度范围内表示 [CODSTA-305]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有枚举值都应能在位域的宽度范围内表示 [CODSTA-305]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当位域类型为枚举，而位域的大小不足以表示该枚举类型的所有枚举值时，
+该规则会检测到相应情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则检查：
+* 作用域和非作用域枚举
+* 固定和非固定基础类型的枚举
+* signed 和 unsigned 基础类型的枚举 (以及符号性由实现定义的情况)
+
+如果该枚举类型为不透明的枚举声明 (它定义了该枚举类型，但并未定义其枚举值)，
+而转换单元中没有为其提供定义，则该规则假定该位域需要的位数与枚举的基础类型相同。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于避免意外行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+enum Line : unsigned char
+{
+    Plain,
+    Dash,
+    Dot
+};
+struct S
+{
+    // 无法表示 Dot:
+    Line lineStyle : 1; // 违规
+};
+
+// 不透明的枚举声明:
+enum Colors : signed char;
+struct R
+{
+    // 可能无法代表所有 Colors 值:
+    Colors brightColor : 4; // 违规
+};
+
+// 未命名的位域:
+struct Q
+{
+    Line : 1;   // 违规
+    Colors : 1; // 违规
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+enum Line : unsigned char
+{
+    Plain,
+    Dash,
+    Dot
+};
+struct S
+{
+    Line lineStyle : 2; // OK
+};
+
+// 不透明的枚举声明:
+enum Colors : signed char;
+struct R
+{
+    // 假定 signed 字符为 8 位类型:
+    Colors brightColor : 8; // OK
+};
+
+// 未命名的位域
+struct Q
+{
+    Line : 2;   // OK
+    Colors : 8; // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.2 A bit-field shall have an appropriate type
+
+</PRE>
+</BODY>
+</HTML>

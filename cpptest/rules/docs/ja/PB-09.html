@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+演算子は値を参照で返してはならない [PB-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+演算子は値を参照で返してはならない [PB-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、オブジェクトを返すべき状況で参照を返しているケースを検出します。
+ 次の演算子は、参照で値を返してはいけません。
+a&amp;b、a^b、a|b、~a、a!=b、a&lt;=b、a&lt;b、a==b、a&gt;=b、a&gt;b、a!b、a&amp;&amp;b、a||b、
++a、-a、a%b、a*b、a+b、a-b、a/b
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトの代わりに参照が返され、結果として
+データ破損やメモリ リークが発生するのを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const A&amp; operator&amp;  ( A &amp;x );   // 違反 - (a &amp; b)
+    const A&amp; operator^  ( A &amp;x );   // 違反 - (a ^ b)
+    const A&amp; operator|  ( A &amp;x );   // 違反 - (a | b)
+    const A&amp; operator!= ( A &amp;x );   // 違反 - (a != b)
+    const A&amp; operator&lt;= ( A &amp;x );   // 違反 - (a &lt;= b)
+    const A&amp; operator&lt;  ( A &amp;x );   // 違反 - (a &lt; b)
+    const A&amp; operator== ( A &amp;x );   // 違反 - (a == b)
+    const A&amp; operator&gt;= ( A &amp;x );   // 違反 - (a &gt;= b)
+    const A&amp; operator&gt;  ( A &amp;x );   // 違反 - (a &gt; b)
+    const A&amp; operator&amp;&amp; ( A &amp;x );   // 違反 - (a &amp;&amp; b)
+    const A&amp; operator|| ( A &amp;x );   // 違反 - (a || b)
+    const A&amp; operator%  ( A &amp;x );   // 違反 - (a % b)
+    const A&amp; operator*  ( A &amp;x );   // 違反 - (a * b)
+    const A&amp; operator+  ( A &amp;x );   // 違反 - (a + b)
+    const A&amp; operator-  ( A &amp;x );   // 違反 - (a - b)
+    const A&amp; operator/  ( A &amp;x );   // 違反 - (a / b)
+    const A&amp; operator~  ( );        // 違反 - (~a)
+    const A&amp; operator!  ( );        // 違反 - (!a)
+    const A&amp; operator+  ( );        // 違反 - (+a)
+    const A&amp; operator-  ( );        // 違反 - (-a)
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A {
+public:
+    const A operator&amp;  ( A &amp;x );   // OK - (a &amp; b)
+    const A operator^  ( A &amp;x );   // OK - (a ^ b)
+    const A operator|  ( A &amp;x );   // OK - (a | b)
+    const A operator!= ( A &amp;x );   // OK - (a != b)
+    const A operator&lt;= ( A &amp;x );   // OK - (a &lt;= b)
+    const A operator&lt;  ( A &amp;x );   // OK - (a &lt; b)
+    const A operator== ( A &amp;x );   // OK - (a == b)
+    const A operator&gt;= ( A &amp;x );   // OK - (a &gt;= b)
+    const A operator&gt;  ( A &amp;x );   // OK - (a &gt; b)
+    const A operator&amp;&amp; ( A &amp;x );   // OK - (a &amp;&amp; b)
+    const A operator|| ( A &amp;x );   // OK - (a || b)
+    const A operator%  ( A &amp;x );   // OK - (a % b)
+    const A operator*  ( A &amp;x );   // OK - (a * b)
+    const A operator+  ( A &amp;x );   // OK - (a + b)
+    const A operator-  ( A &amp;x );   // OK - (a - b)
+    const A operator/  ( A &amp;x );   // OK - (a / b)
+    const A operator~  ( );        // OK - (~a)
+    const A operator!  ( );        // OK - (!a)
+    const A operator+  ( );        // OK - (+a)
+    const A operator-  ( );        // OK - (-a)
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 4 章 21 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Design and Declaration", Item 23
+
+</PRE>
+</BODY>
+</HTML>

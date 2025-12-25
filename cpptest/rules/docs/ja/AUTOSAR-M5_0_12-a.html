@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+signed char 型及び unsigned char 型は、数値データの格納及び使用に限って用いなければならない [AUTOSAR-M5_0_12-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+signed char 型及び unsigned char 型は、数値データの格納及び使用に限って用いなければならない [AUTOSAR-M5_0_12-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「char 型には、単なる char、signed char および unsigned char の 3 つの種類があります。
+signed char および unsigned char は数値データに使用し、単なる char は文字データに使用
+するべきです。単なる char 型の符号は実装定義であり、信頼するべきではありません。」
+
+このルールは、文字データに signed char または unsigned char が使用されている場合に
+違反をレポートします。
+
+関連ルール
+MISRA2004-6_1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性を向上させ、分かりやすくします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( signed char a ) {
+
+    if (a == 'A' || a == 'B' || a == 'C') /* 違反 - signed char を 
+                                             文字値と比較している */
+    {
+    	a = 'B';                          /* 違反 - 文字値を
+    	                                     signed char に代入している */
+    }
+}
+
+/* 不正なコードの例 */
+
+void fooc(signed char puc);
+char foosc(int pi);
+
+signed char foo1(char p)
+{
+    unsigned char uc = 'x'; /* 違反 - unsigned char を文字値で 
+                                         初期化している */
+    int i;
+    i = uc + p;             /* 違反 - 式の中で 単なる char と 
+                               unsigned char を混在させている */
+
+    fooc('y');              /* 違反 - signed char のパラメーター型の関数で、
+                               引数として文字値を使用している */
+
+    switch(uc){
+    case 1:
+         uc = foosc(1);  /* 違反 - 単なる char をunsigned char に代入している*/
+         break;
+    case 'x':            /* 違反 - 条件に unsigned char がある switch 文の 
+                                          case で文字データを使用している*/
+         uc = 'x' + uc;  /* 違反 - 式の中で unsigned char と単なる char を
+                                        混在させている */
+         break;
+    }
+
+    return '\0';  /* 違反 - 戻り型が singed char の関数で
+			文字値を返している */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( signed char a ) {
+
+    if (65 &lt;= a &amp;&amp; a &lt;= 67)  /* OK */
+    {
+    	a = 66;              /* OK */
+    }
+}
+
+/* 正しいコードの例 */
+
+void fooc(char pc);
+char foosc(int pi);
+
+signed char foo1(char p)
+{
+    unsigned char uc = 0x78; /* OK */
+    int i;
+    i = uc + (int)p;         /* OK */
+
+    fooc('y');               /* OK */
+
+    switch(uc){
+    case 1:
+         uc = (unsigned char)foosc(1);  /* OK */
+         break;
+    case 0x78:               /* OK */
+         uc = 'x' + 10;      /* OK */
+         break;
+    }
+
+    return 0;                /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-12. Signed char and unsigned char type shall only be used for the
+   storage and use of numeric values
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-12
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.3 The numerical value of a character shall not be used
+
+4. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+5. SEI CERT C Coding Standard
+   INT07-C. Use only explicitly signed or unsigned char type for numeric
+   values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values">https://wiki.sei.cmu.edu/confluence/display/c/INT07-C.+Use+only+explicitly+signed+or+unsigned+char+type+for+numeric+values</A>
+
+</PRE>
+</BODY>
+</HTML>

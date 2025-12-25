@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;ctype.h&gt; ライブラリの関数に渡される値は 'unsigned char' として表現できる値または 'EOF' でなければならない [MISRA2012-RULE-21_13]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;ctype.h&gt; ライブラリの関数に渡される値は 'unsigned char' として表現できる値または 'EOF' でなければならない [MISRA2012-RULE-21_13]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、&lt;ctype.h&gt; ライブラリ関数のパラメーターとして予期しない値が渡されている
+場合に違反をレポートします。
+&lt;ctype.h&gt; 関数の int 型引数に期待される値は、unsigned char 型の範囲内、またはEOF
+に等しい負の値です。
+
+このルールは、次の関数に渡される値をチェックします。
+
+条件: c&gt;=-1 &amp;&amp; c&lt;=255
+    isalnum ( c );
+    isalpha ( c );
+    isblank ( c ); 
+    iscntrl ( c );
+    isdigit ( c );
+    isgraph ( c );
+    islower ( c );
+    isprint ( c );
+    ispunct ( c );
+    isspace ( c );
+    isupper ( c );
+    isxdigit ( c );
+    tolower ( c ); 
+    toupper ( c );
+ 
+関連ルール
+BD-API-BADPARAM、BD-API-NEGPARAM、BD-API-VALPARAM
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.0
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+unsigned char 型の範囲内の値、またはEOF に等しい負の値以外の値を
+使用すると、未定義の振る舞いが発生します。
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[ヒューリスティックを使用して ctype.h ヘッダーの関数の呼び出しを検出]  オプションがオンの
+場合、ルールはヒューリスティックを使用して、コードに &lt;ctype.h&gt; ヘッダーの関数の呼び出しが
+含まれているかどうかを判断します。
+
+[センシティブ モード] オプションがオンの場合、&lt;ctype.h&gt; ライブラリ関数に渡された値が
+誤っている可能性がある場合に違反をレポートします。
+このオプションをオンにすると、ルールは誤った値だけでなく、誤っている可能性がある (しかし
+実際には誤っていない場合もある) 値に対しても違反をレポートします。これは、より多くの違反が
+レポートされることにつながります。
+このオプションは、デフォルトではオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+関数に予期しない値を渡すことによる API 違反を防ぐのに役立ちます。
+そのような違反はランタイム エラーの原因になります。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;ctype.h&gt;
+
+void foo ()
+{
+    int a = 256;
+    if(isalpha (a)) {    // 違反
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;ctype.h&gt;
+
+void foo ()
+{
+    int a = 256;
+    if(a &gt;= -1 &amp;&amp; a &lt;= 255) {
+        if(isalpha (a)) {    // 違反ではない
+              //...
+          }
+    } 
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 2: New rules, Rule 21.13
+
+SEI CERT C Coding Standard
+STR37-C. Arguments to character-handling functions must be representable as an unsigned char
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR37-C.+Arguments+to+character-handling+functions+must+be+representable+as+an+unsigned+char">https://wiki.sei.cmu.edu/confluence/display/c/STR37-C.+Arguments+to+character-handling+functions+must+be+representable+as+an+unsigned+char</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A21-8-1 Arguments to character-handling functions shall be representable as an unsigned char
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果参数不能为 NULL，则通过引用传递参数 [BD-PB-REFPARAM]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果参数不能为 NULL，则通过引用传递参数 [BD-PB-REFPARAM]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+"通过指针传递参数意味着它可以是 NULL 的。如果它不能
+为 NULL(即它不是可选的)，那么应该通过引用传递它。指
+针只能传递可以为 NULL 的参数。"
+[AUTOSAR A8-4-10]
+
+此规则检测函数的参数何时通过指针传递，并且在解除引用
+之前未检查是否为 NULL。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+在以下情况下不触发此规则:
+- 函数是虚函数
+- 参数用作数组
+- 指针运算是在参数上完成的
+- 参数是指向函数的指针
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+通过指针访问函数的参数可能会导致 NullPointerException 异常。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于防止空指针异常(请参见安全相关性)。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子
+ 
+#include &lt;cstdint&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+
+// Non-Compliant: non-optional parameter passed by pointer
+int32_t Sum(const std::vector&lt;int32_t&gt; *v) { // VIOLATION
+    return std::accumulate(v-&gt;begin(), v-&gt;end(), 0);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在下面的代码中，参数是通过引用传递的，不能为 NULL。
+
+#include &lt;cstdint&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+
+// Compliant: non-optional parameter passed by reference
+int32_t Sum(const std::vector&lt;int32_t&gt; &amp;v) { // NO VIOLATION
+    return std::accumulate(v.begin(), v.end(), 0);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule A8-4-10 如果参数不能为 NULL，则通过引用传递参数
+
+</PRE>
+</BODY>
+</HTML>

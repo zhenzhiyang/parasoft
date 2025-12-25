@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+未使用の値を避ける [MISRA2008-0_1_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+未使用の値を避ける [MISRA2008-0_1_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、ローカル変数または関数パラメーターに値が代入されているが、以下のいずれかの理由で
+その後一度も読み取られていない場合に違反をレポートします。
+- 変数が使用されていない。つまり、変数が使用される可能性があるパスが存在しない。
+- 値が上書きされている。つまり、変数が読み取られる前に常に新しい値が代入されている。
+ 
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+以下に対しては違反をレポートしません。
+- プリミティブ型の const 変数の宣言
+- volatile 変数
+
+関数パラメーターがまったく使用されていない場合、ルールは違反をレポートしません。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「この弱点は、プログラムのバグまたは使用されなくなった変数が削除されていない
+ことを表し、品質が低いことを示唆する可能性があります。これは、さらなるバグや
+弱点が入り込む原因になる可能性があります。」[CWE-563]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[変数宣言に対して違反をレポートする] パラメーター グループは、変数宣言の
+処理方法を指定します。
+- [変数宣言に対して違反をレポートする] パラメーターがオフの場合、変数宣言に
+  対して違反はレポートされません。このパラメーターはデフォルトでオンです。
+- [未使用の未初期化プリミティブ型およびポインターを含める] パラメーターが
+  オンの場合、明示的な値が代入されていないプリミティブ型およびポインター型の
+  変数が、到達可能なパスで使用されていないとき、そのような変数の宣言に対して
+  違反がレポートされます。デフォルト値はオンです。
+- [プリミティブ型の上書きされた値を含める] パラメーターがオンの場合、変数が
+  使用されるすべてのパスで値が上書きされるために、後で使用されることがない値で
+  変数が初期化されているとき、そのような変数の宣言に対して違反がレポートされます。
+  デフォルト値はオフです。
+  注意: このパラメーターを有効にするには、[変数宣言に対して違反をレポートする] 
+  パラメーターをオンにする必要があります。
+
+[関数パラメーターに対して違反をレポートする] パラメーター グループは、関数パラメーターの
+処理方法を指定します。
+- [関数パラメーターに対して違反をレポートする] パラメーターがオンの場合、関数パラメーターを
+  チェックします。このパラメーターはデフォルトでオンです。
+- [上書きされた初期値を含める] パラメーターがオンの場合、関数パラメーターの未使用の 
+  (上書きされた) 初期値に対して違反がレポートされます。
+  このパラメーターはデフォルトでオンです。
+  注意: このパラメーターを有効にするには、[関数パラメーターに対して違反をレポートする] 
+  パラメーターをオンにする必要があります。
+  
+[ポインターに null 値が代入された場合に違反をレポートする] パラメーターがオンの場合、
+ポインターに null が代入されている場合に違反がレポートされます。このパラメーターは
+デフォルトではオフです。
+
+[変数の値が使用されていないパスが少なくとも 1 つある場合にレポートする] : 
+このパラメーターがオンの場合、非 volatile 変数の値が使用されていないパスが 1 つまたは
+それ以上ある場合に違反をレポートします。このパラメーターはデフォルトではオフです。
+
+関連ルール
+BD-PB-POVR
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+未使用の値を避け、コードの品質とセキュリティの向上に役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+extern int fun1();
+extern int fun2();
+
+int fun(int a)
+{
+    int b;
+    if (a &gt; 0) {
+        b = fun1(); // 違反
+    }
+    b = fun2();
+    return b;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+extern int fun1();
+extern int fun2();
+
+int fun(int a)
+{
+    /* fun1 に副作用がない場合 */
+    return fun2();
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-563: Assignment to Variable without Use ('Unused Variable')
+<A HREF="http://cwe.mitre.org/data/definitions/563.html">http://cwe.mitre.org/data/definitions/563.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-1-6
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 2.2
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.1.1 A value should not be unnecessarily written to a local object
+
+SEI CERT C Coding Standard
+DCL22-C. Use volatile for data that cannot be cached
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL22-C.+Use+volatile+for+data+that+cannot+be+cached">https://wiki.sei.cmu.edu/confluence/display/c/DCL22-C.+Use+volatile+for+data+that+cannot+be+cached</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A0-1-1 A project shall not contain instances of non-volatile variables being given values that are not subsequently used
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不支持异常处理的函数应为 noexcept [MISRACPP2023-18_4_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不支持异常处理的函数应为 noexcept [MISRACPP2023-18_4_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当:
+* 析构函数、
+* 作为异常抛出的对象的复制构造函数、
+* 移动构造函数、
+* 移动赋值运算符或
+* 名为 "swap" 的函数
+不是隐式或显式 noexcept 时，此规则将进行报告。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+大多数析构函数默认为 noexcept，因此不需要显式 noexcept 说明符。
+
+
+例外
+
+此规则不适用于编译器生成或删除的成员函数 (包括默认函数)。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免因抛出异常而使对象处于意外状态所导致的实现定义的行为或意外行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+  ~C1() noexcept( false ) {} // 违规 - 析构函数
+};
+
+class C2{
+public:
+  C2(C2&amp;&amp; other) {} // 违规 - 移动构造函数
+  C2 &amp; operator=(C2&amp;&amp; other) { return *this; } // 违规 - 移动赋值
+}; 
+
+void swap( C2 &amp;, C2 &amp; ){} // 违规 - 名为 swap 的函数
+
+class Exception1
+{
+public:
+  Exception1() = default;
+  Exception1(const Exception1&amp;) {} // 违规 - 复制构造函数
+};
+
+void foo1()
+{
+  throw Exception1{}; // 抛出该对象会导致
+                      // 其复制构造函数违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C1 {
+public:
+  ~C1() {} // OK - 析构函数默认为 noexcept
+};
+
+class C2{
+public:
+  C2(C2&amp;&amp; other) noexcept {} // OK
+  C2 &amp; operator=(C2&amp;&amp; other) noexcept { return *this; } // OK
+}; 
+
+void swap( C2 &amp;, C2 &amp; ) noexcept {} // OK
+
+class Exception1
+{
+public:
+  Exception1() = default;
+  Exception1(const Exception1&amp;) noexcept = default; // OK
+};
+
+void foo1()
+{
+  throw Exception1{}; // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.4.1 Exception-unfriendly functions shall be noexcept
+
+</PRE>
+</BODY>
+</HTML>

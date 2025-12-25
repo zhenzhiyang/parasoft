@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确执行 copy_if 的前提是不应该在谓词前返回带有 not1 的 remove_copy_if [STL-26]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确执行 copy_if 的前提是不应该在谓词前返回带有 not1 的 remove_copy_if [STL-26]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"STL 最有趣的方面之一是虽然有 11 个在名称中
+包含 "copy" 的算法， 其中没有一个是 copy_if。 为了实现
+copy_if， 那么似乎所有我们需要做的是在我们希望传递给 copy_if
+的谓词前面抛出一个 not1， 然后传递此结果谓词给 remove_copy_if。
+其结果是下面的代码。
+
+// 一个对 copy_if 不很正确的实现
+template&lt; typename Inputlterator, typename Outputlterator, typename Predicate&gt; 
+Outputlterator copy_if( InputIterator begin, Inputlterator end, 
+                        Outputlterator destBegin, Predicate p)
+{
+    return remove_copy_if(begin, end, destBegin, not1(p));
+}
+
+如果上述推理是有效的，我们可以写出这样我们不完美的构建
+如下:
+
+// 出于表述目的可能不能编译的代码
+copy_if( widgets.begin(), widgets.end(), ostream_iterator&lt;Widget&gt;(cerr, "\n"),
+         isDefective);
+
+您的 STL 平台可能对这个代码有区别， 因为它试图去将 not1
+应用到 isDefective。 但是 not1 不能被直接应用到一个函数 
+指针: 函数指针必须首先被传递给 ptr_fun。 要调用这个
+对 copy_if 的实现，您必须传递的不仅仅是一个函数对象， 而是
+一个适配的函数对象。 这是很容易做的，但是原本是 STL 的算法
+的客户端不应该是必须的。 标准的 STL 算法从来不要求
+其仿函数是适配的， 并且也绝对不是 copy_if。"
+如果对 copy_if 的实现是基于在谓词前返回一个包含 not1 的
+remove_copy_if，规则将报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"鉴于 copy_if 是多么有用，再加上新的 STL 程序员往往
+期望其存在的事实， 有一个很好的方式来实现 copy_if 
+— 正确的那个!"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;functional&gt;
+
+using namespace std;
+
+template &lt;typename Inputlterator,typename Outputlterator, typename Predicate&gt;
+    Outputlterator copy_if( Inputlterator begin, Inputlterator end,
+        Outputlterator destBegin, Predicate p ) {
+    return remove_copy_if( begin, end, destBegin,             // 违规
+                           not1( ptr_fun( p ) ) ); 
+}
+
+template &lt;class T&gt; bool is_not_3( T val ) {
+    return val != 3;
+}
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    v.push_back( 1 );
+    v.push_back( 2 );
+    v.push_back( 3 );
+
+    copy_if( v.begin( ), v.end( ), ostream_iterator&lt;int&gt;( cout, " " ),
+             is_not_3&lt;int&gt; );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+using namespace std;
+
+template &lt;typename Inputlterator, typename Outputlterator, typename Predicate&gt;
+    Outputlterator copy_if( Inputlterator begin, Inputlterator end,
+        Outputlterator destBegin, Predicate p ) {
+    while (begin != end) {        // OK
+        if (p(*begin))
+            *destBegin++ = *begin;
+        ++begin;
+    }
+    return destBegin;
+}
+
+template &lt;class T&gt; bool is_not_3( T val ) {
+    return val != 3;
+}
+
+void foo( ) {
+    vector&lt;int&gt; v;
+    v.push_back( 1 );
+    v.push_back( 2 );
+    v.push_back( 3 );
+
+    copy_if( v.begin( ), v.end( ), ostream_iterator&lt;int&gt;( cout, " " ),
+             is_not_3&lt;int&gt; );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 5, Item 36
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

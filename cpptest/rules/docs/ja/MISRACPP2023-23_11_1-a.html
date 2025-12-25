@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::shared_ptr' および 'std::unique_ptr' の raw ポインター コンストラクターを使用するべきではない [MISRACPP2023-23_11_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::shared_ptr' および 'std::unique_ptr' の raw ポインター コンストラクターを使用するべきではない [MISRACPP2023-23_11_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+引数として渡された raw ポインターの所有権を持つ std::shared_ptr または 
+std::unique_ptr を使用すると、std::make_unique が例外をスローした場合に
+メモリ リークが発生する可能性があります。
+
+このルールは、最初の引数として raw ポインターを取る std::shared_ptr
+または std::unique_ptr のコンストラクターの呼び出しを違反として
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+メモリ リークを防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+struct A
+{
+    int8_t i;
+};
+
+void f1() {
+    A *p1 = new A;
+    auto v1 = std::shared_ptr&lt;A&gt;(p1);    // 違反
+    auto v2 = std::unique_ptr&lt;A&gt;(new A); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+struct A
+{
+    int8_t i;
+};
+
+void f1() {
+    auto v1 = std::make_shared&lt;A&gt;();  // OK
+    auto v2 = std::make_unique&lt;A&gt;();  // OK
+}
+
+void f2() {
+    auto p = std::make_shared&lt;A&gt;();   // OK
+    int8_t* pi = &amp;(p-&gt;i);
+    std::shared_ptr&lt;int8_t&gt; q(p, pi); // OK - 所有権を保有していない
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 23.11.1 The raw pointer constructors of std::shared_ptr and std::unique_ptr should not be used
+
+</PRE>
+</BODY>
+</HTML>

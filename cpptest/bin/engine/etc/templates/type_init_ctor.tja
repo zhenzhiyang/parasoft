@@ -1,0 +1,126 @@
+$
+if defined(USES_NONPUBLIC_DATA) == 0 :
+    USES_NONPUBLIC_DATA = 0;
+end
+if defined(USES_UNDEFINED_CTORS) == 0 :
+    USES_UNDEFINED_CTORS = 0;
+end
+if defined(USES_UNUSED_CTORS) == 0 :
+    USES_UNUSED_CTORS = 0;
+end
+if defined(USES_DERIVED_CLASS) == 0 :
+    USES_DERIVED_CLASS = 0;
+end
+if (INITIALIZER_FOR == "POINTER") || (INITIALIZER_FOR == "REFERENCE") || USES_NONPUBLIC_DATA || USES_UNDEFINED_CTORS || USES_UNUSED_CTORS || USES_DERIVED_CLASS :
+    HAS_PROPERTIES = 1;
+else:
+    HAS_PROPERTIES = 0;
+end
+
+\$
+$$
+$if (INITIALIZER_FOR == "POINTER") || (INITIALIZER_FOR == "REFERENCE"):\$
+#<Template name="$CTOR_DECL_XML$ (heap allocation)">
+$else:\$
+#<Template name="$CTOR_DECL_XML$ (stack allocation)">
+$end\$
+#    <Inputs>
+#        <Input name="UNIQUE_ID" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.TestCaseUniqueIdProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+$for arg in ARGS:\$
+#        <Input name="ARG$arg["NUM"]$_INIT" type="string" userName="$arg["TYPE_FIRST_PART_XML"]$ $arg["NAME"]$ $arg["TYPE_SECOND_PART_XML"]$">
+#            <Source location="tja://types/$${TYPE_DIR:$arg["TYPE_UNIQUE_ID_XML"]$}/init">
+#                <Argument name="VAR_NAME" value="$VAR_NAME_PREFIX$$quote(arg["NAME"])$_$$UNIQUE_ID$$"/>
+#                <Argument name="INDENT" value="$$INDENT$$    "/>
+#            </Source>
+#        </Input>
+$end\$
+#    </Inputs>
+$ if HAS_PROPERTIES : \$
+#    <Properties>
+$   if INITIALIZER_FOR == "POINTER": \$
+#        <Property key="CREATE_OBJECTS_ON_HEAP"/>
+$   elif INITIALIZER_FOR == "REFERENCE": \$
+#        <Property key="CREATE_OBJECTS_ON_HEAP"/>
+$   end \$
+$   if USES_NONPUBLIC_DATA : \$
+#        <Property key="USE_ACCESS_TO_NONPUBLIC_MEMBERS" />
+$   end \$
+$   if USES_UNDEFINED_CTORS : \$
+#        <Property key="USE_UNDEFINED_CTORS" />
+$   end \$
+$   if USES_UNUSED_CTORS : \$
+#        <Property key="USE_UNUSED_CTORS" />
+$   end \$
+$   if USES_DERIVED_CLASS : \$
+#        <Property key="USE_OBJECTS_OF_DERIVED_CLASSES" />
+$   end \$
+#    </Properties> 
+$ end \$
+#</Template>
+\$$
+$
+def printParams(ARGS, IS_METHOD):
+    global VAR_NAME_PREFIX;
+
+    print "(",;
+    argsCount = len(ARGS);
+    argsLeft = argsCount;
+    for arg in ARGS:
+        argsLeft = argsLeft - 1;
+        if IS_METHOD && argsCount == argsLeft + 1:
+            # First argument is 'this' parameter
+            continue;
+        else:
+            name = VAR_NAME_PREFIX + quote(arg["NAME"]);
+        end
+        name = name + "_$UNIQUE_ID$";
+        if arg["IS_RVALUE_REFERENCE"]:
+            name = "static_cast< " + arg["TYPE_FIRST_PART"] + arg["TYPE_SECOND_PART"] + ">(" + name + ")";
+        end    
+        print name,;
+        if argsLeft > 0:
+            print ", ",;
+        end
+    end
+    print ")",;
+end 
+\$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_init_ctor_xml.tja";\$
+$$else:\$$
+$
+    for arg in ARGS:\$
+$$INDENT$$    /* Initializing constructor argument $arg["NUM"]$ ($quote(arg["ORIG_NAME"])$) */ 
+$$ARG$arg["NUM"]$_INIT$$
+$   end
+    
+TYPE_FIRST_PART = quote(TYPE_FIRST_PART);
+TYPE_SECOND_PART = quote(TYPE_SECOND_PART);
+    
+POINTED_TYPE_FIRST_PART = quote(POINTED_TYPE_FIRST_PART);
+POINTED_TYPE_SECOND_PART = quote(POINTED_TYPE_SECOND_PART);
+
+if INITIALIZER_FOR == "POINTER":
+    print "$INDENT$", TYPE_FIRST_PART, " $VAR_NAME$ ", TYPE_SECOND_PART, " = new ", POINTED_TYPE_FIRST_PART, POINTED_TYPE_SECOND_PART, " ",;
+    printParams(ARGS, 0);
+    print ";",;
+elif INITIALIZER_FOR == "REFERENCE":
+    print "$INDENT$", POINTED_TYPE_FIRST_PART, " * $VAR_NAME$_ref_$UNIQUE_ID$ ", POINTED_TYPE_SECOND_PART, " = new ", POINTED_TYPE_FIRST_PART, POINTED_TYPE_SECOND_PART,;
+    printParams(ARGS, 0);
+    print ";";
+    print "$INDENT$", TYPE_FIRST_PART, " $VAR_NAME$ ", TYPE_SECOND_PART, " = * $VAR_NAME$_ref_$UNIQUE_ID$",;
+    print ";",;
+else:
+    print "$INDENT$", TYPE_FIRST_PART, " $VAR_NAME$ ", TYPE_SECOND_PART,;
+    printParams(ARGS, 0);
+    print ";",;
+end;
+\$
+$$end$$

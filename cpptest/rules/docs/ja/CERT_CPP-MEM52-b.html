@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数のパラメータの評価順は未定義であるため、関数の引数リストでリソースを割り当てない [CERT_CPP-MEM52-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数のパラメータの評価順は未定義であるため、関数の引数リストでリソースを割り当てない [CERT_CPP-MEM52-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「リソースはすべてオブジェクトに所有させる」
+「明示的に獲得するリソース (例：new) は、それぞれ単一の命令文で
+獲得し、すぐにマネージャーオブジェクト (例：shared_ptr)  に渡すこと。
+そうでなければ、関数パラメータの評価順が未定義であることから、
+リソースがリークする可能性がある。」
+
+このルールは、関数の引数リストでのリソースの割り当てを禁止します。
+関連ルール
+MRM-02
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「このようなコードは安全ではない。C++ 標準は、関数の引数を生成する
+式の評価順に関し、コンパイラに大きな自由を与えている。コンパイラは
+2 つの式を交互に部分評価しても良い。たとえば、最初に、両方の
+オブジェクトのメモリー確保 (演算子 new の呼び出し) を実行し、次に、
+2 つの Widget コンストラクタを呼び出すかもしれない。なんとも
+メモリーリークのためのすばらしい状況だ。どちらかのコンストラクタ
+が例外を投げると、もう 1 つのオブジェクトのメモリーは決して解放
+されないのだから！」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;boost/shared_ptr.hpp&gt;
+using boost::shared_ptr;
+
+void Fun1( shared_ptr&lt;int&gt; p );
+void Fun2( shared_ptr&lt;int&gt; p1, shared_ptr&lt;int&gt; p2 );
+
+void goo( ) {
+    Fun1( shared_ptr&lt;int&gt;( new int ) );                                       // 違反
+    Fun2( shared_ptr&lt;int&gt;( new int ), shared_ptr&lt;int&gt;( new int ) );   // 違反
+}
+											
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;boost/shared_ptr.hpp&gt;
+using boost::shared_ptr;
+
+void Fun1( shared_ptr&lt;int&gt; p );
+void Fun2( shared_ptr&lt;int&gt; p1, shared_ptr&lt;int&gt; p2 );
+
+void goo( ) {
+    shared_ptr&lt;int&gt; p1( new int );
+    shared_ptr&lt;int&gt; p2( new int );
+    Fun1( p1 );           // OK
+    Fun2( p1, p2 );      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1.『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「設計スタイル」ルール 13
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. SEI CERT C++ Coding Standard
+   MEM52-CPP. Detect and handle memory allocation errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM52-CPP.+Detect+and+handle+memory+allocation+errors</A>
+
+</PRE>
+</BODY>
+</HTML>

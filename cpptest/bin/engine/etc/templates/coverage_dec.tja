@@ -1,0 +1,58 @@
+$def decisionOffset(funcOffset, valOffset):
+    if valOffset < 0:
+        print valOffset,;
+    else:
+        print funcOffset, " + ", valOffset,;
+    end
+end
+
+if IS_TEMPLATE:
+    funcDefId = "_CppTest_defId";
+    offset = "_CppTest_offset";
+else:
+    funcDefId = FUNC_DEF_ID;
+    offset = OFFSET;
+end
+if USE_NOT_ZERO:
+    EXPR = "(%e) != 0";
+elif EXPR == "":
+    EXPR = "(%e)";
+end
+if IS_CONSTEXPR:
+  constexpr = "Constexpr";
+end
+#################################################################
+if SWITCH_DECISION:
+#################################################################
+\$
+$if NEEDS_DECL == 1:\$
+int $VAR_NAME$ = $\$
+$end\$
+$if USE_FAST_COVERAGE:\$
+(_CppTest_switchMarker == $SWITCH_ID$ ? (cpptestFastCoverageBranch$constexpr$($offset$ + $DECISION_OFFSET$ + $UID$ - 1), _CppTest_switchMarker = 0) : 0)$END_COMMA$$\$
+$else:\$
+(_CppTest_switchMarker == $SWITCH_ID$ ? (cpptestCoverageBranch$constexpr$(1, $UID$, $decisionOffset(offset, DECISION_OFFSET)$, __CPTR_cui, $funcDefId$), (_CppTest_switchMarker = 0)) : 0)$END_COMMA$$\$
+$end\$
+$
+#################################################################
+elif USE_MCDC:
+#################################################################
+\$
+$BOOL_CAST$cpptestCoverageDec$constexpr$($EXPR$, $DECISION_ID$, __CPTR_cui, _CppTest_funcId, $funcDefId$)$END_COMMA\$
+$
+#################################################################
+elif USE_DECISION && BRANCH_ID != 0:
+#################################################################
+\$
+$if USE_FAST_COVERAGE:\$
+$BOOL_CAST$cpptestFastCoverageDec$constexpr$($EXPR$, $offset$ + $DECISION_OFFSET$ + $BRANCH_ID$ - 1)$END_COMMA\$
+$else:\$
+$BOOL_CAST$cpptestCoverageBranch$constexpr$($BOOL_CAST$$EXPR$, $BRANCH_ID$, $decisionOffset(offset, DECISION_OFFSET)$, __CPTR_cui, $funcDefId$)$END_COMMA\$
+$end\$
+$
+#################################################################
+else:
+#################################################################
+\$
+$BOOL_CAST$$EXPR$$END_COMMA\$
+$end\$

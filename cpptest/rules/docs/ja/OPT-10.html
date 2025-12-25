@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+if、for、while、do while 文の中で変数を宣言しない [OPT-10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+if、for、while、do while 文の中で変数を宣言しない [OPT-10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+if、for、while、do while 文の中で変数を宣言しないようにします。
+このような宣言を行うと、同じ名前の、よりグローバルなコンテキストの
+変数を隠蔽することにより、混乱を招く場合があります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+紛らわしいコードが作成されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+int bar( int&amp; x );
+int lookup( int&amp; x );
+
+void foo( int x ){
+    if (x == 0) {
+        int y;         // 違反
+        y = bar(x);
+    }
+    for (x = 0; x &lt; 2;x++) {
+        int y;         // 違反
+        y = lookup(x);
+        bar(y);
+    }
+    while (x &lt; 0) {
+        int y;         // 違反
+        y = bar(x);
+    }
+    do {
+        int y;         // 違反
+        y = bar(x);
+    } while (x &lt; 0);
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+int bar( int&amp; x );
+int lookup( int&amp; x );
+
+void foo( int x ){
+    int y;            // OK
+    if (x == 0) {
+        y = bar(x);
+    }
+    for (x = 0; x &lt; 2;x++) {
+        y = lookup(x);
+        bar(y);
+    }
+    while (x &lt; 0) {
+        y = bar(x);
+    }
+    do {
+        y = bar(x);
+    } while (x &lt; 0);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

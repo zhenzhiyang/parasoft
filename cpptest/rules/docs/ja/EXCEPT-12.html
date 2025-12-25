@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+NULL を明示的にスローしてはならない [EXCEPT-12]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+NULL を明示的にスローしてはならない [EXCEPT-12]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「throw(NULL) (throw(0) と同じ) は null ポインタ定数のスローではありません。
+そのため、整数ハンドラによってキャッチされます。この動作は、特にプログラムに
+型へのポインタ例外のハンドラしかない場合、開発者の期待とは異なる可能性が
+あります。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define NULL 0
+void foo()
+{
+    try
+    {
+        throw ( NULL ); // 違反
+    }
+    catch ( int i )     // NULL 例外が処理される
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define NULL 0
+void foo()
+{
+    try
+    {
+        throw ( 0 ); // OK
+    }
+
+    catch ( int i ) // NULL 例外が処理される
+    {
+        // ...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-1-2. NULL shall not be thrown explicitly
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-1-2
+
+</PRE>
+</BODY>
+</HTML>

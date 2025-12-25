@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+1 つのオブジェクトまたは関数のすべての宣言は互換性のある型を持たなければならない [CERT_C-DCL40-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+1 つのオブジェクトまたは関数のすべての宣言は互換性のある型を持たなければならない [CERT_C-DCL40-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、異なる翻訳単位に外部リンケージを持つオブジェクトまたは関数の
+宣言の型に互換性がない場合に違反をレポートします。
+
+「互換性がある型とは、宣言の比較において、同じ型として扱われる型です。
+2 つの完全に同一の型は互換性がありますが、互換性がある 2 つの型が完全に同一とは
+限りません。たとえば、'short int' と 'short' は互換性があります。」
+[MISRA C++:2008 Appendix C: Glossary]
+
+「オブジェクトまたは関数の型の互換性を保証する最も簡単な方法は、
+宣言を同一にすることです。」[MISRA C++:2008 Rule 3-2-1]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールは、テスト スコープ内にあるファイルの宣言および定義を解析します。
+そのため、同じファイルを解析しても、解析スコープの違いによって異なる指摘事項が
+レポートされる場合があります。
+
+ルールはテスト スコープ内のすべてのファイルを処理します。そのため、
+システム アーキテクチャを反映したテスト スコープを指定することが重要です
+(たとえば、単一の完全でリンク可能なモジュールに相当するテスト スコープを
+定義するとよいでしょう)。
+
+互換性がある型の例:
+- 同じ型を指す typedef
+    typedef int INT1;
+    typedef int INT2;
+
+    extern INT1 g1;             /* OK */
+    INT2 g1;                    /* OK */
+
+- 明示的な 'signed' 指定子が付いた 'short/int/long/long long' 型と指定子が付かない型
+    extern signed int g2;       /* OK */
+    int g2;                     /* OK */
+
+- 明示的なサイズの宣言がある配列宣言とサイズの宣言がない配列宣言
+    extern int arr1[];          /* OK */
+    int arr1[5];                /* OK */
+
+- パラメータの宣言内の同じ型の配列とポインター
+    extern void (*fp1)(int*);   /* OK */
+    extern void (*fp1)(int[]);  /* OK */
+    extern void (*fp1)(int[5]); /* OK */
+
+パラメーター型を修飾する CV 修飾子だけが異なる型は、互換性があるとはみなされません。
+    extern void (*fp2)(const int);   /* 違反 */
+    extern void (*fp2)(int);         /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「2 つの異なる翻訳単位に存在するオブジェクトまたは関数の宣言型に互換性がない
+場合、振る舞いは未定義です。」
+[MISRA C++:2008 Rule 3-2-1]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test1.cpp */
+extern int g1;                   /* 違反 */
+extern short g2[5];              /* 違反 */
+extern void (*fp)(int*, int*);   /* 違反 */
+extern int* f1(int*);            /* 違反 */
+                                    
+                              
+/* test2.cpp */
+extern short g1;                 /* 違反 */
+extern short g2[4];              /* 違反 */
+extern void (*fp)(char*, int*);  /* 違反 */
+extern int* const f1(int*);      /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+前提: テスト スコープに 'test1.cpp' および 'test2.cpp' だけが含まれている
+
+/* test1.cpp */
+extern int g1;                    /* OK */
+extern short g2[5];               /* OK */
+extern void (*fp)(char*, int*);   /* OK */
+extern int* f1(int*);             /* OK */
+                                    
+                              
+/* test2.cpp */
+extern int g1;                    /* OK */
+extern short g2[5];               /* OK */            
+extern void (*fp)(char*, int*);   /* OK */
+extern int* f1(int*);             /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+   
+1. AUTOSAR C++14 Coding Guidelines
+   M3-2-1. All declarations of an object or function shall have compatible types
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 3-2-1
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.2 All declarations of a variable or function shall have the same type
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.3
+
+5. SEI CERT C Coding Standard
+   DCL40-C. Do not create incompatible declarations of the same function or
+   object
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object">https://wiki.sei.cmu.edu/confluence/display/c/DCL40-C.+Do+not+create+incompatible+declarations+of+the+same+function+or+object</A>
+
+</PRE>
+</BODY>
+</HTML>

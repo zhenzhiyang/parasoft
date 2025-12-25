@@ -1,0 +1,100 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用 rand() 函数来生成伪随机数 [AUTOSAR-A26_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用 rand() 函数来生成伪随机数 [AUTOSAR-A26_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C标准 rand() 函数不能保证随机序列的质量。
+由 rand() 实现生成的一些数字有一个相对较短的周期，
+而且这些数字可以预测。" [CERT-MSC30-C]
+
+此规则检测何时使用来自C标准库的 rand() 函数或
+来自 c++ 标准库的 std::rand() 函数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您避免使用 rand() 函数，
+它产生可预测的数字，并具有有限的随机性。
+rand() 函数使用最后生成的数字作为下一个数的种子数。
+这可能使攻击者能够预测或计算下列数字并获得特权数据的访问权限。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+
+int foo( void )
+{
+    int y = rand();                   // Violation
+    return y;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+
+int foo( void )
+{
+    int y;
+    struct timespec ts;
+    srandom(ts.tv_nsec ^ ts.tv_sec);
+    y = random();                     // OK
+    return y;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A26-5-1. Pseudorandom numbers shall not be generated using std::rand()
+
+2. SEI CERT C Coding Standard
+   MSC30-C. Do not use the rand() function for generating pseudorandom numbers
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC30-C.+Do+not+use+the+rand%28%29+function+for+generating+pseudorandom+numbers">https://wiki.sei.cmu.edu/confluence/display/c/MSC30-C.+Do+not+use+the+rand%28%29+function+for+generating+pseudorandom+numbers</A>
+
+3. SEI CERT C++ Coding Standard
+   MSC50-CPP. Do not use std::rand() for generating pseudorandom numbers
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC50-CPP.+Do+not+use+std%3A%3Arand%28%29+for+generating+pseudorandom+numbers">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MSC50-CPP.+Do+not+use+std%3A%3Arand%28%29+for+generating+pseudorandom+numbers</A>
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002290: The application must use the Federal Information Processing Standard (FIPS) 140-2-validated cryptographic modules 
+   and random number generator if the application implements encryption, key exchange, digital signature, and hash functionality
+
+</PRE>
+</BODY>
+</HTML>

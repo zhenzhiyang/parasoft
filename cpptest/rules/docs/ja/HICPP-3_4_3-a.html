@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+できるだけ raw ローカル ポインターではなくスマート ポインターを使用する [HICPP-3_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+できるだけ raw ローカル ポインターではなくスマート ポインターを使用する [HICPP-3_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ローカル ポインターを宣言し、同じ関数内で削除する場合、
+raw ポインターではなくスマート ポインターを使用すると、意図しないメモリ リークを
+防ぎ、あらゆる場合に適切にメモリが解放されることを保証できます。
+
+このルールは、1 つの関数内で new (初期化または代入) によって割り当てられた
+ローカルポインターが delete で削除されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+スマート ポインターは、メモリの解放を自動化し、ほとんどのメモリ リークを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int divider)
+{
+    int* p = new int;                         // 違反
+
+    // 例外が発生した場合 - リソースが解放されない
+    int res = *p / divider;
+
+    delete p;
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+int foo(int divider)
+{
+    std::unique_ptr&lt;int&gt; p (new int());       // OK
+
+    // 例外が発生した場合 - リソース化解放される
+    int res = *p / divider;
+    return res;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   3.4.3. Use RAII for resources
+
+</PRE>
+</BODY>
+</HTML>

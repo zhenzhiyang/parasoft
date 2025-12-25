@@ -1,0 +1,94 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+限制一个类的对象个数 [CODSTA-CPP-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+限制一个类的对象个数 [CODSTA-CPP-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检测在一个类中需要限制对象个数。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在一个类中限制对象个数可以减少代码的复杂度。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {                         // 违规
+public:
+    class X {}; // exception definition
+    Base( ) {
+        // limit missing
+        // constructor stuff here
+        ++numObjects;
+    }
+    ~Base( ) {
+        --numObjects;
+        // destructor stuff here
+    }
+private:
+    static int numObjects;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {                         // OK
+public:
+    class X {}; // exception definition
+    Base( ) {
+        if (numObjects &gt;= 1) throw X( );
+        // constructor stuff here
+        ++numObjects;
+    }
+    ~Base( ) {
+        --numObjects;
+        // destructor stuff here
+    }
+private:
+    static int numObjects;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+Chapter: "Techniques", Item 26
+
+</PRE>
+</BODY>
+</HTML>

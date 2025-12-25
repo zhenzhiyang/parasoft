@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+异常对象不应该有指针类型 [EXCEPT-09]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+异常对象不应该有指针类型 [EXCEPT-09]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果抛出指针类型的异常对象，并且该指针指向
+了一个动态创建的对象，那么可能会不清楚哪一个
+函数是负责销毁它的，同时也不清楚在什么时候。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止内存管理问题。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef short int16_t;
+class A
+{
+    // 实现
+};
+void fn ( int16_t i )
+{
+    static A a1;
+    A* a2 = new A;
+    if ( i &gt; 10 )
+    {
+        throw ( &amp;a1 ); // 违规– 指针类型抛出
+    }
+    else
+    {
+        throw ( a2 ); // 违规– 指针类型抛出
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef short int16_t;
+class A
+{
+    // 实现
+};
+
+void fn ( int16_t i )
+{
+    static A a1;
+    A* a2 = new A;
+    if ( i &gt; 10 )
+    {
+        throw ( a1 );  // OK
+    }
+    else
+    {
+        throw ( *a2 ); // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-1-2. An exception object shall not be a pointer
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-0-2
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.1.1 An exception object shall not have pointer type
+
+</PRE>
+</BODY>
+</HTML>

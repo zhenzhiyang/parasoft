@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+構造体で、オフセットのハード コーディング値を使用してはいけない [PORT-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+構造体で、オフセットのハード コーディング値を使用してはいけない [PORT-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、構造体でオフセットのハード コーディング値が使用されていないか
+どうかをチェックします。 32-bit アーキテクチャでは、オフセットは 4 byte 
+(4*8bit=32bit) です。しかし、アーキテクチャを 64-bit に変更すると、
+オフセットは 8 byte (8*8bit=64bit) に増加します。 コンパイラにフィールドを
+計算させてください。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールに従うと、オフセットのフィールドをコンパイラに計算させることができます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stddef.h&gt;
+#define ARCH32 true
+#ifdef ARCH32
+#define __int3264 int //win32 および unix32 では 32 ビット型
+#else //ARCH64
+#ifdef win64 
+#define __int3264 __int64 //win64 では 64 ビット型
+                          //(警告: win64 の long は 32 ビット型)
+#else //unix64
+#define __int3264 long //unix64 では 64 ビット型 (unix64 の long は 64 ビット型)
+#endif
+#endif
+struct myStruct {
+   void *ptr;
+   int i;
+};
+
+void foo() {
+   myStruct s; 
+   myStruct *ps = new myStruct();
+   int j;
+   s.i = 22;      
+   ps-&gt;i = 22;
+   j= *(int *)((unsigned __int3264)&amp;s + sizeof(void*));        // 違反
+   j= *(int *)((unsigned __int3264)&amp;s + 4 );                   // 違反
+   j= *(int *)((unsigned __int3264)&amp;s.i + 0 );                 // 違反
+   j= *(int *)((unsigned __int3264)ps + sizeof(void*));        // 違反
+   j= *(int *)((unsigned __int3264)ps + 4);                    // 違反
+   j= *(int *)((unsigned __int3264)&amp;ps-&gt;i + 0);                // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stddef.h&gt;
+#define ARCH32 true
+#ifdef ARCH32
+#define __int3264 int //win32 および unix32 では 32 ビット型
+#else //ARCH64
+#ifdef win64 
+#define __int3264 __int64 //win64 では 64 ビット型
+                          //(警告: win64 の long は 32 ビット型)
+#else //unix64
+#define __int3264 long //unix64 では 64 ビット型 (unix64 の long は 64 ビット型)
+#endif
+#endif
+struct myStruct {
+   void *ptr;
+   int i;
+};
+
+void foo() {
+   myStruct s; 
+   myStruct *ps = new myStruct();
+   int j;
+   s.i = 22;      
+   ps-&gt;i = 22;
+   j= *(int *)((unsigned __int3264)&amp;s + offsetof(myStruct,i)); // OK
+   j= *(int *)((unsigned __int3264)ps + offsetof(myStruct,i)); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

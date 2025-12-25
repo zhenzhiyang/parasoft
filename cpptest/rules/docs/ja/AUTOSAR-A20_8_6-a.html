@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+new を直接使用するのではなく、できるだけ 'std::make_shared' を使用する [AUTOSAR-A20_8_6-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+new を直接使用するのではなく、できるだけ 'std::make_shared' を使用する [AUTOSAR-A20_8_6-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+'new' 演算子を直接使用するのに比べて、std::make_shared 関数はより効率的で
+例外に対して安全であるほか、コードの実行を高速化し、プログラムの使用メモリ総量を
+削減できる可能性があります。
+
+このルールは、スマート ポインター 'std::shared_ptr'  が作成されている場合に
+'new' 演算子が使用されていると、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+std::make_shared を使用できない、または使用するべきではない場合もあります。
+  1. カスタム デリーターを使用する必要がある場合。例:
+
+       void logAndDelete(int* name);
+       std::shared_ptr&lt;int&gt; custShPtr(new int, logAndDelete);          // OK
+
+  2. 括弧で囲まれた初期化子を渡す必要がある場合。例:
+
+       std::shared_ptr&lt;int&gt; s2(new int[5] {1,2,3,4,5});                // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ std::make_shared function 関数は、ソース コードの重複を排除し、例外に対する
+安全性を高め、より簡潔で高速なコードを生成します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+std::shared_ptr&lt;int&gt; s(new int);                   // 違反
+
+void foo() {
+  std::shared_ptr&lt;int&gt; sp;
+  sp.reset(new int);                               // 違反
+  sp.reset();
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+std::shared_ptr&lt;int&gt; s(std::make_shared&lt;int&gt;());   // OK
+
+void foo() {
+  std::shared_ptr&lt;int&gt; sp;
+  sp = std::make_shared&lt;int&gt;();                    // OK
+}
+
+
+関連
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-6. std::make_shared shall be used to construct objects owned by
+   std::shared_ptr
+
+2. High Integrity C++ Coding Standard
+   17.4.2. Use API calls that construct objects in place
+
+3. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 4: "Smart Pointers.",
+   Item 21: "Prefer std::make_unique and std::make_shared to direct use of new."
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C スタイルの文字列を使用してはならない [AUTOSAR-A27_0_4-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C スタイルの文字列を使用してはならない [AUTOSAR-A27_0_4-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C スタイルの文字列の基底のバッファーは、文字データと null 終端文字を
+格納するのに十分な大きさが必要です。さらに、C スタイルの文字列は
+その他さまざまなビルトイン配列のデメリットを意味します。」
+[AUTOSAR A27-0-4]
+
+文字列リテラルを扱う際は、char ポインターより 'std::string' を優先して
+使用するべきです。
+
+このルールは、以下の文字列リテラルを違反としてレポートします。
+- char ポインター型の式に代入されている
+- char ポインター型の式と比較されている
+- char ポインター型の変数を初期化している
+- 関数呼び出しの char ポインター型引数として渡されている
+  (コンストラクターおよび演算子関数の呼び出しを除く)
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは char* と wchar_t* 型の両方を認識できます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「std::string を使用すると、適切なメモリ割り当て、コピー、段階的拡張、
+および繰り返し処理が利用できます。所有者という点で自己説明的であり、
+より可読性の高いインターフェイスを提供します。」[AUTOSAR A27-0-4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、文字列リテラルが char ポインター型として
+扱われています。
+
+void f(char* p1);
+
+void f1(char* p1) {
+    const char* cv1 = "str1";  // 違反
+    char cv2[] = "str2";       // 違反
+    char* cv3;
+    cv3 = "str3";              // 違反
+    f("str4");                 // 違反
+    if(p1 == "str5") { }       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+cahr ポインター型を 'std:string' 型に置き換えます。
+
+#include &lt;iostream&gt;
+using namespace std;
+
+void f(string p1);
+
+void f1(string p1) {
+    const string cv1 = "str1";  // OK
+    string cv2 = "str2";        // OK
+    string cv3;
+    cv3 = "str3";               // OK
+    f("str4");                  // OK
+    if(p1 == "str5") { }        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A27-0-4 C-style strings shall not be used.
+
+</PRE>
+</BODY>
+</HTML>

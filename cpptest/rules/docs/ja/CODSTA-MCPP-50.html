@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナーのすべての要素をループし、ループ カウンターを使用していない for ループを使用してはならない [CODSTA-MCPP-50]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナーのすべての要素をループし、ループ カウンターを使用していない for ループを使用してはならない [CODSTA-MCPP-50]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「単にコンテナーのすべての要素をループし、ループカウンターを使用していない
+for ループは、範囲ベースの for 文と同等であり、範囲ベースの for 文を使用することで
+正しいループのセマンティクスを維持するのに必要なコード量を減らすことができます。」
+n
+[AUTOSAR-A6-5-1]
+
+このルールは、範囲ベースの for ループに置き換えることができる通常の
+for ループを検出します。
+
+以下の条件を満たす場合、for ループを範囲ベースの for ループに置き換えることが
+できるとみなします。
+- for ループにループカウンターが含まれ、ループカウンターはループの本体で
+  コンテナーの要素に直接的にアクセスするためだけに使用されている
+- ループカウンターはポインターまたはイテレーターの begin() メソッドに
+  よって初期化されているか、そうでなければ for-init 文でゼロで初期化されている
+- for 文の条件に以下のいずれかの比較が含まれている
+  - ループカウンターが以前に配列の宣言で配列のサイズとして使用された定数変数と
+     比較されている
+  - ループカウンターが以前に宣言された配列のサイズと同じ値を持つ整数または列挙
+    定数と比較されている。
+    この場合、さらに for ループの本体内でループカウンターを使用して配列の要素が
+    アクセスされている必要がある
+  - ループカウンターが 'end()' メソッドの呼び出しの結果と比較されている。
+    この場合、さらに for-init 文で 'begin()' メソッドが使用されている必要がある。
+- for ループの反復文にループカウンターの値を 1 増やす式が含まれている。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは for ループが多次元配列の 2 次元 (またはそれ以上) の要素を反復
+処理しているかどうかをチェックしません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「範囲ベースの for 文は、正しいループのセマンティクスを維持するために
+必要な定型的コードの量を減らします。」[HIC++ v4.0, Rule 6.2.1]
+
+よりエラーの起こりにくい方法でコンテナー全体の要素を反復処理する
+ことで、コードの保守性を改善するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;iterator&gt;
+
+void f1() {
+    const int arrsize = 6;
+    int arr[arrsize] = {0, 1, 2, 3, 4, 5};
+    int sum = 0;
+    for (int i = 0; i &lt; arrsize; ++i)                              // 違反
+    {
+        sum += arr[i];
+    }
+    for (int * p = std::begin(arr); p != std::end(arr); ++p)       // 違反
+    {
+        sum += *p;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+for ループを範囲ベースの for ループに置き換えます。
+
+void f1() {
+    int arr[] = {0, 1, 2, 3, 4, 5};
+    int sum = 0;
+    for (auto v : arr)                                             // OK
+    {
+        sum += v;
+    }
+}
+
+ルールに準拠したコードの例
+
+void bar()
+{
+    const int arrsize = 6;
+    int arr[arrsize] = {0, 1, 2, 3, 4, 5};
+    int even_sum;
+
+    // iteration over path of a container
+    for (int i = 0; i &lt; 3; ++i)                                    // OK
+    {
+        arr[i] = arr[i] + 1;
+    }
+    
+    for (int i = 0; i &lt; arrsize; i += 2)                           // OK
+    {
+        even_sum += arr[i];
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-1. A for-loop that loops through all elements of the container and
+   does not use its loop-counter shall not be used
+
+2. High Integrity C++ Coding Standard
+   6.2.1. Implement a loop that only uses element values as a range-based loop
+
+</PRE>
+</BODY>
+</HTML>

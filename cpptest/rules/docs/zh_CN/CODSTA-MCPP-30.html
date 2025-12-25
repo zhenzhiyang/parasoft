@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+考虑将本地对象的 'std::shared_ptr' 类型替换为 'std::unique_ptr' 类型 [CODSTA-MCPP-30]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+考虑将本地对象的 'std::shared_ptr' 类型替换为 'std::unique_ptr' 类型 [CODSTA-MCPP-30]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+" 'std::unique_ptr' 在破坏方面更容易预测，因为它
+发生在作用域的末端，除非发生所有权转换。它也低于
+'std::shared_ptr' 的开销，因为它不保留内部引用计
+数。" [AUTOSAR A20-8-4]
+
+此规则检查本地共享指针 'std::shared_ptr' 遇到的以下情况：
+- 它是用 'std::make_shared' 创建的，或者用一个不共享另一个对象的所有权，也不使用删除器的构造函数创建的。
+- 它不会从函数返回。
+- 它不作为参数传递给另一个函数(线程构造函数除外)。
+- 它不会作为参数传递给多个线程构造函数。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则帮助你简化代码，使其更具可预测性，并提高其性能。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;thread&gt;
+#include &lt;memory&gt;
+
+class C {
+public:
+    C() {}
+    C(int x) : x(x){}
+private:
+    int x;
+};
+
+void f1() {
+    std::shared_ptr&lt;C&gt; p = std::make_shared&lt;C&gt;();           // 违规
+    C* c = p.get();
+}
+
+void BAR(std::shared_ptr&lt;C&gt; obj) { }
+
+void f2(void)
+{
+    std::shared_ptr&lt;C&gt; sp{new C(1)};                        // 违规
+    std::thread th{&amp;BAR, sp};
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以使用 'std::unique_ptr' 来替换 'std::shared_ptr'
+实现代码修复。
+
+#include &lt;thread&gt;
+#include &lt;memory&gt;
+
+class C {
+public:
+    C() {}
+    C(int x) : x(x){}
+private:
+    int x;
+};
+
+void f1() {
+    std::unique_ptr&lt;C&gt; p = std::make_unique&lt;C&gt;();           // OK
+    C* c = p.get();
+}
+
+void BAR(std::shared_ptr&lt;C&gt; obj) { }
+
+void f2(void)
+{
+    std::shared_ptr&lt;C&gt; sp{new C(1)};             // OK - 将 'shared_ptr' 传递给更多的线程
+                                                 
+    std::thread th1{&amp;BAR, sp};
+    std::thread th2{&amp;BAR, sp};
+}
+
+
+参考资料 :
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-4 A std::unique_ptr shall be used over std::shared_ptr if ownership sharing is not required
+
+</PRE>
+</BODY>
+</HTML>

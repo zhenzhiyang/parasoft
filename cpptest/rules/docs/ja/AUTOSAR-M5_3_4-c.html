@@ -1,0 +1,189 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+副作用を持つ関数の呼び出しを sizeof 演算子のオペランドとして使用してはならない [AUTOSAR-M5_3_4-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+副作用を持つ関数の呼び出しを sizeof 演算子のオペランドとして使用してはならない [AUTOSAR-M5_3_4-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語で犯しがちなプログラミング エラーの 1つとして、sizeof 演算子を式に適用し、
+式が評価されると期待するというものがあります。ところがその式は評価されません。sizeof は
+式の型にのみ作用します。この誤りを避けるには、副作用を持つ式で sizeof を使用しては
+なりません。なぜなら副作用は起こらないからです。」
+[MISRA C:2004 Rule 12.3]
+
+「副作用を起こす演算は、volatile オブジェクトのアクセス、オブジェクトの変更、ファイルの変更、
+または実行環境の状態が変わる原因となる、これらの演算を行なう関数の呼び出しです。」
+[ISO/IEC 9899:1999]
+
+「関数の呼び出しには副作用がある可能性があります。ファイルの変更や
+volatile オブジェクトへのアクセスは、関数の呼び出し側から見ると、永続的な
+変更です。一方、呼び出された側の関数が、関数から復帰した時に生存期間の
+終了するオブジェクトを変更しても、呼び出し側の実行環境には影響を与えません。
+そのようなオブジェクトの変更によって発生する副作用は、呼び出し側から見ると、
+永続的ではありません。」
+[MISRA C:2012 Appendix J]
+
+このルールは、永続的な副作用を持つ関数の呼び出しが sizeof 演算子の
+オペランドである場合に違反をレポートします。
+
+関連ルール
+CODSTA-137
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+3 レベルまでの関数呼び出しだけがチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を向上させ、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int glob;
+
+int foo1() {            // 関数 'foo1' には副作用がある
+    glob = 100;
+    return glob;
+}
+
+int foo2() {            // 関数 'foo2' には副作用がある
+    static int st_loc;
+    st_loc = 100;
+    return st_loc;
+}
+
+int foo3(int* ptr) {    // 関数 'foo3' には副作用がある
+    *ptr = 100;
+    return ptr;
+}
+
+void foo_s(int p) {
+    unsigned int ui;
+    ui = sizeof(foo1());             // 違反
+    ui = sizeof(foo2());             // 違反
+    ui = sizeof(foo3(&amp;p));           // 違反
+    ui = sizeof(printf("message"));  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+int foo1();          // 関数 'foo1' は副作用がある場合とない場合がある
+
+int foo2(int x) {    // 関数 'foo2' には副作用がない
+    return x*x;
+}
+
+int foo3() {         // 関数 'foo3' には副作用がない
+    int x;
+    x = 100 * x;
+    return x;
+}
+
+void foo_s(int p) {
+    unsigned int ui;
+    ui = sizeof(foo1());    // OK
+    ui = sizeof(foo2(p));   // OK
+    ui = sizeof(foo3());    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    M5-3-4. Evaluation of the operand to the sizeof operator shall not contain
+    side effects
+
+2.  High Integrity C++ Coding Standard
+    5.1.6. Do not code side effects into the right-hand operands of: &amp;&amp;, ||,
+    sizeof, typeid or a function passed to condition variable::wait
+
+3.  ISO/IEC 14882:1998 Programming languages -- C++
+    5.3.3 Sizeof
+    1.9 Program execution
+
+4.  ISO/IEC 9899:1990 Programming languages -- C
+    6.3.3.4 The sizeof operator
+    5.1.2.3 Program execution
+
+5.  ISO/IEC 9899:1999 Programming languages -- C
+    6.5.3.4 The sizeof operator
+    5.1.2.3 Program execution
+
+6.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.21 Operators, AV Rule 166
+
+7.  MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-3-4
+
+8.  MISRA C:2012 Guidelines for the use of the C language in critical systems
+    Appendix J Glossary
+
+9.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 12, Rule 12.3
+
+10. Origin: Misra Guidelines - Rule 40
+
+11. SEI CERT C Coding Standard
+    EXP44-C. Do not rely on side effects in operands to sizeof, _Alignof, or
+    _Generic
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic">https://wiki.sei.cmu.edu/confluence/display/c/EXP44-C.+Do+not+rely+on+side+effects+in+operands+to+sizeof%2C+_Alignof%2C+or+_Generic</A>
+
+12. SEI CERT C++ Coding Standard
+    EXP52-CPP. Do not rely on side effects in unevaluated operands
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP52-CPP.+Do+not+rely+on+side+effects+in+unevaluated+operands</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+内部リンケージを持つ非定数オブジェクトは、1 つの関数だけからアクセスされる場合、関数スコープで定義するべきである [AUTOSAR-M3_4_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+内部リンケージを持つ非定数オブジェクトは、1 つの関数だけからアクセスされる場合、関数スコープで定義するべきである [AUTOSAR-M3_4_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「できるだけ狭いブロック スコープで変数を定義すると、変数の可視性が
+低下するため、それらの識別子が誤って使用される可能性が少なくなります。
+したがって、グローバル オブジェクト (シングルトン関数オブジェクトを含む) は
+複数の関数で使用される必要があります。」
+[MISRA C++:2008]
+
+このルールは、内部リンケージを持つ非定数グローバル変数が、翻訳単位内で
+1 つの関数内でしか使用されていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、まったく使用されていない変数に対しては違反を検出しません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+すべての定数をファイルの先頭で宣言するのは一般的なパターンです。
+そのため、このルールは const および constexpr 変数に対しては適用されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int var1 = 10;        // 違反
+
+void f1( )
+{
+    while(var1 &gt;= 0) {
+        var1--;
+    }
+}
+
+void f2 ()
+{
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+static int var2 = 10;        // OK
+static const int var3 = 10;  // OK - 例外
+
+void f1( )
+{
+    int var1 = 10;        // OK
+    while(var1 &gt;= 0) {
+        var1--;
+    }
+    var2 = var1 + var2;
+}
+
+void f2 (int p)
+{
+    var2 = p + var2 + var3;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M3-4-1. An identifier declared to be an object or type shall be defined in
+   a block that minimizes its visibility
+
+2. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 3, Rule 3-4-1
+
+</PRE>
+</BODY>
+</HTML>

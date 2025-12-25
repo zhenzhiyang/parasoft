@@ -1,0 +1,148 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文中の空でない case 節は、break 文で終了しなければならない [JSF-193]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文中の空でない case 節は、break 文で終了しなければならない [JSF-193]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+すべての switch 節の最後の文は break でなければなりません。
+あるいは switch 節が複合文の場合は、複合文の最後の文は break 
+でなければなりません。
+
+このルールは、空でない case 節が break 文または return 文で
+終わっていない場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+default 節の最後に break 文を追加することを推奨します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「switch 文の空でない case 節の最後を break 文にすると、制御が後続の
+文にフォールスルーするのを防ぎ、混乱の可能性がある動作を排除できます。」
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // 違反
+            i = 4;
+            break;
+            i++;
+        case 1 :         // 違反
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+                break;
+            }
+        case 2 :         // 違反
+            {
+                i = 3;
+            }
+        default:
+            i = 8;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo( int i )
+{
+    switch( i )
+    {
+        case 0 :         // OK
+            i = 4;
+            i++;
+            break;
+        case 1 :         // OK
+            i = 7;
+            if (i &gt; 0)
+            {
+                i = 5;
+            }
+            break;
+        case 2 :         // OK
+            {
+                i = 3;
+                break;
+            }
+        case 3 :         // OK
+            {
+                i = 3;
+            }
+            break;
+        case 4 :         // OK - empty case
+        default:
+            i = 8;
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 15, Rule 15.2
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+2. Misra Guidelines - Rule 61
+
+3. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 16.3, Rule 16.1
+
+4. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 14 Flow Control Structures - Rule 47
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 193
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,166 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免从成员函数返回指向类数据的非 const 句柄(指针或引用) [CODSTA-CPP-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免从成员函数返回指向类数据的非 const 句柄(指针或引用) [CODSTA-CPP-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“函数返回指向对象的内部数据的句柄
+是危险的。 不管句柄是一个指针，一个引用，
+还是一个迭代器(iterator)。不论是否被 const 修饰。
+也不论成员函数返回句柄本身是否是 const。 
+所有关键点是返回一个句柄，
+因为一旦这样做，句柄将比对象生命期长 
+意味着运行风险” 
+如果成员函数返回指向类数据的引用和指针，
+该规则报告违规。
+参见: CODSTA-CPP-77, OOP-12, OOP-36
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+指向类数据的句柄是:
+- 指向成员变量的引用
+- 指向成员变量的指针
+- 在构造函数中指向数据分配或在析构函数中指向数据释放的指针/引用
+静态变量不被视为类数据。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则增强封装，帮助 const 成员函数操作 const，
+并最大限度地减少了创建悬挂句柄。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Test
+{
+    public:
+        Test(int &amp; p) : _i(p)
+        {
+            _k = new int; // makes data pointed by _k a "class-data"
+        }
+        ~Test()
+        {
+            if (_k) {
+                delete _k;
+            }
+        }
+        int* GetI1()
+        {
+            return &amp;_i; // 违规
+        }
+        int&amp; GetI2() const
+        {
+            return _i; // 违规
+        }
+    protected:
+        const int * GetI3() const
+        {
+            return _k; // 违规
+        }
+    private:
+        int &amp; _i;
+        int * _k;
+};
+const int * ptr = 0;
+class Child: public Test
+{
+    public:
+        Child() : Test(z)
+        {
+        }
+        void foo() const
+        {
+            ptr = GetI3(); // Pointer to internal object saved
+        }
+    private:
+        int z;
+};
+void bar()
+{
+    int * i1 = 0;
+    {
+        Child c;
+        i1 = c.GetI1(); // Pointer to internal object saved
+    }
+    int &amp; i2 = Child().GetI2(); // Reference to internal object saved
+    // Now "ptr", "i2" and "i3" are dangling pointers/references
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+避免返回指向类数据的句柄。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 42
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 5, Item 28
+
+3. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Classes and Functions: Implementation", Item 29
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Application with Memory Monitoring for targets with ssh service (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+ 
+    <RunnableExecution>
+
+        <Echo
+            msg="This recipe needs customization:${EOL} Host, test directory and user name need to bo set to correct values${EOL} -it use ssh and scp commands to execute and copy data from/to remote hosts"
+        />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="ssh_target" value="10.9.1.1" uiEditable="true" displayName="Target" />
+        <SetProperty key="ssh_dir" value="/home/user" uiEditable="true" displayName="Target test directory" />
+        <SetProperty key="ssh_user" value="user" uiEditable="true" displayName="Target user name" />
+
+        <PrecompileStep />
+
+        <ReadStaticCoverageStep />
+        
+        <SendStaticCoverageStep />
+        
+        <HarnessInstrumentationStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptestproperty:ssh_dir}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:ssh_dir}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/testExec"/>
+
+        <CustomStep
+            id="copy_testexe"
+            label="Sending application executable to target ..."
+            commandLine="scp &quot;./testExec&quot; ${cpptestproperty:ssh_user}@${cpptestproperty:ssh_target}:${cpptestproperty:ssh_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="chmod"
+            label="Setting execution privileges ..."
+            commandLine="ssh ${cpptestproperty:ssh_user}@${cpptestproperty:ssh_target}  chmod u+x ${cpptestproperty:ssh_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="run_app"
+            label="Running application on target ..."
+            commandLine="ssh ${cpptestproperty:ssh_user}@${cpptestproperty:ssh_target} ${cpptestproperty:ssh_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="copy_result1"
+            label="Copying result file ..."
+            commandLine="scp ${cpptestproperty:ssh_user}@${cpptestproperty:ssh_target}:${cpptestproperty:ssh_dir}/cpptest_results.* &quot;./&quot; "
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="remote_clean_up"
+            label="Deleting remote results ..."
+            commandLine="ssh ${cpptestproperty:ssh_user}@${cpptestproperty:ssh_target}  rm -f ${cpptestproperty:ssh_dir}/cpptest_results.tlog ${cpptestproperty:ssh_dir}/cpptest_results.clog"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+    <ClearTempCoverageData/>
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

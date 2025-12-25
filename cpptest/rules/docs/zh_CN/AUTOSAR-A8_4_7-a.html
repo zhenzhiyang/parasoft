@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用 const 引用 'cheap to copy' 类型的参数应按值传递 [AUTOSAR-A8_4_7-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用 const 引用 'cheap to copy' 类型的参数应按值传递 [AUTOSAR-A8_4_7-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"通过值传递参数可以保证参数不会被修改。复制值（不是通过const的
+引用传递）也可以保证在函数体中不需要转接来访问该值。"
+[AUTOSAR A8-4-7]
+
+该规则检测 const 引用 'cheap to copy' 类型的参数是否被声明。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"在本规则中， 'cheap to copy' 被定义为不超过两个字的 trivially
+copyable 类型 (即指针)。"
+[AUTOSAR A8-4-7]
+
+此规则假定 '字' 的大小为32位。
+
+'trivially copyable' 类型根据 C++17 标准中对其的定义进行检测。 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你提高代码的效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1(const int &amp;p1)  // 违规
+{
+    // ...
+}
+
+struct S                // Trivially copyable type
+{
+    unsigned int m1;
+    unsigned int m2;
+};
+
+void f2(const S&amp; s)     // 违规
+{
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以通过更改参数类型来修复代码。
+
+void f1(int p1)         // OK
+{
+    // ...
+}
+
+// 正确代码示例
+class A                 // Non-trivially copyable type
+{
+public:
+    A();
+    A(const A&amp; rhs);
+private:
+    unsigned int* p1;
+    unsigned int* p2;
+};
+
+void f2(const A&amp; s)     // OK
+{
+    //...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-7. "in" parameters for "cheap to copy" types shall be passed by value
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc. Chapter: "Take Parameters Appropriately
+   by Value, (Smart) Pointer, or Reference", Rule 25
+
+3. ISO/IEC 14882:2017 Programming languages - C++
+   12 Classes
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果函数代替被管理的对象，参数应该只声明为对 'std::shared_ptr' 或 'std::unique_ptr' 的非常量左值(const Ivalue)引用 [AUTOSAR-A8_4_12-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果函数代替被管理的对象，参数应该只声明为对 'std::shared_ptr' 或 'std::unique_ptr' 的非常量左值(const Ivalue)引用 [AUTOSAR-A8_4_12-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果调用的函数希望代替传递的 'std::unique_ptr'
+(例如，调用赋值操作符或 'reset' 方法)所管理的对
+象，建议传递一个 Ivalue 引用。反之，建议将 lvalue
+引用传递给底层对象。" [AUTOSAR A8-4-12]
+
+"如果调用的函数希望代替至少一条代码路径上(例如，
+调用赋值操作符或 'reset' 方法)所管理的对象，建议
+传递一个对 'std::shared_ptr' 的 Ivalue 引用。反之，
+建议将 Ivalue 引用传递给底层对象。" [AUTOSAR A8-4-13]
+
+该规则检测函数参数类型是对智能指针 'std::unique_ptr'
+或 'std::shared_ptr' 的非 const Ivalue 引用，并同时
+满足以下条件的情况：
+- 没有调用该参数上的赋值运算符、move 运算符或 'reset' 函数
+- 没有将参数赋值给非const引用类型的对象
+- 参数的地址没有赋值给指向非const对象的指针
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于提高代码可读性，并使你的代码更清晰。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class C { int m; };
+
+void use_shared_C(const std::shared_ptr&lt;C&gt;&amp; lval);
+void use_C(C c);
+
+void foo(std::shared_ptr&lt;C&gt;&amp; lval) {               // 违规
+    use_shared_C(lval);
+};
+
+void bar(std::unique_ptr&lt;C&gt;&amp; lval) {               // 违规
+    use_C(*lval);
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以通过使用 const lvalue 引用或对底层对象
+的引用替换非 const lvalue 引用来修复代码。
+
+#include &lt;memory&gt;
+
+class C { int m; };
+
+void use_shared_C(const std::shared_ptr&lt;C&gt;&amp; lval);
+void use_C(C c);
+
+void foo(const std::shared_ptr&lt;C&gt;&amp; lval) {         // OK
+    use_shared_C(lval);
+};
+
+void bar(C&amp; lval) {                                // OK
+    use_C(lval);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-12 A std::unique_ptr shall be passed to a function as:
+   (1) a copy to express the function assumes ownership
+   (2) an lvalue reference to express that the function replaces the managed object.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-4-13 A std::shared_ptr shall be passed to a function as:
+   (1) a copy to express the function shares ownership
+   (2) an lvalue reference to express that the function replaces the managed object
+   (3) a const lvalue reference to express that the function retains a reference count.
+
+</PRE>
+</BODY>
+</HTML>

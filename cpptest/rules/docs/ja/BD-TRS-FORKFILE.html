@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+fork およびファイル記述子を使用する際の競合状態を避ける [BD-TRS-FORKFILE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+fork およびファイル記述子を使用する際の競合状態を避ける [BD-TRS-FORKFILE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「子プロセスをフォークすると、ファイル記述子が子プロセスにコピーされ、ファイルに対して
+同時に操作が行われる可能性があります。1 つのファイルにたいして同時に操作を行うと、
+データの読み取りまたは書き込みが不定の順序で行われ、競合状態や予期しない振る舞いが発生する
+可能性があります。」
+[SEI CERT C Coding Standard, POS38-C. Beware of race conditions when using 
+fork and file descriptors]
+
+このルールは、親プロセスと fork() 関数で作成された子プロセスの両方が 1 つのファイルにアクセス
+している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+fork() 関数を使用して新しいプロセスが作成されたときの競合状態を防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;sys/types.h&gt;
+#include &lt;fcntl.h&gt;
+
+/* #include &lt;unistd.h&gt; */
+ssize_t read(int fd, void *buf, size_t count);
+pid_t fork(void);
+
+void bad(char* filename) {
+	char c;
+	pid_t pid;
+	int fd = open(filename, O_RDWR);
+	pid = fork();
+	if (pid == -1) {
+		/* エラー処理 */
+	}
+	if (pid == 0) { /* 子 */
+		read(fd, &amp;c, 1); // 違反
+	} else { /* 親 */
+		read(fd, &amp;c, 1); // 違反
+	}
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+子プロセスで記述子をクローズして再オープンします。
+
+#include &lt;sys/types.h&gt;
+#include &lt;fcntl.h&gt;
+
+/* #include &lt;unistd.h&gt; (POSIX) */
+pid_t fork(void);
+
+void repair(char* filename) {
+	char c;
+	pid_t pid;
+	int fd = open(filename, O_RDWR);
+	pid = fork();
+	if (pid == -1) {
+		/* エラー処理 */
+	}
+	if (pid == 0) { /* 子 */
+		close(fd);
+		fd = open(filename, O_RDWR);
+		read(fd, &amp;c, 1);
+	} else { /* 親 */
+		read(fd, &amp;c, 1);
+	}
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+POS38-C. Beware of race conditions when using fork and file descriptors
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS38-C.+Beware+of+race+conditions+when+using+fork+and+file+descriptors">https://wiki.sei.cmu.edu/confluence/display/c/POS38-C.+Beware+of+race+conditions+when+using+fork+and+file+descriptors</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オペランドが数値として解釈される場合、実質的なブール型のオペランドを使用するべきではない [CODSTA-161_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オペランドが数値として解釈される場合、実質的なブール型のオペランドを使用するべきではない [CODSTA-161_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、次の演算子のオペランドが「実質的なブール型」である場合に
+違反をレポートします。
+[], +, +=, ++, --, -, -=, *, *=, /, /=, %, %=, &lt;, &gt;, &lt;=, &gt;=, &gt;&gt;, &gt;&gt;=,
+&lt;&lt;, &lt;&lt;=, ~, &amp;, &amp;=, |, |=, ^, ^=
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「実質的なブール型」という用語は、MISRA C:2012 規約で定義されていますが、
+ツールによっては、その他の「実質的なブール型」の識別方法がある場合もあります。
+
+このルールは、次のいずれかとして定義される型を「実質的なブール型」とみなします。
+  - C99 標準ライブラリ 'stdbool' で定義された _Bool 型
+  - 関係演算子、等価演算子、論理演算子の結果
+ - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+ - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+    'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義される char 型
+    -- short または int 型
+    -- 2 つの列挙子を持つ列挙型
+
+「実質的なブール型」の内部で定義された列挙定数は「実質的なブール型」を持ちます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef enum {false, true} bool; /* 実質的なブール型 */
+void foo( int res )
+{
+    bool bb;
+    int arr[2];
+    int i1, i2;
+
+    arr[bb];          /* 違反 */
+    res &amp; (i1 &gt; i2);  /* 違反 */
+    --bb;             /* 違反 */
+    false + 1;        /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+typedef enum {false, true} bool; /* 実質的なブール型 */
+void foo( void )
+{
+    bool bb;
+    int arr[2];
+    int i1, i2;
+
+    !bb;              /* OK */
+    arr[1];           /* OK */
+    --i1;             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

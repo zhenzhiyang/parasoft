@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+より大きな整数サイズに変換する前に文字を unsigned char にキャストする [CODSTA-187_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+より大きな整数サイズに変換する前に文字を unsigned char にキャストする [CODSTA-187_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+char 型が signed char と同じ範囲、表現、振る舞いを持つと定義されている
+処理系では、文字値を符号付き整数型変数に代入すると、符号拡張されます。
+文字コード 255 の場合、この符号拡張の結果として、EOF と区別できない
+-1 値が整数型に代入されます。
+
+符号付き文字データをより大きな符号付き整数型に代入または変換する前に
+符号なしの char 型にキャストすることが、規格に準拠した解決方法です。
+
+このルールは、signed char と同じ範囲、表現、振る舞いを持つと定義された
+プレーンな char 型の式が、以下の演算子のオペランドとして使用されている場合に
+違反をレポートします。
+- 単項演算子 '+'、'-'
+- 二項演算子 '+'、'-'、'*'、'/'、'%'、'&lt;&lt;'、'&gt;&gt;'
+- 複合演算子 '+='、'-='、'*='、'/='、'%='、'&lt;&lt;='、'&gt;&gt;=' (右辺のオペランドのみ)
+上記の場合、より大きな符号付き型に暗黙的に昇格します。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールは、文字データに負数として解釈されうる値が含まれる可能性がある
+場合にだけ適用されます。たとえば、char 型が 8 ビットの 2 の補数で表現される場合、
++127 より大きい文字値は負数値として解釈されます。」 [CERT-STR34-C]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+誤った計算結果の原因になる可能性がある変換を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(char ch)
+{
+    int i = -ch;                            /* 違反 */
+
+    if (ch + '0' &gt;= 9)                      /* 違反 */
+    {
+        i = ch &lt;&lt; 1;                        /* 違反 */
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(char ch)
+{
+    int i = -(unsigned char)ch;             /* OK */
+
+    if ((unsigned char)ch + '0' &gt;= 9)       /* OK */
+    {
+        i = (unsigned char)ch &lt;&lt; 1;         /* OK */
+    }
+    return i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+2. ISO/IEC 9899:1999 Programming languages -- C
+   6.3.1.8 Usual arithmetic conversions
+
+</PRE>
+</BODY>
+</HTML>

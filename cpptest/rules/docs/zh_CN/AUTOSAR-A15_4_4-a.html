@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果函数不抛出异常，则请使用关键字 'noexcept' 声明 [AUTOSAR-A15_4_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果函数不抛出异常，则请使用关键字 'noexcept' 声明 [AUTOSAR-A15_4_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+C++11 规范中，对于异常情况的规定有了很大的提升，您
+可以在函数声明的时候无条件使用 'noexcept' 关键字，
+这确保该函数绝对不会抛出异常。
+
+可以使用关键字 noexcept 来优化函数。使用 noexcept 声明
+的函数中可以直接移动STL容器而不是拷贝它们，这将提升代码
+性能。
+
+如果可能导致抛出异常的结构没有被包含在函数体内或
+没有位于能够捕获所有异常处理（其他catch 处理程序
+情况不做考虑）的 'try' 语句块内时，这条规则将报告
+一个违规。这条规则检测以下的结构是抛出异常的来源:
+ 'throw', 'new', 'typeid', 'dynamic_cast',
+函数调用 (排除声明为 noexcept 的函数)。
+
+这条规则不适用于:
+- 析构函数,
+- 虚函数,
+- 部分特有的模板,
+- 模板中的友元函数
+- 包含汇编的函数.
+- 全局的 'main', 'wmain', 'WinMain' 函数.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则允许使用编译器优化选项，
+由于 'noexcept' 是部分函数接口，
+因此这是一个长期使用的规则。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则可以帮助您优化代码.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+这条规则不检测如下情况:
+ - default 成员函数 ('void f() = default;'),
+ - 通过函数指针调用的函数
+ - 仿函数(functors)
+ - 匿名函数(lambdas)
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo(int a)              // 违规
+{
+    return a * a;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo(int a) noexcept     // OK
+{
+    return a * a;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-4-4. A declaration of non-throwing function shall contain noexcept
+   specification
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use of
+   C++11 and C++14", Item 14
+
+</PRE>
+</BODY>
+</HTML>

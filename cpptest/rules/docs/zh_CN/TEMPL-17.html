@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果返回类型前面带有 'typename' 关键字，使用尾随返回类型语法 [TEMPL-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果返回类型前面带有 'typename' 关键字，使用尾随返回类型语法 [TEMPL-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“当使用尾随返回类型时，函数返回类型的查找从与函数声明符相同的范围开始。
+在许多情况下，这将不需要指定完全限定的返回类型以及 'typename' 关键字。” 
+[High Integrity C++]
+
+此规则检测满足以下条件的模板函数：
+- 模板函数的返回类型取决于其类型模板参数的类型或其非类型模板参数的值。
+- 在返回类型之前显式使用 'typename' 关键字。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检测当返回类型是显式的前面带有 'typename' 关键字的嵌套复杂类型，
+即使返回类型中未使用模板参数。 在这种情况下，返回类型之前的 'typename' 
+关键字是多余的。
+
+template &lt;typename T&gt;
+class A
+{
+public:
+    struct S1 {int m1;};
+    int m3;
+};
+
+template &lt;typename T&gt;
+typename A&lt;int&gt;::S1 f1(T*){ A&lt;int&gt;::S1 s1; return s1; }       // 违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助你提高代码可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt;
+struct S1
+{
+    struct S2 {int m1;};
+    typedef int TINT;
+
+    S1&lt;T&gt;::TINT f2(T t);
+};
+
+template &lt;typename T&gt;
+typename S1&lt;T&gt;::S2 f1(T t){ typename S1&lt;T&gt;::S2 s2; return s2; }  // 违规
+
+template &lt;typename T&gt;
+typename S1&lt;T&gt;::TINT S1&lt;T&gt;::f2(T t){ return 0; }                 // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+你可以使用尾随返回类型语法来修复代码。
+
+template &lt;typename T&gt;
+struct S1
+{
+    struct S2 {int m1;};
+    typedef int TINT;
+
+    S1&lt;T&gt;::TINT f2(T t);
+};
+
+template &lt;typename T&gt;
+auto f1(T t) -&gt; typename S1&lt;T&gt;::S2 { typename S1&lt;T&gt;::S2 s2; return s2; }  // 好的
+
+template &lt;typename T&gt;
+auto S1&lt;T&gt;::f2(T t) -&gt; TINT { return 0; }                                 // 好的
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   7.1.7. Use a trailing return type in preference to type disambiguation
+   using typename
+
+2. AUTOSAR C++14 Coding Guidelines
+   A8-2-1. When declaring function templates, the trailing return type
+   syntax shall be used if the return type depends on the type of parameters.
+
+</PRE>
+</BODY>
+</HTML>

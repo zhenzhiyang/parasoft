@@ -1,0 +1,217 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要比较两个不相关的指针 [CERT_C-ARR36-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要比较两个不相关的指针 [CERT_C-ARR36-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这个规则会检测两个不相关的指针
+比较的情况。
+ 
+默认情况下，此规则假定存储同一
+数组中两个元素地址的两个指针是
+相关的。此外，规则可以被参数化
+以假定指向的两个元素相同的结构
+对象的两个指针是相关的 (请参阅
+"参数")。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+这条规则假设以下操作符可以用于
+指针比较:
+	operator&gt;
+	operator&lt;
+	operator&gt;=
+	operator&lt;=
+	std::less()
+	std::greater()
+	std::less_equal()
+	std::greater_equal()
+	
+您可以参数化规则以自定义规则将
+检查的运算符列表 (请 "参阅" 参数)。
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+不相关指针的比较可能导致未定义
+的行为。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+如果启用了 "使用关系运算符比较指
+针时报告" 参数，则此规则将检测，
+当将指针与以下运算符进行比较:
+	operator&gt;
+	operator&lt;
+	operator&gt;=
+	operator&lt;=
+默认情况下启用此选项。
+	
+如果启用了 "使用标准函数比较指针时
+报告" 参数，则此规则将检测，当将指
+针与以下运算符进行比较:
+	std::less()
+	std::greater()
+	std::less_equal()
+	std::greater_equal()
+默认情况下启用此选项。
+	
+如果启用了 "处理指向同一对象的对象
+的字段的指针相关" 参数，则此规则假
+定两个指向同一结构对
+象的元素 (例如，同一对象的两个字段)
+的指针相关。此选项默认启用。
+
+如果启用了 "积极模式"，则此规则还会
+报告当 Flow Analysis 无法准确的地验
+证比较的指针是否相关并且报告的违规
+行为是误报的可能性时进行比较。启用
+此参数可以更好地检测错误，但是可能
+会增加错误警报的数量。
+在禁用此参数的情况下，仅在 Flow Analysis
+可以确定连接的指针不相关时才触发规
+则。此选项默认禁用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这一规则有助于避免由于比较不相关的
+指针而导致的未定义的行为。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个触发违规的例子:
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    return (test &gt;= r) &amp;&amp; (test &lt; (r + (std::ptrdiff_t)n));  // 违规 x2
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+  
+template &lt;typename Ty&gt;
+bool in_range(const Ty *test, const Ty *r, size_t n) {
+    auto *cur = reinterpret_cast&lt;const unsigned char *&gt;(r);
+    auto *end = reinterpret_cast&lt;const unsigned char *&gt;(r + n);
+    auto *testPtr = reinterpret_cast&lt;const unsigned char *&gt;(test);
+  
+    for (; cur != end; ++cur) {
+        if (cur == testPtr) {
+            return true;
+        }
+    }
+    return false;
+}
+  
+void f() {
+    double foo[10];
+    double *x = &amp;foo[0];
+    double bar;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; in_range(&amp;bar, x, 10);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1. Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+AUTOSAR C++14 Coding Guidelines
+Rule M5-0-18. &gt;, &gt;=, &lt;, &lt;= shall not be applied to objects of pointer type, except where they point to the same array
+
+High Integrity C++ Coding Standard
+3.5.1 Do not make any assumptions about the internal representation of a value or object
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.22 Pointers &amp; References, AV Rule 171
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+Chapter 6, Section 5, Rule 5-0-18
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 18.3
+     
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.9.1 The built-in relational operators &gt;, &gt;=, &lt; and &lt;= shall not be applied to objects of pointer type, except where they point to elements of the same array
+   
+MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 17, Rule 17.3
+
+MISRA-C Guidelines
+Rule 103
+
+SEI CERT C Coding Standard
+ARR36-C. Do not subtract or compare two pointers that do not refer to the same array
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array">https://wiki.sei.cmu.edu/confluence/display/c/ARR36-C.+Do+not+subtract+or+compare+two+pointers+that+do+not+refer+to+the+same+array</A>
+
+SEI CERT C++ Coding Standard
+CTR54-CPP. Do not subtract iterators that do not refer to the same container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR54-CPP.+Do+not+subtract+iterators+that+do+not+refer+to+the+same+container</A>
+
+</PRE>
+</BODY>
+</HTML>

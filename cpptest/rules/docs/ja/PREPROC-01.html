@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+マクロ定義の使用を避ける [PREPROC-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+マクロ定義の使用を避ける [PREPROC-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「#define プリプロセッサ命令は、同じヘッダー ファイルが複数回
+インクルードされるのを防ぐメカニズムの一部としてだけ使用します。」
+[JOINT STRIKE FIGHTER]
+
+「マクロはスコープを無視し、型システムを無視し、その他のすべての
+言語機能およびルールを無視し、ファイルの残りの部分で #defineするシンボル
+を乗っ取ります。マクロの呼び出しはシンボルまたは関数呼び出しのように
+見えますが、どちらでもありません。マクロは「衛生的」ではありません。つまり、
+使用されるコンテキストによって、異なるものに展開される可能性が
+あります。」[C++ Coding Standards]
+
+このルールは #define 命令を使用したマクロ定義を
+違反としてレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「C++ には、プリプロセッサが使用されることが多い処理をより安全で読みやすく、
+保守が簡単な方法で達成する手段があります。プリプロセッサは、リンケージ、
+ルックアップ、関数呼び出しのセマンティクスに従いません。プリプロセッサの
+代わりに、定数オブジェクト、constexprs、インライン関数、およびテンプレートを
+使用するべきです。」[AUTOSAR A16-0-1]
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+同じヘッダー ファイルが複数回インクルードされるのを防ぐメカニズムにおいて
+ #define ディレクティブを使用することは許されます。
+
+#ifndef FOO_HH
+#define FOO_HH   // OK
+//...
+#endif
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+マクロの使用によって起こる可能性がある問題を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define PI 3.14                             // 違反
+
+#define SUM(A,B) ((A)+(B))                  // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+const double PI = 3.14;                     // OK
+
+int sum( int a, int b ) {                   // OK
+    return (a + b);
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A16-0-1. The pre-processor shall only be used for unconditional and
+   conditional file inclusion and include guards, and using the following
+   directives: (1) #ifndef, (2) #ifdef, (3) #if, (4) #if defined, (5) #elif,
+   (6) #else, (7) #define, (8) #endif, (9) #include
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards: 101 Rules,
+   Guidelines, and Best Practices" 1st Edition
+   Chapter: "Coding Style", Rule 16
+
+3. High Integrity C++ Coding Standard
+   16.1.1. Use the preprocessor only for implementing include guards, and
+   including header files with include guards
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.6 Pre-Processing Directives, AV Rule 31
+
+5. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 16, Rule 16-2-1
+
+</PRE>
+</BODY>
+</HTML>

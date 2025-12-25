@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+析构类不需要进一步明确初始化，以及要求基类中的所有构造函数都应使用继承构造函数 [CODSTA-MCPP-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+析构类不需要进一步明确初始化，以及要求基类中的所有构造函数都应使用继承构造函数 [CODSTA-MCPP-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"重实现不需要进一步初始化的构造函数很容易
+出错，还很可能导致意外地使用错误的基类构造
+函数。"[AUTOSAR-A12-1-6]
+
+如果析构类不需初始化新数据，或如果要求基类
+中的所有构造方法，那析构类应从基类中继承构
+造方法。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高代码可读性以及与 C++ 标准库的
+一致性。该规则还有助于防止不可预测的负影
+响并强制执行一些对安全至关重要的标准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(int x, int y) : x(x + 8), y(y) {}
+    explicit A(int x) : A(x, 0) {}
+
+private:
+    int x;
+    int y;
+};
+
+class B : public A                // 违规
+{
+public:
+    B(int x, int y) : A(x, y) {}
+    B(int x) : A(x) {}
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A(int x, int y) : x(x + 8), y(y) {}
+    explicit A(int x) : A(x, 0) {}
+
+private:
+    int x;
+    int y;
+};
+
+class B : public A               // OK
+{
+public:
+    using A::A;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-6. Derived classes that do not need further explicit initialization
+            and require all the constructors from the base class shall use 
+            inheriting constructors
+
+</PRE>
+</BODY>
+</HTML>

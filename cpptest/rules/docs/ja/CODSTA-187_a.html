@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+より大きな整数サイズに代入する前に文字を unsigned char にキャストする [CODSTA-187_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+より大きな整数サイズに代入する前に文字を unsigned char にキャストする [CODSTA-187_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+char 型が signed char と同じ範囲、表現、振る舞いを持つと定義されている
+処理系では、文字値を符号付き整数型変数に代入すると、符号拡張されます。
+文字コード 255 の場合、この符号拡張の結果として、EOF と区別できない
+-1 値が整数型に代入されます。
+
+符号付き文字データをより大きな符号付き整数型に代入または変換する前に
+符号なしの char 型にキャストすることが、ルールに準拠する解決方法です。
+
+このルールは、signed char と同じ範囲、表現、振る舞いを持つと定義された
+プレーンな char 型の式が、より大きなサイズの整数型に代入されている場合に
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールは、文字データに負数として解釈されうる値が含まれる可能性がある
+場合にだけ適用されます。たとえば、char 型が 8 ビットの 2 の補数で表現される場合、
++127 より大きい文字値は負数値として解釈されます。」 [CERT-STR34-C]
+
+このルールは、プレーンな 'char' 型は文字値にだけ使用されると仮定します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+誤った計算結果の原因になる可能性がある変換を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void get_int(int p);
+
+int foo(char ch, char* pch)
+{
+    int a = ch;                    /* 違反*/
+    int c;
+    if(pch &amp;&amp; *pch) {
+        c = (int)*pch;             /* 違反 */
+        get_int(*pch);             /* 違反 */
+    }
+    return ch;                     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void get_int(int p);
+
+int foo(char ch, char* pch)
+{
+    int a = (unsigned char)ch;        /* OK */
+    int c;
+    if(pch &amp;&amp; *pch) {
+        c = (unsigned char)*pch;      /* OK */
+        get_int((unsigned char)*pch); /* OK */
+    }
+    return (unsigned char)ch;         /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   STR34-C. Cast characters to unsigned char before converting to larger
+   integer sizes
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes">https://wiki.sei.cmu.edu/confluence/display/c/STR34-C.+Cast+characters+to+unsigned+char+before+converting+to+larger+integer+sizes</A>
+
+</PRE>
+</BODY>
+</HTML>

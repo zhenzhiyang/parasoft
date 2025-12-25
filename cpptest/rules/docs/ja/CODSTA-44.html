@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ローカル変数はメンバー変数と同じ名前を使用してはならない [CODSTA-44]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ローカル変数はメンバー変数と同じ名前を使用してはならない [CODSTA-44]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+ローカル変数とメンバー変数の名前が同じであると、メンバー変数が隠ぺいされ、
+開発者の混乱を招く可能性があります。
+
+このルールは、メンバー関数で宣言されたローカル変数が、現在のクラスの
+メンバー変数または基底クラスの public/protected メンバー変数と同じ
+名前を使用している場合に違反をレポートします。
+関連ルール
+CODSTA-45、CODSTA-CPP-83
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+識別子の名前を隠ぺいすると、エラーや混乱につながる可能性があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    int basem;
+};
+
+class Derived : public Base {
+public:
+    void foo1(){
+        int basem;           // 違反
+    }
+    void foo2();
+
+private:
+    int member;
+};
+
+void Derived::foo2(){ 
+    int member;              // 違反
+    member = 10;             // 誤りの可能性
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    int basem;
+};
+
+class Derived : public Base {
+public:
+    void foo1(){
+        int lbasem;          // OK - ローカル変数の名前が変更された
+    }
+    void foo2();
+
+private:
+    int member_D;
+};
+
+void Derived::foo2(){ 
+    int member;              // OK - メンバー変数の名前が変更された
+    member = 10;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+ParaSoft 推奨
+
+</PRE>
+</BODY>
+</HTML>

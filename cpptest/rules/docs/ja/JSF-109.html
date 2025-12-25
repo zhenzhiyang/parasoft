@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+クラス定義で関数を定義してはいけない [JSF-109]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+クラス定義で関数を定義してはいけない [JSF-109]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「クラス仕様にメンバー関数の実装が含まれていると、クラス仕様の簡潔さが
+損なわれ、読解が難しくなります。従って、別のファイルにメンバー関数の
+実装を置くほうが望ましい場合が多いでしょう。ただし、仕様に実装を
+含めると、コンパイラにメソッドをインライン化するよう指示できます
+ (インライン化が可能な場合)。短い関数をインライン化すると、時間と
+領域を節約できるため、インライン化を意図した関数をクラス仕様に
+置くことは許されます。」
+[JOINT STRIKE FIGHTER]
+
+このルールはインライン化されることを意図していない非テンプレート
+関数の定義がクラス仕様内に置かれている場合に違反をレポートします。
+
+関連ルール
+OPT-23、OPT-25
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+関数が次の条件を満たす場合、ルールは関数がインライン化されることを
+意図していると仮定します。
+- 3 つ以上のステートメント (セミコロンで終わる命令) を含まない
+- 'while'、'do-while'、'for' ループ、'goto' 文を含まない
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+インターフェイスと実装を分離することで、よりよいデータの隠ぺいを
+保証するのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+次のサンプルでは、インライン化されることを意図していない 'f1' 関数の
+定義がクラスの仕様の中に置かれています。
+
+class A {
+public:
+    int f1 (int p) {      // 違反
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'f1' 関数をクラス仕様の外で定義します。
+
+class A {
+public:
+    int f1 (int p);       // OK
+};
+
+int A::f1 (int p) {       // OK
+    int i1;
+    i1++;
+    p = p + 1;
+    return p + i1;
+}
+
+// 正しいコードの例
+
+class A1 {
+public:
+// 'f2' 関数には 2 つしかステートメントがないため、インライン化されることを意図している
+    int f2 (int p) {      // OK
+        int i1;
+        p = p + 1;        // ステートメント
+        return p + i1;    // ステートメント
+    }
+// 'f3' 関数には 2 つしかステートメントがないため、インライン化されることを意図している
+    int f3 (int p) {      // OK
+        if(p &gt; 0){
+            return 1;
+        } else {
+            return p;
+        }
+    }
+};
+
+template &lt;typename T&gt;
+class AT {
+public:
+    int f4 (int p) {      // OK - テンプレート関数はクラス内で定義できる
+        int i1;
+        i1++;
+        p = p + 1;
+        return p + i1;
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.13 Functions, AV Rule 109
+
+2. AUTOSAR C++14 Coding Guidelines
+   A3-1-5. A function definition shall only be placed in a class definition if
+   (1) the function is intended to be inlined (2) it is a member function
+   template (3) it is a member function of a class template
+
+3. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 6 Style  - 6.1 Classes - Rule 21
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+述語を純粋関数にする [AUTOSAR-A25_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+述語を純粋関数にする [AUTOSAR-A25_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「「述語」は、bool 型の値 (または暗黙のうちに bool 型に変換できる値)
+を返す関数である。
+「純粋関数」は、戻り値がパラメータにだけしか依存しない関数である。
+f が純粋関数であり、x と y がオブジェクトである場合、x または y の
+値を変更した場合にだけ、f(x,y) の戻り値を変更できる。
+正しく動作させるため、述語クラスで operator() を const と宣言することは
+「必要」だが、それだけでは「十分」ではない。正しく動作する operator()
+は確かに const だが、それだけではなく、純粋関数でもある。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+述語型のデータ メンバを変更しようとしたとき、コンパイラがエラーを
+検出しなくなるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+int global;
+class Widget{};
+
+class MeetsThreshold: public std::unary_function&lt;Widget, bool&gt; {
+public:
+    bool operator( ) ( const Widget&amp; ) {    // 違反
+        return ++global == 0;
+    }
+private:
+    size_t current, n_;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;functional&gt;
+#include &lt;algorithm&gt;
+#include &lt;list&gt;
+
+using namespace std;
+
+class SampleVol: public std::unary_function&lt;int, bool&gt; {
+    bool operator( ) ( const int&amp; b ) const {   // OK
+        int a = 0;
+        return a == b;
+    }
+public:
+    size_t current, n_;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A25-1-1. Non-static data members or captured values of predicate function
+   objects that are state related to this object's identity shall not be
+   copied
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+   「STL: アルゴリズム」ルール 87
+
+4. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 6 章  第 39 項
+
+5. SEI CERT C++ Coding Standard
+   CTR58-CPP. Predicate function objects should not be mutable
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR58-CPP.+Predicate+function+objects+should+not+be+mutable">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR58-CPP.+Predicate+function+objects+should+not+be+mutable</A>
+
+</PRE>
+</BODY>
+</HTML>

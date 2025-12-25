@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アトミック オブジェクトを使用する前に、適切に初期化する [BD-PB-NOTINITAT]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アトミック オブジェクトを使用する前に、適切に初期化する [BD-PB-NOTINITAT]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、アトミック オブジェクトを適切に初期化する前に使用している場合に違反を
+レポートします。
+
+アトミック オブジェクトの適切な初期化は、以下の方法で行います。
+ - 宣言時にオブジェクトを初期化する
+ - 標準ライブラリ関数 atomic_init() を使用する
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+アトミック オブジェクトには、初期化が必要な追加の状態がある場合があります。
+宣言時にオブジェクトを初期化するか、atomic_init() 関数を使用することでだけ、
+この初期化を行うことができます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+追加の状態を持つアトミック オブジェクトを適切に初期化するのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdatomic.h&gt;
+
+/* スレッド エントリ ポイント */
+int t1(void *aiParam) 
+{
+    return 0;
+}
+
+void test01() {
+    thrd_t id1;
+    _Atomic int32_t ai1;
+    ai1 = 777; // 違反
+    
+    thrd_create( &amp;id1, t1, &amp;ai1 ); // 違反ではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+宣言時にアトミック オブジェクトを初期化します。
+
+#include &lt;threads.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdatomic.h&gt;
+
+/* スレッド エントリ ポイント */
+int t1(void *aiParam) 
+{
+    return 0;
+}
+
+void test01() {
+    thrd_t id1;
+    _Atomic int32_t ai1 = 777; // 違反ではない
+    
+    thrd_create( &amp;id1, t1, &amp;ai1 ); // 違反ではない
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 9.7
+
+</PRE>
+</BODY>
+</HTML>

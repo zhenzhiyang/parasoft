@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+結果が不変になるブール演算は許されない [AUTOSAR-M0_1_2-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+結果が不変になるブール演算は許されない [AUTOSAR-M0_1_2-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、等価演算子 (== および !=) または 比較演算子 (&lt;、&gt;、&lt;= および &gt;=) の
+オペランドが両方とも定数または同じ変数である場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+「評価結果が真または偽の一方にしかならないブール演算の記述は,
+プログラミングエラーが存在する可能性が高い.」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define FALSE 0
+const int ci = 10;
+enum E{ZERO, ONE}en;
+
+void foo(int i){
+    if(FALSE &gt; 0);           // 違反
+    if(10 &lt;= ONE);           // 違反
+    if(ci &gt; 0);              // 違反
+    for(i = 5; i &lt; i; i++);  // 違反
+    if(ZERO &gt; 10 &amp;&amp; i &gt; 3);  // 違反
+}
+
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define FALSE 0
+const int ci = 10;
+enum E{ZERO, ONE}en;
+
+void foo(int i){
+    if(FALSE);                // OK
+    for(i = 5; i &lt; ci; i++);  // OK
+    if(ZERO == en);           // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-2. A project shall not contain infeasible paths
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 13
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

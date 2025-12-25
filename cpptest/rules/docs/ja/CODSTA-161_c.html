@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オペランドが数値として解釈される場合、実質的な文字型のオペランドを使用するべきではない [CODSTA-161_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オペランドが数値として解釈される場合、実質的な文字型のオペランドを使用するべきではない [CODSTA-161_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オペランドが数値として解釈される場合、実質的な文字型のオペランドを使用するべきでは
+ありません。文字データの数値は実装定義です。」[MISRA C:2012 Rule 10.1]
+
+このルールは、次の演算子のオペランドが実質的な文字型である場合に
+違反をレポートします。
+[], +(unary), -(unary), *, /, %, &gt;&gt;, &lt;&lt;, ~, &amp;, |, ^, +=, -=, /=, *=,
+^=, |=, &amp;=, &lt;&lt;=, &gt;&gt;=, %= 
+
+「実質的な型」という用語は、MISRA C:2012 規約で定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+混乱と実装定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef char CHAR; /* 実質的な文字型 */
+void foo( int res )
+{
+    CHAR ch;
+    int arr[2];
+
+    arr[ch];          /* 違反 */
+    res &amp; (ch + 1);   /* 違反 */
+    ch &gt;&gt; 1u;         /* 違反 */
+    ~'A';             /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* ルールが違反をレポートしないコードの例 */
+typedef unsigned char UCHAR; /* 実質的な unsigned 型 */
+void foo( int res )
+{
+    UCHAR uch;
+    int arr[2];
+
+    arr[uch];          /* OK */
+    res &amp; (uch + 1);   /* OK */
+    uch &gt;&gt; 1u;         /* OK */
+    ~L'A';             /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,116 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C スタイルの配列を使用してはならない [AUTOSAR-A18_1_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C スタイルの配列を使用してはならない [AUTOSAR-A18_1_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C スタイルの配列は、暗黙的に raw ポインターに変換可能であり、サイズに
+関する情報がたやすく失われます。この構造は安全ではなく、保守性が低く、
+潜在的なエラーの元です。
+固定サイズのスタックに割り当てられる配列として、代わりに 'std::array' を
+使用することが想定されています。この型は標準ライブラリのアルゴリズムと
+組み合わせて問題なく動作するよう設計されています。」
+[AUTOSAR A18-1-1]
+
+このルールは、配列型の変数を違反としてレポートします。
+
+関連ルール
+STL-10
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「C スタイルの配列型の static constexpr データ メンバーを
+宣言することは許されます。」
+[AUTOSAR A18-1-1]
+
+class A{
+public:
+    static constexpr int arr[] {1,2,3};    // OK - 例外
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、配列の暗黙の変換によって起こる可能性がある
+問題を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A{
+public:
+    int ma[3];  // 違反
+};
+void f1() {
+    A a[10];    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+C スタイルの配列を 'std::array' 型に置き換えます。
+
+#include &lt;array&gt;
+class A{
+public:
+    std::array&lt;int, 10&gt; ma;                // OK
+};
+void f1() {
+    std::array&lt;A, 10&gt; a;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-1-1. C-style arrays shall not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 77
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 11.3.1 Variables of array type should not be declared
+
+</PRE>
+</BODY>
+</HTML>

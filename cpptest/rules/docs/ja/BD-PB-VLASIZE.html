@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可変長配列のサイズが有効範囲内であることを確認する [BD-PB-VLASIZE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可変長配列のサイズが有効範囲内であることを確認する [BD-PB-VLASIZE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、サイズ引数が有効範囲を超えている可能性がある可変長配列の宣言を
+違反としてレポートします。
+サイズ引数が負の値、またはサイズ引数が上限値によって制限されているかが不明な
+場合に違反をレポートします。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「可変長配列に渡されるサイズ引数が正の整数でない場合、動作は未定義です。
+また、引数の大きさが範囲を超えている場合、プログラムは予期しない動作をする可能性があります。
+攻撃者は、この動作を悪用してプログラムの重要なデータを上書きできる可能性があります 。」
+[SEI CERT C Coding Standard, ARR32-C. 可変長配列のサイズ引数は適切な範囲内にあることを保証する]
+  
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[サイズの上限が設定されているが、値が不明な場合に違反をレポートする] パラメーターがオンの場合、
+サイズ引数に上限があるが、特定のフロー パスを解析したときに制限の正確な値がわからない場合に
+違反がレポートされます。
+
+このオプションは、デフォルトではオフです。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールは、不正なメモリ割り当てによる潜在的な実行時エラーを防ぐのに
+役立ちます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void doSth(unsigned int size)
+{
+    int vla[size]; // 違反
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+size 引数が有効範囲内にあることを確認します。
+
+void doSth(unsigned int size)
+{
+    if ((size &lt; 1) || (size &gt; 1000)) {
+        // Handle error...
+        return;
+    }
+    int vla[size]; // 違反ではない
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C Coding Standard
+ARR32-C. Ensure size arguments for variable length arrays are in a valid range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR32-C.+Ensure+size+arguments+for+variable+length+arrays+are+in+a+valid+range">https://wiki.sei.cmu.edu/confluence/display/c/ARR32-C.+Ensure+size+arguments+for+variable+length+arrays+are+in+a+valid+range</A>
+
+SEI CERT C Coding Standard
+MEM05-C. Avoid large stack allocations
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM05-C.+Avoid+large+stack+allocations">https://wiki.sei.cmu.edu/confluence/display/c/MEM05-C.+Avoid+large+stack+allocations</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,96 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+accumulate() を浮動小数点型の値のコンテナに使用する場合、浮動小数点型の初期値を使用する [STL-27]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+accumulate() を浮動小数点型の値のコンテナに使用する場合、浮動小数点型の初期値を使用する [STL-27]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+たとえば accumulate を double 型のリストに適用し、初期値が
+int 型の 0 だった場合、accumulate は、内部的に int を使って、
+計算する値を格納します。
+「この int 型の変数は最終的には accumulate の戻り値になり、
+変数 sum の初期化に使われる。コードはコンパイルされ、実行
+されるが、sum の値は正しくない。list の double 型の値をすべて
+加算した結果を格納するが、各加算後にその結果を int 型に変換
+しているため、正しい合計を格納していない。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの損失を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;numeric&gt;
+
+using namespace std;
+void foo()
+{
+	list&lt;double&gt; li; 
+	double sum = accumulate(li.begin(), li.end(), 0);      // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;list&gt;
+#include &lt;numeric&gt;
+
+using namespace std;
+void foo()
+{
+	list&lt;double&gt; li; 
+	double sum = accumulate(li.begin(), li.end(), 0.0);    // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 5 章  第 37 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+C の標準ライブラリ関数を使用して非標準レイアウト クラス型のオブジェクトを比較してはならない [CERT_CPP-OOP57-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+C の標準ライブラリ関数を使用して非標準レイアウト クラス型のオブジェクトを比較してはならない [CERT_CPP-OOP57-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「std::memcmp() (または関連するバイト比較関数) を使用して非標準レイアウト 
+クラス型のオブジェクトを比較してはいけません。なぜなら、オブジェクトの
+値表現が適切に比較されない可能性があるからです。」[CERT-OOP57-CPP]
+
+このルールは、非標準レイアウト クラスを指すポインターが memcmp または strcmp
+標準ライブラリ関数への引数として渡されている場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは C++14 規格で定義されたクラスを標準レイアウト クラスとみなします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+プログラムの未定義の動作や異常な動作を避けるのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;cstring&gt;
+
+class C {
+private:
+    int m;
+public:
+    int n;
+};
+
+int f1(C &amp;c1, C &amp;c2) {
+    return std::memcmp(&amp;c1, &amp;c2, sizeof(C));        // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C {
+private:
+    int m;
+public:
+    int n;
+    bool operator!=(const C &amp;rhs) const {
+        return rhs.m != m || rhs.n != n;
+    }
+};
+
+int f1(C &amp;c1, C &amp;c2) {
+    return c1 != c2;                                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C++ Coding Standard
+   OOP57-CPP. Prefer special member functions and overloaded operators to C
+   Standard Library functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP57-CPP.+Prefer+special+member+functions+and+overloaded+operators+to+C+Standard+Library+functions</A>
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   9 Classes
+
+</PRE>
+</BODY>
+</HTML>

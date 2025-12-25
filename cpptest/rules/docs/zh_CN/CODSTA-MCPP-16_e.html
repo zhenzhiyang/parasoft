@@ -1,0 +1,117 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'std::make_unique'应该用来构造属于'std::unique_ptr'的对象 [CODSTA-MCPP-16_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'std::make_unique'应该用来构造属于'std::unique_ptr'的对象 [CODSTA-MCPP-16_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"使用'std::make_unique'创建'std::unique_ptr'的实例，无需显式调用新函数，即可提供对象分配。
+它还可以确保复杂表达式中的异常安全，防止由未指定的求值顺序表达式引起的内存泄漏。(AUTOSAR A20-8-5)
+
+该规则检测何时使用“new”操作符而不是“std::make_unique”来创建智能指针“std::unique_ptr”。
+
+
+例外:
+
+有几种情况下，'std::make_unique'不能或不应该使用:
+  1. 需要自定义删除器时。例如:
+       #include &lt;functional&gt;
+       #include &lt;memory&gt;
+       class A {
+       public:
+           A(int m11) : m1(m11) {}
+           int m1;
+       };
+       std::unique_ptr&lt;A, std::function&lt;void(A*)&gt;&gt;
+           ptr(new A(4), [](A* b) { delete b; } );            // OK
+
+  2. 当准备就绪时，需要传递初始化器。例如:
+       #include &lt;memory&gt;
+       std::unique_ptr&lt;int&gt; s2(new int[5] {1,2,3,4,5});       // OK
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您提高异常安全性并防止内存泄漏。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+struct S { int m; };
+
+std::unique_ptr&lt;S&gt; s(new S());                              // 违规
+
+std::unique_ptr&lt;S[]&gt; foo() {
+    return std::unique_ptr&lt;S[]&gt;(new S[5]);                  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过将“new”操作符替换为“std::make_unique”来修复代码。
+
+#include &lt;memory&gt;
+#include &lt;functional&gt;
+
+struct S { int m; };
+
+std::unique_ptr&lt;S&gt; s(std::make_unique&lt;S&gt;());                // OK
+
+std::unique_ptr&lt;S[]&gt; foo() {
+    return std::unique_ptr&lt;S[]&gt;(std::make_unique&lt;S[]&gt;(5));  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-5. std::make_unique shall be used to construct objects owned by
+   std::unique_ptr
+
+</PRE>
+</BODY>
+</HTML>

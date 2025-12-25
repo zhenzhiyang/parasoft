@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该在头文件中声明具有外部链接的对象或函数 [CERT_C-DCL15-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该在头文件中声明具有外部链接的对象或函数 [CERT_C-DCL15-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"文件范围声明默认为外部属性.所以如果在文件范围内的两个文件
+都使用了相同名称的标识符,链接器将给出错误,或者它们是相同的
+变量,这并不是程序员所预想的.
+
+将具有外部链接的对象和函数的声明放在头文件中,以便从其他转换
+单元访问它们.如果不需要外部链接,那么对象或函数要么在未命名
+的名称空间中声明,要么声明为静态."
+
+该规则报告了变量或函数的违规,这些变量或函数在实现文件中定义
+为外部链接属性,可供外部访问,但未在头文件中声明.
+
+
+例外:
+
+该规则不会报告违规于:
+- 'main' 函数
+- 未命名名称空间的成员
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则减少了编译单元的依赖并且预防了混淆.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// file.cpp
+int i1;        // 违规
+int i2 = 0;    // 违规
+
+void foo1(){}  // 违规
+void foo2(){}  // 违规
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// file.h
+extern int i2;
+extern void foo2();
+
+// file.cpp
+#include "file.h"
+
+static int i1; // OK - 声明为静态
+int i2 = 0;    // OK - 头文件中声明
+
+static void foo1();  
+static void foo1(){} // OK - 声明为静态
+void foo2(){}        // OK - 头文件中声明
+
+// Exceptions
+extern int ex;     // OK - 声明
+extern void fun(); // OK - 声明
+
+namespace {
+    int iN;        // OK - 未命名名称空间成员
+    void fooN(){}  // OK - 未命名名称空间成员
+}
+
+int main(){        // OK - 主函数
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A3-3-1. Objects or functions with external linkage (including members of
+   named namespaces) shall be declared in a header file
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 137
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+   Chapter 6, Section 3, Rule 3-3-1
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.1 A function or object with external linkage should be introduced in a header file
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 8, rule 8.10
+
+6. Origin: Misra Guidelines - Rule 23
+
+7. OWASP API Security Top 10-2019
+   API9-Improper Assets Management
+   <A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa9-improper-assets-management.md</A>
+
+8. SEI CERT C Coding Standard
+   DCL15-C. Declare file-scope objects or functions that do not need external
+   linkage as static
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL15-C.+Declare+file-scope+objects+or+functions+that+do+not+need+external+linkage+as+static">https://wiki.sei.cmu.edu/confluence/display/c/DCL15-C.+Declare+file-scope+objects+or+functions+that+do+not+need+external+linkage+as+static</A>
+
+</PRE>
+</BODY>
+</HTML>

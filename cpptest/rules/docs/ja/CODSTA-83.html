@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべてのループには固定された上限または下限がなければならない [CODSTA-83]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべてのループには固定された上限または下限がなければならない [CODSTA-83]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「回帰をなくすこと、およびループに制限を設けることによって、コードの暴走を
+防ぐことが出来ます。当然ですが、このルールは終了しないよう意図された反復
+(プロセス スケジューラ内のループなど) に対しては適用されません。」
+「このルールをサポートする 1 つの方法は、リンクされたリストをすべて処理するなど、
+不定回数の反復を行なうすべてのループに対して、明示的な上限を追加することです。
+上限を超過するとアサーションがトリガーされ、失敗した反復を含む関数はエラーを
+返します。」
+このルールは以下の場合に違反をレポートします。
+- 無限ループ以外で、条件に次のいずれかの関係式が 1 つ含まれていないループ
+  'variable &lt; FB'、'variable &lt;= FB'、'FB &gt; variable'、'FB &gt;= variable' 
+   FB は定数、const 変数、または const パラメーターであること。
+- 上限を含む適切な条件があるが、次のいずれかによって、チェックされている変数を
+  インクリメントしていないループ。
+  'variable++'、'++variable'、'variable += PV'、'variable = variable + PV'、
+  'variable = PV + variable'
+- 下限を含む適切な条件があるが、次のいずれかによって、チェックされている変数を
+  デクリメントしていないループ。
+  'variable--'、'--variable'、'variable -= PV'、'variable = variable - PV'、
+  PV は以下のいずれかであること。
+  - 0 より大きい定数
+  - 0 より大きい既知の初期化子を持つ定数
+  - unsigned 型のパラメーター/変数/式
+The rule reports a violation if:
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.3
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+無限ループが作成されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int p){
+    int i = 0;
+    while(i == 5){  // 違反 - 条件に関係演算子がない
+        i = i + 2;
+    }  
+
+    while(i &lt; p){   // 違反 - 変数が定数と比較されていない
+        i++;
+    }      
+    
+    while(i &lt; 7){   // 違反 - ループ内に変数のインクリメントがない
+        // ...
+    }
+     
+    for(i = 10; i &lt;= 7; i--){ // 違反 - ループ内にインクリメントがない
+    }
+
+    while(i &gt; 7){   // 違反 - ループ内に変数のデクリメントがない
+        // ...
+    }
+     
+    for(i = 10; i &gt;= 7; i++){ // 違反 - ループにデクリメントがない
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo(const int p){
+    int i = 0;
+    while(i &lt; 5){             // OK
+        i = i + 2;
+    }  
+
+    while(i &lt; p){             // OK  
+        i++;
+    }    
+
+    while(i &lt; 7){             // OK
+        i++;
+    }
+     
+    for(i = 10; i &lt;= 7; i++){ // OK
+    }
+
+    while(i &gt; 7){             // OK
+        --i;
+    }
+     
+    for(i = 10; i &gt;= 7; i--){ // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+The Power of Ten - Rules for Developing Safety Critical Code.
+Rule 2
+
+</PRE>
+</BODY>
+</HTML>

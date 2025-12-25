@@ -1,0 +1,143 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当存在一个包含泛型参数的模板赋值运算符时，拷贝赋值运算符应该被声明  [MISRA2008-14_5_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当存在一个包含泛型参数的模板赋值运算符时，拷贝赋值运算符应该被声明  [MISRA2008-14_5_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“可能和开发人员的预期相反，一个模板赋值运算符
+将不会抑制编译器生成的拷贝赋值运算符。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+模板类型参数 T 如果在函数声明中有(可能 cv-限定的)
+T &amp;[opt] 的格式，那么它是一个泛型参数。
+用户声明的拷贝赋值运算符 X::operator= 
+是精确地包含一个 type X, X&amp;, const X&amp;, volatile X&amp;
+或 const volatile X&amp; 参数的非静态非模板成员函数
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止对需要深度拷贝成员不正确拷贝语义。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A       // 违规
+{
+    public:
+        template &lt;typename T&gt;
+        T &amp; operator= ( T const &amp; rhs )
+        {
+            if ( this != &amp;rhs ) {
+                delete i;
+                i = new int32_t; 
+                *i = *rhs.i;
+            }
+            return *this;
+         }
+    private:
+        int32_t * i;
+};
+void f ( A const &amp; a1, A &amp; a2 )
+{
+    a2 = a1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef signed int int32_t;
+class A     // OK
+{
+    public:
+        A &amp; operator= ( A const &amp; rhs )
+        {
+            i = rhs.i;
+            return *this; 
+        }
+        template &lt;typename T&gt;
+        T &amp; operator= ( T const &amp; rhs )
+        {
+            if ( this != &amp;rhs ) {
+                delete i;
+                i = new int32_t; 
+                *i = *rhs.i;
+            }
+            return *this;
+         }
+    private:
+        int32_t * i;
+};
+void f ( A const &amp; a1, A &amp; a2 )
+{
+    a2 = a1;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M14-5-3. A copy assignment operator shall be declared when there is a
+   template assignment operator with a parameter that is a generic parameter
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 14, Rule 14-5-3
+
+</PRE>
+</BODY>
+</HTML>

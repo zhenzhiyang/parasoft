@@ -1,0 +1,108 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+映射过程中不要从不完整类映射，或者映射到不完整类 [PB-54]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+映射过程中不要从不完整类映射，或者映射到不完整类 [PB-54]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+使用投射符号的操作符可以作为“不完全类类型
+的指针”。 使用符号投射的目标类型可以是
+“不完全类类型的指针”，在这种情况下，即使在来源和目标类之前
+有继承关系，静态映射解释或 reinterpret_cast  是否被使用仍不能指明。
+
+这种映射的结果是实现定义
+
+当映射的操作符或者目标类型是
+对在映射过程中不完整的类或结构类型的引用或指针
+规则会检测 C 类型映射，报告违规。
+
+
+例外：
+
+因为模版规则只有在最终翻译单位里类型完整的情况下
+检测，如果只提供前置说明，则会报告违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则防止了实现定义行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class X;
+class Y;
+class Z {};
+void foo(X* x, Y* y, Z* z)
+{
+    (X*)z; // 违规:映射到不完整类型
+    (Z*)y; // 违规:从不完整类型映射 (映射过程中)
+    (Y*)x; // 违规: 从不完整类型映射/映射到不完整类型
+};
+class Y {};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 提供完整类型的声明或使用 C++ 类型映射
+class X;
+class Y {};
+class Z {};
+void foo(X* x, Y* y, Z* z)
+{
+    reinterpret_cast&lt;X*&gt;(z);    // OK
+    (Z*)y;                      // OK
+    reinterpret_cast&lt;Y*&gt;(x);    // OK
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. C++ standard (ISO/IEC 14882:2003)
+   Section 5.4 Explicit type conversion (cast notation), point 6
+
+</PRE>
+</BODY>
+</HTML>

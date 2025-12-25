@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+gets() を使用しない [SECURITY-16]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+gets() を使用しない [SECURITY-16]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「絶対に gets() を使用しないようにします。あらかじめデータがわかっている
+場合を除き、gets() が読み込む文字数を予測することはできません。
+gets() はバッファの終端を超えて文字を格納しようとするので、非常に
+危険です。gets() はコンピュータのセキュリティを破るために悪用されて
+います。代わりに fgets() を使用します。」
+
+関連ルール
+SECURITY-07,SECURITY-12,SECURITY-13
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+バッファ オーバーフローの原因になる関数が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+
+void main( ) {
+   char line[100];
+
+   printf( "Input a string: " );
+   gets( line );                                     // 違反 
+   printf( "The line entered was: %s\n", line );
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+
+void main( ) {
+   char line[100];
+
+   printf( "Input a string: " );
+   fgets( line, 100, stdin );                        // OK
+   printf( "The line entered was: %s\n", line );
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. Linux Programmer's Manual (3), 
+   <A HREF="http://trajano.us.es/clases/lcd/man/man3/ungetc.3.html">http://trajano.us.es/clases/lcd/man/man3/ungetc.3.html</A>
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. CWE/SANS Top 25 Most Dangerous Software Errors: CWE-676
+   <A HREF="http://cwe.mitre.org/top25/#CWE-676">http://cwe.mitre.org/top25/#CWE-676</A>
+
+</PRE>
+</BODY>
+</HTML>

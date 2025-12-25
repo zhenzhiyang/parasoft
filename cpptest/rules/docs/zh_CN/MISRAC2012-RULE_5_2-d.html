@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在同样的块范围和命名空间中的标识符必须不相同 (c99) [MISRAC2012-RULE_5_2-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在同样的块范围和命名空间中的标识符必须不相同 (c99) [MISRAC2012-RULE_5_2-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在同一范围和命名空间中声明的标识符应该不同.
+区别的定义取决于所使用的 C 语言的不同
+实现版本. 在 C99 中最低要求是
+区分前 63 个字符." [MISRA C:2012 Rule 5.2]
+
+规则检查在块范围和同样
+命名空间中命名前 63 个字符相同的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"长标识符可能会影响代码的可读性. 尽管许多自动化代码生成系统
+可以生成长标识符, 仍然很有必要对
+标识符的长度进行限制." [MISRA C:2012 Rule 5.1]
+
+"针对不同类目的标识符会有如下分开的,
+ 命名空间:
+- 标签名 (标签的语法声明和使用消除歧义);
+- 结构体、共同体和枚举类型的标签(由其后跟随的内容消除
+  歧义);
+- 结构体或共同体成员; 每一个结构体或共同体
+ 具有针对其成员的分别的命名 (由通过 . 或 -&gt;操作符访问的表达式类型
+  来消除歧义);
+- 其他所有的标识符, 称为普通标识符 (在普通说明符中
+  声明或作为枚举常量)." [ISO/IEC 9899:1999]
+
+
+例外:
+
+"如果两个标识符都是外部标识符则不会报告违规
+因为这种情况由 Rule 5.1.检查
+规则不适用于两个标识符都是红标识符的情况因为
+这种情况由 Rule 5.4 和 Rule 5.5.检查" [MISRA C:2012 Rule 5.2]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果两个标识符仅仅在无符号字符中不同, 行为就是
+未定义的. 如果关心可移植性,需要谨慎使用这条规则在
+标准中的最小限度." [MISRA C:2012 Rule 5.2]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( int ID1________________________________________identifier_number_01_0)
+{
+    int ID1________________________________________identifier_number_01_1;
+    /* Violation in a line above */
+    int ID1________________________________________identifier_number_01_2;
+    /* Violation in a line above */
+
+    struct ID2________________________________________identifier_number_01_1
+    {
+        int m1;
+    };
+
+    union ID2________________________________________identifier_number_01_2
+    /* Violation in a line above */
+    {
+        int  ID3________________________________________identifier_number_01_1;
+        char ID3________________________________________identifier_number_01_2;
+    /* Violation in a line above */ 
+    };
+
+    enum
+    {
+        ID4________________________________________identifier_number_01_1
+    }ID4________________________________________identifier_number_01_2;
+    /* Violation in a line above */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Examples of code not reported by this rule */
+
+void foo( void )
+{
+    /* OK - Identifiers differ in the first 63 characters */
+    int ID1________________________________________identifier_number_01_1;
+    int ID2________________________________________identifier_number_01_1;
+
+    /* OK - Identifiers are in different name spaces */
+    struct ID3________________________________________identifier_number_01_1        
+    {
+        int ID3________________________________________identifier_number_01_2;
+    };
+
+    /* OK - Identifiers are in different scopes */
+    int ID4________________________________________identifier_number_01_1;
+    {
+        int ID4________________________________________identifier_number_01_2;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 5.2
+
+</PRE>
+</BODY>
+</HTML>

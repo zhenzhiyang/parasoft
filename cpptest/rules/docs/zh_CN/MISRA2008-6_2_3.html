@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+预处理之前，空语句应该只能独自地出现在一行上；它可能后接一个注释，但是紧接空语句的第一个字符应该是空格 [MISRA2008-6_2_3]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+预处理之前，空语句应该只能独自地出现在一行上；它可能后接一个注释，但是紧接空语句的第一个字符应该是空格 [MISRA2008-6_2_3]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“通常不会故意包含空语句，但是在使用它们的地方，它们应该出现
+在它们本身的行上。空语句前面可以有空格以保持缩进的格式。如果
+一条注释跟在空语句的后面，那么至少要有一个空格把空语句和注释
+分隔开来。”[MISRA C++:2008]
+
+该规则检测以下情况：
+- 在包含其他非空格的行上使用空语句。（位置正确的注释除外）
+- 在包含位置不当的注释的行上使用空语句。
+
+该规则假定，如果一条注释跟在空语句的后面，且空语句与注释之间
+至少有一个空格，则该注释位置正确。
+
+参见: MISRA-054
+
+
+例外:
+
+这条规则允许在同一行中使用空语句及其 'fallthrough' 属性。 
+
+int f1(int a) {
+  switch (a) {
+    case -1 :
+      [[fallthrough]];  // OK - 例外
+    default:
+      return 0;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+“需要这样起分隔作用的空格是因为它给读者提供了重要的视觉信息。
+遵循本规则使得静态检查工具能够为与其他文本出现在一行上的空语
+句提出警告，因为这样的情形通常表示编程错误。”[MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define ADD(i, j) i + j;
+
+void f1(int p1, int p2)
+{
+    if(p1 &gt; 0);        /* 违规 */
+    p1 = ADD(p1, p2);  /* 违规 */
+    /* 违规 */ ;
+    ;/* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过将空语句移到单独的一行来修复代码。
+
+#define ADD(i, j) i + j
+
+void f1(int p1, int p2)
+{
+    if(p1 &gt; 0)
+        ;              /* OK */
+    p1 = ADD(p1, p2);  /* OK */
+    ; /* OK */
+    ;                  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-2-3. Before preprocessing, a null statement shall only occur on a line
+   by itself; it may be followed by a comment, provided that the first
+   character following the null statement is a white-space character
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-2-3
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 14
+
+</PRE>
+</BODY>
+</HTML>

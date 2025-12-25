@@ -1,0 +1,91 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免将非常量参数或变量传递给 exec [SECURITY-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免将非常量参数或变量传递给 exec [SECURITY-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检测传递动态创建的字符串给 exec 的代码。
+注意: 规则检查是否传递给 exec 的参数或变量不是 const
+参见: SECURITY-18
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+攻击者有可能插入一个恶意字符串片段 
+到一个动态创建的字符串中。 
+这些片段可能允许攻击者执行一个指定的命令，
+造成了安全漏洞。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#ifdef __GNUC__
+#include &lt;unistd.h&gt;
+#define _execl execl
+#else
+#include &lt;process.h&gt;
+#endif
+
+void foo( ) {
+    char *param = "C:\\command.com";
+    _execl( param, "", "_execl", "", NULL );  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+#ifdef __GNUC__
+#include &lt;unistd.h&gt;
+#define _execl execl
+#else
+#include &lt;process.h&gt;
+#endif
+
+void foo( ) {
+    _execl( "C:\\command.com", "", "_execl", "", NULL ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+</PRE>
+</BODY>
+</HTML>

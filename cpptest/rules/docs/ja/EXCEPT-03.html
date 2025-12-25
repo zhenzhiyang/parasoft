@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+デストラクタの中から throw を行ってはいけない [EXCEPT-03]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+デストラクタの中から throw を行ってはいけない [EXCEPT-03]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、デストラクタの中で throw が行われていないかをチェックします。
+このルールは C++ 言語専用です。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+デストラクタ内からの throw を防止します。 デストラクタ内から throw を行うと、メモリ リークや不
+適切なオブジェクトのデストラクトを引き起こす場合があります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Foo {
+public:
+    Foo( ) { }
+    ~Foo( ) {
+        throw;  // 違反
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Exception {};
+
+class Foo {
+public:
+    Foo( ) { }
+    ~Foo( ) {
+        try {       // OK 
+        } catch (Exception&amp; e) {
+            // caught all exceptions
+        }
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   15.2.1. Do not throw an exception from a destructor
+
+4. <A HREF="http://www.cs.helsinki.fi/u/vihavain/s03/cpp/items/CppStyleRules2.html">http://www.cs.helsinki.fi/u/vihavain/s03/cpp/items/CppStyleRules2.html</A>
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 15, Rule 15-5-1, Rule 15-5-3
+
+6. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+7. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 2 章 8 項
+
+8. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

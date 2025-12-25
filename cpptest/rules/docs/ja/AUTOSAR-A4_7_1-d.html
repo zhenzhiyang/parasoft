@@ -1,0 +1,164 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+情報の損失を引き起こす可能性があるより広い型からより狭い型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+情報の損失を引き起こす可能性があるより広い型からより狭い型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+C および C++ 言語は多くの型変換を暗黙的に行ないます。これは、式を評価する前に、式に
+含まれる型を一致させるためです。このような変換によって情報が失われる場合が
+あります。このような暗黙の変換は使用してはなりません。代わりに、明示的に
+キャストするべきです。
+このルールは、汎整数型の式が暗黙的により狭い型に
+キャストされている場合に違反をレポートします。
+
+関連ルール
+MISRA2004-10_1_b、MISRA2004-10_1_d、MISRA2004-10_2、PORT-27、PORT-28
+          PB-56
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、型の大きさは次の順序のとおりであると仮定します。
+char &lt; short &lt; int &lt; long &lt; long long
+signed 'type' &lt; unsigned 'type'  (例: signed int &lt; unsigned int)
+列挙型のサイズは signed int 型と同じであると仮定されます。
+
+式の汎整数型は、汎整数拡張の影響がなかった場合に式を評価
+した結果として得られる型として検出されます。
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+以下の変換に対しては違反はレポートされません。
+- 定数式の変換
+- ビット フィールドの変換
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+通常、明示的なキャストは、情報が失われる可能性のある変換が特別に必要な場合に
+限って使用するべきです。暗黙的な変換の静的なチェックが、このような明示的な
+キャストによってオーバーライドされる場合、プログラマは演算に関わる切り捨てや
+精度の損失の問題を意識し、コードの値の適切なチェックを用意するべきです。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long sl;
+int foo(unsigned int ui, short s)
+{
+    signed int si;
+    signed char sc;
+    unsigned short us = ui; /* 違反: int が short に代入されている */
+    sc = s;                 /* 違反: short が char に代入されている */
+    bar(ui);                /* 違反: int が char に代入されている */
+    si = ui;                /* 違反: unsigned int が signed int に代入されている */
+    return sl + us;         /* 違反: long が int に代入されている */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void bar(unsigned char c);
+
+long sl;
+int foo(unsigned int ui, short s)
+{
+    signed int si;
+    signed char sc;
+
+    /* 情報の損失が起こる可能性がある変換の処理に関する
+     * ヒント */
+
+    /* 情報の損失が起こらないことが確実な場合は明示的にキャストする */
+    unsigned short us = (unsigned short)ui; /* OK (explicit cast) */
+
+    /* 情報の損失なしに値を代入できるかチェックする
+     * 下記のサンプルは恣意的に選択された値を使用する */
+    if (s &gt;= 0 &amp;&amp; s &lt; 10) {
+       sc = (signed char)s;           /* OK (明示的なキャストが必要) */
+    } else {
+       /* おそらくエラー処理が必要 */
+    }
+
+    bar((unsigned char)ui);          /* OK (明示的なキャスト) */
+    si = (signed int)ui;             /* OK (明示的なキャスト) */
+    return (int)sl + us;             /* OK (明示的なキャスト) */
+}
+
+/* 例外 */
+
+struct S {unsigned int uib : 3;} s;
+
+void except(unsigned int ui, unsigned short us){
+    unsigned char uc = 300;       /* OK - 定数式 */
+    unsigned short us1 = us + us; /* OK - 汎整数拡張にかかわらず */
+    uc = s.uib;                   /* OK - ビットフィールド */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+3. Origin: Misra Guidelines rule 43
+
+4. SEI CERT C Coding Standard
+   INT02-C. Understand integer conversion rules
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules">https://wiki.sei.cmu.edu/confluence/display/c/INT02-C.+Understand+integer+conversion+rules</A>
+
+5. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

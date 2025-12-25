@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+遗留的 'for' 语句应简单明了 [CODSTA-315]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+遗留的 'for' 语句应简单明了 [CODSTA-315]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当遗留的 'for' 语句不够简单，此规则可检测到该情况。
+
+"符合以下情况则为简单的遗留 for 语句:
+1. init-statement 仅声明并初始化一个整数类型的循环
+   计数器; 并且
+2. 条件仅使用关系运算符比较循环计数器与循环边界; 并且
+3. 循环计数器仅通过在 for 语句的表达式中递增或递减一
+   个循环步骤来修改; 并且
+4. 循环边界和循环计数器具有相同的类型，或者循环边界为
+   常量表达式，而循环计数器的类型范围大到足以表示循环
+   边界的值; 并且
+5. 循环边界和循环步骤为常量表达式，或是在 for 语句中
+   未修改的变量; 并且
+6. 循环计数器、循环边界和循环步骤没有与 non-const
+   引用绑定，也没有将它们的任何地址分配给 non-const
+   指针"。[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+遗留的 'for' 语句是一个并非基于范围的 'for' 语句。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"遗留 for 语句的迭代次数是由用户提供的循环条件决定的，
+因此需要进行代码审查 (可能为 non-trivial)，以确保循
+环的行为符合预期。基于迭代器的算法或 range-for 语句
+不需要进行该审查，因为迭代次数不是由用户提供的循环条件
+决定的。
+因此，除非遗留的 for 语句十分简单，否则建议不要使用"。
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1()
+{
+    // 循环计数器为非整数类型
+    for (float f = 0.0f; f &lt;= 1.0f; f += 0.1f)             // 违规
+    {
+    }
+    // 循环计数器在循环体中被修改
+    for (int i = 0; i &lt;= 10; i += 2)                       // 违规 
+    {
+        i++;
+    }
+}
+
+void fmod(int* ptr);
+void f2()
+{
+    int loop_bound = 10;
+    int loop_step = 2;
+    // 循环计数器和循环边界的类型不同
+    for (signed char i = 0; i &lt;= loop_bound; i += 2)       // 违规
+    {
+    }
+    // 循环步骤的地址被分配给一个 non-const 指针
+    for (int i = 0; i &lt;= 10; i += loop_step)               // 违规
+    {
+        fmod(&amp;loop_step);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以仅使用简单的遗留 'for' 语句来优化代码。
+
+void use(int p);
+void f1()
+{
+    // 不在循环体中修改整数类型的循环计数器
+    for (int i = 0; i &lt;= 10; i += 2)                                // OK 
+    {
+        use(i);
+    }
+}
+
+void fmod(const int* ptr);
+void f2()
+{
+    int loop_step = 2;
+    // 循环计数器和循环边界的类型不同，
+    // 但循环边界为常量表达式，
+    // 而循环计数器的类型有足够大的范围来表示循环边界的值
+    for (signed char i = 0; i &lt;= 10; i += 2)                        // OK
+    {
+    }
+    // 循环步骤的地址只分配给一个 const 指针
+    for (int i = 0; i &lt;= 10; i += loop_step)                        // OK
+    {
+        fmod(&amp;loop_step);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.5.1 Legacy for statements should be simple
+
+</PRE>
+</BODY>
+</HTML>

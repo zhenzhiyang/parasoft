@@ -1,0 +1,177 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+未検証のバイナリ データをログ記録メソッドに渡さない [OWASP2021-A3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+未検証のバイナリ データをログ記録メソッドに渡さない [OWASP2021-A3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+恣意的なデータ (外部ソースからのデータなど) をログ ファイルに記録する処理を
+安全とみなすべきではありません。そのようなデータをログに記録する前に、
+フィルターしたり、より理想的には 16 進値に変換するべきです。
+このルールは、const char* 型または const char[] 型の未検証のバイナリ データが
+ログ記録メソッドに渡されている場合に違反をレポートします。
+
+ルールをパラメータライズしてログ記録メソッドおよび検証メソッドを指定します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.4
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+ルールはデータの値が不明な場合にだけ違反をレポートします。たとえば、次のデータに
+対しては違反はレポートされません。
+const char* logInfo = "some info"
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[検証関数] パラメータを使用すると、汚染されたデータを検証する関数を指定できます。
+検証関数のいずれかが呼び出された場合、パラメーター、ターゲット オブジェクト、戻り値は
+良性であるとみなされます。
+関数を設定するには、以下の列に値を入力します。
+
+- [有効]  検証関数を有効または無効にします。無効化すると、ルールは関数を検証関数として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+  
+- ["this" オブジェクトは検証されている] 列を有効に設定した場合、メソッドはメソッドが呼び出されたオブジェクトを
+  無害化することを表します。
+
+- [検証されたデータを返すメソッド] 列を有効に設定した場合、関数は戻り値を無害化します。
+
+- [検証されるパラメーター] 列に値を設定した場合、メソッドはパラメーターを無害化します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+影響を受ける場合は '*' を指定します。
+
+[ログ記録メソッド] パラメーターは、ログ記録メソッドを定義します。
+バイナリ データがログ記録メソッドへのパラメーターとして渡されると、違反がレポートされます。
+デフォルトでは、以下のパラメーターが危険とみなされます。
+  - "*[Ll]og*" 型の "*log*" 関数のすべてのパラメーター
+  - "*[Ll]og*" 型の "*info*" 関数のすべてのパラメーター
+  - "*[Ll]og*" 型の "*warn*" 関数のすべてのパラメーター
+  - "*[Ll]og*" 型の "*error*" 関数のすべてのパラメーター
+
+その他の関数を設定するには、以下の列に値を入力します。
+- [有効]  ログ記録証関数を有効または無効にします。無効化すると、ルールは関数をログ記録関数として扱いません。
+
+- [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+- [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+- [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+
+- [危険なパラメーター] 危険なパラメーターの番号を指定します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+該当する場合は '*' を指定します。
+  
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+バイナリ データを文字列として直接ログ記録すると、文字列の終わり方によってログ
+ファイルが不完全になる可能性があります。
+このルールは、ログ ファイルに予期されたデータだけが記録されるよう保証するのに役立ちます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+const char* GetData();
+
+void test01(Logger log){
+    const char* data = GetData();
+    log.error(data);    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+サンプルを修正するには、検証関数を定義します。
+BD-SECURITY-LOG-validatingMethods=active=true|rv=true|name=ToHex|type=*|paramsn\=*|defsInSubClasses=false|;
+そして、検証関数を使用してバイト配列を 16 進値に変換します。
+ 
+const char* GetData();
+const char* ToHex(const char* data);
+
+void test01(Logger log){
+    const char* data = GetData();
+    log.error(ToHex(data)); // NO VIOLATION
+}
+
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+APSC-DV-003235: The application must not be subject to error handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

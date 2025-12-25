@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+谨慎使用 C 语言中表达式的优先运算规则 [AUTOSAR-M5_0_2-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+谨慎使用 C 语言中表达式的优先运算规则 [AUTOSAR-M5_0_2-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“使用括号的表达式的优先级会高于表达式默认的运算顺序，
+也会起到强调的作用。在复杂的C语言运算规则中，
+很容易出错，使用括号可以避免发生这种错误，
+也有助于我们理解代码。但是不要使用太多的括号，
+这样会使代码变得零乱，并且影响代码的可读性。”
+如果括号嵌套的太多，很可能会违反某个代码解析的限制，
+如果发生这种情况，表达式有可能是非常复杂的，应该进行拆分。
+此规则检查嵌套的括号层数-如果嵌套层数超过10，就会提示违规信息。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+括号嵌套层数被设置为10，但可以更改。要更改默认的
+括号嵌套层数，修改规则(Collector A)的主"Count"表达式，
+把"$$ &gt; 9"改为"$$ &gt; N"，N是预设的门限值。
+规则头也需要相应的修改。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( )
+{
+   int a, b,c,d;
+   a=(((((((((((b+1)+1)+c)*d)/2)+1)*b)+c)*d)+8)/(b+d))+3; // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo( )
+{
+    int a, b,c,d;
+    int h;
+    h = (((((((((b+1)+1)+c)*d)/2)+1)*b)+c)*d)+8;   // OK
+    a =(h*(b+d))+3;                                // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-2. Limited dependence should be placed on C++ operator precedence
+   rules in expressions
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-2
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 12
+
+4. Origin: Misra Guidelines - Rule 47
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+誤って失敗する可能性がある関数をループに入れる [CODSTA-194]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+誤って失敗する可能性がある関数をループに入れる [CODSTA-194]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「弱い比較交換操作は、誤って失敗する可能性があります。つまり、
+'expected' および 'object' によって参照されるメモリの内容が同じであっても、
+false を返して 'expected' に元と同じメモリの内容を書き戻す可能性があります。
+注意: このような誤った失敗は、より幅広いマシン、つまり load-locked/store-conditional 
+マシンで比較交換を実装することを可能にします。誤った失敗の結果として、ほとんど
+すべての弱い比較交換の使用が、ループの中で行われます。」
+[ISO/IEC 9899:2011]
+
+このルールは、次のいずれかの関数がループ (while、do-while、for) の外で呼び出されて
+いる場合に違反をレポートします。
+atomic_compare_exchange_weak(),atomic_compare_exchange_weak_explicit()
+
+このルールは、ループに正しい条件が含まれているかを検証しません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「ループ内に比較交換がある場合、プラットフォームによっては、弱いバージョンを
+使用するとパフォーマンスの向上につながる場合があります。弱い比較交換が
+ループを必要とし、強い比較交換がループを必要としない場合、強い比較交換を
+優先するべきです。」
+
+[ISO/IEC 9899:2011]
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  status = atomic_compare_exchange_strong(p_head, &amp;old, new);      // OK
+  if (!status) {
+    cleanup(new);
+  }
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「atomic_compare_exchange_weak() および
+atomic_compare_exchange_weak_explicit() 関数を
+ループに入れていないと、不正な値や処理フローにつながる可能性が
+あります。」
+
+[CERT-CON41-C]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  status = atomic_compare_exchange_weak(p_head, &amp;old, new);        // 違反
+  if (!status) {
+    cleanup(new);
+  }
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct data {
+  struct data *next;
+  // ...
+};
+
+extern void cleanup(struct data *head);
+
+int foo(void *p_thread) {
+  struct data *_Atomic *p_head = p_thread;
+  struct data *old = atomic_load(p_head);
+  struct data *new;
+  bool status;
+
+  do {
+    cleanup(new);
+    status = atomic_compare_exchange_weak(p_head, &amp;old, new);      // OK
+  } while (!status);
+  return status;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON41-C. Wrap functions that can fail spuriously in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON41-C.+Wrap+functions+that+can+fail+spuriously+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/c/CON41-C.+Wrap+functions+that+can+fail+spuriously+in+a+loop</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.17.7.4 The atomic_compare_exchange generic functions
+
+</PRE>
+</BODY>
+</HTML>

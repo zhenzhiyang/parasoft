@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+通常の数値変換が行われる演算子のオペランドの 1 つとして複合式が使用される場合、他方のオペランドはより大きい実質的な型を持つ型であってはならない [MISRAC2012-RULE_10_7-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+通常の数値変換が行われる演算子のオペランドの 1 つとして複合式が使用される場合、他方のオペランドはより大きい実質的な型を持つ型であってはならない [MISRAC2012-RULE_10_7-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「複合式に対する暗黙的な変換を制限するということは、実質的な実浮動小数点型
+および実質的な複素数浮動小数点型の演算が共存できるという例外を除いて、
+式内での一連の数値演算がまったく同一の実質的な型で行われる必要があることを
+意味しています。
+
+u32a + u16b + u16c という式は、2 つの加算がどちらも概念的には uint32_t 型で
+行われるため、ルールに準拠しています。この場合、非複合式だけが暗黙的に
+変換されます。
+
+一方、(u16a + u16b) + u32c という式はルールに準拠していません。なぜなら、
+左側の加算は uint16_t 型で行われ、右側の加算は uint32_t 型で行われるため、
+複合式 u16a + u16b から uint32_t への暗黙的な変換を必要とするからです。」
+[MISRA C:2012, Rule 10.7]
+
+このルールは、複合式が次の条件を満たす場合に違反をレポートします。
+- オペランドに対して通常の数値変換が行われる。
+- オペランドの 1 つとして複合式が使用され、もう一方のオペランドが
+   より大きい本質的な型を持つ
+
+「複合式」および「本質的な型」という用語は、MISRA C:2012 標準によって
+定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは条件演算子 (?:) のオペランドをチェックしません。
+この演算子は CODSTA-156_b ルールによってチェックされます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者が混乱する可能性を減らします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo1( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + u16a + u32b;                            /* 違反 */
+    u32a = u32b * (u16a + u16b);                          /* 違反 */
+    u32a += u16b &gt;&gt; 4;                                    /* 違反 */
+}
+
+void foo2(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = f32a + f32b + 10.0;                            /* 違反 */
+    f64a = f64a + ((x &gt; 0) ? f32a + f32b : 0.1f);         /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void foo1ok( ) {
+    unsigned short u16a,u16b;
+    unsigned int u32a, u32b;
+
+    u32a = u16b + (u16a + u32b);                          /* OK */
+    u32a = u32b * ((unsigned int)u16a + u16b);            /* OK */
+    u32a += (unsigned int)u16b &gt;&gt; 4;                      /* OK */
+}
+
+void foo2ok(int x) {
+    float f32a, f32b;
+    double f64a, f64b;
+
+    f64a = f32a + f32b + 10.0f;                           /* OK */
+    f64a = f64a + ((x &gt; 0) ? (double)f32a + f32b : 0.1f); /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.7, 8.10 The essential type model
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.11 Rule 10.7
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンストラクタまたはデストラクタの関数監視ブロックのハンドラは、そのクラスまたは基底クラスの静的でないメンバを参照してはならない [MISRACPP2023-18_3_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンストラクタまたはデストラクタの関数監視ブロックのハンドラは、そのクラスまたは基底クラスの静的でないメンバを参照してはならない [MISRACPP2023-18_3_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コンストラクタ/デストラクタの関数監視ブロック (function-try-block) の
+ハンドラ (catch 部) でクラスまたは基底クラスの静的でないメンバに
+アクセスしてはなりません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「コンストラクタ/デストラクタの関数監視ブロック (function-try-block) の
+ハンドラ (catch 部) でクラスまたは基底クラスの静的でないメンバに
+アクセスした場合の影響は未定義です。例えば、オブジェクトの生成中にメモリ
+割り当て例外がスローされた場合、ハンドラがオブジェクトのメンバにアクセス
+しようとしたとき、オブジェクトは存在しません。またデストラクタでは、
+例外が処理される前にオブジェクトが既に破壊されている可能性があり、
+この場合はハンドラからオブジェクトにアクセスできません。これとは反対に、
+静的メンバの生存期間はオブジェクト自体の生存期間よりも長いため、ハンドラが
+アクセスするときに静的メンバが存在することは保証されています。」
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int int32_t;
+class C
+{
+    public:
+        int32_t x;
+        C( )
+    try
+    {
+        // 例外を発生させる可能性のある処理
+    }
+    catch ( ... )  // 違反
+    {
+        if ( 0 == x ) // ルールに従っていない - x はこの時点で存在しない可能性がある
+        {
+            // x の値に依存した処理
+        }
+    }
+    ~C ( )
+    try
+    {
+        // 例外を発生させる可能性のある処理
+    }
+    catch ( ... )  // 違反
+    {
+	    if ( 0 == x ) // ルールに従っていない - x はこの時点で存在しない可能性がある
+        {
+            // x の値に依存した処理
+        }
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+コンストラクタ/デストラクタの関数監視ブロックのハンドラでクラスまたは
+基底クラスの静的でないメンバにアクセスしないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M15-3-3. Handlers of a function-try-block implementation of a class
+   constructor or destructor shall not reference non-static members from this
+   class or its bases
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   15.3.1. Do not access non-static members from a catch handler of
+   constructor/destructor function try block
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-3
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.3 Handlers for a function-try-block of a constructor or destructor shall not refer to non-static members from their class or its bases
+
+6. SEI CERT C++ Coding Standard
+   ERR53-CPP. Do not reference base classes or class data members in a
+   constructor or destructor function-try-block handler
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR53-CPP.+Do+not+reference+base+classes+or+class+data+members+in+a+constructor+or+destructor+function-try-block+handler">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR53-CPP.+Do+not+reference+base+classes+or+class+data+members+in+a+constructor+or+destructor+function-try-block+handler</A>
+
+</PRE>
+</BODY>
+</HTML>

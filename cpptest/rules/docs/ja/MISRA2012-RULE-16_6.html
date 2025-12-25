@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+switch 文には少なくとも 2 個の switch 句がなければならない [MISRA2012-RULE-16_6]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+switch 文には少なくとも 2 個の switch 句がなければならない [MISRA2012-RULE-16_6]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「switch 文には少なくとも 2 つの switch 句がなければならない。
+パスが 1 つの switch 文は冗長であり、プログラミング エラーを表して
+いる可能性がある。」
+このルールの switch 句は、少なくとも 1 つの文が続く case および default 
+ ラベルのまとまりとして定義される。
+ 
+関連ルール: CODSTA-35, CODSTA-119, MISRA2004-15_2, MISRA2004-15_5, OPT-21
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+冗長で不正かもしれないコードを防止します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void example ( int i )
+{
+  switch ( i )                        /* 違反 */
+  {
+    case 0:
+    case 1:
+      /* switch 句 */
+      i = i + 1;
+      break;
+    default:
+      /* ここに文がないため、switch 句として
+       *  カウントされない */
+  }
+
+  switch ( i )                        /* 違反 */
+  {
+    case 1:
+    default:
+      /* switch 句 */
+      i = i + 1;
+      break;
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void repair ( int i )
+{
+  /* 1 番目の switch を if に変更 */
+  if ( ( i == 0 ) || ( i == 1 ) )
+  {
+    i = i + 1;
+  }
+
+  /* switch 句を持つように 2 番目の switch を変更  */
+  switch ( i )                        /* 準拠 */
+  {
+    case 1:
+      /* switch 句 */
+      break;
+    default:
+      /* switch 句 */
+      i = i + 1;
+      break;
+  }
+}
+
+
+参照
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 9.4.2 The structure of a switch statement shall be appropriate
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 16.6, Rule 16.1
+
+</PRE>
+</BODY>
+</HTML>

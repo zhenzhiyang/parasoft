@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基本圈复杂度 [METRIC.ECC]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基本圈复杂度 [METRIC.ECC]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+由 Thomas McCabe 提出的, 圈复杂度是计算信息可以
+通过线性独立的路径传输的数量。这个测量的结果是一个单一
+的序数可以用来比较整个程序的圈复杂度。一个程序模块的复
+杂度也可以理解为对这个代码产生测试用例的成本。 
+
+具有低圈复杂度的方法意味着通过消息传递来延缓了判定--
+虽然这并不意味着一个方法是不复杂的。具有一个高复杂度的
+方法往往更难以理解，维护，和测试；因此复杂的方法相反会
+影响一个应用程序的可靠性。
+
+此度量标准衡量基本圈复杂度。 
+
+这个度量指标是通过计算在数据流图中非结构化判定的数量，
+并在这个数量基础上加一，如以下公式: 
+
+ECC = 非结构化判定的数量 + 1 
+
+关于此度量指标，下面表达式的每次
+出现假定为一个判定点: 
+- if, for, while, do-while, case
+- 条件表达式 a?b:c inside if, for, while, do-while 条件
+- 逻辑操作符 &amp;&amp; 和 || inside if, for, while, do-while 条件
+
+非结构化判定是条件跳转进入或退出其他判定，
+例如: 
+- 在 switch 内部，同时转到 if 内部
+- 在 for 内部，同时返回 while 内部。 
+ 
+包含非结构化判定的判定也认为是非结构化的。 
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+10.1.3
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+大量判定使代码难以理解和维护。
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+度量指标  代码
+    +1  void foo(int x, int y) {     
+            do {         
+    +1          if(y) {             
+                    break;         
+                } 
+    +1      } while(x); 
+ 
+            switch(y) {         
+    +1          case 1: 
+    +1              if (x) {                
+                        return; 
+                    }
+                    break; 
+            }  
+    +1      if (x) {         
+    +1          if (y) {             
+                    goto AFTER; 
+                }     
+            }     
+            x++; 
+            AFTER:     
+            y++; 
+        }
+合计: 7
+
+</PRE>
+</BODY>
+</HTML>

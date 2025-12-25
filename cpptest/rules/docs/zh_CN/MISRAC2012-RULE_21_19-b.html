@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+由结构体 'lconv' 的成员指向的字符串不应被修改 [MISRAC2012-RULE_21_19-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+由结构体 'lconv' 的成员指向的字符串不应被修改 [MISRAC2012-RULE_21_19-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"函数 'localeconv' 返回一个 'struct lconv*'类型的指针。
+该指针不能被当成是 'const struct lconv*' 类型。"
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+"使用常量类型指针使编译器对 'localeconv'
+的返回值进行时间保护，对于引用的字符串来说并不是这样。
+对这些字符串的修改能够被分析工具与检测到。" 
+[MISRA C:2012 Amendment 1 Rule 21.19]
+
+此规则检查指向结构体 'lconv' 的常量类型指针
+被用于访问结构体 'lconv' 成员以及成员指向的
+字符串被修改过的情况.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则检查使用指向常量类型的结构体 'lconv' 的指针
+访问如下类型成员的情况:
+  char *decimal_point;
+  char *thousands_sep;
+  char *grouping;
+  char *mon_decimal_point;
+  char *mon_thousands_sep;
+  char *mon_grouping;
+  char *positive_sign;
+  char *negative_sign;
+  char *currency_symbol;
+  char *int_curr_symbol;
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+标准并不指明这种行为 (结构体
+引用的字符串指向  'localeconv' 的返回值
+被修改) 的结果. 规则防止这些字符串不合理 
+的改变." [MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+
+void f1( void )
+{
+    const struct lconv *conv = localeconv();
+  
+    conv-&gt;decimal_point[0] = '1';              /* 违规 */
+    *(conv-&gt;decimal_point) = '2';              /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要修改指向结构体 'lconv' 成员的指针.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+2. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.19
+
+</PRE>
+</BODY>
+</HTML>

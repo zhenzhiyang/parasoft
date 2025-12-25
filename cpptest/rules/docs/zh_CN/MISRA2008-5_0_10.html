@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果按位运算符 ~ 和 &lt;&lt; 适用于无符号字符型或无符号短整型的操作数，其结果应该立即强制转换成相应的原始类型 [MISRA2008-5_0_10]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果按位运算符 ~ 和 &lt;&lt; 适用于无符号字符型或无符号短整型的操作数，其结果应该立即强制转换成相应的原始类型 [MISRA2008-5_0_10]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当运算符 '~' 和 '&lt;&lt;' 应用于小整数类型（无符号字符或无
+符号短整型）时，运算前有整数提升，结果可能包含非期望的
+高位。" [MISRA C++:2008]
+
+此规则检测应用于无符号字符型或无符号短整型的操作数的按
+位运算符（~和&lt;&lt;）,其结果未显式转换为操作数的基础类型。
+
+"术语 "基本类型" 被定义为描述在不考虑整数提升的影响下，
+计算表达式所获得的类型。" [MISRA C:2004]
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不适用于操作数是无符号字符型或无符号短整型基本类型
+的整数常数表达式。
+
+
+例外:
+
+"在无符号字符型或无符号短整型的操作数上使用 '~' 或 '&lt;&lt;' 
+得到的结果立即赋值给同一底层类型的对象，是符合这一规则的
+（包括作为函数参数或函数返回值使用），即使转换是隐式的。"
+[MISRA C++:2008]
+
+#include &lt;stdint.h&gt;
+
+void f(uint8_t p);
+uint8_t f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8 = ~port;  // OK - 例外
+    f(~port);                  // OK - 例外
+    return (port &lt;&lt; 4);        // OK - 例外
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免因整体提升而导致的意外行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8;
+    uint16_t result_16;
+    uint16_t mode;
+
+    result_8 = (~port) &gt;&gt; 4;                 // 违规
+    result_16 = ((port &lt;&lt; 4) &amp; mode) &gt;&gt; 6;   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+
+void f1()
+{
+    uint8_t port = 0x5aU;
+    uint8_t result_8;
+    uint16_t result_16;
+    uint16_t mode;
+
+    result_8 = ((uint8_t)(~port)) &gt;&gt; 4;                         // OK
+    result_16 = ((uint16_t)((uint16_t)port &lt;&lt; 4) &amp; mode) &gt;&gt; 6;  // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-0-10. If the bitwise operators ~ and &lt;&lt; are applied to an operand with
+   an underlying type of unsigned char or unsigned short, the result shall be
+   immediately cast to the underlying type of the operand
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-10
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10, Rule 10.5
+
+</PRE>
+</BODY>
+</HTML>

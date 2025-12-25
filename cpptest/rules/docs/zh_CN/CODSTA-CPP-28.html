@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果定义了二进制运算操作符 ( + , - , * , / , ^ , % , | , &amp; )，应同时定义其对应的赋值操作符 [CODSTA-CPP-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果定义了二进制运算操作符 ( + , - , * , / , ^ , % , | , &amp; )，应同时定义其对应的赋值操作符 [CODSTA-CPP-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当定义二进制算术运算符，也要提供它们的赋值操作。
+通常情况下，对于某些二进制运算符 @ (比如 +, -, *, 等等),
+您都应该定义它的赋值操作，类似于 a@=b 和 a=a@b 
+具有相同的含义。" [C++ 编码标准 - 规则 27]
+
+假如定义了一个二进制算术运算符( + , - , * , / , ^ , % , | , &amp;)
+但是却没有在相同的命名空间中定义它的赋值操作。
+对于如下情况这个规则会报告了一个违规。二进制运算符
+可以被定义为全局函数(包含两个参数) 或者作为一个类的成员函数 
+(包含一个参数 - 第一个参数是类对象)。
+
+如果二进制算术运算符和赋值操作的参数类型与返回类型
+是相同的。该规则假定它们具有相同的意义。
+
+参见: CODSTA-CPP-20, CODSTA-CPP-29
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+建议按照运算符@=来定义运算符@。在某些情况下
+(例如, 在复杂数字上的运算符*=，运算符可能明显地
+改变其左侧以至于会显得更有有利于根据运算符 * 
+去实现运算符*=。而不是相反的方式。
+如果可能的话，将运算符 @= 定义为非成员函数。
+
+该规则不会报告多重位运算符（&gt;&gt;，&lt;&lt;）违规，
+因为它们经常是作为插入或取出操作符，这是不需
+要报告违规的。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+运算符的赋值操作符比起独立实现的赋值更加高效。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A{};
+A operator+( A&amp; lhs, A&amp; rhs );   // 违规 - 在这个范围定义的运算符+= 
+A operator+=( A&amp; lhs, int rhs ); //            具有不同的参数类型
+
+A operator-( A&amp; lhs, A&amp; rhs );   // 违规  - 运算符-= 在这个范围内
+                                 //           没有定义  
+
+class B{
+    B operator+( B&amp; rhs );       // 违规 - 在这个范围定义的运算符+= 
+    A operator+=( B&amp; rhs );      //           具有不同的返回类型
+};
+
+class C{};
+namespace N {
+    C operator+( C&amp; lhs, C&amp; rhs ); // 违规 - 运算符+= 定义在不同
+                                   //             的范围内
+};
+
+C operator+=( C&amp; lhs, C&amp; rhs );
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A{};
+A operator+( A&amp; lhs, A&amp; rhs );   // OK
+A operator+=( A&amp; lhs, A&amp; rhs );
+
+class B{
+public:
+    B operator+=( B&amp; rhs );
+};
+
+B operator+( B&amp; lhs, B&amp; rhs ){   // OK
+    B temp(lhs);
+    return temp += rhs;
+}
+
+class C{};
+namespace N {
+    C operator+( C&amp; lhs, C&amp; rhs ); // OK
+};
+
+namespace N {
+    C operator+=( C&amp; lhs, C&amp; rhs );
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Functions and Operators", Rule 27
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

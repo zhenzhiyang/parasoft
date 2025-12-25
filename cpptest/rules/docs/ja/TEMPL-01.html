@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+パラメータに依存しないコードはテンプレートから外に出す [TEMPL-01]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+パラメータに依存しないコードはテンプレートから外に出す [TEMPL-01]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「関数を書いていて、その関数の実装の一部が他の関数の実装と本質的に
+同じであると気が付いたとします。その場合、コードを複製しますか？
+もちろん、そんなことをしてはいけません。2 つの関数に共通している
+部分を抜き出し、それを別の関数としてまとめ、もとの 2 つの関数は
+その新しい関数を呼び出すようにすればよいのです。」
+「テンプレートを書くときも、同様の解析をし、コードの複製を防ぐ
+べきです。しかし、テンプレートの場合は、ちょっと難しい点があります。
+テンプレートでない場合、コードの重複は明白でした。2 つの関数や
+2 つのクラスの共通している部分を、実際に見ることができるからです。
+しかし、テンプレートの場合、コードの複製による重複は明白ではありません。
+テンプレートのソースコードは 1 つしかないからです。そのため、
+「テンプレートが複数の場所で具体化されるときにコードの複製ができるか
+どうか」を見抜くには、訓練が必要なのです。」
+非型テンプレート パラメータを持つクラスの場合、同じ関数を持つ
+基底クラスを作成し、追加のパラメータとして継承クラスから非型
+テンプレート パラメータを取ることを検討してください。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードが暗黙のうちに複製されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+template&lt;typename T&gt; 
+class SquareMatrixBase { 
+protected:
+    void invert( std::size_t matrixSize );
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix: private SquareMatrixBase&lt;T&gt; { // 違反 (SquareMatrixBase に
+                                                  // foo() がない)
+public:
+    void foo( );
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix2 {                             // 違反 (基底クラスがない)
+public:
+    void foo( );
+    void invert( );
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;iostream&gt;
+template&lt;typename T&gt; 
+class SquareMatrixBase { 
+protected:
+    void invert(std::size_t matrixSize); 
+
+};
+
+template&lt; typename T, std::size_t n&gt;
+class SquareMatrix: private SquareMatrixBase&lt;T&gt; {
+private:
+	using SquareMatrixBase&lt;T&gt;::invert; 
+public:
+	void invert() { this-&gt;invert(n); }        // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 7 章 44項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

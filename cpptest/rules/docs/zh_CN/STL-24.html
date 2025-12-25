@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免对存放动态内存指针的容器使用 remove 或类似的算法（即remove_if和unique） [STL-24]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免对存放动态内存指针的容器使用 remove 或类似的算法（即remove_if和unique） [STL-24]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"警惕在指针的容器上使用类似 remove 的算法。这会使得
+资源泄漏尤其明显，现在应该清楚为什么您需要尽量避免
+对存放动态分配内存指针的容器使用 remove 和类似的算法 
+(例如， remove_if 和 unique)。在许多情况下，你会发现
+该分割算法是一个合理的选择。如果您不能避免在这样的
+容器上使用 remove 的话， 消除这个问题的一种方式
+是在应用 erase-remove 模式之前删除这些指针并把。
+它们设置为 null， 然后在容器中消除所有的 null 指针。
+如果您愿意通过使用执行引用计数的智能指针的容器
+去替换指针的容器， 则跟 remove 相关的困难就会消失，
+并且您可以直接使用 erase-remove 模式。"
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"警惕作用于指针容器的类似remove 的算法。
+如果不注意这样的建议将会导致资源泄漏。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+
+using namespace std;
+
+class Widget{
+public:
+     bool isCertified();
+};
+
+void myFunction()
+{
+    vector&lt;Widget*&gt; v;
+    v.push_back(new Widget);
+    v.erase( remove_if(v.begin(), v.end(),                          // 违规
+                       not1(mem_fun(&amp;Widget::isCertified))),v.end());
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+class Widget{
+public:
+    bool isCertified();
+};
+
+void delAndNullifyUncertified(Widget*&amp; pWidget)
+{
+  if (!pWidget-&gt;isCertified()) { // delete the pointer
+    delete pWidget;            // and set it to null pWidget
+    pWidget = 0;
+  }
+}
+
+void myFunction()
+{
+  vector&lt;Widget*&gt; v;
+  v.push_back(new Widget);
+   
+  for_each(v.begin(), v.end(), delAndNullifyUncertified);
+  v.erase( remove(v.begin(), v.end(), static_cast&lt;Widget*&gt;(0)), v.end()); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective STL: 50 Specific Ways to Improve Your Use of the 
+   Standard Template Library", Chapter 5, item 33
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

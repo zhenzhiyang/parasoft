@@ -1,0 +1,176 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不可信任数据用作循环边界 [APSC_DV-002530-k]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不可信任数据用作循环边界 [APSC_DV-002530-k]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则会报告一个违规如果用户输入的数据
+直接作为循环边界。使用用户输入的值作为循环边界
+会导致一个拒绝服务判断。
+下面的函数和对象会返回
+不可信的用户数据
+  extern istream cin;
+  int scanf(const char *format, ...);
+  int fscanf( FILE *stream, ...);
+  int fwscanf( FILE *stream, ...);
+
+这条规则不会报告违规如果：
+
+* 用户输入被间接使用(比如下面例子中的num，
+它被分配限制变量，这个限制的变量是
+循环的边界)
+
+/* ... */
+scanf("%u",&amp;num);
+limit = num;
+  
+for (i = 0; i &lt; limit; i++)  // 用户输入不是直接被使用
+{
+
+}
+
+* 用户输入值被传递给函数以指针方式或者引用方式
+或者它的值在分配语句中被改变
+
+
+bool validateData(int, float, char*);
+    
+void example()
+{    
+    int n, i; float x; char name[50];
+    n = scanf("%d%f%s", &amp;i, &amp;x, name);      // 用户输入
+
+    validateData(i, x, name)                // 'name' 作为指针传递给 validateData
+    while(name[param]);                     // OK
+    while(name[i]);                         // 违规 'i'
+ 
+    x = 10;
+    while(name[x]);                         // OK - 用户对 x 输入新值
+
+}
+
+参见: SECURITY-20
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则避免潜在的内存溢出和SQL注入攻击。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo();
+
+void iterateFoo()
+{
+  unsigned num;
+  int i;
+  scanf("%u",&amp;num);
+  
+  for (i = 0; i &lt; num; i++){  // 违规
+    foo();
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+void foo();
+
+bool validate(unsigned int param);
+
+void iterateFoo()
+{
+  unsigned int num;
+  int i, limit;
+  scanf("%u",&amp;num);
+
+  if(validate(num))
+  {
+    limit = num;
+  }else{
+  
+   limit = 0;
+  }
+  
+  for (i = 0; i &lt; limit; i++){  // OK
+    foo();
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+2. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-20: Improper Input Validation
+   <A HREF="https://cwe.mitre.org/data/definitions/20.html">https://cwe.mitre.org/data/definitions/20.html</A>
+
+3. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-001290: The application must protect audit information from unauthorized modification
+
+4. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002520: The application must protect from canonical representation vulnerabilities
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002530: The application must validate all input
+
+6. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks
+
+7. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-002560: The application must not be subject to input handling vulnerabilities
+
+</PRE>
+</BODY>
+</HTML>

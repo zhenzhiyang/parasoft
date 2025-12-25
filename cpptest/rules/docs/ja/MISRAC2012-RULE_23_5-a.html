@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+総称選択はポインターの暗黙的な型変換に依存するべきではない [MISRAC2012-RULE_23_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+総称選択はポインターの暗黙的な型変換に依存するべきではない [MISRAC2012-RULE_23_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「総称選択の制御式は、制御式の型と関連リストのエントリが比較される前に
+変換が行われますが、変換は制御式の型にだけ適用されます。その後、関連と
+完全に一致するか、デフォルト関連が選択されます。」
+[MISRA C:2012 Amendment 3]
+
+「このルールは、他のコンテキスト (関数への引数として渡された場合など) 
+では、関連リストに明示的にリストされた他の型に暗黙的に変換される
+可能性がある制御式に対してデフォルトの関連が選択される場合に適用
+されます。」[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールは、ポインター型に基づく選択にだけ適用されます。算術型に
+基づく選択がこのルールに違反することはありません。」
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+開発者の混乱を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void handle_pi (int *);
+void handle_cpi (int const *);
+void handle_any (void *);
+
+#define handle_pointer(X) (_Generic ((X) \
+ , void*: handle_any                     \
+ , int const *: handle_cpi               \
+ , default: handle_any) (X))
+
+void f1()
+{
+    int mi;
+    handle_pointer (&amp;mi);                 // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+総称関連に適切な型を追加します。
+
+void handle_pi (int *);
+void handle_cpi (int const *);
+void handle_any (void *);
+
+#define handle_pointer(X) (_Generic ((X) \
+ , void*: handle_any                     \
+ , int *: handle_pi                      \
+ , int const *: handle_cpi               \
+ , default: handle_any) (X))
+
+void f1()
+{
+    int mi;
+    handle_pointer (&amp;mi);                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.5
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,172 @@
+$if STUB_TYPE == "AUTO" :\$
+$ STUB_COMMENT="Auto-generated"\$
+$ STUB_TYPE_NAME_PART="CppTest_Auto"\$
+$else:\$
+$ STUB_COMMENT="User"\$
+$ STUB_TYPE_NAME_PART="CppTest"\$
+$end\$
+$for function in FUNCTIONS:\$
+
+$if has_key(function, "stub_prefix_code"):
+     print function["stub_prefix_code"],";";
+ end;
+ if function["complete"] == "true":\$
+/** $STUB_COMMENT$ stub definition for function: $function["display_name"]$ */
+$else:\$
+/** $STUB_COMMENT$ stub template for function: $function["display_name"]$ */
+$end\$
+$
+   if has_key(function, "namespace"):
+       for ns in function["namespace"]:
+           print "namespace ", ns, "{";
+       end;
+   end;
+   if has_key(function, "orig_declaration"):
+       print function["orig_declaration"],";";
+   end;
+\$
+$function["declaration_prefix"]$$STUB_TYPE_NAME_PART$$function["declaration_suffix"]$
+$
+    if has_key(function, "ctor_initializer"):
+        if function["ctor_initializer"] != "":
+            print "    ", function["ctor_initializer"];
+        end;
+    end;
+\$
+{
+$
+    if CALLBACK_NEEDED && has_key(function, "callback_user_id"):
+        print "    CPPTEST_STUB_CALLED(\"", function["callback_user_id"], "\");";
+        print "";
+    end;
+    if has_key(function, "return_pre_init"):
+        if function["return_pre_init"] != "":
+            print "    ", function["return_pre_init"];
+            print "";
+        end;
+    end;
+
+    if has_key(function, "return_var_decl"):
+        print "    ", function["return_var_decl"], ";";
+        print "";
+    end;
+
+    if CALLBACK_NEEDED && has_key(function, "callback_args"):
+        print "    /**";
+		print "     * This section enables Dynamic Stub Configuration with Stub Callbacks.";
+		print "     *";
+        print "     * IMPORTANT: THIS COMMENT BLOCK SHOULD NOT BE DELETED OR MODIFIED";
+        print "     *";
+		print "     * 1. Define stub callback function in test suite file - use the following signature:";
+        if function["callback_params"] != "":
+            print "     *     void CppTest_StubCallback_SomeName(CppTest_StubCallInfo* stubCallInfo, ", function["callback_params"], ")";
+        else:
+            print "     *     void CppTest_StubCallback_SomeName(CppTest_StubCallInfo* stubCallInfo)";
+        end;
+		print "     *";
+        print "     * 2. Register stub callback in test case function - use the following code:";
+        print "     *     CPPTEST_REGISTER_STUB_CALLBACK(\"", function["callback_user_id"], "\", &CppTest_StubCallback_SomeName);";
+        if has_key(function, "callback_orig_call"):
+		    print "     *";
+			print "     * 3. Fill out the body of the stub callback function according to intent.";
+            print "     * The following line may be used to call original function inside stub callback:";
+            print "     *     ", function["callback_orig_call"], ";";
+        end;
+        print "     */";
+		print "    if (CPPTEST_STUB_HAS_CALLBACK()) {";
+        print "        CPPTEST_STUB_CALLBACK_PARAMS(", function["callback_params"], ");";
+        print "        CPPTEST_STUB_INVOKE_CALLBACK(", function["callback_args"], ");";
+        print "";
+        if INSERT_CALL_TO_ORIGINAL_FUNCTION && has_key(function, "stub_orig_call"):
+            print "    } else if (CPPTEST_STUB_HAS_ORIGINAL_DEFINITION()) {";
+        
+            print "        ", function["stub_orig_call"], ";";
+            print "";
+        end
+        print "    } else {";
+        print "        /* You can put additional stub logic here. */";
+        print "";
+        print "    }";
+        print "";
+    end;
+    
+    if DYNAMIC_API_NEEDED && has_key(function, "trigger_call"):
+        print "    /**";
+		print "     * This section enables Dynamic Stub Configuration with Stub API.";
+		print "     */";
+        print "    {";
+
+        if has_key(function, "orig_call"):
+            print "        int __callOrig = 0;";
+            print "";
+        end;
+        if has_key(function, "trigger_call"):
+            if function["trigger_call"] != "":
+                print "        ", function["trigger_call"], ";";
+            end;
+        end;
+        if has_key(function, "orig_call"):
+            print "        if (__callOrig) {";
+            print "            ", function["orig_call"], ";";
+            print "            ", function["post_trigger_call"], ";";
+            if has_key(function, "return_var_expression"):
+                print "            ", function["return_var_expression"], ";";
+            end;
+            print "        }";
+        end;
+        print "    }";
+        print "";
+    end;
+
+    if has_key(function, "return_var_expression"):
+        print "    ", function["return_var_expression"], ";";
+    elif function["complete"] != "true" && has_key(function, "ctor_initializer") == 0:
+        print "    /** TODO: Add appropriate return statement here. */";
+    end;
+\$
+}
+$  if has_key(function, "namespace"):
+       for ns in function["namespace"]:
+           print "}";
+       end;
+   end;
+end
+for variable in VARIABLES:\$
+
+$if variable["complete"] == "true":\$
+/** $STUB_COMMENT$ stub definition for variable: $variable["display_name"]$ */
+$else:\$
+/** $STUB_COMMENT$ stub template for variable: $variable["display_name"]$ */
+$end\$
+$  
+   if has_key(variable, "namespace"):
+       for ns in variable["namespace"]:
+           print "namespace ", ns, "{";
+       end
+   end
+ 
+   if has_key(variable, "linkage_start"):
+       print variable["linkage_start"];
+   end;
+ 
+   if has_key(variable, "orig_declaration"):
+       print variable["orig_declaration"],";";
+   end;
+
+   print variable["declaration"],;
+   if has_key(variable, "return_expression"):
+        print variable["return_expression"],;
+   end;
+   print ";";
+
+   if has_key(variable, "linkage_end"):
+       print variable["linkage_end"];
+   end;
+ 
+   if has_key(variable, "namespace"):
+       for ns in variable["namespace"]:
+           print "}";
+       end
+   end
+\$
+$end\$

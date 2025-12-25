@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要过度使用 'auto' 说明符 [CODSTA-MCPP-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要过度使用 'auto' 说明符 [CODSTA-MCPP-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“使用 auto 说明符可能会导致意外的类型推断结果，
+因此给开发人员造成混乱。在大多数情况下，使用自动说明符
+使代码的可读性降低。
+
+请注意，在以下情况下允许使用自动说明符：
+1.声明通过函数调用初始化的变量时
+  或非基本类型的初始值设定项。使用自动说明符进行隐式
+  在这种情况下，类型推导将确保没有意外的隐式
+  将会发生转换。在这种情况下，显式类型声明将无济于事
+  代码的可读性。
+2.使用自动参数声明通用lambda表达式时
+3.使用尾随返回类型语法声明功能模板时”
+[AUTOSAR A7-1-5]
+
+此规则检测何时在以下情况中使用“自动”说明符：
+-不是直接声明的基本类型的变量的声明
+  用函数调用初始化。
+-非模板函数的声明。
+-没有尾随返回类型语法的模板函数声明。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止类型推断的意外结果并改善
+代码可读性。
+
+
+版本：
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+auto i = 1;                                        // Violation
+auto pi = 3.14;                                    // Violation
+
+template &lt;typename T, typename U&gt;
+auto foo(T t, U u)                                 // Violation
+{
+    return t + u;
+}
+
+auto bar() -&gt; int { return 1; }                    // Violation
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过使用适当的替换“自动”说明符来修复代码
+基本类型或通过在模板中添加尾随返回类型语法
+功能。
+
+int i = 1;                                         // OK
+double pi = 3.14;                                  // OK
+
+template &lt;typename T, typename U&gt;
+auto foo(T t, U u) -&gt; decltype(t + u)              // OK
+{
+    return t + u;
+}
+
+int bar() { return 1; }                            // OK
+
+/* examples of correct code */
+
+double getPi();
+auto pi = getPi();                                 // OK
+
+class C {
+public:
+    C(int) {}
+};
+
+auto c = C(1);                                     // OK
+
+auto ptr = new int;                                // OK
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-5 The auto specifier shall not be used apart from following cases:
+   (1) to declare that a variable has the same type as return type
+       of a function call,
+   (2) to declare that a variable has the same type as initializer
+       of non-fundamental type,
+   (3) to declare parameters of a generic lambda expression,
+   (4) to declare a function template using trailing return type syntax.
+
+</PRE>
+</BODY>
+</HTML>

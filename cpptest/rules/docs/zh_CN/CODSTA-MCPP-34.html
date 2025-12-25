@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+智能指针只有在表示生存期语义时才可以用作参数类型 [CODSTA-MCPP-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+智能指针只有在表示生存期语义时才可以用作参数类型 [CODSTA-MCPP-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"智能指针只有在表示生存期语义时才可以用作参数
+类型。如果传递给函数的对象只是被使用而不影响
+生存期，则最好通过引用或原始指针传递。" [AUTOSAR A8-4-11]
+
+此规则检测函数中使用智能指针类型的参数仅用于
+由解除引用操作符 ('operator*' 或 'operator-&gt;')
+或 'get()' 函数访问存储指针的情况。
+
+该规则检查以下几种类型的智能指针：'auto_ptr',
+'shared_ptr', 'unique_ptr' 和 'weak_ptr'.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果函数体中没有使用智能指针类型的参数，则此
+规则不会触发。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以帮助你避免将函数的使用限制为只对
+使用智能指针的调用者使用。此外，它还可以帮
+助你限制传递共享智能指针的运行时成本。
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;memory&gt;
+
+class W {
+public:
+    int i;
+};
+
+void foo(std::shared_ptr&lt;W&gt; arg) {               // 违规
+    int i = arg-&gt;i;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+你可以通过使用原始指针替换共享指针来修复代码。
+
+class W {
+public:
+    int i;
+};
+
+void foo(W* arg) {                               // OK
+    int i = arg-&gt;i;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-4-11 A smart pointer shall only be used as a parameter type
+   if it expresses lifetime semantics.
+
+</PRE>
+</BODY>
+</HTML>

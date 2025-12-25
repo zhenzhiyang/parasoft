@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and Run Renesas Rx Unit Test Executable in e2 Studio</Name>
+    <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <SetProperty key="app_binary" value="${cpptest:testware_loc}/${project_name}Test.abs" uiEditable="true" displayName="Test application binary" />
+        <SetProperty key="tlog" value="${project_loc}/cpptest_results.tlog" uiEditable="true" displayName="Test results" />
+        <SetProperty key="clog" value="${project_loc}/cpptest_results.clog" uiEditable="true" displayName="Coverage results" />
+
+        <TestCaseFindingStep testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml" allowNoTestCasesRun="false" />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_apprunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_apprunner.cpp"
+            testLogFile="${cpptestproperty:tlog}"
+            covLogFile="${cpptestproperty:clog}"
+            testName="Unit Test Executable for ${project_name}"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" autoBuildDefault="true" />
+
+        <LinkStep result="${cpptestproperty:app_binary}"/>
+
+        <RemoveFileStep file="${project_loc}/cpptest_results.tlog" />
+
+        <RemoveFileStep file="${project_loc}/cpptest_results.clog" />
+
+	<CustomStep
+            id="run_tests"
+            label="Running Application..."
+            commandLine="&quot;${cpptestproperty:app_binary}&quot;"
+            workingDir="${cpptest:test_exec_work_dir}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+            usePathPrefix="true"
+            runInDebugger="${cpptest:run_in_debugger}"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptestproperty:tlog}"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptestproperty:clog}"
+        />
+
+    </RunnableExecution>
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+</FlowRecipeTemplate>

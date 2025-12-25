@@ -1,0 +1,178 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての空でない文は、どのように実行されても1つ以上の副作用を持つか、制御フローを変えなければならない [MISRA2008-0_1_9]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての空でない文は、どのように実行されても1つ以上の副作用を持つか、制御フローを変えなければならない [MISRA2008-0_1_9]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「空の文を除いて、副作用を持たず、制御フローを変更しない文は、通常プログラミングの
+エラーを示唆しています。」[MISRA-C:2004]
+
+「volatile オブジェクトへのアクセス、オブジェクトの変更、ファイルの変更、
+前述の操作を行う関数の呼び出しはすべて副作用であり、実行環境の状態の変化である」
+[ISO/IEC 9899:1999]
+
+「式文の式は副作用のために void 式として評価される。
+空の文 (セミコロンだけで構成される) は演算を実行しない。」
+[ISO/IEC 9899:1999]
+
+このルールは、式文の式の評価が副作用を発生させない場合に違反を
+レポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+ルールは次のように仮定します。
+- 関数呼び出しは、結果として変更される変数がない場合でも副作用
+  を持つ
+- 空の関数ボディや空のブロックは許容範囲内であり、無視される
+
+式に副作用がない場合、オペランドに副作用がある場合でも違反が
+レポートされます。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「void へのキャストは、意図的に使用されない値を示すものと仮定されます。
+そのため、キャスト自体はデッド コードではありません。そのオペランドを
+使用しているとみなされ、したがってこれもデッド コードではありません。」
+ [MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+制御フローを変更せず、副作用もないステートメントによって起こる可能性がある
+コードの欠陥を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct S {
+    int m;
+    char * p;
+};
+
+int bar();
+
+void foo() {
+    int i = 0;
+    volatile int v1 = 0;
+    volatile int v2 = 0;
+    struct S s, *ps;
+    // 誤ったコードの例
+    i + 3;                              // 違反
+    3;                                  // 違反
+    i;                                  // 違反
+    (long)v1;                           // 違反
+    v1 + v2;                            // 違反
+    i + bar();                          // 違反
+    ps-&gt;p + s.m;                        // 違反
+    ps-&gt;m &lt;&lt; s.m;                       // 違反
+    *(ps-&gt;p);                           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+副作用のないステートメントを削除するか、副作用を持つように変更します。
+
+struct S {
+    int m;
+    char * p;
+};
+
+int bar();
+
+volatile struct S vS;
+
+void foo() {
+    int i = 0;
+    volatile int v1 = 0;
+    volatile int v2 = 0;
+    struct S s, *ps;
+    // 正しいコードの例
+    i = i + 3;               // OK - 代入
+    i &lt;&lt;= 3;                 // OK - 代入
+    bar();                   // OK - 関数呼び出し
+    v1;                      // OK - volatile 変数
+    v1;v2;                   // OK - volatile 変数
+    vS.p;                    // OK - volatile 変数
+    if(ps-&gt;m){}              // OK - 制御フローを変える
+    ;                        // OK - 空の文
+    {}                       // OK - 空のブロック
+    (void)i;                 // OK - void 型へのキャスト
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. AUTOSAR C++14 Coding Guidelines
+   M0-1-9. There shall be no dead code
+
+2. High Integrity C++ Coding Standard
+   1.2.2. Ensure that no expression or sub-expression is redundant
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   5.1.2.3 Program execution
+   6.8.3 Expression and null statements
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 187
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 0, Rule 0-1-9
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 2.2
+
+7. MISRA-C:2004 Guidelines for the use of the C language in critical system
+   Chapter 6, Section 14
+
+8. Origin: Misra Guidelines - Rule 53
+
+9. SEI CERT C Coding Standard
+   MSC12-C. Detect and remove code that has no effect or is never executed
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+Declare parameters as const whenever possible [MISRA2008-7_1_1_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+Declare parameters as const whenever possible [MISRA2008-7_1_1_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+DESCRIPTION
+</STRONG>
+<PRE>
+
+"If data is declared to be const or constexpr then its value can not be changed
+by mistake. Also, such declaration can offer the compiler optimization
+opportunities." [AUTOSAR A7-1-1]
+
+The rule detects immutable function parameters declared without the 'const'
+qualifier.
+
+See also: CODSTA-CPP-43, MISRA2004-16_7
+
+
+
+</PRE>
+<STRONG>
+SINCE
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+NOTES
+</STRONG>
+<PRE>
+
+For parameters of pointer type the const qualifier should be applied to the
+pointer, not to the pointed object.
+
+The rule does not report violations on parameters of array type.
+The 'const' qualifier added in array declaration causes only that array
+elements can not be changed.
+
+The rule does not trigger on parameters captured by reference by lambda
+expressions.
+
+This rule does not report on template-dependent parameters.
+
+
+
+</PRE>
+<STRONG>
+BENEFITS
+</STRONG>
+<PRE>
+
+It's safe, it's checked at compile time, and it's integrated
+with C++'s type system. It also prevents future revisions
+from unintentional changing the caller's data.
+
+
+
+</PRE>
+<STRONG>
+EXAMPLE
+</STRONG>
+<PRE>
+
+void foo1(int param1,         // Violation
+         int* param2,         // Violation
+         const int* param3)   // Violation - const is applied to the
+                              // pointed object, not to the pointer
+{}
+
+void foo2(int param1,         // OK - param1 is modified
+         int* param2,         // OK - param2 is modified
+         const int* param3)   // OK - param3 is modified
+{
+    param1++;
+    param2++;
+    param3++;
+}
+
+
+
+</PRE>
+<STRONG>
+REPAIR
+</STRONG>
+<PRE>
+
+// Fixed violations - const added
+int foo1(const int param1,          // OK
+         int* const param2,         // OK - const is applied to the pointer
+         const int* const param3)   // OK - const is applied to the pointed
+                                    // object and to the pointer
+{}
+
+
+
+</PRE>
+<STRONG>
+REFERENCES
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A7-1-1. Constexpr or const specifiers shall be used for immutable data
+   declaration
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter: "Coding Style", Rule 15
+
+4. High Integrity C++ Coding Standard
+   7.1.2. Use const whenever possible
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-1-1
+
+6. SEI CERT C Coding Standard
+   DCL00-C. Const-qualify immutable objects
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects">https://wiki.sei.cmu.edu/confluence/display/c/DCL00-C.+Const-qualify+immutable+objects</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+非成员泛型操作符只能在不包含类(结构体)类型、枚举类型或联合类型声明的命名空间中声明 [AUTOSAR-A14_5_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+非成员泛型操作符只能在不包含类(结构体)类型、枚举类型或联合类型声明的命名空间中声明 [AUTOSAR-A14_5_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"与参数相关的查找 （ADL） 将其他关联命名空间
+添加到对已调用函数的名称执行查找时搜索的范围集.
+在这些附加命名空间之一中找到的泛型运算符
+将添加到重载集,并通过重载分辨率进行选择.
+ADL 因操作员的几种可能使用形式（通过函数调用和表达式,
+运算符可以声明为成员和非成员）而变得复杂,
+在这种情况下,查找可能与开发人员的期望不一致.
+
+泛型运算符是非成员运算符模板，
+可以在没有显式模板参数的情况下调用,并且至少有一个泛型参数.
+如果模板类型参数T在函数声明中具有(可能是cv限定的) T , 
+T &amp; 或 T &amp;&amp; 形式,那么它就是泛型参数." [AUTOSAR A14-5-3]
+
+当至少有一个泛型参数且位于命名空间中的非成员泛型运算符模板中，
+同时声明类、联合、结构或枚举类型时，
+此规则将报告违规.
+
+
+参见: TEMPL-13
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则提高了代码的可读性和与标准库 C++ 的一致性.
+这条规则也有助于防止意外的影响.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+namespace NS1
+{
+    class A {};
+
+    template&lt;typename T&gt;
+        bool operator+( T, std::int32_t ); // 违规: a member of namespace
+                                           // that has a class declaration
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+namespace NS1
+{
+    class A {};
+}
+
+namespace NS2
+{
+    NS1::A a{};
+
+    template&lt;typename T&gt;
+        bool operator+( T, std::int32_t ); // OK: a member of namespace
+                                           // without class declaration
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A14-5-3: non-member generic operator shall only be declared in a namespace
+   that does not contain class (struct) type, enum type or union type
+   declarations.
+
+</PRE>
+</BODY>
+</HTML>

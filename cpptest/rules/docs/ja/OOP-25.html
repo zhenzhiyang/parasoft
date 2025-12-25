@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+仮想関数をインライン化しない [OOP-25]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+仮想関数をインライン化しない [OOP-25]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+多くのコンパイラ実装は、仮想テーブル (vtbl) を使用して仮想関数を実装します。
+クラスごとに vtbl が必要です。vtbl はどこかに配置される必要があります。この場所
+はコンパイラ依存であり、一部のコンパイラ実装は、最初の非インライン非純粋仮想
+関数の定義が含まれるオブジェクト ファイルに vtbl を配置します。すべての仮想関数が
+インラインの場合、コンパイラが vtbl を置く場所を 1 箇所に決められません。そのため、
+コンパイラは vtbl をクラスの仮想性を利用するすべてのオブジェクトに配置します。
+これは、オブジェクト ファイルのサイズを増加させます。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+インターフェイスにインライン デストラクターを定義することは許されます。
+インターフェイス クラスとは、メンバー変数を持たず、デストラクターを
+除くすべてのメンバー関数が純粋仮想関数であるクラスを意味します。
+「初期解決以外のすべてのデストラクター呼び出しは、静的に解決されます。
+基底クラスの仮想デストラクターをインライン化する場合にだけ、この利点を
+活用できます。階層が深く、破棄されるオブジェクトが多数ある場合、違いは
+顕著になります。」
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+このルールは、テンプレート関数に対しては違反をレポートしません。
+コンパイラは、テンプレート関数のボディを認識しているはずです。コンパイラは
+テンプレート関数を使用するすべてのオブジェクトに実装をインスタンス化し、挿入
+します。このように、インラインを取り除いても、依然として仮想テーブルは
+テンプレート関数を使用する各オブジェクトに挿入されるため、効果がありません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「クラスの vtbl のサイズは、クラスに宣言された仮想関数の数に比例します。これには
+基底クラスから継承された仮想関数も含まれます。1 つのクラスに 1 つの仮想テーブル
+しか必要ではないため、通常は仮想テーブルが必要とするスペースの総量が大きくなる
+ことはそれほどありません。しかし、クラスの数や、各クラスに含まれる仮想関数の
+数が多い場合、vtbl がアドレス スペースの大きなサイズを占める可能性があります。
+クラスのすべての仮想関数がインライン宣言されている場合、たいていのコンパイラ
+実装は、クラスを使用するオブジェクト ファイルごとにクラスのコピーを作成します。大規模なシステムでは、プログラムに 1 つのクラスのコピーが何百、何千と存在する
+事態を招く可能性があります。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+   A(int i) : _i( i ) {}
+   virtual ~A( ) {}         // 違反
+
+private:
+   int _i;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A( int i ) : _i( i ) {}
+    virtual ~A( );          // OK
+
+private:
+    int _i;
+};
+
+A::~A() { }
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Efficiency", Item 24
+
+2. Josée Lajoie and Stanley Lippman, "Standard C++ Programming:
+   Virtual Functions and Inlining", September 2000
+
+3. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

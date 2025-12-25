@@ -1,0 +1,168 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应为包含指向数据项或非平凡析构函数的指针的类声明一个拷贝构造函数和一个拷贝赋值操作符 [MRM-49]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应为包含指向数据项或非平凡析构函数的指针的类声明一个拷贝构造函数和一个拷贝赋值操作符 [MRM-49]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果对象包含一个指向数据元素的指针，
+在拷贝该对象时会发生什么？是会拷贝指
+针自身，进而生成对相同数据项的两个不
+同的对象引用？还是会拷贝指向的数据呢？
+默认情况下，会拷贝指针。然而，该行为
+通常不是所期望的。"
+
+"非平凡析构函数通常意味着某种形式的资
+源清理。因此，极可能需要在赋值操作过程
+中执行清理。"
+
+"解决方案是为这种情况同时声明拷贝构造
+函数和拷贝赋值操作符。"
+
+参见: MRM-04, MRM-05, MRM-37, MRM-38, MRM-40, MRM-47, MRM-48
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"如果客户端永远不能拷贝对象，则可以
+将拷贝构造函数和拷贝赋值函数声明为 private
+类型（没有任何定义）。这将防止客户端
+调用这些函数以及编译器生成它们。"
+ 
+The rule assumes that destructor is nontrivial if it is explicitly defined
+with non empty body.
+
+A union type which have a pointer to data member is treated in the same way
+as a pointer to data type.
+
+If after reviewing the code the default copy constructor and copy assignment
+operators are found to offer reasonable semantics and are preferred over
+creating identical, but hand written methods, you can alway suppress this
+concrete violation.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"确保正确管理拷贝和赋值操作符过程中的资源。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A                     // 违规
+{
+public:
+    A();
+private:
+    int* ptr;               // 指向数据的指针
+};
+
+class B                     // 违规
+{
+public:
+    ~B() { release(); }     // 非平凡析构函数
+private:
+    void release();
+};
+
+union U {
+    // 包含指向数据的指针 (或具有该成员 union 类型的成员等)
+    int *p1;
+    long *p2;
+};
+struct C {                  // 违规
+    U u;                    // 将其作为指向数据的指针处理
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A                  // OK
+{
+public:
+    A();
+private:
+    A(const A&amp; o) { copyPtr(o.ptr); }
+    A&amp; operator=(const A&amp; o) { copyPtr(o.ptr); }
+    void copyPtr(int* p);
+    int* ptr;
+};
+
+class B                // OK
+{
+public:
+    ~B() { release(); }
+private:
+    void release();
+    // 将拷贝构造函数和拷贝赋值操作符声明为 private
+    B(const B&amp;);
+    B&amp; operator=(const B&amp;);
+};
+
+union U {
+    // 包含指向数据的指针
+    // (或具有该成员 union 类型的成员等)
+    int *p1;
+    long *p2;
+};
+struct C {                  // OK
+    U u;
+    C(const C&amp;);
+    C&amp; operator=(const C&amp;);
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 76
+
+</PRE>
+</BODY>
+</HTML>

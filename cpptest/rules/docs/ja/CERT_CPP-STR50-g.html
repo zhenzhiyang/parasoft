@@ -1,0 +1,130 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+char バッファーを使用して std::cin の入力を格納しない [CERT_CPP-STR50-g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+char バッファーを使用して std::cin の入力を格納しない [CERT_CPP-STR50-g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C スタイルの文字列の基底のバッファーは、文字データと null 終端文字を
+格納するのに十分な大きさが必要です。さらに、C スタイルの文字列は
+その他さまざまなビルトイン配列のデメリットを意味します。」
+[AUTOSAR A27-0-4]
+
+'std::cin' の入力を格納する際は、char より 'std::string' を優先して使用するべきです。
+char バッファーは入力を格納するのに適切な大きさがない場合があり、'std::string' が持つ
+利点を持っていません。(「利点」を参照)
+
+このルールは、'std::cin' または 'std::wcin' からの入力が 'char' または 'wchar_t'
+バッファーに格納されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「std::string を使用すると、適切なメモリ割り当て、コピー、段階的拡張、
+および繰り返し処理が利用できます。所有者という点で自己説明的であり、
+より可読性の高いインターフェイスを提供します。」[AUTOSAR-A27-0-4]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+
+void foo()
+{
+    char name[20];
+    std::cout &lt;&lt; "Enter your name: ";
+    std::cin &gt;&gt; name;                                       // 違反
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+void bar()
+{
+    wchar_t name[20];
+    std::cout &lt;&lt; "Enter your name: ";
+    std::wcin &gt;&gt; name;                                      // 違反
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+'std::cin' および 'std::wcin' からの入力を string バッファーに格納します。
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void foo()
+{
+    std::string name;
+    std::cout &lt;&lt; "Enter your name: ";
+    std::cin &gt;&gt; name;                                       // OK
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+void bar()
+{
+    std::wstring name;
+    std::cout &lt;&lt; "Enter your name: ";
+    std::wcin &gt;&gt; name;                                      // OK
+    std::cout &lt;&lt; "You entered: " &lt;&lt; name &lt;&lt; '\n';
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A27-0-4. C-style strings shall not be used.
+
+2. AUTOSAR C++14 Coding Guidelines
+   A27-0-2. A C-style string shall guarantee sufficient space for data and the
+   null terminator
+
+3. SEI CERT C++ Coding Standard
+   STR50-CPP. Guarantee that storage for strings has sufficient space for
+   character data and the null terminator
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR50-CPP.+Guarantee+that+storage+for+strings+has+sufficient+space+for+character+data+and+the+null+terminator</A>
+
+</PRE>
+</BODY>
+</HTML>

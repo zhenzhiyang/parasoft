@@ -1,0 +1,134 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンストラクタおよびデストラクタをインライン化してはならない [OPT-17]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンストラクタおよびデストラクタをインライン化してはならない [OPT-17]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「どんなに小さくても、他のインライン関数を呼び出す関数は、
+複雑になりすぎてコンパイラがインライン化できない場合が
+多くあります。この問題は、とくにコンストラクタやデストラクタ
+によく見られます。コンストラクタは常に、自身のコードを実行する
+前に、基底クラスおよびメンバ データのコンストラクタを呼び出し
+ます。
+コンストラクタおよびデストラクタをインライン化するのは避けましょう。」
+
+このルールはコンストラクタおよびデストラクタのインライン化を禁止します。
+
+関連ルール
+OPT-16、OPT-18
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+インターフェイスにインライン デストラクタを定義することは許されます。
+インターフェイス クラスとは、メンバー変数を持たず、デストラクタを除く
+すべてのメンバー関数が純粋仮想関数であるクラスを意味します。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「それにより、デバッガを使いやすくし、バイナリによる
+アップデートをしやすくし、コードの膨張を防ぎ、プログラムの
+効率をよくすることができる。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class MyClass1 {
+public:
+    inline MyClass1( );    // 違反
+    inline ~MyClass1( );   // 違反
+private:
+    int i;
+};
+
+class MyClass2 {
+public:
+    MyClass2( ) {};        // 違反
+    ~MyClass2( ) {};       // 違反
+private:
+    int i;
+};
+
+class MyClass3 {
+public:
+    MyClass3( );           // 違反
+    ~MyClass3( );          // 違反
+private:
+    int i;
+};
+
+inline MyClass3::MyClass3(){}
+inline MyClass3::~MyClass3(){}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class MyClass1 {
+public:
+    MyClass1( );    // OK
+    ~MyClass1( );   // OK
+private:
+    int i;
+};
+
+MyClass1::MyClass1(){}
+MyClass1::~MyClass1(){}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 5 章 30 項
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Classes and Functions: Implementation", Item 33
+
+3. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.2 Inline Functions - Rec. 31
+
+</PRE>
+</BODY>
+</HTML>

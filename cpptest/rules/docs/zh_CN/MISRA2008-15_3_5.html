@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+类类型的异常应该始终被引用捕获 [MISRA2008-15_3_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+类类型的异常应该始终被引用捕获 [MISRA2008-15_3_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果类的类型异常对象被值捕获，就会发生切片。
+也就是说，如果异常对象是派生类的，并且被
+捕获为基类，那么只能调用基类的函数 (包括虚函数)。
+而且，派生类中的任何其他成员数据都不能被访问。"
+规则检测由值捕获的类或结构类型的异常对象。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果通过引用捕获异常，则不会发生切片。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase b ) // 违规 - 派生类型对象将
+    // 作为基础类型被捕获
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class ExpBase
+{
+};
+class ExpD1: public ExpBase
+{
+};
+void foo()
+{
+    try
+    {
+        throw ExpD1 ( );
+        throw ExpBase ( );
+    }
+    catch ( ExpBase &amp;b ) // OK - 通过引用捕获的异常
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-5. A class type exception shall be caught by reference or const
+   reference
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-5
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.2 An exception of class type shall be caught by const reference or reference
+
+5. SEI CERT C++ Coding Standard
+   ERR61-CPP. Catch exceptions by lvalue reference
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference</A>
+
+</PRE>
+</BODY>
+</HTML>

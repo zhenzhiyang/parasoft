@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+定义操作符 delete 的分级版本和未分级版本 [MISRACPP2023-21_6_4-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+定义操作符 delete 的分级版本和未分级版本 [MISRACPP2023-21_6_4-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+C++14 中允许重载 "operator delete" 和 "operator delete[]" 
+的分级和未分级的版本。使用分级版本释放内存比使用未
+分级版本释放内存更有效，特别是当分配器在大小类别中
+分配内存而不是在对象附近存储大小时。
+
+C++17 也增加了 "operator delete" 和 "operator delete[]"
+对齐和未对齐的版本。
+
+此规则检查 "operator delete" 和 "operator delete[]" 
+的全局定义，包括分级、未分级、对齐和未对齐版本。如
+果定义了相应变体中的一个，而不是同时定义了两个，则
+规则将报告一次违规行为。例如: 分级的，而不是未分级
+的版本。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则提高了重新分配效率，并帮助您遵守一些编码标准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+#include &lt;new&gt;
+
+void operator delete(void* ptr) noexcept // 违规
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::align_val_t al) noexcept // 违规
+{
+    std::free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdlib&gt;
+#include &lt;new&gt;
+
+void operator delete(void* ptr) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::size_t size) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr, std::align_val_t al) noexcept // OK
+{
+    std::free(ptr);
+}
+
+void operator delete(void* ptr,
+                     std::size_t size, std::align_val_t) noexcept // OK
+{
+    std::free(ptr);
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-4. If a project has sized or unsized version of operator "delete"
+   globally defined, then both sized and unsized versions shall be defined
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 21.6.4 If a project defines either a sized or unsized version of a global operator delete, then both shall be defined
+
+</PRE>
+</BODY>
+</HTML>

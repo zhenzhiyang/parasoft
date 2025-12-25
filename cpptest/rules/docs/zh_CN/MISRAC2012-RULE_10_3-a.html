@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+表达式的值不能赋给更小基本类型的对象 [MISRAC2012-RULE_10_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+表达式的值不能赋给更小基本类型的对象 [MISRAC2012-RULE_10_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C语言给予程序员极大的自由，可以在不同类型的数据 
+类型之间进行赋值操作的同时进行自动转换。
+然而, 这些隐式转换的使用可能会导致非预期的结果,
+部分值丢失, 符号或精度异常等. 对于更强类型的
+使用, 如 MISRA 强制执行的必要类型模型l, 可以减少
+这些问题发生的可能性。" [MISRA C:2012 Rule 10.3]
+
+规则检查表达式赋值给更小类型对象的情况。如果表达式
+赋值给不同的类型则不会报告违规 (这些情况将会由规则
+CODSTA-163_b 报告违规)。
+
+术语 "essential type" 由 MISRA C:2012 标准定义.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+"规则检查下列操作:
+- 由赋值算子进行的赋值运算;
+-将值传给对应的参数,复制值同时 
+ 就像赋值给对应参数一样;
+- 从函数中返回表达式, 结果被复制
+ 就像赋值给函数对应的返回类型;
+- 用表达式来初始化部分或整个对象, 包括 
+  C99中定义的复合文本,表达式的值被复制 
+ 就像赋值给对应的目标一样;
+- 在switch语句的case标签中对常量表达式的值进行转换
+ 以提升控制表达式的类型."
+[MISRA C:2012 Rule 10.3, Appendix J]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止非预期的结果和数据丢失.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void short_int(unsigned int i){ };
+
+signed char foo(int i)
+{
+    signed char sch = 128;      /* 违规 */
+    sch = i;                    /* 违规 */
+    short_int(1ULL);            /* 违规 */
+    switch(sch)
+    {
+        case 1000:  ;           /* 违规 */
+        case 2L:  ;             /* 违规 */
+    }
+    return i;                   /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例 */
+void short_int(unsigned int i){ };
+
+signed char foo(int i)
+{
+    signed short sch = 128;     /* OK */
+    sch = (signed char)i;       /* OK */
+    short_int(1U);              /* OK */
+    switch(sch)
+    {
+        case 1000:  ;           /* OK */
+    }
+    return (signed char)i;      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.3
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.8 Rule 10.3
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

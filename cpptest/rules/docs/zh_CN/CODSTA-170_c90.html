@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在预处理之前的宏命名应该与预处理之后的标识符区分开来 [CODSTA-170_c90]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在预处理之前的宏命名应该与预处理之后的标识符区分开来 [CODSTA-170_c90]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+描述:
+
+"规则要求预处理之前的宏命名与
+预处理之后的标识符区分开来. 适用于
+标识符, 忽略命名空间, 以及所有定义的宏 
+不管标识符声明时它们是否
+仍然有效. 
+
+区别的定义取决于所使用的C语言的实现
+版本
+- 在 C90 中是否相同需要看前 31 个
+  字符是否相同;
+- 在C99中最低要求是要区分前 63 个字符
+ 是否相同, 通配符和扩展资源
+  字符作为单独字符计数." [MISRA C:2012 Rule 5.5]
+
+规则检查预处理前的宏命名和预处理后的 
+的标识符名称是否相同或其前31个 
+字符是否相同.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则应用于单个编译单元.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"将宏命名和标识符的名称区分开来有助于避免开发人员
+混淆." [MISRA C:2012 Rule 5.5]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define Sum(x, y) ( ( x ) + ( y ) )
+int Sum;                                       /* Violation */
+
+#define ID1_member_identifier_number_01Y(x) x
+int ID1_member_identifier_number_01X(X, Y);    /* Violation - the same first
+                                                              31 characters */
+
+#define ID2_struct DEF_STR
+#undef ID2_struct
+struct ID2_struct {};                          /* Violation */
+
+#ifdef MAC
+  #define ID3_local LocalName
+#endif
+
+int ID3_local;                                 /* Violation - reported if 'MAC'
+                                                              is not defined */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#define Sum(x, y) ( ( x ) + ( y ) )
+int SumL;                                       /* OK - different name */
+
+#define ID1_member_identifier_number_0YY(x) x
+int ID1_member_identifier_number_0XX(X, Y);     /* OK - difference in first
+                                                        31 characters */
+
+#define ID2_struct DEF_STR
+#undef ID2_struct
+#define ID2_struct DEF_STR1
+
+struct ID2_struct {};                           /* OK - macro expands
+                                                        to 'DEF_STR1' */
+#define MAC 10
+
+#ifdef MAC
+  #define ID3_local LocalName
+#endif
+
+int ID3_local;                                  /* OK - macro expands
+                                                        to 'LocalName' */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 5.5
+
+</PRE>
+</BODY>
+</HTML>

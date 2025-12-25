@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+標準ライブラリ関数 localeconv、getenv、setlocale または strerror から返されたポインターは、const 修飾された型へのポインターとしてだけ使用する [CODSTA-185_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+標準ライブラリ関数 localeconv、getenv、setlocale または strerror から返されたポインターは、const 修飾された型へのポインターとしてだけ使用する [CODSTA-185_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「localeconv 関数は struct lconv* 型のポインターを返します。このポインターは、
+const struct lconv* 型であるかのように扱う必要があります。
+struct lconv オブジェクトは char* 型のポインターを含んでおり、getenv、
+setlocale、strerror 関数は、それぞれ char* 型のポインターを返します。
+これらのポインターは、アクセス文字列 (char 型の null 終端配列) として使用されます。
+このルールでは、これらのポインターは const char 型であるかのように扱われる
+必要があります。」
+
+C 言語規格は、プログラムで以下が変更された場合、未定義の振る舞いが発生すると規定しています。
+- localeconv から返された値によって指示された構造体
+- getenv、setlocale または strerror から返された文字列
+
+C 言語規格では、localeconv から返された値が指す構造体によって参照される
+文字列を変更した場合の振る舞いが指定されていません。このルールは、これらの
+文字列の変更は望ましくないものとして禁止します。」[MISRA C:2012 Amendment 1 Rule 21.19]
+
+このルールは、以下の場合に違反をレポートします。
+- localeconv、getenv、setlocale、strerror 関数から返されたポインターが
+const 修飾されていない型へのポインターに代入されている。
+- localeconv 関数によって参照される lconv 構造体のメンバーが const 修飾されていない
+型へのポインターに代入されている。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「変更されたバージョンが必要な場合、これらのルールの対象となる値のコピーを
+作成し、変更するべきです。」[MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「さまざまな関数から返されたポインターを const 修飾された型として扱うと、
+それらのポインターの 1 つによってオブジェクトを変更しようとしているケースを
+解析ツールによって検出できます。さらに、関数の戻り値を const 修飾された
+ポインターに代入すると、オブジェクトを変更しようとしている場合にコンパイラによって
+問題がレポートされます。」[MISRA C:2012 Amendment 1 Rule 21.19]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;stdlib.h&gt;
+
+void getString(char* c1);
+
+char* foo(char* s1) {
+    struct lconv* conv = localeconv();     /* 違反 */
+    char* c = localeconv()-&gt;decimal_point; /* 違反 */
+    s1 = setlocale(LC_ALL, 0);             /* 違反 */
+    getString(getenv("PATH"));             /* 違反 */
+    return strerror(1);                    /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;stdlib.h&gt;
+
+void getString(const char* c1);
+
+const char* foo(const char* s1) {
+    const struct lconv* conv = localeconv();     /* OK */
+    const char* c = localeconv()-&gt;decimal_point; /* OK */
+    s1 = setlocale(LC_ALL, 0);                   /* OK */
+    getString(getenv("PATH"));                   /* OK */
+    return strerror(1);                          /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+2. MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+   Section 2: New rules, Rule 21.19
+
+3. SEI CERT C Coding Standard
+   ENV30-C. Do not modify the object referenced by the return value of certain
+   functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ENV30-C.+Do+not+modify+the+object+referenced+by+the+return+value+of+certain+functions">https://wiki.sei.cmu.edu/confluence/display/c/ENV30-C.+Do+not+modify+the+object+referenced+by+the+return+value+of+certain+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

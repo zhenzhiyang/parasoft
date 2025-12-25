@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+aggregate 类的所有直接非 static 数据成员都应在对象创建后立即进行初始化 [MISRACPP2023-15_1_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+aggregate 类的所有直接非 static 数据成员都应在对象创建后立即进行初始化 [MISRACPP2023-15_1_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+aggregate 类中声明的非 static 数据成员可在声明对象
+时通过默认成员初始化或聚合初始化进行初始化。
+
+在声明 aggregate 类型的对象时，如果没有初始化所有非
+static 数据成员，此规则将检测到该情况。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+aggregate 是一个类或结构，并且
+  - 没有用户提供的、显式的或继承的构造函数，
+  - 没有 private 或 protected 非 static 数据成员，
+  - 没有虚拟函数，
+  - 没有虚拟、private 或 protected 基类
+
+
+例外:
+
+此规则不适用于其类型具有构造函数的数据成员。
+此规则不适用于 'va_list' 类型的对象。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于降低构建成功后存在无效状态的风险。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S1
+{
+    int m1;
+    int m2;
+    int m3 = 0;
+};
+
+void f1()
+{
+    S1 s;              // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct S1
+{
+    int m1 = 0;
+    int m2 = 0;
+    int m3 = 0;
+};
+
+void f1()
+{
+    S1 s;              // OK
+}
+
+struct S2
+{
+    int m1;
+    int m2;
+    int m3 = 0;
+};
+
+void f2()
+{
+    S2 s{};            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2017 Programming languages - C++
+   11.6.1 Aggregates
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.1.4 All direct, non-static data members of a class should be initialized before the class object is accessible
+
+</PRE>
+</BODY>
+</HTML>

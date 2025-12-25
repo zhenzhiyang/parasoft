@@ -1,0 +1,187 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+for ループの中で繰り返しカウンタとして用いる数値変数は、ループの本体内で変更してはならない [JSF-201]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+for ループの中で繰り返しカウンタとして用いる数値変数は、ループの本体内で変更してはならない [JSF-201]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「反復のカウント (ループ カウンター) のために for ループ内で使用される
+数値変数を、ループ本体で変更してはならない。
+
+ループ カウンターとは、以下のループ制御変数である。
+  - for-init 文の中で、あるいは for-init 文の前に初期化されている、かつ
+  - 条件の関係演算子のオペランドである、かつ
+  - 式で変更される
+
+ループ制御変数は、for-init 文、条件、または式で発生する任意の変数である。
+
+論理値を表す (ループ カウンター以外の) ループ制御変数は、ループ中で変更される
+ことがある。たとえば、何かが完了したことを示すフラグであり、これは for 文の中で
+テストされる。
+」
+条件または for ループの本体でループ カウンターが変更される場合、このルールは
+違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、オブジェクトが非 const オブジェクトへの参照 (ユニバーサル参照を除く) として
+関数に渡された場合、またはオブジェクトのアドレスが非 const オブジェクトへの
+ポインターとして関数に渡された場合 (関数ポインターを介して呼び出される関数を除く)、
+オブジェクトは変更されたとみなします。
+
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ループ本体の中で for ループ カウンターを変更することは、エラーと混乱を招く
+場合がある。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、ループ カウンターが単純なパラメーターまたは変数である場合にだけ
+違反をレポートします。ループ カウンターが式 (たとえば a.b, a-&gt;b, a[b], *a) である場合、
+違反はレポートされません。
+
+struct S { int a; };
+
+void foo(){
+    S s;
+    S* sp;
+  
+    int* ptr;
+    int arr[3];
+  
+    for(s.a = 10; s.a &lt; 100; s.a++){
+        s.a = 10;      // 違反になるべき - 式は違反ではない
+    }
+  
+    for(sp-&gt;a = 10; sp-&gt;a &lt; 100; sp-&gt;a++){
+        sp-&gt;a = 10;    // 違反になるべき - 式は違反ではない
+    }
+  
+    for(*ptr = 10; *ptr &lt; 100; (*ptr)++){
+        *ptr = 10;     // 違反になるべき - 式は違反ではない
+    }
+
+    for(arr[2] = 10; arr[2] &lt; 100; arr[2]++){
+        *arr = 10;     // 違反になるべき - 式は違反ではない
+    }
+}
+ 
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void f(int* ptr);
+
+void foo( int p ){
+    int i;
+  
+    for(p = 10; p &lt; 100; p++){
+        p = p + 10;                            // 違反
+    }
+  
+    for(p = 10; p &lt; 100, p = p + 10; p++){     // 違反
+        // ...                   
+    }
+  
+    i = 10;
+    for(; i &lt; 100; i++){
+        f(&amp;i);                                 // 違反
+    } 
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void f(const int* ptr);
+
+void foo( int p ){
+    int i;
+    int flag;
+  
+    for(p = 10; p &lt; 100; p = p + 11){          // OK
+        // ... 
+    }
+  
+    i = 10;
+    for(; i &lt; 100; i++){
+        f(&amp;i);                                 // OK
+    } 
+    
+    for(i = 10; i &lt; 100 &amp;&amp; flag != 0; i++){
+       flag = 0;                               // OK
+    } 
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M6-5-3. The loop-counter shall not be modified within condition or
+   statement
+
+2. High Integrity C++ Coding Standard
+   6.2.3. Do not alter a control or counter variable more than once in a loop
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 201
+
+4. MISRA C++:2008 - Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 6, Rule 6-5-3
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 13
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+6. Origin: Misra Guidelines - Rule 67
+
+</PRE>
+</BODY>
+</HTML>

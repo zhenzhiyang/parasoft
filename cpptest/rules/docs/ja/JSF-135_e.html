@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+内部クラスのスコープで宣言された識別子は、外側のクラスのスコープで宣言された識別子を隠ぺいしてはならない [JSF-135_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+内部クラスのスコープで宣言された識別子は、外側のクラスのスコープで宣言された識別子を隠ぺいしてはならない [JSF-135_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「内側のスコープで識別子が宣言され、外側のスコープにすでに存在する
+識別子と同じ名前を使用した場合、最も内側の宣言が外側の識別子を「隠ぺい」
+します。これは開発者の混乱を招く可能性があります。」
+
+ルールは、内部クラスのスコープで宣言された識別子が外側のクラスのスコープ
+または クラスの親の public/protected セクションで宣言された識別子を隠ぺいする
+場合に違反をレポートします。
+
+関連ルール
+CODSTA-CPP-83, CODSTA-CPP-84, MISRA2004-5_2_a, MISRA2004-5_2_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+識別子の名前を隠ぺいすると、エラーや混乱を招くおそれがあります。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C();
+    typedef enum E {EN} ET;
+	
+    class D {
+    public:
+        struct ET{       // 違反 - 列挙型への typedef が隠ぺいされる
+            int m;
+        };
+    private:
+        int x;           // 違反 - static メンバーが隠ぺいされる
+    };
+	
+private:
+    static int x;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C {
+public:
+    C();
+    typedef enum E {EN} ET;
+	
+    class D {
+    public:
+        struct ST{       // OK - 構造体の名前が変更された
+            int m;
+        };
+    private:
+        int x;           // OK - 非 static メンバーは隠ぺいされない
+    };
+	
+private:
+    int x;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A2-10-1. An identifier declared in an inner scope shall not hide an
+   identifier declared in an outer scope
+
+2. High Integrity C++ Coding Standard
+   3.1.1. Do not hide declarations
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 135
+
+4. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.1 A variable declared in an inner scope shall not hide a variable declared in an outer scope
+
+</PRE>
+</BODY>
+</HTML>

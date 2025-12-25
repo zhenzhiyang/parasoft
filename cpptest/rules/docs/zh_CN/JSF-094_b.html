@@ -1,0 +1,214 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+派生类里声明的成员函数不应该隐藏基类中声明的函数 [JSF-094_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+派生类里声明的成员函数不应该隐藏基类中声明的函数 [JSF-094_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果在派生类里一个成员函数被声明成与其在基类
+声明的成员函数拥有相同名字，并且没有等效参数
+或者不同的 cv-限定符 (const/volatile 函数)，
+则该规则报告违规。
+
+这种情况下，派生类中的成员函数就隐藏了基类中
+的成员函数。这里并没有覆盖，并且基类函数并
+不考虑为重载。例如:
+  struct Base {
+    void foo(char*);
+  };
+  struct Derived : public Base {
+    void foo(int); // 隐藏 Base::foo(char*)
+  };
+  Derived d;
+  d.foo("hi");     // 不编译 - Base::foo(char*) 隐藏
+
+要检查派生类中的成员函数隐藏了基类中
+的成员函数，并且 cv-限定符是相同的以及
+参数声明是等效的，则使用规则 OOP-32。
+请参阅: OOP-32
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 等效的参数声明如下:
+- 完全相同的
+- 唯一的区别在于使用等效的 typedef "types"
+- 唯一的区别在于指针 * 对应数组 []
+- 唯一的区别在于一个是函数类型，另一个是指向同一函数类型的指针。
+- 唯一的区别在于const 和/或 volatile 的存在与否
+- 唯一的区别在于它们的默认参数
+
+2. 您可以通过 using 声明从基类 "import" 方法:
+    struct Base {
+        void foo(int);
+        void foo(float);
+    };
+    struct Derived : Base {
+        using Base::foo; // 来自于基类的 "foo" 函数现在没有被隐藏
+        void foo(char);
+    };
+
+3. 如果所有方法都重新定义，将不会报告违规:
+    struct Base {
+        virtual void foo(int);
+        virtual void foo(float);
+        void bar();
+    };
+    struct Derived : Base {
+        virtual void foo(int);
+        virtual void foo(float);
+        void bar();
+    };
+
+4. 对于模板实例的检查，如果类没有被实例化将不会报告违规。
+
+
+例外:
+
+该规则不报告运算符函数（operator functions）的违规。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则防止函数调用的误解。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1() const;
+    void foo2(int);
+};
+
+class Derived : public Base{
+public:
+    void foo1();                // 违规
+    void foo2(char*);
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();     // 调用 Base::foo1()
+    d-&gt;foo1();     // 调用 Derived::foo1()
+    
+    // d-&gt;foo2(1); // 不会编译
+    b-&gt;foo2(0);    // 调用 Base::foo2(int)
+    d-&gt;foo2(0);    // 调用 Derived::foo2(char*)
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base{
+public:
+    virtual void foo1() const;
+    void foo2(int);
+};
+
+class Derived : public Base{
+public:
+    void foo1() const;          // OK - 声明为 const
+    void foo3(char*);           // OK - 名字被更改        
+};
+
+void foo(){
+    Derived D;
+    Base* b = &amp;D;
+    Derived* d = &amp;D;
+
+    b-&gt;foo1();     // 调用 Derived::foo1()
+    d-&gt;foo1();     // 调用 Derived::foo1()
+    
+    d-&gt;foo2(1);    // 调用 Base::foo2(int)
+    b-&gt;foo2(0);    // 调用 Base::foo2(int)
+    d-&gt;foo3(0);    // 调用 Derived::foo3(char*)
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A10-2-1. Non-virtual public or protected member functions shall not be
+   redefined in derived classes
+
+2. AUTOSAR C++14 Coding Guidelines
+   A7-3-1. All overloads of a function shall be visible from where it is
+   called
+
+3. C++ standard (ISO/IEC 14882:2003)
+   Section 10.2 Member name lookup
+   Section 10.3 Virtual functions
+   Section 13 Overloading
+
+4. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Class Design and Inheritance", Rule 38
+
+5. High Integrity C++ Coding Standard
+   13.1.1. Ensure that all overloads of a function are visible from where it
+   is called
+
+6. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 94
+
+7. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.4.2 Derived classes shall not conceal functions that are inherited from their bases
+
+8. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 6, Item 33
+
+</PRE>
+</BODY>
+</HTML>

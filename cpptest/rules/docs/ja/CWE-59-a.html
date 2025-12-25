@@ -1,0 +1,174 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+シンボリック リンクの存在を確認する際の競合状態を避ける [CWE-59-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+シンボリック リンクの存在を確認する際の競合状態を避ける [CWE-59-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+特定のファイル名に POSIX ライブラリの lstat() 関数を呼び出すと、シンボリック リンクの
+ターゲットではなくシンボリック リンクに関する情報が収集されます。関数は、ファイル名が
+シンボリック リンクまたは実際のファイルに対応するかを確認します。lstat() の呼び出しの
+後に追加の検証を行わずにファイルを開くと、lstat() の呼び出しと、その後の open() の
+呼び出しの間に time-of-check, time-of-use (TOCTOU) 競合状態につながります。
+これを避けるには、開いたファイルに対して POSIX の fstat() 関数を呼び出し、lstat() で
+取得された情報と fstat() で取得された情報を比較します。
+
+このルールは、ファイルを開く前に lstat() 関数を呼び出しており、その後、ファイルの読み取りまたは
+変更を行う前に fstat() を呼び出していない場合に違反をレポートします。
+ルールをパラメータライズして、ファイル記述子がサードパーティの関数に渡されたときに違反を
+レポートするよう設定できます。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+lstat() とその後の open() の呼び出しの間で発生する time-of-check, time-of-use 競合状態により、
+攻撃者がファイルから読み取りを行うプログラムに悪意のある入力を読み取らせたり、ファイルに書き込みを
+行うプログラムから機密情報を取得することが可能になる場合があります。
+
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[ファイル記述子がサードパーティの関数に渡されている場合にレポートする] オプションがオンの場合、
+サードパーティの関数に渡されているファイル記述子に対してルールが適用されます。
+ 
+次の場合に違反がレポートされます。
+- lstat() が呼び出されたファイルを開くことでファイル記述子が作成されている
+- 事前に fstat() 関数を呼び出すことなく、このファイル記述子をサードパーティの関数に渡している
+
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+シンボリック リンクの存在をチェックする際の競合状態を防ぎます。
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/stat.h&gt;
+
+/* #include &lt;sys/stat.h&gt; (POSIX) */
+int lstat(const char *path, struct stat *buf);
+
+int isLnk(struct stat* info); /* チェック S_ISLNK(info.st_mode)を使用する等 */
+
+void test(char *filename, char* data, unsigned int len)
+{
+    struct stat lstat_info;
+    int fd;
+    lstat(filename, &amp;lstat_info);
+    if (isLnk(&amp;lstat_info)) {
+        return;
+    }
+    fd = open(filename, O_RDWR); // 注意: filename は最後のチェックの後に変更された可能性がある。つまり、現在 symlink である可能性がある
+    write(fd, data, len); // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;fcntl.h&gt;
+#include &lt;sys/stat.h&gt;
+
+/* #include &lt;sys/stat.h&gt; (POSIX) */
+int lstat(const char *path, struct stat *buf);
+
+int isLnk(struct stat* info); /* チェック S_ISLNK(info.st_mode) を使用する等 */
+
+void test(char *filename, char* data, unsigned int len)
+{
+    struct stat lstat_info, fstat_info;
+    int fd;
+    lstat(filename, &amp;lstat_info);
+    if (isLnk(&amp;lstat_info)) {
+        // シンボリック リンクを避ける 
+        return;
+    }
+    fd = open(filename, O_RDWR);
+    fstat(fd, &amp;fstat_info);
+    if (lstat_info.st_mode != fstat_info.st_mode ||
+        lstat_info.st_ino != fstat_info.st_ino  ||
+        lstat_info.st_dev != fstat_info.st_dev)
+    {
+        return;
+    }    
+    write(fd, data, len); // OK
+}
+
+
+関連資料
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+2022 CWE Weaknesses On the Cusp
+CWE-59: Improper Link Resolution Before File Access ('Link Following')
+<A HREF="https://cwe.mitre.org/data/definitions/59.html">https://cwe.mitre.org/data/definitions/59.html</A>
+
+SEI CERT C Coding Standard
+POS35-C. Avoid race conditions while checking for the existence of a symbolic link
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS35-C.+Avoid+race+conditions+while+checking+for+the+existence+of+a+symbolic+link">https://wiki.sei.cmu.edu/confluence/display/c/POS35-C.+Avoid+race+conditions+while+checking+for+the+existence+of+a+symbolic+link</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+v10.3.2
+
+
+</PRE>
+</BODY>
+</HTML>

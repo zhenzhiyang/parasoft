@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+アルゴリズムより同名のメンバ関数を優先して使用する [STL-34]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+アルゴリズムより同名のメンバ関数を優先して使用する [STL-34]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「一部のコンテナには、STL のアルゴリズムと同じ名前のメンバ関数が
+用意されている。連想コンテナは、count、find、lower_bound、upper_bound、
+および equal_range を備えている。list は、remove、remove_if、unique、
+sort、merge、および reverse を備えている。ほとんどの場合、アルゴリズムより
+メンバ関数を使う必要がある。それには 2 つの理由がある。第 1 に、メンバ
+関数の方が高速である。第 2 に、アルゴリズムを使うよりメンバ関数を使った
+方がコンテナ (とくに連想コンテナ) との結びつきが緊密になる。同じ名前を
+共有しているアルゴリズムとメンバ関数の動作は、通常は完全には
+「同じではない」ためである。」
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの効率と安定性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;set&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void myFunction( ) {
+   set&lt;int&gt; s; 
+   list&lt;int&gt; l;
+   list&lt;int&gt;::iterator begin = l.begin();
+   list&lt;int&gt;::iterator end = l.end();
+   set&lt;int&gt;::iterator i = find(s.begin(), s.end(), 727);  // 違反
+   reverse(begin,end);                                    // 違反
+   reverse(l.begin(),l.end());                            // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+#include &lt;set&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+void myFunction( ) {
+   set&lt;int&gt; s;
+   list&lt;int&gt; l;
+   set&lt;int&gt;::iterator i = s.find(727); // OK
+   l.reverse();                        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. スコット・メイヤーズ 著  細谷 昭 訳 『Effective STL―STLを効果的に使いこなす50の鉄則』
+第 7 章  第 44 項
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

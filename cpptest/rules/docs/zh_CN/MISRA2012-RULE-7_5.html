@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数常数宏的参数应具有适当的形式 [MISRA2012-RULE-7_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数常数宏的参数应具有适当的形式 [MISRA2012-RULE-7_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测何时宏 INT(N)_C 或 UINT(N)_C（其中（N）为 8,16,32,64 或 MAX）的参数不满足以下任何条件：
+- 参数必须是不带后缀的整数常量（十进制、八进制或十六进制）。
+- 参数的值不得超过宏名称所指示的宽度。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2021.1
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdint.h&gt;
+void f1() {
+    INT32_C  ( 10.0 );                      // 违规 - double constant
+    UINT8_C  ( 100UL );                     // 违规 - suffixed constant
+    INT32_C  ( 10 + 10 );                   // 违规 - constant expression
+    INT32_C  ( 0b1010 );                    // 违规 - binary constant
+
+    // 下列例子的参数的值超除允许值
+    UINT16_C ( -1 );                        // 违规
+    UINT8_C  ( 256 );                       // 违规
+    INT8_C   ( -129 );                      // 违规
+    INT16_C  ( 0x10001 );                   // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，请使用不带后缀整数常量的宏
+参数，其值不得超过给定宏名称所指示的宽度。
+
+#include &lt;stdint.h&gt;
+void f1() {
+    INT32_C  ( 10 );                      // OK
+    UINT8_C  ( 100 );                     // OK
+    INT32_C  ( 20 );                      // OK
+    INT32_C  ( 0xa );                     // OK
+    INT16_C  ( -1 );                      // OK
+    UINT16_C ( 256 );                     // OK
+    INT16_C  ( -129 );                    // OK
+    INT32_C  ( 0x10001 );                 // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.4 Rule 7.5
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   7.20.4 Macros for integer constants
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+复合表达式的值不应转换为不同的基本类型类别或更广泛的基本类型 [MISRA2012-RULE-10_8]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+复合表达式的值不应转换为不同的基本类型类别或更广泛的基本类型 [MISRA2012-RULE-10_8]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个"复合表达式"的值被传递给有不同
+"基本类型分类"的类型，或者是一个更宽的
+"基本类型", 此规则会报告违规。
+
+术语"复合表达式", "基本类型类别" 和
+"基本类型" 由 MISRA C:2012标准定义。
+
+
+例外:
+
+"1. 一个基本实数浮动表达式可以被传递到一个
+    基本复数的浮动类型，条件是相应的实数类
+    型不比表达式的类型宽。
+ 2. 一个基本实数复合表达式可以被传递到基本
+    实数浮动类型，只要该类型不比表达式的相
+    应实数类型宽。" [MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+通过限定可能应用于非平凡表达式的隐形和显性
+转换，此规则有助于避免由以下情况引起的问题:
+"- 关于评估整数表达式的类型的混淆, 因为这个
+   取决于整数提升之后操作符的类型
+ - 程序员之间存在的常见误解：管理计算的类型
+   受被赋值或传递结果的类型的影响。这个错误
+   的期望可能会导致未知的结果"
+   [MISRA C:2012 Rule 10.8]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 导致违规的示例代码 */
+/* 该示例假设短型有16字节，整型有32字节 */
+void foo(int s32a, int s32b, unsigned short u16a, unsigned short u16b)
+{
+    /* 传递到一个不同的基本类型类别 ("signed" to "unsigned") */
+    (unsigned short) (s32a + s32b);         /* 违规 */
+    
+    /* Cast to wider essential type (16 bit to 32 bit ")*/
+    (unsigned int) (u16a + u16b);           /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 不引起违规的示例代码 */
+/* 该示例假设短型有16字节，整型有32字节 */
+void foo(unsigned int u32a, unsigned int u32b, int s32a)
+{
+     /*传递到相同基本类型类别(unsigned)到更窄类型 */
+    (unsigned short) (u32a + u32b);    
+
+    /* s32a 不是复合表达式 */
+    (unsigned short) s32a;    
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.8, 8.10.3 Composite operators and expressions
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.12 Rule 10.8
+
+</PRE>
+</BODY>
+</HTML>

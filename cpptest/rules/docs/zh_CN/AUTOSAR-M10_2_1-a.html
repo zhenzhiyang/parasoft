@@ -1,0 +1,182 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+多重继承层次中可访问的实例名必须独一无二 [AUTOSAR-M10_2_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+多重继承层次中可访问的实例名必须独一无二 [AUTOSAR-M10_2_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"多个继承层次结构中的所有可访问实体名称都应该是唯一的. 
+如果名称不明确，则编译器应该报告名称冲突，而不会生成
+任意或出乎意料的解析代码。"[MISRA C++:2008 Rule 10-2-1]
+
+此规则检测派生类从两个或多个基类继承的情况 其中
+包含具有相同名称的标识符，并且在派生类中使用这些
+标识符时，没有对基类的显式引用导致歧义。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则也报告基类中私有成员和被删除的函数的违规。
+它们在派生类中是不可访问的，但是它们的
+使用结果在编译器中不明确，这对开发人员来说并不清晰.
+
+class A {
+    int a;           // 违规
+};
+class B {
+    int a;           // 违规
+};
+class C: public A, public B {
+};
+void g(C* pc) {
+//	pc -&gt; a = 1; // error: ambiguous: A::a or B::a
+}
+
+
+例外:
+
+1. "为了实现这一目的, 可见函数标识符重载集
+   应视为同一实体."[MISRA C++:2008 Rule 10-2-1]
+
+2. 该规则不检测赋值运算符函数。
+
+   "因为复制/移动赋值运算符如果没有被用户声明，
+   就会被隐含在类中，基类的复制/移动赋值运算符
+   总是被派生类的相应赋值运算符所隐藏。" [ISO/IEC 14882:2011]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则帮助您避免名称冲突和由多个继承体实现而产生的意外情况.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    long count;                 // 违规
+    int foo ( )                 // 违规
+    {
+        return 1;
+    }
+};
+
+class B
+{
+public:
+    long count;                 // 违规
+    int foo ( )                 // 违规
+    {
+        return 1;
+    }
+};
+
+class C: public A, public B
+{
+public:
+    using A::foo;
+
+    int count1;
+    void foo1 ( )
+    {
+        // unexpectedly resolved code
+        count1 = foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    long count;                  // OK
+    int foo ( )                  // OK
+    {
+        return 1;
+    }
+};
+
+class B
+{
+public:
+    long count1;                 // OK
+    int foo1 ( )                 // OK
+    {
+        return 1;
+    }
+};
+
+class C: public A, public B
+{
+public:
+    void foo2 ( )
+    {
+        count1 = foo();
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M10-2-1. All accessible entity names within a multiple inheritance
+   hierarchy should be unique
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. 6.10.2 Member name lookup: Rules, Rule 10-2-1
+
+3. Programming languages -- C++ ISO/IEC 14882:2011
+   12.8 Copying and moving class objects
+
+</PRE>
+</BODY>
+</HTML>

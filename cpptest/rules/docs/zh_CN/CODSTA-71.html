@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+具有带符号的整数类型且已命名的位域应该有超过一位的长度 [CODSTA-71]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+具有带符号的整数类型且已命名的位域应该有超过一位的长度 [CODSTA-71]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果一个命名的有符号的位域被声明且其宽度小于 2 ，该规则将报告违规。
+
+有符号类型用 1 位用于表示符号，那么留下 0 字节用于表明值，
+因此它将无法表示有意义的值。
+
+这样的代码大多像是一个错误。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+对于这条规则，未命名的位域不是违规，因为他的值不能被访问。
+比方说，他们对对齐位域是有用的。特殊情况下，0 宽度的未命
+名位域列举了在分配在单元边界的下一个位域队列。
+
+根据 C/C++ 标准，0 宽度的位域必须是未命名的。
+
+如下类型的位域将被检查: char, short int, int, long int, 
+long long int, wchar_t。请注意有符号的 char 、wchar_t 是符合编译器的。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则阻止可能的缺陷和错误代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+/* 错误代码示例: */
+struct Bad
+{
+  int b1 : 1;            /* 违规 - 太小 */
+  signed short b2 : 1;   /* 违规 - 太小 */
+  signed char b3 : 1;    /* 违规 - 太小 */
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确代码示例: */
+struct Good
+{
+  int b1 : 2;            /* OK - 大小正确 */
+
+  int : 0;               /* OK - 未命名 */
+  int : 1;               /* OK - 未命名 */
+  int : 2;               /* OK - 未命名 */
+
+  unsigned int b2 : 2;   /* OK - 不是 signed 类型 */
+  unsigned short b3 : 1; /* OK - 不是 signed 类型 */
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M9-6-4. Named bit-fields with signed integer type shall have a length of
+   more than one bit
+
+2. ISO/IEC 14882:2003 Programming languages -- C++
+   Section 9.6 Bit-fields
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   Section 6.7.2.1 Structure and union specifiers
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 9, Rule 9-6-4
+
+5. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 12.2.3 A named bit-field with signed integer type shall not have a length of one bit
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 6.2
+
+7. MISRA Guidelines for the use of the C language in vehicle based software
+   Rule 112
+
+8. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6, Rule 6.4
+
+</PRE>
+</BODY>
+</HTML>

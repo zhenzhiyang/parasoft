@@ -1,0 +1,191 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべてのメンバ変数をコンストラクタで初期化する [INIT-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべてのメンバ変数をコンストラクタで初期化する [INIT-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+クラスおよび構造体のコンストラクターは、すべてのメンバー変数を初期化しなければ
+なりません。このルールは、以下の場所で変数が初期化されているかどうかをチェックします。
+- コンストラクターの初期化リスト内
+- コンストラクターのボディ
+- コンストラクターから呼び出される関数のボディ (3 階層までのネストされた呼び出しが
+チェックされます)
+- クラス内で直接 (C++11)
+
+コンストラクターが 1 つもない場合、クラスに対してだけ違反がレポートされます。
+INIT-15 ルールを有効にすると、構造体の違反もレポートできます。
+
+関連ルール
+INIT-10、INIT-14、INIT-15、MISRA-030
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、メンバー変数の const でないポインタを外部
+関数に渡すことによって、メンバー変数が初期化される場合が
+あると仮定します。
+
+「static のメンバー変数」および「クラスまたは構造体型のメンバー変数」は
+無視されます。
+static 変数はコンストラクターで初期化するべきではありません。
+クラス/構造体の変数は、コンストラクターで初期化されるとみなされます。
+
+デフォルトのコピー代入演算子がコンストラクター中で呼び出される場合、
+このルールはすべてのメンバー変数が初期化されるとみなします。
+
+コンストラクター内で現在のクラスのメンバー関数が呼び出され、関数にアクセス
+可能なボディがない場合、このルールはすべてのメンバー変数が初期化されたと
+みなします。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+初期化されていない変数が読まれるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C( );
+
+private:
+    int mem_a;
+    int mem_b;
+    int mem_c;
+    int mem_d;
+    int mem_e;
+};
+
+C::C( ) // 違反 - mem_a, mem_b, mem_c, mem_d, mem_e - 初期化されていない
+{
+}
+class D {  // 違反- コンストラクターがない
+public:
+    int mem_a;
+};
+struct E { // OK - mem_a 型にコンストラクターがない - 違反はクラス D に対してレポートされる
+    E() {}
+private:
+    D mem_a;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class C
+{
+public:
+    C( );
+    void init();
+    void init2();
+    void getPtr(int *);
+private:
+    int mem_a;  // コンストラクターの初期化リストで初期化
+    int mem_b;  // コンストラクター ボディで初期化
+    int mem_c;  // コンストラクターから呼び出されている関数 init で初期化
+    int mem_d;  // init から呼び出されている関数 init2 で初期化
+    int mem_e;  // const でないポインターが外部関数に渡されている
+};
+
+void C::init()
+{
+    mem_c = 2;
+    init2();
+}
+
+void C::init2()
+{
+    mem_d = 2;
+}
+
+
+C::C( ) : mem_a( 0 ) // OK - すべてのメンバーが初期化されている
+{
+    mem_b = 1;
+    init();
+    getPtr(&amp;mem_e);
+}
+
+class D {  // OK
+public:
+    D() : mem_a(0) {}
+    int mem_a;
+};
+struct E {  // OK
+    E() {}
+private:
+    D mem_a;
+};
+
+struct F { // OK - コンストラクターがない struct に対しては違反はレポートされない
+    void foo();
+    int mem_a;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-1-1. Constructors shall explicitly initialize all virtual base classes,
+   all direct non-virtual base classes and all non-static data members
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   12.4.2. Ensure that a constructor initializes explicitly all base classes
+   and non-static data members
+
+4. ISO/DIS 26262
+   point 8.4.4
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+6. スコット・メイヤーズ 著  小林健一郎 訳
+『Effective C++ 第 3 版 プログラムとデザインを改良するための 55 項目』
+2006 年 株式会社ピアソン・エデュケーション  第 1 章 4 項
+
+</PRE>
+</BODY>
+</HTML>

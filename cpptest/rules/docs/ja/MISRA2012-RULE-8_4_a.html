@@ -1,0 +1,112 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つオブジェクトまたは関数を定義する場合、宣言が参照できなければならない [MISRA2012-RULE-8_4_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つオブジェクトまたは関数を定義する場合、宣言が参照できなければならない [MISRA2012-RULE-8_4_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「オブジェクトまたは関数が定義されたときに、そのオブジェクトまたは関数の
+宣言を参照できる場合、コンパイラは宣言と定義の間に互換性があるかどうかを
+チェックする必要があります。関数プロトタイプが存在する場合、関数パラメーターの
+数および型のチェックも行われます」[MISRA C:2012]
+
+このルールは、外部リンケージを持つオブジェクトまたは関数の定義の前に
+宣言がない場合に違反をレポートします。ルールは、宣言との互換性はチェック
+しません。互換性のない宣言に対する違反は、MISRA2004-8_4 ルールによって
+レポートされます。
+
+このルールは、C 言語に対してだけ有効です。また、main 関数に対しては
+違反をレポートしません。
+
+関連ルール
+MISRA-023, MISRA-071_a, MISRA2004-8_4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「外部リンケージを持つオブジェクトおよび関数を実装する場合に推奨される方法は、
+ヘッダー ファイルで宣言を行い、そのオブジェクトまたは関数を定義するコードを含め、必要なすべてのコード ファイルにヘッダーをインクルードすることです」 [MISRA C:2012]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、未定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* file.c */
+int i1;                   /* 違反- 宣言がない */
+extern int ei1 = 1;       /* 違反- 宣言がない */
+void foo1(int x){}        /* 違反- 宣言がない */
+void foo2(int x){}        /* 違反- 宣言が定義の後にある */
+void foo2(int x);
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* file.h */
+extern int i1;
+extern int ei1;
+extern void foo1(int x);
+extern void foo2(int x);
+
+/* file.c */
+#include "file.h"
+int i1;                   /* OK */
+int ei1 = 1;              /* OK */
+void foo1(int x){}        /* OK */
+void foo2(int x){}        /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 8.4
+
+2. ISO/IEC 9899:1990 Programming languages -- C
+   6.3.2.2 Function calls
+
+3. ISO/IEC 9899:1999 Programming languages -- C
+   6.5.2.2 Function calls
+
+</PRE>
+</BODY>
+</HTML>

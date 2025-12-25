@@ -1,0 +1,139 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+可能会导致错误的单个运算符只能在适当的上下文中使用 [JSF-204_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+可能会导致错误的单个运算符只能在适当的上下文中使用 [JSF-204_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"可能会导致错误的单个运算符只能用于以下情况:
+- 单独地使用
+- 在赋值的右边
+- 一个条件中
+- 函数调用中是唯一有副作用的参数表达式
+- 是循环中的条件
+- 是 switch 语句的条件
+- 链操作中的单一部分。"
+
+如果一个包含副作用的表达式被用于不属于上述列表的上下文中，
+则该规则报告违规。
+
+作为附带，此规则检测:
+- 通过递增，递减或赋值操作符修改对象
+- 使用 'new'，'delete' 或 'throw' 语句
+
+调用有副作用的函数不能被这个规则识别为副作用 - 它是在 CODSTA-103 规则中实行的。
+
+"与常量表达式同时出现的副作用是允许的。"
+
+另请参阅: CODSTA-103
+
+
+例外:
+ 
+访问可变的对象不会被认为是副作用。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这条规则试图禁止在表达中出现不清晰的，具有误导性的，含糊不清的，或将导致
+未指定或未定义的行为的副作用。"
+
+防止在表达式中隐藏副作用。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int g;
+void bar(int, int*);
+int foo1(int p, int *r) {
+    int i;
+    i = g - ++p;        // 违规 - "++p" 没有单独地使用
+    for (int j = 0; j &lt; 10; ++j); // OK - 单独地使用
+    if (i++ &lt; *r);      // 违规 - 没有单独地使用
+    if (i++ &lt; 0);       // OK - 常数表达式
+    r[++i];             // 违规 - "++i" 在带有 "[]" 的上下文中
+    bar(g++, r);        // 违规 - 不是唯一的参数
+    bar(g++, 0);        // OK - 另一个参数是常数
+    return g++ + i;     // 违规 - 没有单独地使用
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int g;
+void baz(int);
+void bar(int, int*);
+int foo1(int p, int *r) {
+    int i;
+    ++p;
+    i = g - p;          // OK
+    for (int j = 0; j &lt; 10; ++j); // OK
+    i++;
+    if (i &lt; *r);        // OK
+    if (i++ &lt; 0);       // OK
+    ++i;
+    r[i];               // OK
+    g++;
+    bar(g, r);          // OK
+    bar(g++, 0);        // OK
+
+    // Additional examples:
+    i /= ++p;           // OK - 在赋值的右侧
+    if (i++);           // OK - 在条件中
+    baz(g++);           // OK - 唯一有副作用的参数
+    while(g++);         // OK - 循环中的条件
+    switch(g++);        // OK - switch 语句的条件
+    return g++;         // OK - 类似于赋值的右侧
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

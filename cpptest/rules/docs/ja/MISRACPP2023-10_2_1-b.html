@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的または暗黙的な列挙子の値はナローイング変換の結果であってはならない [MISRACPP2023-10_2_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的または暗黙的な列挙子の値はナローイング変換の結果であってはならない [MISRACPP2023-10_2_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+明示的または暗黙的な列挙子の値はナローイング変換の結果であっては
+いけません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+C++ 言語規格は、この要件に違反するすべてのプログラムは文法的に不正であると
+しています。しかし、一部のコンパイラは警告を表示しないことが知られています。
+
+ルールは、値が式として指定されている場合には違反を検出しません。
+// unsigned char が 8-bit 型であると仮定
+enum class Enum : unsigned char
+{
+    // 値 256 は unsigned char が表現できる最大値 (255) より
+    // 大きいが、式として指定されているため、ルールはこの違反を
+    // レポートしない
+    E1 = 255 + 1,
+};
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// このコードは、char が 8 ビット、int が 32 ビットであると仮定します。
+enum class Enum1 : unsigned char
+{
+    E0,
+    E1 = 255,
+    E2                     // 違反
+};
+enum class Enum2 : int 
+{
+    E1 = 3333333333       // 違反
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// このコードは、short が 16 ビット以上、
+// long が 64 ビット以上であると仮定します。
+enum class Enum1 : unsigned short
+{
+    E0,
+    E1 = 255,
+    E2                    // OK
+};
+
+enum class Enum2 : long long
+{
+    E1 = 3333333333       // OK
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 10.2.1 An enumeration shall be defined with an explicit underlying type
+
+</PRE>
+</BODY>
+</HTML>

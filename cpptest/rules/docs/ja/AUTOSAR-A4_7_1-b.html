@@ -1,0 +1,152 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+情報の損失につながる可能性があるため、汎整数型定数から浮動小数点型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+情報の損失につながる可能性があるため、汎整数型定数から浮動小数点型への暗黙的な変換を使用してはならない [AUTOSAR-A4_7_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「整数型の値が実浮動小数点型に変換される場合、変換される値を新しい型で
+正確に表現できる場合、値は変更されません。変換される値が新しい型で表現
+できる値範囲内にあるが、正確には表現できない場合、実装に依存して、結果は
+表現できる最も近い値で元の値よりも大きい値または小さい値になります。
+変換される値が新しい型で表現できる値範囲外である場合、振る舞いは未定義です」
+
+このルールは、浮動小数点数が IEEE 754 (IEC 60559) の仕様に従っていること、
+すなわち、単精度数 ("float") は 24-bit の精度で符号化され、倍精度数 ("double") は 
+53-bit の精度で符号化されることを前提とします。
+つまり、2^24 より小さい絶対値の整数は単精度の書式で表現することができ、
+2^53 よりも小さい絶対値の整数は倍精度の書式で表現することができます。
+
+これは、float 型と double 型が、以下の範囲の整数値を正確に表現できなければ
+ならないことを意味します。
+- float:  -16777215 から 16777215 まで
+- double: -9007199254740991 から 9007199254740991 まで
+
+整数定数が暗黙に浮動小数点型に変更され、その値が指定範囲内にない場合
+(データの損失の可能性がある場合)、このルールは違反をレポートします。
+
+整数と浮動小数点数を代入または比較したり、混在させたりした場合、
+暗黙の変換が起こる可能性があります。
+
+関連ルール: MISRA2004-10_1_b, PORT-28
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データの損失を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは定数式をチェックしません。たとえ値が指定範囲になくても、
+違反をレポートしません。たとえば:
+    float f = (8388608 * 3);        /* OK - 単純な定数ではない */
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void db(double);
+
+double foo(double d)
+{
+    float f = 16777216;        /* 違反 */
+    f = -16777216;             /* 違反 */
+    f + 16777216;              /* 違反 */
+    db(9007199254740992);      /* 違反 */
+    9007199254740992 &lt; d;      /* 違反 */
+    return -9007199254740992;  /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void db(double);
+
+double foo(double d)
+{
+    float f = 16777215;        /* OK */
+    f = -16777215;             /* OK */
+    f + 16777215;              /* OK */
+    db(9007199254740991);      /* OK */
+    9007199254740991 &lt; d;      /* OK */
+    return -9007199254740991;  /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A4-7-1. An integer expression shall not lead to data loss
+
+2. IEEE Standard for Floating-Point Arithmetic (IEEE 754)
+
+3. ISO/IEC 9899: 6.3.1.4 Real floating and integer, p. 2
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 180
+
+5. Origin: Misra Guidelines rule 43
+
+6. SEI CERT C Coding Standard
+   FLP06-C. Convert integers to floating point for floating-point operations
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations">https://wiki.sei.cmu.edu/confluence/display/c/FLP06-C.+Convert+integers+to+floating+point+for+floating-point+operations</A>
+
+7. SEI CERT C Coding Standard
+   FLP36-C. Preserve precision when converting integral values to floating-
+   point type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP36-C.+Preserve+precision+when+converting+integral+values+to+floating-point+type</A>
+
+8. 2019 CWE Weaknesses On the Cusp
+   CWE-704: Incorrect Type Conversion or Cast
+   <A HREF="https://cwe.mitre.org/data/definitions/704.html">https://cwe.mitre.org/data/definitions/704.html</A>
+
+</PRE>
+</BODY>
+</HTML>

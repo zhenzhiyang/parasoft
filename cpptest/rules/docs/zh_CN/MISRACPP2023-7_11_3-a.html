@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+只能在合适的上下文中执行从函数类型到函数指针类型的转换 [MISRACPP2023-7_11_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+只能在合适的上下文中执行从函数类型到函数指针类型的转换 [MISRACPP2023-7_11_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+​
+当某函数类型的对象在不适当的上下文中使用时，此规则会报告该情况。
+
+以下情况被视为适当的情况:
+* 使用函数类型的对象作为一元 '&amp;' (address-of) 运算符的操作数
+* 使用函数类型的对象作为 'static_cast' 运算符的操作数
+* 使用函数类型的对象调用函数
+* 将函数类型的对象 "赋值" 给带有函数类型指针的对象
+​
+​
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+​
+2023.2
+​
+​
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"函数类型 T 的左值可转换为 "指向 T 的指针" 类型的纯右值。
+结果为指向函数的指针。" [ISO/IEC 14882:2017]
+
+"以下结构被视为赋值:
+* 使用赋值运算符赋值;
+* 初始化变量，包括在 lambda 捕获中;
+* 通过值传递函数参数，包括传递函数参数的默认值，以及将参数
+  传递给隐式调用的函数 (例如调用构造函数、重载运算符、闭包
+  类型 operator() ...);
+* 通过值从函数中返回值;
+* 在 switch 语句的 case 标签 (源表达式) 中使用一个值，
+  其目标类型由条件的调整类型给定。
+复合赋值不是 '赋值'。"
+[MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+​
+此规则有助于避免意外行为，提高代码的可读性。
+
+当函数类型的对象被隐式转换为函数指针类型时，其意图是使用函
+数的地址还是函数的调用就会变得不明确，其中 '()' 被错误地省略。
+要消除这种不确定性，可以使用 '&amp;' (address-of) 运算符或显式
+'static_cast' 将对象转换为函数指针类型。
+
+​
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// 错误代码示例:
+
+extern int f();
+void f1()
+{
+    if (0 == f)     // 违规
+        ;
+
+    auto fp1 = +f;  // 违规 - "+" 运算符的操作数
+}
+​
+​
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+​
+// 正确代码示例:
+
+typedef int (*FP)();
+extern int f();
+extern int g(FP);
+FP f1()
+{
+    if (0 == &amp;f)    // OK - address-of 运算符操作数
+        ;
+
+    if (!f())       // OK - 调用函数
+        ;
+
+    // 'static_cast' 操作数:
+    auto fp1 = static_cast&lt;int (*)()&gt;(f); // OK
+
+    // 赋值给带有函数指针类型的对象:
+    FP fp2 = f;     // OK
+    fp2 = f;        // OK
+    auto l1 = [
+        r = f       // OK
+    ]() {};
+    g(f);           // OK
+    return f;       // OK
+}
+​
+​
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+​
+1. ISO/IEC 14882:2017 Programming languages - C++
+   7.3 Function-to-pointer conversion
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.3 A conversion from function type to pointer-to-function type shall only occur in appropriate contexts
+
+</PRE>
+</BODY>
+</HTML>

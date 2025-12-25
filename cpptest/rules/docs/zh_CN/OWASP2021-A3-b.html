@@ -1,0 +1,229 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+防止命令注入 [OWASP2021-A3-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+防止命令注入 [OWASP2021-A3-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+这条规则检测可以从终端用户数据直接影响代码执行的情况。
+(例如，填入执行文件的名称)。
+
+该规则支持从标准 C 库和 POSIX 中执行流程执行的函数. 
+例如, 它认为广泛使用的 system() 函数和 exec 
+一类函数是危险的.
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+如果一些污染数据没有验证就出现在执行文件名称中，
+它可能允许自定义恶意的代码，来破坏系统。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认为哪些数据源
+是受污染数据源。可以指定以下来源:
+   * 文件
+   * 管道
+   * 面向流的 API (std::istream, CArchive 和来自 MFC 的 CFile)
+   * 低级输入 (Windows API, POSIX)
+   * 控制台
+   * 环境变量
+   * 入口点函数的参数
+   * 网络
+   * 套接字
+
+“验证方法” 参数允许您指定可以验证受污染数据的方法。
+该规则假设，如果调用某个验证方法，则参数、目标对象
+和返回值都是良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "已启用" - 启用或禁用验证方法。如果禁用，则规则不认
+      为该方法是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明方法的类型的
+     完全限定名。您可以对任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中配置的信息
+      将应用于在给定类的子类中定义的具有指定名称的方法。
+      请注意，这适用于实例和非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将清除调用
+     它的对象。
+- "返回已验证数据" - 如果启用，该方法将清除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。列出由
+      逗号分隔从1开始的参数索引，或使用'*' 指定所有已
+      清除的方法参数。
+  
+“不要考虑受受污染的数字数据” 参数允许您指定规则如何
+处理数字数据。如果启用了此规则，则该规则假定数值数据
+(包括原始数据类型和对象)不会受到污染，即使它来自不可
+信的源。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经
+验证的违规。如果启用，数据流分析不会检查是否可以从
+函数的开始处到达冲突的路径。在复杂的情况下，当限制
+分析深度使流分析无法完成违反验证过程时，启用该参数
+可能很有用，但它可能导致报告误报。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+查看 安全相关性 部分。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+考虑到网络应用程序从套接字(socket)接受一些用户定义的参数，
+并且使用这些参数启动一些进程。 在这种情况下， 放置未认证的用
+户数据到一个执行的请求中，可能有一些危险的后果。 例如， 用户
+也许能够在服务器上使用应用程序的特权运行自定义的代码。
+
+例如， 如果命令按照以下方式执行，在请求中提供 " &amp; shutdown -s -f -d p" 作为
+一个 command_parameter 值将会导致服务器关机:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static void commandInjection(FILE* f)
+{
+	char params[200], command[250];
+	fread(params, sizeof(char), 200, f); /* Reading command parameters from a file */
+	strcpy(command, "process_data -params ");
+	strcat(command, params);
+	system(command); // Command injection
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+在危险的函数中使用受污染的数据之前进行验证，可以消除命令注入的风险:
+
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* validate(char*); /* properly implement validation function */
+
+static void commandInjection(FILE* f)
+{
+	char params[200], command[250];
+	fread(params, sizeof(char), 200, f); /* Reading command parameters from a file */
+	strcpy(command, "process_data -params ");
+	strcat(command, validate(params));
+	system(command); /* OK, protected from command injection provided that validate() is implemented properly */
+}
+
+
+</PRE>
+<STRONG>
+教育与培训
+</STRONG>
+<PRE>
+
+我们的教育合作伙伴可提供有关此漏洞和预防性最佳实践的其他培训。
+请与您的 Parasoft 支持团队联系，以获取有关如何访问这些资源的更多信息。
+<A HREF="https://app.hackedu.com/link/1958b75b-dcb7-4724-aed3-c9fa22734225">https://app.hackedu.com/link/1958b75b-dcb7-4724-aed3-c9fa22734225</A>
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+OWASP Top 10-2021
+A03:2021 - Injection
+<A HREF="https://owasp.org/Top10/A03_2021-Injection/">https://owasp.org/Top10/A03_2021-Injection/</A>
+
+OWASP Top 10 2017
+A1-Injection
+<A HREF="https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html">https://owasp.org/www-project-top-ten/2017/A1_2017-Injection.html</A>
+
+OWASP API Security Top 10-2019
+API8-Injection
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa8-injection.md</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+CWE-77: Improper Neutralization of Special Elements used in a Command ('Command Injection')
+<A HREF="http://cwe.mitre.org/data/definitions/77.html">http://cwe.mitre.org/data/definitions/77.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')
+<A HREF="http://cwe.mitre.org/data/definitions/78.html">http://cwe.mitre.org/data/definitions/78.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+SEI CERT C Coding Standard
+STR02-C. Sanitize data passed to complex subsystems
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/STR02-C.+Sanitize+data+passed+to+complex+subsystems">https://wiki.sei.cmu.edu/confluence/display/c/STR02-C.+Sanitize+data+passed+to+complex+subsystems</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-1 Inputs from independent components shall be validated
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002510: The application must protect from command injection.
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;threads.h&gt; によって提供される機能を使用するべきではない [CODSTA-211]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;threads.h&gt; によって提供される機能を使用するべきではない [CODSTA-211]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語規格のアップデートにより新しい言語機能が導入されました。次を
+使用してはいけません。
+(...)
+- _Thread_local 記憶域クラス指定子、&lt;threads.h&gt; によって提供されると
+  指定された機能」
+[MISRA C:2012 Amendment 2]
+
+このルールは、以下が使用されている場合に違反をレポートします。
+- &lt;threads.h&gt; ヘッダー ファイル
+- &lt;threads.h&gt; ヘッダー ファイルに定義された型、マクロ、関数、typedef
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2020.1
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「このルールが制限する言語機能を使用すると、機能に関連する未定義、
+未指定、処理系定義の動作の可能性があります。さらに、開発者の
+意図しない定義済みの動作を呈する可能性もあります。」
+[MISRA C:2012 Amendment 2]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;                                       // 違反
+
+thread_local int i;                                        // 違反
+static cnd_t condition;                                    // 違反
+
+void foo(mtx_t arg)                                        // 違反
+{
+  if (thrd_success != mtx_lock(&amp;arg)) {                    // 違反
+    // Handle error
+  }
+  if (thrd_success != cnd_wait(&amp;condition, &amp;arg)) {        // 違反
+    // Handle error
+  }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+&lt;threads.h&gt; ヘッダー ファイルまたはこのファイルに定義された
+関数、型、マクロ、typedef を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 2 Updates for ISO/IEC 9899:2011 Core functionality
+   2.10 Section 8 - Rules, 2.10.3 Rule 1.4
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.1 Storage-class specifiers
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,149 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+オブジェクトの宣言には、3 階層以上のポインタ間接参照があってはならない [MISRA2008-5_0_19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+オブジェクトの宣言には、3 階層以上のポインタ間接参照があってはならない [MISRA2008-5_0_19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「型に対して 3 階層以上のポインター宣言子を連続して適用するべきではありません。
+宣言に現れるすべての typedef 名は、それが指し示す型に置き換えられたものとして
+扱われます。
+3 階層以上の間接参照を使用すると、コードの振る舞いを理解するのが非常に
+難しくなるため、避けるべきです。」 [MISRA C:2012 Rule 18.5]
+
+このルールは、オブジェクトまたは関数の宣言で 3 階層以上の
+間接参照が使用されている場合に違反をレポートします。
+
+宣言に現れる typedef 名は、それが指し示す型に置き換えられたものとして
+扱われます。
+
+関数パラメーターの配列型はポインターとして認識されます。これは、配列は
+配列の最初の要素へのポインターに変換されるためです。
+
+関連ルール
+CODSTA-05、CODSTA-89、CODSTA-94、CODSTA-95
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性が向上します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+/* ルールに違反するコードの例 */
+
+typedef int*** PPINT;
+
+void foo1(){
+    int*** a;  /* 違反 */
+    PPINT b;   /* 違反 */
+}
+
+int*** foo2(); /* 違反 */
+
+void foo3(
+    const char*** p1,     /* 違反 */
+    const char** p2[],    /* 違反 */
+    const char* p3[2][2]  /* 違反 */
+    );
+
+const char*** v1;     /* 違反 */
+char*** v2[10];       /* 違反 */
+
+void (***fp)(); /* 違反 */
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* ルールに適合するコードの例 */
+
+typedef int** PPINT;  /* OK */
+
+void foo1() {
+    int** a;   /* OK */
+    PPINT b;   /* OK */
+}
+
+int** foo2();  /* OK */
+
+void foo3(
+    const char** p1,     /* OK */
+    const char* p2[],    /* OK */
+    const char p3[2][2]  /* OK */
+    );
+
+const char** v1;     /* OK */
+char** v2[10];       /* OK */
+int v3[2][2][2];     /* OK */
+
+void (**fp)(); /* OK */
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-0-3. The declaration of objects shall contain no more than two levels of
+   pointer indirection
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-0-19
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 11.3.2 The declaration of an object should contain no more than two levels of pointer indirection
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 18.5
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 17
+
+  『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+   MISRA-C 研究会 編
+   2006年 日本規格協会
+
+</PRE>
+</BODY>
+</HTML>

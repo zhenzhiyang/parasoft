@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+明示的にインスタンス化されるテンプレートを extern 宣言する [HICPP-14_2_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+明示的にインスタンス化されるテンプレートを extern 宣言する [HICPP-14_2_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「extern を付けてテンプレートを宣言すると、他の翻訳単位でそのテンプレートを
+使用するとき、暗黙的にインスタンス化できなくなります。」
+[HIC++ Coding Standard]
+
+このルールは、現在の翻訳単位内に対応する extern の明示的テンプレート 
+インスタンス化がないテンプレート型、関数、または変数の extern ではない明示的な
+インスタンス化に対して違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、時間およびコンパイル時の依存関係を減らすのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// file.h
+template &lt;typename T&gt; class C {
+    T m1;
+};
+template &lt;typename T&gt; void func1(){
+    // ...
+}
+
+// file.cpp
+#include "file.h"
+
+template class C&lt;int&gt;;               // 違反
+template void func1&lt;int&gt;();          // 違反
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt; class C {
+    T m1;
+};
+template &lt;typename T&gt; void func1(){
+    // ...
+}
+
+extern template class C&lt;int&gt;;        // OK
+extern template void func1&lt;int&gt;();   // OK
+
+// file.cpp
+#include "file.h"
+
+template class C&lt;int&gt;;               // OK
+template void func1&lt;int&gt;();          // OK
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   14.2.3. Declare extern an explicitly instantiated template
+
+</PRE>
+</BODY>
+</HTML>

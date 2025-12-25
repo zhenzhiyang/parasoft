@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+マクロから展開される総称選択は引数を 1 回だけ評価しなければならない [CODSTA-MC-15]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+マクロから展開される総称選択は引数を 1 回だけ評価しなければならない [CODSTA-MC-15]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「総称選択の制御式がマクロ引数から展開される場合、マクロ本体のどこかでも
+展開されるはずであるため、展開されたマクロ本体全体で 1 回だけ評価されます。
+式が評価される回数は、どの関連が選択されるかに依存するべきではなく、
+総称選択のすべての関連で同じであるべきです。」[MISRA C:2012 Amendment 3]
+
+このルールは、総称選択の制御式で使用されるマクロ パラメーターが各総称
+関連で 1 回だけ出現する場合、またはマクロ本体の総称選択の外で 1 回
+だけ出現する場合に違反をレポートします。
+
+また、総称選択の制御式で複数のマクロ パラメーターが使用されている場合
+にも違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「総称選択のすべての結果式が定数式であり、マクロが制御式の外側で引数を
+展開しない場合、このルールに違反しません。」[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「総称選択の制御式は評価されません。型のためだけに使用され、通常は
+何らかの方法で結果値と組み合わせるために繰り返されます。
+指定された式に文法的に副作用がある場合、作用は適用されません。
+(通常はそうであるように) 総称選択がマクロ展開の結果であり、マクロの
+引数の 1 つが型の選択に使用される場合、呼び出し側のコードから見ると、
+評価が行われないことは隠されています。」[MISRA C:2012 Amendment 3]
+
+コードの可読性を向上させ、予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+このルールは、マクロ定義でネストされた総称選択が使用されている場合に
+違反を誤検出する場合があります。例:
+
+#define M4(X, Y) (_Generic((Y)       /* 違反がレポートされる */ \
+  , float: Y                                                  \
+  , double: (_Generic((X), int: Y, default: Y) (X) ) /* OK */ \
+  , default: Y) (4))
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+// 違反
+#define M1(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(0))
+
+// 違反
+#define M2(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(X)) + X
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+// OK
+#define M1(X) _Generic((X)    \
+    , float: id1(X)           \
+    , double: id2(X)          \
+    , default: id3(X))
+
+// OK
+#define M2(X) _Generic((X)    \
+    , float: id1              \
+    , double: id2             \
+    , default: id3)(X)
+
+// OK - 例外
+#define M3(X) _Generic((X)    \
+    , float: 0                \
+    , double: 1               \
+    , default: 2)
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.21 Rule 23.7
+
+</PRE>
+</BODY>
+</HTML>

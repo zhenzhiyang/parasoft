@@ -1,0 +1,200 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+大文字/小文字の違い、アンダースコア、見た目の似た文字や数字の違いで識別子を区別してはならない [NAMING-45]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+大文字/小文字の違い、アンダースコア、見た目の似た文字や数字の違いで識別子を区別してはならない [NAMING-45]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ルールは、2 つの識別子に以下の違いだけしかない場合、違反をレポートします。
+- 大文字/小文字
+- アンダースコアの有無
+- 文字 O と数字 0、文字 D
+- 文字 I と数字 1、文字 l
+- 文字 S と数字 5
+- 文字 Z と数字 2
+- 文字 n と文字 h
+
+次の場合に識別子がチェックされます。
+- 2 つの識別子がネストされたスコープで宣言されている
+- 2 つの識別子が同じスコープで参照できる
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+2 つの識別子の違いが、「説明」セクションで説明されたカテゴリのどれか
+1 つだけに当てはまる場合にだけ違反がレポートされます。
+例:
+   // 1 つのカテゴリ (大文字/小文字) の違い
+   FOO, foo     // 違反
+
+   // 2 つのカテゴリ (大文字/小文字、アンダースコアの有無) の違い
+    BAR, bar_    // OK
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性が向上します。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. "using" ディレクティブはサポートされていません。
+例:
+  namespace N {
+    void foo();
+  }
+  namespace M {
+    // FOO と foo の両方を参照できるが、違反はレポートされない
+    void FOO();
+    using N::foo; // "using" はサポートされない
+  }
+
+2. テンプレート関数で宣言された識別子はチェックされません。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void FOO();     // 違反 - 'foo' に似ている
+int foo;        // 違反 - 'FOO' および 'foo_' に似ている
+namespace N {
+    void foo_();// 違反 - 'foo' に似ている
+}
+
+class A {
+public:
+    void mf();
+private:
+    int mem1;   // 違反 - メンバー関数で定義された 'meml' に似ている
+};
+
+void A::mf() {
+    int meml;   // 違反 - クラスで定義された 'mem1' に似ている
+}
+
+// 派生クラスのメンバーは、基底クラスのスコープに「ネスト」されたスコープで
+// 宣言されていると見なします。
+class Base {
+    void IdZ();  // 違反 - 'Id2' に似ている
+};
+class Derived : public Base {
+    void Id2();  // 違反 - 'IdZ' に似ている
+};
+
+// 基底クラスの識別子は派生クラスで参照できるため、派生スコープのクラスで暗黙的に
+// 宣言されていると見なします
+struct AnotherBase {
+    int x;       // 違反 - 'x_' に似ている
+};
+namespace M {
+    int x_;      // 違反 - 'x' に似ている
+    struct AnotherDerived : public AnotherBase {
+        void method() {
+            // ここで x を使用できる
+        }
+    };
+}
+
+// 宣言の順序はチェックされません - ここでは「外側の」スコープで 'Y' が宣言され、
+//「ネストされた」スコープで 'y' が宣言されています。
+void N2fun() {
+    int y;           // Violation
+}
+int Y;               // Violation
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+void FOO2();     // OK - 'fooZ' と複数のカテゴリの違いがある
+int fooZ;        // OK - 'FOO2' と複数のカテゴリの違いがある
+
+class A {
+public:
+    void mf1();
+    void mf2();
+};
+
+void A::mf1() {
+    int mem1;    // OK - 'meml' は別のスコープで宣言されている (ネストされていない)
+}
+
+void A::mf2() {
+    int meml;    // OK - 'mem1' は別のスコープで宣言されている (ネストされていない)
+}
+}
+
+void fun() {
+    int VAR;
+    {
+        int VAR; // OK - 識別子は同じであり、一方が他方を隠蔽している
+    }
+}
+
+namespace N1 {
+    class Id2{}; // OK - 'IdZ' は別のスコープで宣言されている
+}
+
+namespace N2 {   // OK - 'Id2' は別のスコープで宣言されている
+    int IdZ;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.9 Style, AV Rule 48
+
+</PRE>
+</BODY>
+</HTML>

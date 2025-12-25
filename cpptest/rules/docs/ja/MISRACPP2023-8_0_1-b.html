@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+括弧を使用して式の演算子の優先順位を示す [MISRACPP2023-8_0_1-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+括弧を使用して式の演算子の優先順位を示す [MISRACPP2023-8_0_1-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語には比較的多数の演算子があり、演算子の相対的な優先順位は
+直感的にわかりやすくはありません。そのため、経験の浅いプログラマーが
+間違える場合があります。括弧を使って演算子の優先順位を明示すると、
+プログラマーの期待が誤っている可能性を排除できます。また、コードを
+レビューまたは保守する人に対してプログラマーの本来の意図を明確に
+します。」[MISRA C:2012]
+
+このルールは、括弧で囲まれていない 2 項演算子が別の 2 項または 3 項
+演算子のオペランドとして使用されている場合に違反をレポートします。
+ルールは次の 2 項演算子をチェックします: *、/、%、+、-、&lt;&lt;、&gt;&gt;、&lt;、&gt;、
+&lt;=、&gt;=、==、!=、&amp;、^、|、&amp;&amp;、|| 
+また、条件演算子 ?: をチェックします。オペランドの優先順位が
+式の優先順位と同じである場合は、括弧で囲まずにオペランドを使用できます
+(MISRA C 2012 Rule 12.1 の表を参照)。
+
+関連ルール
+MISRA2004-12_1_e、FORMAT-25
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+以下はチェックされません
+- プリプロセッサ ディレクティブ内の式
+- ユーザー定義の演算子
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの可読性と保守性の向上に役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void foo(int p1, int p2) {
+    int a = p1 * p2 + 1;     // 違反
+    if(p1 + p2 != p1 - p2);  // 違反
+    if(p1 == 1 &amp;&amp; p2 &gt; 1 );  // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+オペランドを括弧で囲みます。
+
+void foo(int p1, int p2) {
+    int a = p1 * (p2 + 1);       // OK
+    if((p1 + p2) != (p1 - p2));  // OK
+    if((p1 == 1) &amp;&amp; (p2 &gt; 1));   // OK
+}
+
+// 違反がレポートされない例
+void foo2(int p1, int p2) {
+    int a = p1 * -p2;       // OK - オペランドは単項演算子
+    a = p1 + p2 - 1;        // OK - 同じ優先順位の式
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 8.0.1 Parentheses should be used to make the meaning of an expression appropriately explicit
+
+2. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 12.1
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,175 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+限制圈复杂度在 20 之内 [METRICS-28]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+限制圈复杂度在 20 之内 [METRICS-28]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+规则找出那些不符合用户定义的圈复杂度的方法.
+
+圈复杂度的计算公式:
+CC = 分支判断的数量 + 1
+对于分支判断表示每次出现以下的:
+-'if'
+-'for'
+-'while'
+-'do-while'
+-'case'
+-'catch'
+-条件表达式 'a?b:c'
+-逻辑运算符 '&amp;&amp;' 和 '||'
+当函数的圈复杂度高出20时，报告出来.
+参见: METRICS-18, METRICS-29, METRICS-33, METRICS-34, METRICS-35
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+可以通过修改rule的定义，来修改默认的20的定义。
+要更改圈复杂度的默认限制，修改规则主要的
+收集器 "Count" 表达式 (Collector A) 从 "$$ &gt; 20" 到 "$$ &gt; N"，
+使用 N 表示期望阀值。规则的头部也应该做相应的
+修改。
+
+如果要忽视在圈复杂度计算中的开关语句,
+修改层次的收集器 "Count" 表达式 (Collector C) 从 "$$ &gt; 0" 
+到 "$$ == 0".
+
+如果要忽视在圈复杂度的计算中的具有超过N层的
+开关语句, 修改层次的收集器 "Count" 表达式
+(Collector C) 从 "$$ &gt; 0" 到 "$$ &lt;= N" ，使用 N 表示期望阀值。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+研究发现，圈复杂度较高的方法是错误的多发地.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo2(int i, int a, int b, int j, int k)   // 违规- CC value: 21
+{
+    switch (i)
+    {
+        case 1:  // 1
+            i++;
+        default:
+            i++;
+    }
+    switch (j)
+    {
+        case 1:  // 2
+            j++;
+        default:
+            j++;
+    }
+    switch (k)
+    {
+        case 1:  // 3
+            k++;
+        default:
+            k++;
+    }
+
+    if(a||b)      // 4, 5
+    {
+    }
+    if((a||b)&amp;&amp;(a&amp;&amp;b)) // 6, 7, 8, 9
+    {
+    }
+    do                // 10
+    {
+    }while(0);
+    switch (i)
+    {
+        case 1:  // 11
+            i++;
+        default:
+            i++;
+    }
+    switch (j)
+    {
+        case 1:  // 12
+            j++;
+        default:
+            j++;
+    }
+    switch (k)
+    {
+        case 1:  // 13
+            k++;
+        default:
+            k++;
+    }
+
+    if(a||b)      // 14, 15
+    {
+    }
+    if((a||b)&amp;&amp;(a&amp;&amp;b)) // 16, 17, 18, 19
+    {
+    }
+    do                // 20
+    {
+    }while(0);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+保持圈复杂度在20之下.
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 3.2 Code Size and Complexity, AV Rule 3
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不允许仅存在 getters/setters(accessors/mutators) 的类 [CODSTA-CPP-81]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不允许仅存在 getters/setters(accessors/mutators) 的类 [CODSTA-CPP-81]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+应最小化 getters (accessors) 和 setters (mutators)
+函数的数量。大量的 getter 和 setter 可能表明类只是
+用来聚合数据集合，而不是包含具有定义良好的状态或不
+变式的抽象。在这种情况下，具有公共数据的结构可能是
+更好的选择。
+
+将 getter 作为仅返回成员变量的方法来定义。
+将 setter 作为仅设置成员变量的方法来定义。
+
+如果类或构造仅存在 getters 和 setters，规则将报告一
+次违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+如果类存在虚拟方法或父类，将没有违规行为被报告。
+
+被忽略的一些方法：
+- 构造函数
+- 析构函数
+- 拷贝赋值操作符
+
+如果 getters/setters 的百分比相等或比临界值更高，
+规则将报告违规行为。
+
+percentage := getters 和 setters 的数量/ 所有未忽略方法的数量
+
+默认将临界值设置为 100% 意味着当类仅存在 getters
+和 setters 时，将报告一次违规行为。此规则可在 RuleWizard
+中进行修改，并且可以更改临界值。请查阅 'checkMethodsPercentage'
+方法（规则中最后一个节点）。例如，如果有 80% 的方法都是 getters
+或 setters，则将会报告一个违规行为。
+
+如果不是所有方法都存在可见实体，则不会报告违规行为。
+这对仅在方法被调用时时才实例化的模板很重要。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+大量的 accessors 和 mutators 可能表明类只是
+用来聚合数据集合，而不是包含具有定义良好的状
+态或不变式的抽象。在这种情况下，具有公共数据
+的结构可能是更好的选择。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {                       // 违规
+    public:
+        int getX() {
+            return m;
+        }
+        void setX(int p) {
+            m = p;
+        }
+    private:
+        int m;
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct C {                      // OK
+    int m;
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 123
+
+</PRE>
+</BODY>
+</HTML>

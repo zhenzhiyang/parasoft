@@ -1,0 +1,95 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应使用 'localeconv'、'getenv'、'setlocale' 或 'strerror' 函数的地址 [MISRACPP2023-25_5_2-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应使用 'localeconv'、'getenv'、'setlocale' 或 'strerror' 函数的地址 [MISRACPP2023-25_5_2-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果修改了由 'localeconv' 函数返回的值所指向的结构或由 'getenv'、'setlocale' 或
+'strerror' 函数返回的字符串，则会导致未定义的行为。
+
+此规则检测 'localeconv'、'getenv'、'setlocale' 或 'strerror' 函数的地址被使用的
+情况。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;locale.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+char* (*fpsetlocale)( int category, const char* locale );
+char* (*fpstrerror)( int errnum );
+char* (*fpgetenv)( const char* env_var );
+struct lconv;
+struct lconv* (*fplocaleconv)();
+
+void f1( )
+{
+  fpsetlocale = setlocale;    // 违规
+  fpstrerror = strerror;      // 违规
+  fpgetenv = getenv;          // 违规
+  fplocaleconv = localeconv;  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要占用 'localeconv'、'getenv'、'setlocale' 或 'strerror' 函数的地址。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 25.5.2 The pointers returned by the C++ Standard Library functions localeconv, getenv, setlocale or strerror must only be used as if they have pointer to const-qualified type
+
+</PRE>
+</BODY>
+</HTML>

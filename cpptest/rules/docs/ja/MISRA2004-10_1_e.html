@@ -1,0 +1,101 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+関数の return 式の暗黙的変換を避ける [MISRA2004-10_1_e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+関数の return 式の暗黙的変換を避ける [MISRA2004-10_1_e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「式が定数ではない return 式である場合、整数型の式の値を異なる潜在型に
+暗黙的に変換してはなりません。
+'潜在型' とは、汎整数拡張の影響がない場合に、式を評価した結果として
+取得される型を指します。
+汎整数拡張は、算術演算が常に int または long (符号付きまたは符号なし) の
+整数型のオペランドに対して行われるようにする処理を表します。
+char、short、ビットフィールド、列挙型などの他の整数型の演算は、
+算術演算の前に、常に int または unsigned int 型に変換されます。
+整数定数の潜在型は、定数の大きさと符号によって決まります。」
+
+このルールは、関数の return 式の暗黙の変換が使用されている
+場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+原則を順守することにより、すべての演算が一貫した潜在型に実行される
+ようになり、プログラマの混乱や汎整数拡張に関連する危険を避けることが
+できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned int Conv_ret1( signed char a )
+{
+    return a;                            /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+unsigned int Conv_ret1( signed char a )
+{
+    return (unsigned int)a;              /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+Chapter 6, Section 10
+
+『組込み開発者におくる MISRA-C 2004 C 言語利用の高信頼化ガイド』
+MISRA-C 研究会 編
+2006年 日本規格協会
+
+2. ISO/DIS 26262
+   point 8.4.4
+
+</PRE>
+</BODY>
+</HTML>

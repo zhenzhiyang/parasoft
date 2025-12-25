@@ -1,0 +1,131 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要分配内存后期望其他人稍后去释放 [MRM-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要分配内存后期望其他人稍后去释放 [MRM-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则报告违规，如果一个类包含一个指针成员指向了
+通过new来申请，而未使用delete来销毁的非静态数据。
+规则不会对没有定义任何析构函数的类进行违规报告。 
+delete操作可以直接在析构函数或者直接调用析构
+函数的函数中使用。
+
+参见: MRM-18, MRM-20, MRM-33
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这条规则有助于确定所有分配的内存
+都已经被适当的清除。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {
+public:
+  C();
+  ~C();
+
+private:
+  int* cp1;
+  int* cp2;
+  int* cp3;
+};
+
+C::C() : cp1(new int){      // 违规
+  cp2 = new int;            // 违规
+  this-&gt;cp3 = new int;      // 违规
+}
+
+C::~C(){
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C {
+public:
+  C();
+  ~C();
+  void deleteMemberPointer();
+private:
+  int* cp1;
+  int* cp2;
+  int* cp3;
+  int* cp4;
+  int* cp5;
+  int* cp6;
+};
+
+C::C() : cp1(new int), cp2(new int){  // OK
+  cp3 = new int;                      // OK
+  this-&gt;cp4 = new int;                // OK
+  cp5 = new int;                      // OK
+  this-&gt;cp6 = new int;                // OK
+}
+
+void C::deleteMemberPointer(){
+  delete cp3;
+  delete this-&gt;cp4;
+}
+
+void deletePointer(int*&amp; rp){
+  delete rp;
+}
+
+C::~C(){
+  delete cp1;
+  delete this-&gt;cp2;
+  deletePointer(cp5);
+  deletePointer(this-&gt;cp6);
+  deleteMemberPointer();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 16 Memory Allocation - Rec. 58
+
+2. SEI CERT C Coding Standard
+   MEM00-C. Allocate and free memory in the same module, at the same level of
+   abstraction
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction">https://wiki.sei.cmu.edu/confluence/display/c/MEM00-C.+Allocate+and+free+memory+in+the+same+module%2C+at+the+same+level+of+abstraction</A>
+
+</PRE>
+</BODY>
+</HTML>

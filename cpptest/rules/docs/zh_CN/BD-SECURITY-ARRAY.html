@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在数组索引中有受污染数据 [BD-SECURITY-ARRAY]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在数组索引中有受污染数据 [BD-SECURITY-ARRAY]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+规则检查可能导致数组访问越界的情况。具体地说,它检测当用来访问
+数组元素的索引值来自污染函数(如用户输入)的情况, 此时可能返回
+恶意数据,但没有检查和确保非负(适用于签署类型)和小于数组的大小。 
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v7.1
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+数组访问越界是一个严重的安全问题.如果应用程序有这种类型的缺陷, 
+则可能执行恶意代码从而使攻击者获得应用程序的控制权限。
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+“受污染数据源” 参数允许您指定规则认为哪些数据源是受污染数据源。
+可以指定以下来源:
+   * Files
+   * Pipes
+   * Stream-oriented APIs (std::istream, CArchive and CFile from MFC)
+   * Low-level input (Windows API, POSIX)
+   * Console
+   * Environment variables
+   * Parameters of entry point methods
+   * Network
+   * Sockets
+
+“验证方法” 参数允许您指定可以验证受污染数据的方法。该规则假设，
+如果调用某个验证方法，则参数、目标对象和返回值都是良性的。
+填写以下列以配置验证方法并指定它影响的数据。
+- "启用" - 启用或禁用验证方法。如果禁用，则规则不认为该方法
+      是验证方法。 
+- "完全限定类型名称（通配符）" - 指定声明方法的类型的完全限定名。
+      您可以对任何类型中声明的方法使用 "*"。
+- "方法名称（通配符）" - 指定方法的名称。
+- "子类中的 + 定义" - 如果启用，则当前行中配置的信息将应用于在
+      给定类的子类中定义的具有指定名称的方法。请注意，这适用于实例和
+      非实例方法。
+- "'this'对象已验证" - 如果启用，该方法将清除调用它的对象。
+- "返回已验证数据" - 如果启用，该方法将清除其返回值。
+- "已验证的参数" - 指定方法要清除的方法参数。列出由逗号分隔从1
+      开始的参数索引，或使用 '*' 指定所有已清除的方法参数。
+
+“报告未经验证的违规” 参数允许您启用或禁用报告未经验证的违规。
+如果启用，数据流分析不会检查是否可以从函数的开始处到达冲突的路径。
+在复杂的情况下，当限制分析深度使流分析无法完成违反验证过程时，
+启用该参数可能很有用，但它可能导致报告误报。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+参见安全相关性部分。
+
+
+D不足
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个将触发违规的示例:
+
+#include &lt;stdio.h&gt;
+
+int array[100];
+
+int example()
+{
+  int i;
+  scanf("%d", &amp;i);
+  return array[i]; // VIOLATION ("i" is an unknown value possibly &lt; 0 or &gt;= 100)
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+下面的代码不会触发违规:
+
+#include &lt;stdio.h&gt;
+
+int array[100];
+
+int example_r()
+{
+  int i;
+  scanf("%d", &amp;i);
+  if (i &lt; 0 || i &gt;= 100) {
+    return -1; // wrong input
+  }
+  return array[i]; // NO VIOLATION
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-20: Improper Input Validation
+<A HREF="http://cwe.mitre.org/data/definitions/20.html">http://cwe.mitre.org/data/definitions/20.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+CWE-131: Incorrect Calculation of Buffer Size
+<A HREF="http://cwe.mitre.org/data/definitions/131.html">http://cwe.mitre.org/data/definitions/131.html</A>
+
+MISRA C:2012 Amendment 1 Additional security guidelines for MISRA C:2012
+Section 1: New directives, Dir 4.14
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-2-5 An array or container shall not be accessed beyond its range
+
+AUTOSAR C++14 Coding Guidelines
+Rule A27-0-1 Inputs from independent components shall be validated
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002520: The application must protect from canonical representation vulnerabilities.
+APSC-DV-002530: The application must validate all input.
+APSC-DV-002550: The application must not be vulnerable to XML-oriented attacks.
+APSC-DV-002560: The application must not be subject to input handling vulnerabilities.
+
+</PRE>
+</BODY>
+</HTML>

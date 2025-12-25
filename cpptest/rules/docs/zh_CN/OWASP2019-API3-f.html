@@ -1,0 +1,203 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免读取缓冲区时导致的溢出 [OWASP2019-API3-f]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免读取缓冲区时导致的溢出 [OWASP2019-API3-f]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+这条规则检测当代码读取缓冲区并且读操作能够超越缓冲区
+边界的情况。
+
+具体而言，如果可能包含明显的缓冲区溢出的执行路径，将
+会报告一个违规。这会发生在 当 'size' 参数的值是负数或大
+于实际的缓冲区大小时。
+
+这条规则使用下列函数检测缓冲区溢出:
+
+&lt;cstring&gt;
+    void* memchr (void * ptr, int value, size_t num);
+    int memcmp (const void * ptr1, const void * ptr2, size_t num);
+    void* memcpy (void * destination, const void * source, size_t num);    
+    void* memmove ( void * destination, const void * source, size_t num);
+
+&lt;cwchar&gt;
+    int wmemcmp (const wchar_t* ptr1, const wchar_t* ptr2, size_t num);
+    wchar_t* wmemcpy (wchar_t* destination, const wchar_t* source, size_t num);
+    wchar_t* wmemmove (wchar_t* destination, const wchar_t* source, size_t num);
+        
+&lt;strings.h&gt;
+    void bcopy (const void *src, void *dest, size_t n);
+   
+&lt;unistd.h&gt;
+    size_t write(int fildes, const void *buf, size_t nbytes);
+        
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+缓冲区溢出的可能性是一个严重的安全威胁。
+如果应用程序有这种漏洞，它可以被用来执行
+任意代码，并取得应用程序的完全控制。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+
+“报告结构体中的数组越界” 选项将报告下列
+两类违规：
+
+- 越界访问的缓冲区是结构体中的最后一个字
+   段，并且该字段是长度 0 或 1 的数组
+- 越界访问的缓冲区在结构体地址之中
+
+该选项默认启用
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+下面是一个将触发违规的示例:
+
+#include &lt;string.h&gt;
+
+void example()
+{
+    int src[100];
+    int dest[200];
+    // ...
+    memcpy(dest, src, sizeof(dest)); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+下面的代码不会触发违规:
+
+#include &lt;string.h&gt;
+
+void example()
+{
+    int src[100];
+    int dest[200];
+    // ...
+    memcpy(dest, src, sizeof(src)); // 没有违规
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+<A HREF="http://cwe.mitre.org/data/definitions/119.html">http://cwe.mitre.org/data/definitions/119.html</A>
+
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-125: Out-of-bounds Read
+<A HREF="http://cwe.mitre.org/data/definitions/125.html">http://cwe.mitre.org/data/definitions/125.html</A>
+
+CWE-131: Incorrect Calculation of Buffer Size
+<A HREF="http://cwe.mitre.org/data/definitions/131.html">http://cwe.mitre.org/data/definitions/131.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 1.3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.7.1 Pointer arithmetic shall not form an invalid pointer
+
+SEI CERT C Coding Standard
+ARR38-C. Guarantee that library functions do not form invalid pointers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers">https://wiki.sei.cmu.edu/confluence/display/c/ARR38-C.+Guarantee+that+library+functions+do+not+form+invalid+pointers</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+OWASP API Security Top 10-2019
+API3-Excessive Data Exposure
+<A HREF="https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md">https://github.com/OWASP/API-Security/blob/v1.4.1/2019/en/src/0xa3-excessive-data-exposure.md</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-002590: The application must not be vulnerable to overflow attacks.
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+#if 或 #elif 预处理指令的控制表达式应评估为 0 或 1 [MISRAC2012-RULE_20_8-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+#if 或 #elif 预处理指令的控制表达式应评估为 0 或 1 [MISRAC2012-RULE_20_8-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个# if或# elif预处理指令的控制表达式将值为0或1" 
+[MISRA C:2012 Rule 20.8]
+
+此规则仅检测当# if或# elif a的控制表达式不计算为0或1时，
+b包含以下的一个:
+-一个正或负整数常数，
+-一个单一的宏标识符，扩展为单个正整数或负整数常数
+-一个简单的算术表达式，其中包含一个运算符(+，-，/或*)，
+   并有两个操作数(单个整数常量或扩展到单个整数常量的宏)
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+Example:
+
+#if    2                         /* 违规 */
+#elif -1                         /* 违规 */
+#endif
+
+#define MACRO_10 10
+#if MACRO_10                     /* 违规 */
+#endif
+
+#if    1 + 2                     /* 违规 */
+#elif  5 - 3                     /* 违规 */
+#endif
+
+#define MACRO_1 1
+#define MACRO_2 2
+
+#if    1 + MACRO_1               /* 违规 */
+#elif  MACRO_1 * MACRO_2         /* 违规 */
+#endif
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假设宏标识符扩展为单个正或负整数常量
+(如果在编译单元中存在这样的宏定义)。
+如果编译单元对相同的宏有多个定义，
+则规则只考虑扩展到整数常量的第一个定义。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"强类型要求条件包含预处理指令的控制表达式具有布尔值。"
+[MISRA C:2012 Rule 20.8]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+即使在预处理指令中控制表达式没有被求值，该规则也会报告违反。
+
+示例:
+  #if 0
+    #if 10      /* 违规 */
+    #endif
+  #endif 
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+  #ifdef MM
+    #define MACRO_1 10
+  #else
+    #define MACRO_1 15
+    #define MACRO_2 20
+  #endif
+
+  #define MACRO_3 30
+  #undef MACRO_3
+
+  #if   MACRO_1      /* the rule assumes that MACRO_1 expands to '10' */
+  #elif MACRO_2      /* the rule assumes that MACRO_1 expands to '20' */
+  #elif MACRO_3      /* the rule assumes that MACRO_1 expands to '30' */
+  #endif
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Example of compliant code */
+
+#if    0                         /* OK */
+#elif  1                         /* OK */
+#endif
+
+#define MACRO_1 1
+#if MACRO_1                      /* OK */
+#endif
+
+#if    2 - 1                     /* OK */
+#elif  0 + 1                     /* OK */
+#endif
+
+#define MACRO_1 1
+#define MACRO_2 2
+
+#if    MACRO_2 - 1               /* OK */
+#elif  MACRO_1 &lt; MACRO_2         /* OK */
+#endif
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 20.8
+
+</PRE>
+</BODY>
+</HTML>

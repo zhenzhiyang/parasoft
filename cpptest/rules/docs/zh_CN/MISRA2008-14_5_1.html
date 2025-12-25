@@ -1,0 +1,123 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在相关命名空间中不得声明非成员通用函数 [MISRA2008-14_5_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在相关命名空间中不得声明非成员通用函数 [MISRA2008-14_5_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“参数相关查找（ADL）在为被调用函数的名称执行查找时，
+向搜索到的范围集添加了附加的关联命名空间。
+在其中一个附加命名空间中找到的通用函数将被添加到
+过载集合中并由过载选择 解决方案，这与开发者的期望不一致。
+[MISRA C++:2008 Rule 14-5-1]
+
+该规则检测从关联命名空间调用通用非成员函数。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假设如果相同的名称空间具有相同的名称和相同数量的参数，
+则可以调用来自相关命名空间的通用非成员函数，
+而不是全局作用域中的函数。
+
+"相关的命名空间是在参数相关查找期间搜索的附加命名空间。 
+该组关联的命名空间在ISO / IEC 14882：2003,3.4.2（2）
+中有所描述。" [MISRA C++:2008 Appendix C: Glossary]
+
+"通用函数是一个函数模板或操作符模板，
+可以在没有显式模板参数的情况下被调用，
+其参数是内置类型，也可以是通用参数。 "
+[MISRA C++:2008 Appendix C: Glossary]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您避免混淆（请参阅“说明”部分）。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+template &lt;typename T&gt;
+class B
+{
+public:
+    B operator+ ( long rhs){}
+    void f ()
+    {
+        *this + 10;        // calls NS::operator+
+    }
+};
+
+namespace NS
+{
+    class A { };
+    template &lt;typename T&gt; bool operator+ ( T, int ); // 违规
+}
+
+int main()
+{
+    B&lt;NS::A&gt; b;
+    b.f();
+    return 1;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+不要在关联的命名空间中声明非成员通用函数
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems. Chapter 6, Section 14, Rule 14-5-1
+
+</PRE>
+</BODY>
+</HTML>

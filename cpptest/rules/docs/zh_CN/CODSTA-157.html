@@ -1,0 +1,105 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+复合表达式的值不应该赋值给宽数据类型的一个对象 [CODSTA-157]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+复合表达式的值不应该赋值给宽数据类型的一个对象 [CODSTA-157]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C语言给予了编程人员足够的编码自由，并且允许
+不同算术类型间的自动赋值转换。然而，这种隐式
+转换的使用可能导致一些意外错误，比如潜在的精
+度丢失，有无符合转换或数据截断。" [MISRA C:2012]
+
+如果复合表达式的值赋给了一个更宽的数据类型，
+此规则将报告违规。
+
+术语 "复合表达式"和"相同数据类型" 及 "赋值" 
+的定义请参见标准 MISRA C:2012。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以有效减少开发易困惑的代码。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void goo(unsigned int u32p);
+
+double foo1( float f32p ) {
+    unsigned char u8a, u8b;
+    unsigned int u32a = u8a + u8b;               /* 违规 */
+    u32a = u8a + 10u;;                           /* 违规 */
+    goo(u8a &gt;&gt; 4);                               /* 违规 */
+    return f32p * 10.1f;                         /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void goo(unsigned int u32p);
+
+double foo1( float f32p ) {
+    unsigned char u8a, u8b;
+    unsigned int u32a = (unsigned int)u8a + u8b;               /* OK */
+    u32a = (unsigned int)(u8a + 10u);                          /* OK */
+    goo((unsigned int)u8a &gt;&gt; 4);                               /* OK */
+    return f32p * 10.1;                                        /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.6, 8.10 The essential type model
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

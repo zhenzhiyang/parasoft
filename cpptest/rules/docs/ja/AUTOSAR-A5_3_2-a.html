@@ -1,0 +1,307 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+null ポインターの間接参照を避ける [AUTOSAR-A5_3_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+null ポインターの間接参照を避ける [AUTOSAR-A5_3_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、null ポインタが間接参照されるおそれがある場合に、違反を検出します。
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v7.0
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[null チェックのため、変数が null であることがわかっている場合に違反をレポートする] パラメーター グループ:
+このチェックボックスをオンまたはオフにすることで、レポートされる違反の種類を指定できます。
+   * このオプションがオフの場合、ルールは、null 値が代入されているのが確実な変数に対してだけ違反をレポートします。
+   * このオプションがオンの場合、ルールは、null 値が代入されている変数のほかに、null チェックによって使用時点での 
+     null ポインタ参照が明記されている場合にも違反をレポートします。
+
+以下は後者の違反のサンプルです。
+
+    int b = (ptr == 0); /* null チェックによって違反の時点での null ポインタ参照が明記されている */
+    /* ... */
+    if (b) {
+        /* ... */
+        int i = *ptr; /* チェックボックスがオンの場合に違反がレポートされる */
+    }
+
+
+[次の中で null チェックが行われている場合を除く]
+このパラメーター グループを使用すると、null チェックによって期待しない違反がレポートされるのを軽減できます。
+関数またはマクロで null チェックが行われている場合、呼び出し側の関数で変数が null の可能性があると仮定するべきかどうかが
+パラメーターに基づいて判断されます。
+
+[マクロ呼び出し]
+このパラメーターは、マクロ内の null チェックを処理する方法を決定します。次のサンプルを例として説明ます。
+ 
+    #define FOO(P) if (P == 0) { /* ... */ }
+    
+    void bar(int* p)
+    {
+        FOO(p);
+        *p = 10; /* 違反かどうか? */
+    }
+    
+このチェックボックスがオフの場合、上記のサンプルに対して違反がレポートされます。
+
+このグループの他のパラメーターは、関数の可視性に関するものです。次のサンプルを例として説明します。
+
+    int* foo(int* p)
+    {
+        if (p == 0) {
+            /* ... */
+        }
+        return p; 
+    }
+    
+    void bar(int* p)
+    {
+        foo(p);
+        *p = 10; /* 違反かどうか? */
+    }
+
+bar() 内で違反はレポートされるべきでしょうか。それは、foo() の可視性とルールのパラメーター設定によります。
+
+[内部リンケージを持つ呼び出し先関数内で null チェックが行われている場合]
+このチェックボックスがオフの場合、上記のサンプルの関数 foo() に内部リンケージがある
+(定義されているコンパイル ユニットからだけアクセスできる) とき、違反がレポートされます。
+static global 関数および無名の名前空間の関数は内部リンケージを持っています。
+
+
+[呼び出し先グローバル関数内で null チェックが行われている場合]
+このチェックボックスがオフの場合、上記のサンプルの関数 foo() が非メンバー グローバル関数
+のとき、違反がレポートされます。
+
+[次の可視性の呼び出し先メンバー関数内で null チェックが行われている場合:]
+このパラメーターは、関数 foo() がメンバー関数である場合のルールの動作を定義します。
+チェックボックスがオフの場合、上記のサンプルの関数 foo() がメンバー関数のとき、常に
+違反がレポートされます。チェックボックスがオンの場合、以下のラジオ ボタンが利用できます。
+
+   * "public" 
+   * "public、protected"
+   * "任意の可視性"
+
+下の表は、チェックボックスがオンの場合に設定可能なパラメーターの組み合わせを表しています。
+各行はラジオ ボタン グループのオプションを表しています。
+
+                                  メンバー関数の可視性 (foo)
+パラメーター設定:                 | public | protected | private |
+"public"                          |    -   |     +     |   +     |
+"public、protected"               |    -   |     -     |   +     |
+"任意の可視性"	                  |    -   |     -     |   -     |
+
+表中の '+' 印は、上のサンプルに対して違反がレポートされることを表しています。
+
+
+[パラメーターとして NULL を受け入れない関数] テーブル
+パラメーターとして null を受け入れない関数を列挙します。
+
+[null を返す可能性のある外部関数] テーブル
+null を返す可能性のある関数を考慮するかどうかをパラメーターによって設定できます。
+よりよい結果を得られるよう、このルールには nullを返す可能性がある 標準ライブラリの
+関数のセットがあらかじめ定義されています。事前定義された関数がデフォルトで使用
+されます。これらの関数を編集したり、リストから削除したりすることはできませんが、
+[有効] 列のチェックボックスによって有効化/無効化できます。
+また、関数のセットを拡張して null を返す可能性があると仮定される関数を追加
+できます。
+
+以下はテーブルの列に関する説明です。
+* [有効] 列を使用すると、定義済みの関数のフロー解析を一時的に無効にすることができます。
+
+* [完全修飾型名または名前空間 (ワイルドカード)] 列には関数を宣言する型または名前空間の
+  完全修飾名を指定する必要があります。
+  任意の型 (または名前空間) で宣言された関数、また型や名前空間の外で宣言された関数
+  を指定するには '*' を使用します。
+
+* [関数名 (ワイルドカード)] 列には関数の名前を指定します。
+
+* [+ サブクラスの定義] 列は、指定されたクラスのサブクラスで定義されている指定された名前の関数
+  に対してこの列の設定を適用するかどうかを指定します。この設定は、インスタンス関数および
+  非インスタンス関数の両方に適用されることに注意してください。
+  
+* [null ではないパラメーター] 列ではNULL を受け入れないパラメーターの番号のリストを指定します。
+1 から始まるパラメーターの番号をカンマで区切って指定するか、 すべてのパラメーターが
+影響を受ける場合は '*' を指定します。
+
+
+正しくパラメーター化を行うための手順は、このヘルプ
+ページの 「サンプルコード」セクションに示されています。
+
+["dynamic_cast" 変換を null 値のソースとして扱う] パラメーターを使用すると、"dynamic_cast"
+変換を null 値のソースとみなすかどうかを指定できます。
+このオプションはデフォルトでオンです。
+
+class A {virtual void f();};  
+class B : public A {void bar();}; 
+
+static void foo(A* p)
+{
+    B* d = dynamic_cast&lt;B*&gt;(p); // オプションがオンの場合、null 値のソース
+    d-&gt;bar(); // オプションがオンの場合、違反がレポートされる
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+サンプルコード#1
+
+static void nullPointerDereference()
+{
+    int* pointerToNull = 0;
+    int variable = *pointerToNull; /* 違反 */
+}
+
+static void zeroTracking()
+{
+    int* pointerValue = 0;
+    int* pointerToNull = pointerValue;
+    int variable = *pointerToNull; /* 違反 */
+}
+
+static void multiPointer()
+{
+    int* zero = 0;
+    int** ppi = &amp;zero;
+    int* pi = *ppi;
+    int k = *pi; /* 違反 */
+}
+
+
+サンプルコード#2 - null を返す可能性のある関数のカスタマイズ:
+createInstance() が null を返す可能性があると仮定します。
+
+namespace mySpace {
+    class MyClass
+    {
+        public:
+            int getNumber();
+            static MyClass* createInstance();
+    };
+}
+
+static void usingFactory()
+{
+    mySpace::MyClass* instance = mySpace::MyClass::createInstance();
+    int num = instance-&gt;getNumber(); /* 違反 */
+}
+
+上記のコードの null ポインタ参照の可能性を指摘するには、次のように
+ルールをパラメーター化します。
+
+ - カスタム定義の null 返却関数を追加します:
+       [完全修飾型名または名前空間] フィールドの値: mySpace::MyClass
+       [関数名] フィールドの値: createInstance
+       mySpace::MyClass のサブクラスで定義された createInstance() も
+       null を返す可能性がある場合は、[+ サブクラスの定義] を使用します。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+null ポインタの間接参照を避けます。
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Top 25 Most Dangerous Software Errors
+CWE-476: NULL Pointer Dereference
+<A HREF="http://cwe.mitre.org/data/definitions/476.html">http://cwe.mitre.org/data/definitions/476.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-3-1
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 4.1.3 There shall be no occurrence of undefined or critical unspecified behaviour
+
+High Integrity C++ Coding Standard
+5.2.1 Ensure that pointer or array access is demonstrably within bounds of a valid object
+
+SEI CERT C Coding Standard
+EXP34-C. Do not dereference null pointers
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP34-C.+Do+not+dereference+null+pointers">https://wiki.sei.cmu.edu/confluence/display/c/EXP34-C.+Do+not+dereference+null+pointers</A>
+
+SEI CERT C Coding Standard
+MSC19-C. For functions that return an array, prefer returning an empty array over a null value
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value">https://wiki.sei.cmu.edu/confluence/display/c/MSC19-C.+For+functions+that+return+an+array%2C+prefer+returning+an+empty+array+over+a+null+value</A>
+
+SEI CERT C++ Coding Standard
+STR51-CPP. Do not attempt to create a std::string from a null pointer
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR51-CPP.+Do+not+attempt+to+create+a+std%3A%3Astring+from+a+null+pointer">https://wiki.sei.cmu.edu/confluence/display/cplusplus/STR51-CPP.+Do+not+attempt+to+create+a+std%3A%3Astring+from+a+null+pointer</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A5-3-2 Null pointers shall not be dereferenced
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-3-1 Minimization of run-time failures shall be ensured by the use of at least one of: (a) static analysis tools/techniques; (b) dynamic analysis tools/techniques; (c) explicit coding of checks to handle run-time faults
+
+</PRE>
+</BODY>
+</HTML>

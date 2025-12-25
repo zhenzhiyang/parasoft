@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免访问文件的资源竞争 [CERT_C-FIO24-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免访问文件的资源竞争 [CERT_C-FIO24-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+“一个程序对于相同文件进行两个或更多的文件操作，
+这将导致资源竞争，这一竞争来自建设文件名或路
+径名相同的资源在同一时间处理。如果攻击者可以
+修改文件，删除它，或者用另一个文件替换它，那
+么这个假设就不会成立”
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+该规则检测相同文件被多次打开，这将导致资源
+竞争。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+“攻击者可以在两个fopen()调用之间利用资源竞争或其他打开
+函数……覆盖现有文件”
+[SEI CERT C Coding Standard, FIO45-C. Avoid TOCTOU race conditions while accessing files]
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这条规则帮助您避免意外行为，并防止黑客访问文件
+(参见安全相关性)。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "r");
+    if (NULL != f) {
+        /* File exists, handle error */
+    } else {
+        if (fclose(f) == EOF) {
+            /* Handle error */
+        }
+        f = fopen(file, "w");    // VIOLATION
+        if (NULL == f) {
+            /* Handle error */
+        }  
+        /* Write to file */
+        if (fclose(f) == EOF) {
+            /* Handle error */
+        }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+ 
+void open_some_file(const char *file) {
+    FILE *f = fopen(file, "wx");
+    if (NULL == f) {
+        /* Handle error */
+    }
+    /* Write to file */
+    if (fclose(f) == EOF) {
+        /* Handle error */
+    }    
+}    // NO VIOLATION
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+2022 CWE Top 25 Most Dangerous Software Errors
+2019 CWE Weaknesses On the Cusp
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')
+<A HREF="http://cwe.mitre.org/data/definitions/362.html">http://cwe.mitre.org/data/definitions/362.html</A>
+
+SEI CERT C Coding Standard
+FIO24-C. Do not open a file that is already open
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open">https://wiki.sei.cmu.edu/confluence/display/c/FIO24-C.+Do+not+open+a+file+that+is+already+open</A>
+
+SEI CERT C Coding Standard
+FIO45-C. Avoid TOCTOU race conditions while accessing files
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files">https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files</A>
+
+DISA Application Security and Development Security Technical Implementation Guide (STIG)
+APSC-DV-001995: The application must not be vulnerable to race conditions.
+
+</PRE>
+</BODY>
+</HTML>

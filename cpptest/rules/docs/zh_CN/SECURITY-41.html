@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+如果你调用 'chroot' 请调用 'chdir' [SECURITY-41]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+如果你调用 'chroot' 请调用 'chdir' [SECURITY-41]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+对于被调用的进程 'chroot(dir)' 函数更改表面的根目录
+到一个指定的目录。这个目录作为以斜线开头的路径名。
+
+使用 chroot 创建的目录结构称监狱（jail），因为它将进程
+限于定义的空间内。但是 chroot 调用实际上并没有改变工作
+目录，所以如果新的根目录是当前目录的子目录，应用程序
+仍然可以访问外部资源。
+
+在运行 chroot 之前，应用程序应该显式地更改到监狱（jail）中的目录：
+    chdir(dir);
+    chroot(dir);
+或者在调用 chroot 之后更改到一个与新的根目录相关的目录：
+    chroot(dir);
+    chdir("/");
+
+如果你调用 'chroot' 却没有在 chroot 调用相同的方法中
+调用 'chdir' 时，这条规则将会报告一个违规。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+减少由于当前的目录被留在 chroot 监狱（jail）外导致的越狱风险。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void Example(const char *path)
+{
+    chroot(path); /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void Repair(const char *path)
+{
+    chdir(path);
+    chroot(path); /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-243: Creation of chroot Jail Without Changing Working Directory
+   <A HREF="http://cwe.mitre.org/data/definitions/243.html">http://cwe.mitre.org/data/definitions/243.html</A>
+
+2. Best Practices for UNIX chroot() Operations
+   <A HREF="http://www.unixwiz.net/techtips/chroot-practices.html">http://www.unixwiz.net/techtips/chroot-practices.html</A>
+
+3. How to break out of a chroot() jail
+   <A HREF="http://www.bpfh.net/simes/computing/chroot-break.html">http://www.bpfh.net/simes/computing/chroot-break.html</A>
+
+</PRE>
+</BODY>
+</HTML>

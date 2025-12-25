@@ -1,0 +1,165 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+'&lt;&lt;' 运算符常量表达式中的整数溢出或下溢 [CERT_C-INT30-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+'&lt;&lt;' 运算符常量表达式中的整数溢出或下溢 [CERT_C-INT30-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当一个整形值增长到非常大相关的表示已经不能存储时，
+整形溢出或者环绕发生。当这种情况发生时了，这个值
+可能环绕变成一个非常小的值或者负值。
+例如： INT_MAX &lt;&lt; 1
+
+然而这种情况下的意外行为依赖于包装，如果
+包装不是预期的可能会发生严重的后果。
+
+参见: PB-66_a
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+这条规则检查以下运算符:
+    &lt;&lt;  (左移)
+
+这条规则只检查当提到运算符的两个操作数
+是任何以下内容：
+    * 整数字面常数
+    *  枚举常量
+    *  用字面字数常量或者枚举常量初始化的
+      const 整型变量或者const 枚举变量
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+
+意外的整型溢出产生导致意外的行为可能
+导致崩溃。在这种情况下的溢出设计循环索引变量，
+导致无限循环的可能性也很高。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+意外的整型溢出非常危险,计算出来的结果（不正确的）
+可能用于多个敏感的地方,例如:
+- 整型操作数的指针运算,包括数组索引
+- 声明数组长度变量的赋值表达式
+- 前后缀表达式[]或者在
+   数组对象的元素的下标指定的
+  方括号[]里的表达式。
+- 函数参数类型为size_t或者 rsize_t (例如，一个传给
+  内存分配的参数)
+- 在重要的安全代码
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo()
+{
+    // 这个例子假设int有32位
+
+    //操作类型是signed int; 范围 [-2147483648, 2147483647]
+    //这个操作得当结果 -2
+    2147483647 &lt;&lt; 1;                    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void foo()
+{
+    // 这个例子假设int有32位
+
+    //没有溢出的示例:
+
+    // 操作数类型是 unsigned int; range [0, 4294967295] [0, 4294967295]
+    // 转换结果是 4294967294
+    2147483647U &lt;&lt; 1;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M5-19-1. Evaluation of constant unsigned integer expressions shall not lead
+   to wrap-around
+
+2. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-190: Integer Overflow or Wraparound
+   <A HREF="https://cwe.mitre.org/data/definitions/190.html">https://cwe.mitre.org/data/definitions/190.html</A>
+
+3. CWE-191: Integer Underflow (Wrap or Wraparound)
+   <A HREF="https://cwe.mitre.org/data/definitions/191.html">https://cwe.mitre.org/data/definitions/191.html</A>
+
+4. High Integrity C++ Coding Standard
+   4.2.2. Ensure that data loss does not demonstrably occur in an integral
+   expression
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-19-1
+
+6. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 12.4
+
+7. SEI CERT C Coding Standard
+   INT30-C. Ensure that unsigned integer operations do not wrap
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap">https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap</A>
+
+8. SEI CERT C Coding Standard
+   INT32-C. Ensure that operations on signed integers do not result in
+   overflow
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow">https://wiki.sei.cmu.edu/confluence/display/c/INT32-C.+Ensure+that+operations+on+signed+integers+do+not+result+in+overflow</A>
+
+</PRE>
+</BODY>
+</HTML>

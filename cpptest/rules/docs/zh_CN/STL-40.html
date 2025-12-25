@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+调用 swap 时，使用 using 声明 std::swap，然后调用 swap 不需要命名空间限定 [STL-40]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+调用 swap 时，使用 using 声明 std::swap，然后调用 swap 不需要命名空间限定 [STL-40]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当调用 swap 时，, 为 std::swap 使用一个 using 声明，
+然后调用 swap 而不需要命名空间限定。"
+参见: STL-41, STL-42
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"当编译器碰到对 swap 的调用时， 它会搜索正确的 swap 来调用。
+C++ 的名称查找规则确保这会在全局范围或与类型 T 在同一个
+命名空间中找到任何T-标记的 swap。 如果没有T-标记的 swap
+存在，编译器将使用 std 中的 swap， 感谢 using 声明能够使
+std::swap 在函数内可见。 然而即使这样， 编译器跟倾向于
+一个 std::swap T-标记的特化而不是一般的模板， 所以
+如果 std::swap 已经由 T 特化， 特定的版本将会被使用。
+你需要小心的一件事情是不限定调用， 因为这将会影响到 
+C++ 如何确定要调用的函数。 例如， 如果你要编写对 swap 
+的调用以下列方式，
+
+std::swap(obj1, obj2); // 错误的方式来调用 swap
+
+你会强制编译器来对待只有在 std 的 swap，  
+从而消除在其他地方定义了得到一个更合适的特定 T 
+版本的可能性。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+using namespace std;
+
+template&lt;typename T&gt;
+void doSomething( T&amp; obj1, T&amp; obj2 ) {
+    std::swap( obj1, obj2 );              // 违规
+}
+
+void foo( int a, int b ) {
+    doSomething&lt;int&gt;( a, b );
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;vector&gt;
+
+using namespace std;
+
+template&lt;typename T&gt;
+void doSomething( T&amp; obj1, T&amp; obj2 ) {
+    using std::swap;
+    swap( obj1, obj2 );                   // OK
+}
+
+void foo( int a, int b ) {
+    doSomething&lt;int&gt;( a, b );
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 4, Item 25
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

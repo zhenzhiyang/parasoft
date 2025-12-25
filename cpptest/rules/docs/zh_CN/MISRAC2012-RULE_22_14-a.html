@@ -1,0 +1,151 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+线程同步对象不应该被线程初始化 [MISRAC2012-RULE_22_14-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+线程同步对象不应该被线程初始化 [MISRAC2012-RULE_22_14-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则可以检测到线程同步对象在线程中被初始化的情况。
+
+关于识别的创建线程的函数列表，参见规则 BD-TRS-THRTHR。
+
+此规则识别以下初始化函数:
+
+&lt;threads.h&gt; (C Standard Library)
+    int mtx_init( mtx_t* mutex, int type );
+    int cnd_init( cnd_t* cond );
+
+&lt;thread&gt; (C++ Standard Library)
+    std::mutex::mutex();
+    std::timed_mutex::timed_mutex();
+    std::recursive_mutex::recursive_mutex();
+    std::recursive_timed_mutex::recursive_timed_mutex();
+    
+&lt;pthread.h&gt; (POSIX)
+    int pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr);
+    int pthread_cond_init(pthread_cond_t *restrict cond, const pthread_condattr_t *restrict attr);
+    
+&lt;synhapi.h&gt; (Windows)
+  HANDLE CreateMutex (LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCTSTR lpName);
+  HANDLE CreateMutexA (LPSECURITY_ATTRIBUTES lpMutexAttributes, WINBOOL bInitialOwner, LPCSTR lpName);
+  HANDLE CreateMutexW (LPSECURITY_ATTRIBUTES lpMutexAttributes, WINBOOL bInitialOwner, LPCWSTR lpName);
+  HANDLE CreateMutexExA (LPSECURITY_ATTRIBUTES lpMutexAttributes, LPCSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);
+  HANDLE CreateMutexExW (LPSECURITY_ATTRIBUTES lpMutexAttributes, LPCWSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);    
+  
+  HANDLE CreateSemaphore(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG  lInitialCount, LONG lMaximumCount, LPCTSTR lpName);
+  HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG  lInitialCount, LONG lMaximumCount, LPCSTR lpName);
+  HANDLE CreateSemaphoreExW (LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG lInitialCount, LONG lMaximumCount, LPCWSTR lpName, DWORD dwFlags, DWORD dwDesiredAccess);
+
+  VOID InitializeConditionVariable (PCONDITION_VARIABLE ConditionVariable);
+
+  VOID InitializeCriticalSection (LPCRITICAL_SECTION lpCriticalSection);
+  WINBOOL InitializeCriticalSectionAndSpinCount (LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount);
+  WINBOOL InitializeCriticalSectionEx (LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount, DWORD Flags);
+
+  WINBOOL InitializeSynchronizationBarrier (LPSYNCHRONIZATION_BARRIER lpBarrier, LONG lTotalThreads, LONG lSpinCount);
+    
+如这些函数中任何一个从线程入口点函数被调用（直接或间接），
+则该规则将报告违规行为。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+在线程内初始化线程同步对象会导致未定义行为。它可能会导致
+线程同步对象在被初始化之前被访问。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+这个规则可以帮助你防止线程访问具有不确定状态的线程同步对象。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread;
+pthread_mutex_t mutex;           
+
+void *foo( void* ignore )
+{
+    pthread_mutex_init(&amp;mutex, NULL); // 违规
+    return 0;
+}
+
+int main(void)
+{
+    pthread_create(&amp;thread, NULL, &amp;foo, NULL);
+    return 0;
+}
+
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复这段代码，赢在创建的线程外初始化线程同步对象。
+
+#include&lt;pthread.h&gt;
+
+pthread_t thread;
+pthread_mutex_t mutex;           
+
+void *foo( void* ignore )
+{             
+    return 0;
+}
+
+int main(void)
+{
+    pthread_mutex_init(&amp;mutex, NULL); // 未违规
+    pthread_create(&amp;thread, NULL, &amp;foo, NULL);             
+    return 0;
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Amendment 4 Updates for ISO/IEC 9899:2011/2018 Phase 3 - Multi-threading and atomics
+2.2 Section 8 - Rules, Rule 22.14
+
+</PRE>
+</BODY>
+</HTML>

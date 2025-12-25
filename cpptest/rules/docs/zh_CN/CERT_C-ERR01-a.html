@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用错误指示符 'errno' [CERT_C-ERR01-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用错误指示符 'errno' [CERT_C-ERR01-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“‘errno’是C[和c++]的一种功能，理论上应该很有用，
+但在实践中，这个标准对它的定义很差。非零值可能表示也可能不表示出现了问题;因此，它不应被使用。
+即使对于定义了“errno”行为的函数，
+在调用函数之前最好检查输入的值，而不是依赖于使用'errno'来捕获错误" [MISRA-C:2004]
+此规则检测代码中何时使用“errno”标识符。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助您阻止虚假的错误报告。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+void f1 ( const char * str )
+{
+    errno = 0;             // 违规
+    int i = atoi ( str );
+    if ( 0 != errno )      // 违规
+    {
+        //...
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过用检查函数参数的代码替换使用'errno'来修复代码。
+
+#include &lt;stdlib.h&gt;
+void f1 ( const char * str )
+{
+    if ( str )             // OK
+    {
+        atoi( str );
+    }
+}}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A17-1-1. Use of the C Standard Library shall be encapsulated and isolated
+
+2. AUTOSAR C++14 Coding Guidelines
+   M19-3-1. The error indicator errno shall not be used
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.5 Libraries, AV Rule 17
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 19, Rule 19-3-1
+
+5. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20
+
+6. Origin: Misra Guidelines - Rule 119
+
+7. SEI CERT C Coding Standard
+   ERR01-C. Use ferror() rather than errno to check for FILE stream errors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ERR01-C.+Use+ferror%28%29+rather+than+errno+to+check+for+FILE+stream+errors">https://wiki.sei.cmu.edu/confluence/display/c/ERR01-C.+Use+ferror%28%29+rather+than+errno+to+check+for+FILE+stream+errors</A>
+
+8. High Integrity C++ Coding Standard
+   17.2.1. Wrap use of the C Standard Library
+
+</PRE>
+</BODY>
+</HTML>

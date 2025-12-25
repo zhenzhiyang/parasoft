@@ -1,0 +1,111 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+外部リンケージを持つ関数のインライン定義には、静的オブジェクトの定義や使用が含まれていてはならない [CERT_C-MSC40-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+外部リンケージを持つ関数のインライン定義には、静的オブジェクトの定義や使用が含まれていてはならない [CERT_C-MSC40-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「外部リンケージを持つ関数のインライン定義には、静的またはスレッド
+記憶域期間を持つ変更可能なオブジェクトの定義が含まれていてはいけません。
+また、内部リンケージを持つ識別子への参照が含まれていてはいけません。」
+[ISO/IEC 9899:2011]
+
+「関数に外部定義およびインライン定義がある場合、処理系はどちらの定義を
+選択して呼び出してもかまいません (関数の 2 つの呼び出しが異なる定義を
+呼び出し、片方では外部定義、もう片方ではインライン定義を使用することも
+できます)。そのため、これらの定義が内部的にリンクされたオブジェクトまたは
+ 静的またはスレッド記憶域期間を持つ変更可能なオブジェクトを参照している
+場合、問題が起こる可能性があります。」[CERT-MSC40-C]
+
+このルールは、外部リンケージを持つインライン関数に以下のいずれかが
+含まれている場合に違反をレポートします。
+- 静的記憶域期間を持つ変更可能なオブジェクトの定義
+- 内部リンケージを持つ識別子への参照
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未規定の動作を防ぐのに役立ちます。
+
+「インライン定義は、外部定義の代替を提供し、同じ翻訳単位内の任意の
+呼び出しを実装するのに使用される可能性があります。関数の呼び出しが
+インライン定義を使用するか、外部定義を使用するかは未規定です。」
+[ISO/IEC 9899:2011]
+
+「インライン定義は外部定義とも他の翻訳定義のインライン定義とも
+異なるため、静的記憶域期間を持つすべてのオブジェクトも定義に
+よって異なります。」[ISO/IEC 9899:2011]
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+static int si = 3;
+
+extern inline int foo(int a) {                 // 違反
+  return a * si;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int i = 3;
+
+extern inline int foo(int a) {                 // OK
+  return a * i;
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   MSC40-C. Do not violate constraints
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC40-C.+Do+not+violate+constraints">https://wiki.sei.cmu.edu/confluence/display/c/MSC40-C.+Do+not+violate+constraints</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.7.4 Function specifiers
+
+</PRE>
+</BODY>
+</HTML>

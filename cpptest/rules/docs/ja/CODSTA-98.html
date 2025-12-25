@@ -1,0 +1,161 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+すべての if...else 構文は、最後に else 句または最後の else 句が必要ではない理由を表すコメントを必要とする [CODSTA-98]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+すべての if...else 構文は、最後に else 句または最後の else 句が必要ではない理由を表すコメントを必要とする [CODSTA-98]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「すべての if...else 構文は、最後に else 句または最後の else 句が必要ではない
+理由を表すコメントを必要とします。
+このルールは、if 文の後に 1 つ以上の else if がある場合にだけ適用されます。」
+
+このルールは、最後の else が必要ではない理由を説明するコメントは、
+最後の else if の閉じ括弧 '}' と同じ行にあり、else という単語を含むものと
+みなします。
+ 
+関連ルール
+CODSTA-23、MISRA2004-14_10
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+最後の else は空でもかまいませんが (ルールは違反をレポートしない)、
+明確さのため、最後の else が空である理由を説明するコメントを追加する
+ほうがよいでしょう。
+
+一連の else ｉｆ の代わりに switch 文を使用するほうがよい場合もあります。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「最後の else 句を用意すると (または最後の else が必要でない理由を説明する
+コメントを追加すると)、一連の else if ですべてのケースが処理されていることを
+保証できます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+enum Status { S1, S2, S3 };
+void foo(int a, enum Status s)
+{
+    if (a &lt; 0)
+    {
+    }
+    else if (a &gt; 3)   // 違反 - 最後に else 句もコメントもない
+    {
+    }
+    
+    if (s == S1)
+    {
+    }
+    else if (s == S2)
+    {
+    }
+    else if (s == S3)   // 違反 - 最後に else 句がなく、コメントが認識できない
+    {
+    }
+    // 可能性のあるすべてのケースが処理されているため、最後の else は必要ない
+
+    // OK: else if がないため、最後の else は必要ではない
+    if(a &lt; 0)
+    {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+enum Status { S1, S2, S3 };
+void foo(int a, enum Status s)
+{
+    // 修正: 最後に else が追加された
+    if (a &lt; 0)
+    {
+    }
+    else if (a &gt; 3)   // OK - 最後に else が追加された
+    {
+    }
+    else
+    {
+    }
+    
+    // 修正: else が必要ではない理由を説明するコメントが
+    // 正しい行に置かれた
+    if (s == S1)
+    {
+    }
+    else if (s == S2)
+    {
+    }
+    else if (s == S3)   // OK - 'else' という単語を含むコメントが '}' の行にある
+    {
+    } // 可能性のあるすべてのケースが処理されているため、最後の else は必要ない
+
+    // 一連の if...else を switch で置き換えるほうがよい場合もある
+    switch (s)
+    {
+        case S1:
+            break;
+        case S2:
+            break;
+        case S3:
+            break;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 192
+
+</PRE>
+</BODY>
+</HTML>

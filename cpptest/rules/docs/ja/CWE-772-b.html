@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基底クラスとして使用され仮想関数を持つクラスに仮想デストラクタを定義する [CWE-772-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基底クラスとして使用され仮想関数を持つクラスに仮想デストラクタを定義する [CWE-772-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+基底クラスとして使用されていて仮想関数を持つクラスは、仮想デストラクタを定義しなければなりません。
+仮想関数を持っているが仮想デストラクタを持っていないクラスが基底クラスとして使用される場合、
+そのクラスへのポインタが使用されると予想外の動作が起こることがあります。ポインタが派生クラスの
+インスタンスに割り当てられ、そのポインタに対して delete が使用された場合、基底クラスのデストラクタ
+だけが呼び出されます。 派生クラスのデストラクタの呼び出しに依存している場合、プログラムは正常に
+機能しません。
+
+関連ルール
+OOP-23、OOP-24、OOP-31
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+データの不正を防止するために仮想デストラクタを定義します。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class Base            // 違反
+{
+    public:
+        virtual void foo( );
+        ~Base( );
+};
+
+class Derived : public Base{};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class Base           // OK
+{
+    public:
+        virtual void foo( );
+        virtual ~Base( );
+};
+
+class Derived : public Base{};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 7 Classes - 7.5 Constructors and Destructors - Rule 26
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 78
+
+3. SEI CERT C++ Coding Standard
+   OOP52-CPP. Do not delete a polymorphic object without a virtual destructor
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP52-CPP.+Do+not+delete+a+polymorphic+object+without+a+virtual+destructor">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP52-CPP.+Do+not+delete+a+polymorphic+object+without+a+virtual+destructor</A>
+
+4. 2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-772: Missing Release of Resource after Effective Lifetime
+   <A HREF="https://cwe.mitre.org/data/definitions/772.html">https://cwe.mitre.org/data/definitions/772.html</A>
+
+</PRE>
+</BODY>
+</HTML>

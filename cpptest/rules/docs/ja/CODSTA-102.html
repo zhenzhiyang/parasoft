@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+副作用がある単一の演算子は適切なコンテキストでだけ使用する [CODSTA-102]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+副作用がある単一の演算子は適切なコンテキストでだけ使用する [CODSTA-102]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「副作用がある単一の演算子は、以下のコンテキストでだけ使用します。
+- 単独で
+- 代入の右辺
+- 条件
+- 関数呼び出しで副作用のある唯一の引数式として
+- ループの条件
+- switch 条件
+- 連結された演算の一部として」
+
+このルールは、副作用がある式が上記のいずれでもないコンテキストで
+使用されている場合に違反をレポートします。
+
+このルールは、次の副作用を検出します。
+- インクリメント、デクリメント、代入演算によるオブジェクトの変更
+- 'new'、'delete' または 'throw' 文の使用
+
+このルールでは、副作用のある関数の呼び出しは副作用として認識されません。
+これは、CODSTA-103 ルールで実装されています。
+
+「定数式が伴う副作用は容認されます。」
+関連ルール
+CODSTA-103
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+ 
+volatile オブジェクトへのアクセスは副作用として認識されません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「ルールは、不明確、誤解を招く、あいまい、または未指定または未定義の
+振る舞いにつながる式での副作用を禁止します。」
+
+式の中の副作用が隠ぺいされるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int g;
+void bar(int, int*);
+int foo1(int p, int *r) {
+    int i;
+    i = g - ++p;        // 違反 - "++p" が単独でない
+    for (int j = 0; j &lt; 10; ++j); // OK - 単独である
+    if (i++ &lt; *r);      // 違反 - 単独でない
+    if (i++ &lt; 0);       // OK - 定数を伴う式
+    r[++i];             // 違反 - "++i" が "[]" のコンテキストにある
+    bar(g++, r);        // 違反 - 唯一の引数ではない
+    bar(g++, 0);        // OK - 他の引数が定数
+    return g++ + i;     // 違反 - 単独ではない
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int g;
+void baz(int);
+void bar(int, int*);
+int foo1(int p, int *r) {
+    int i;
+    ++p;
+    i = g - p;          // OK
+    for (int j = 0; j &lt; 10; ++j); // OK
+    i++;
+    if (i &lt; *r);        // OK
+    if (i++ &lt; 0);       // OK
+    ++i;
+    r[i];               // OK
+    g++;
+    bar(g, r);          // OK
+    bar(g++, 0);        // OK
+
+    // その他の例
+    i /= ++p;           // OK - 代入の右辺
+    if (i++);           // OK - 条件の中
+    baz(g++);           // OK - 副作用のある唯一の引数
+    while(g++);         // OK - ループの条件
+    switch(g++);        // OK - switch 条件
+    return g++;         // OK - 代入の右辺に類似
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.25 Expressions, AV Rule 204
+
+</PRE>
+</BODY>
+</HTML>

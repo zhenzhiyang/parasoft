@@ -1,0 +1,159 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应违反单个定义规则 [GLOBAL-ONEDEFRULE]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应违反单个定义规则 [GLOBAL-ONEDEFRULE]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"程序中使用的每个非内联函数或对象应该只包含一个定义; 无需要求诊断。
+定义应该是非常显示存在于程序中，可以在标准库或自定义库，或者隐式定义。"
+[ISO/IEC 14882:1998]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则会分析测试范围下的所有文件中的声明和定义。
+由于这个原因，可能会因为所选择的测试范围
+不同而呈现不同结果。
+
+该规则会基于所选测试范围下所有文件进行扫描分析。所以，推荐在测试时，选择一个
+单独，完整，可链接的模块进行扫描分析。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"违反 'One Definition Rule' 会导致未知行为。"
+[MISRA C++:2008 Rule 3-2-2]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp'、'test2.cpp' 和 'test.h'。
+
+/* test.h */
+extern int x1;
+extern int x2;              /* 违规 - 测试范围内没有定义 'x2'*/
+extern void foo1();
+extern void foo2();         /* 违规 - 测试范围内没有定义 'foo2()' */
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 0;                 /* 违规 - 对象 'x1' 没有外部定义存在于 'test2.cpp' 中*/
+void foo1() { /*...*/ }     /* 违规 - 'foo1()' 没有外部定义存在于 'test2.cpp' 中 */
+static void bar()
+{
+    foo1();
+    foo2();
+}
+
+/* test2.cpp */
+#include "test.h"
+int x1;                     /* 违规 - 对象 'x1' 有一个外部定义存在于 'test2.cpp' */
+void foo1() { /*...*/ }     /* 违规 - 'foo1()' 有一个外部定义存在于 'test2.cpp'*/
+static int bar()
+{
+    return x1 + x2;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+假定: 测试范围仅包含 'test1.cpp'、'test2.cpp' 和 'test.h'。
+
+/* test.h */
+extern int x1;              /* OK */
+extern int x2;              /* OK */
+extern int x3;              /* OK - 测试范围内没有定义'x3' 对象*/
+extern void foo1(int);      /* OK */
+extern void foo1(int*);     /* OK */
+extern void foo2(int);      /* OK - 测试范围内没有定义 'foo2' 函数*/
+
+/* test1.cpp */
+#include "test.h"
+int x1 = 1;                 /* OK - 测试范围仅包含一个外部定义 */
+void foo1(int) { /*...*/ }  /* OK - 测试范围仅包含一个外部定义*/
+static int s1;              /* OK - 内部链接标识符 */
+const int c1 = 1;           /* OK - 内部链接标识符 */
+namespace {
+    int n1;                 /* OK - 未知 namespace 中的标识符 */
+}
+
+/* test2.cpp */
+#include "test.h"
+int x2;                     /* OK - 测试范围仅包含一个外部定义 */
+void foo1(int*) { /*...*/ } /* OK - 测试范围仅包含一个外部定义 */
+static int s1;              /* OK - 内部链接标识符 */
+const int c1 = 1;           /* OK - 内部链接标识符 */
+namespace {
+    int n1;                 /* OK - 未知 namespace 中的标识符 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+   
+1. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Section 6: Rules, Rule 3-2-2
+
+2. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.2.1 The one-definition rule shall not be violated
+
+3. ISO/IEC 14882:1998 Programming languages -- C++
+   3.2 One definition rule
+
+4. AUTOSAR C++14 Coding Guidelines
+   M3-2-2. The One Definition Rule shall not be violated
+
+5. SEI CERT C++ Coding Standard
+   DCL60-CPP. Obey the one-definition rule
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL60-CPP.+Obey+the+one-definition+rule">https://wiki.sei.cmu.edu/confluence/display/cplusplus/DCL60-CPP.+Obey+the+one-definition+rule</A>
+
+</PRE>
+</BODY>
+</HTML>

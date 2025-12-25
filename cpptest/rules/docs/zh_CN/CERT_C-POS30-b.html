@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应当使用函数 'read' 和 'readlink' 返回的值 [CERT_C-POS30-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应当使用函数 'read' 和 'readlink' 返回的值 [CERT_C-POS30-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"传统上，字符串表示为包含以 NULL 字符结尾的数据的内存区域。 较旧的字符串处理方法经常依赖此 NULL 字符来确定字符串的长度。 如果将不包含 NULL 终止符的缓冲区传递给这些函数之一，则该函数将读取缓冲区的末尾。" [CWE-170]
+
+函数'read'、'readlink'读取数据并将其放入缓冲区，但不要在末尾附加空字符。因此，缓冲区的内容可能没有正确地以空值终止。将此类缓冲区传递给假定以空字符结尾的字符串（例如 strlen、strcpy）的函数可能会导致应用程序崩溃或其他严重问题。
+
+函数'read'、'readlink'成功完成后返回放置在缓冲区中的字节数。 该值可用于检查读入缓冲区的字符串长度是否正确。
+
+如果调用'read'或'readlink'，但未以任何方式使用返回值，则此规则报告违规。例如，返回值应该分配给变量、从函数返回、检入选择或迭代语句、传递给函数等。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+可以通过将函数调用强制转换为 void 来显式忽略函数返回值。 在这种情况下，不报告违规行为。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则检测忽略 'read' 或 'readlink' 返回值的代码，这可能导致字符串缓冲区不是以 null 结尾的。
+
+"如果字符串中省略了空字符，则大多数复制字符串函数将读取数据，直到找到空字符为止，甚至在字符串的预期边界之外读取数据。这样可以：
+ - 由于分段错误导致崩溃
+ - 导致敏感的相邻内存被复制并发送给其他人
+ - 当副本被写入固定大小的缓冲区时触发缓冲区溢出" [CWE-170]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+void foo1 ( const char *path )
+{
+  char buf[ 256 ];
+
+  // The value returned from 'readlink' is not used
+  readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );    // Violation
+
+  // readlink does not append null to 'buf'
+
+  // length = strlen(buf);      // strlen expects null-terminated strings
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+#include &lt;string.h&gt;
+
+// Examples of code which do not produce violations
+
+void doSth ( ssize_t );
+ssize_t foo0 ( const char *path )
+{
+  char buf[ 256 ];
+  ssize_t len;
+
+  // Examples of "using" readlink return value:
+  len = readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );     // OK
+  if ( readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ) );    // OK
+  doSth ( readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ) ); // OK
+  return readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] );    // OK
+}
+
+void foo1 ( const char *path )
+{
+  char buf[ 256 ];
+  size_t buflen = sizeof buf / sizeof buf[ 0 ];
+  int len = readlink ( path, buf, buflen );    // OK
+
+  if ( len == -1 ) {
+    // some error
+  } else if ( len &gt;= buflen ) {
+    // content might be truncated
+  } else {
+    buf[ len ] = '\0';
+    // Can use 'buf' in functions requiring null-terminated strings
+    // strlen ( buf );
+  }
+}
+
+void foo3 (const char *path)
+{
+  char buf[ 256 ];
+
+  // readlink value can be ignored by casting the call to null
+  // (violation will not be reported)
+
+  ( void ) readlink ( path, buf, sizeof buf / sizeof buf[ 0 ] ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. CWE-170: Improper Null Termination
+   cwe.mitre.org/data/definitions/170.html
+
+2. SEI CERT C Coding Standard
+   POS30-C. Use the readlink() function properly
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly">https://wiki.sei.cmu.edu/confluence/display/c/POS30-C.+Use+the+readlink%28%29+function+properly</A>
+
+3. 'readlink' specification
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/readlink.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/readlink.html</A>
+
+4. 'read' specification
+   <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/functions/read.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/read.html</A>
+
+</PRE>
+</BODY>
+</HTML>

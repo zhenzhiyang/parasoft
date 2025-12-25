@@ -1,0 +1,63 @@
+$$
+#<Template name="Pointer type post-condition check">
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+#    </Properties> 
+#    <Inputs>
+#        <Input name="USE_WIZARD_ASSERTIONS" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseWizardAssertionsProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input>
+#        <Input name="EXPECTED_VALUE" type="string" >
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.generator.tja.ItemChooserProvider">
+#				 <Argument name="VALUE" value="ACTUAL" />
+#                <Argument name="VALUE" value="NULL"/>
+#                <Argument name="VALUE" value="NOT NULL"/>
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_AUTOGEN"/>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_assert_ptr_xml.tja";\$
+$$else:\$$
+$TFP = quote(TYPE_FIRST_PART);
+ TSP = quote(TYPE_SECOND_PART);\$
+$$if KIND == "POST_COND":\$$
+$$  if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "PREPOST_REPORT":\$$
+$$  if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_REPORT_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$  else:\$$
+$$INDENT$$CPPTEST_REPORT_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));
+$$  end\$$
+$$elif KIND == "POST_ASSERT":\$$
+$$  if USE_WIZARD_ASSERTIONS == "TRUE":\$$
+$$    if EXPECTED_VALUE == "ACTUAL":\$$
+$$      if TYPENAME != "":\$$
+$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$$TYPENAME$$ $$VAR_NAME$$", ( $$VAR_NAME$$ ));
+$$      else:\$$
+$$INDENT$$CPPTEST_POST_CONDITION_PTR("$$MSG_PREFIX$$$TFP$ $$VAR_NAME$$ $TSP$", ( $$VAR_NAME$$ ));
+$$      end\$$
+$$    elif EXPECTED_VALUE == "NULL":\$$
+$$INDENT$$CPPTEST_ASSERT_EQUAL(0, ( $$VAR_NAME$$ ) );
+$$    else:\$$
+$$INDENT$$CPPTEST_ASSERT(0 != ( $$VAR_NAME$$ ) );
+$$    end\$$
+$$  else:\$$
+$$INDENT$$// CPPTEST_ASSERT_EQUAL(0, ( $$VAR_NAME$$ ) );
+$$  end\$$
+$$end\$$
+$$end\$$

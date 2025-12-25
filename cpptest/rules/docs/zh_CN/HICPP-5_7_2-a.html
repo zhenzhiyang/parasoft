@@ -1,0 +1,133 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+指向成员虚拟函数的指针只应该被测试是否与空指针常量相等 [HICPP-5_7_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+指向成员虚拟函数的指针只应该被测试是否与空指针常量相等 [HICPP-5_7_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向成员虚拟函数的指针与非空指针常量之外的任何东西之间的相等比较结果是未指定的。"
+[AUTOSAR A5-10-1]
+
+此规则检测当将虚拟成员函数的地址用作等式运算符 (== 或 !=) 的操作数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当虚拟成员函数的指针与空指针常量 (nullptr) 进行比较时，此规则不会触发。
+
+当使用指向虚拟成员函数的间接指针作为相等操作符的操作数时，不会触发此规则。
+
+例如，下面的代码不会触发该规则:
+
+class C {
+public:
+    virtual void vfoo();
+};
+
+void bar() {
+    void (C::*fp)() = &amp;C::vfoo;
+    if (fp == 0) { }             // 不违规
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则有助于防止未指定的结果。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C {
+public:
+    virtual void vfoo();
+    void foo();
+};
+
+void bar() {
+    if (&amp;C::vfoo == 0) {                  // 违规
+    }
+    if (&amp;C::vfoo != &amp;C::foo) {            // 违规
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+要修复代码，不要将虚成员函数的指针与除空指针常量 (nullptr) 
+之外的任何东西进行比较。
+
+class C {
+public:
+    virtual void vfoo();
+    void foo();
+};
+
+void bar() {
+    if (&amp;C::vfoo == nullptr) {            // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A5-10-1. A pointer to member virtual function shall only be tested for
+   equality with null-pointer-constant
+
+2. High Integrity C++ Coding Standard
+   5.7.2. Ensure that a pointer to member that is a virtual function is only
+   compared (==) with nullptr
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 13.3.4 A comparison of a potentially virtual pointer to member function shall only be with nullptr
+
+</PRE>
+</BODY>
+</HTML>

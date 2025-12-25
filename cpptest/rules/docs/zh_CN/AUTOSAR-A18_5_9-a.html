@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当分配失败时，用户定义的'new'操作符应该抛出'std::bad_alloc'异常 [AUTOSAR-A18_5_9-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当分配失败时，用户定义的'new'操作符应该抛出'std::bad_alloc'异常 [AUTOSAR-A18_5_9-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+替换任何动态内存分配或重新分配
+函数必须满足相应的语义需求
+'Required behavior':替换函数的子句。(CERT-MEM55-CPP)
+
+如果替换函数未能实现适用于'Required behavior'的语义，则该行为是未定义的。
+
+对于'new' 运算符:c++标准ISO/IEC 14882:2014定义了以下'Required behavior'
+- 运算符 new(std::size_t):
+  "Required behavior:返回一个非空指针到对齐的存储位置(3.7.4)，否则抛出一个bad_alloc异常。"
+
+- 运算符 new[](std::size_t):
+  "Required behavior:与运算符new相同(std::size_t)。"
+
+此规则发现替换函数“运算符new”和“运算符new[]”，它们从不抛出“std::bad_alloc”异常。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+当抛出'std::bad_alloc'异常时，规则会触发，但它是在try-catch语句块中捕获的，
+该语句块捕获'std::bad_alloc'、'std::exception'或所有异常。
+
+'std::bad_alloc'异常可以直接从运算符函数或运算符函数内部调用的另一个函数中抛出。
+该规则分析了嵌套函数调用的四个级别。
+
+当另一个 'new' 操作符(来自标准库或用户定义)在函数体中使用时，该规则不会触发。
+
+
+例外:
+
+如果使用非抛出异常规范声明 'new' 操作符，则规则不会检查它们。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+这个规则可以帮助您防止未定义的行为。
+"在某些情况下(替换函数…)，c++标准库依赖于c++程序提供的组件。如果这些组件不满足它们的需求，
+此标准就不会对实现提出要求。"
+[ISO/IEC 14882:2014]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+extern void *allocate(std::size_t);
+
+void *operator new(std::size_t size) {                          // 违规
+    return allocate(size);
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// 只有在文件中定义了一个'new' 操作符时，代码才会编译
+#include &lt;new&gt;
+extern void *allocate(std::size_t);
+
+void *operator new(std::size_t size) throw (std::bad_alloc) {   // OK
+    if (void *ret = allocate(size)) {
+        return ret;
+    }
+    throw std::bad_alloc();
+}
+
+/* Examples of correct code */
+void *operator new(std::size_t size) noexcept {                // OK
+    return allocate(size);
+}
+
+void *operator new(std::size_t size) {                         // OK
+    return ::new char[10];
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-5-9. Custom implementations of dynamic memory allocation and
+   deallocation functions shall meet the semantic requirements specified in
+   the corresponding "Required behaviour" clause from the C++ Standard
+
+2. Programming languages -- C++ ISO/IEC 14882:2014
+   17.6.4 Constraints on programs
+   18.6.1 Storage allocation and deallocation
+
+3. SEI CERT C++ Coding Standard
+   MEM55-CPP. Honor replacement dynamic storage management requirements
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM55-CPP.+Honor+replacement+dynamic+storage+management+requirements">https://wiki.sei.cmu.edu/confluence/display/cplusplus/MEM55-CPP.+Honor+replacement+dynamic+storage+management+requirements</A>
+
+</PRE>
+</BODY>
+</HTML>

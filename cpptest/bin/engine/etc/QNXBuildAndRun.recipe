@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Build and run test executable for QNX system (license required)</Name>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This recipe needs customization:${EOL} QNX host, test direcotry and user name need to bo set to correct values${EOL} -it use rcp and scp commands to execute and copy data from/to remote hosts"
+        />
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+        <SetProperty key="qnx_target" value="10.9.1.1" uiEditable="true" displayName="QNX target" />
+        <SetProperty key="qnx_dir" value="/home/user" uiEditable="true" displayName="QNX target test directory" />
+        <SetProperty key="qnx_user" value="user" uiEditable="true" displayName="QNX target user name" />
+
+        <TestCaseFindingStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            allowNoTestCasesRun="true"
+        />
+
+        <PrecompileStep />
+
+        <AppendIncludedTestCases />
+
+        <HarnessInstrumentationStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <PrepareDataSources type="array" />
+
+        <TestRunnerGenerationStep
+            testSuiteConfigFile="${cpptest:testware_loc}/testsuites.xml"
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptestproperty:qnx_dir}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:qnx_dir}/cpptest_results.clog"
+        />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <CompileStep />
+
+        <LinkStep result="${cpptest:testware_loc}/testExec"/>
+
+        <CustomStep
+            id="copy_testexe"
+            label="Sending test executable to target ..."
+            commandLine="scp &quot;./testExec&quot; ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target}:${cpptestproperty:qnx_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="chmod"
+            label="Set execution privileges ..."
+            commandLine="ssh ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target} chmod u+x ${cpptestproperty:qnx_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="run_test"
+            label="Running tests on target ..."
+            commandLine="ssh ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target} ${cpptestproperty:qnx_dir}/testExec"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="copy_result1"
+            label="Copying result file ..."
+            commandLine="scp ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target}:${cpptestproperty:qnx_dir}/cpptest_results.clog &quot;./&quot; "
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="copy_result2"
+            label="Copying result file ..."
+            commandLine="scp ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target}:${cpptestproperty:qnx_dir}/cpptest_results.tlog &quot;./&quot; "
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <CustomStep
+            id="remote_clean_up"
+            label="Delete remote results ..."
+            commandLine="ssh ${cpptestproperty:qnx_user}@${cpptestproperty:qnx_target} rm -f ${cpptestproperty:qnx_dir}/cpptest_results.tlog ${cpptestproperty:qnx_dir}/cpptest_results.clog"
+            workingDir="${cpptest:testware_loc}"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+       <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>
+

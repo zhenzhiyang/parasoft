@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+汇编语言应该封装在 C/C++ 函数中并被隔离 [AUTOSAR-M7_4_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+汇编语言应该封装在 C/C++ 函数中并被隔离 [AUTOSAR-M7_4_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果需要汇编语言指令，则应将其封装
+和隔离在汇编函数或 C/C++ 函数中。"
+
+如果函数中使用汇编语言指令和 C/C++
+代码，该规则将报告一次违规行为。
+
+参见: MISRA2004-2_1
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则不允许使用包含汇编语言指令和 C/C++ 代码的宏。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"确保汇编语言代码被封装和隔离有助于可移植性"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#define ASM_NOP asm ( "NOP" )
+#define ASM_MOV asm ( "mov eax, 01h" )
+
+void fn1 (int i)             /* 违规 */
+{
+    if(i &gt; 0)
+    {
+        asm ( "NOP" );      
+    }
+    else
+    {
+        asm ( "mov eax, 01h" );
+    }
+}
+
+void fn2 (int i)            /* 违规 */
+{
+    if(i &gt; 0)
+    {
+        ASM_NOP;            /* 宏中的汇编代码 */
+    }
+    else
+    {
+        ASM_MOV;            /* 宏中的汇编代码 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+inline void asm_nop()       /* OK - 函数中除了汇编没有其他编码 */
+{
+    asm ( "NOP" );
+}
+
+void asm_mov()              /* OK - 函数中除了汇编没有其他编码 */
+{
+    asm ( "mov eax, 01h" );
+}
+
+void fn2 (int i)            /* OK */
+{
+    if(i &gt; 0)
+    {
+        asm_nop();          /* 内联函数中的汇编代码 - 推荐 */
+    }
+    else
+    {
+        asm_mov();          /* 函数中的汇编代码 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-4-3. Assembly language shall be encapsulated and isolated
+
+2. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-4-3
+
+</PRE>
+</BODY>
+</HTML>

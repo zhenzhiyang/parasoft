@@ -1,0 +1,124 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+他の型からポインター型へのキャスト、またはポインター型からのキャストを使用してはならない [CODSTA-135]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+他の型からポインター型へのキャスト、またはポインター型からのキャストを使用してはならない [CODSTA-135]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「他の型からポインター型へのキャスト、またはポインター型からの
+キャストを使用してはいけません。そのような型キャストは未定義の
+振る舞いまたは実装定義の振る舞いにつながります (例えば、メモリ
+アライメントの特定の側面は実装定義です)。
+さらに、ポインターを汎整数型に変換すると、ポインターが変換先の
+汎整数型より大きい値を表すことができる場合、情報の損失が発生する
+可能性があります。」 [JOINT STRIKE FIGHTER, Rule 182]
+
+関連ルール
+CODSTA-CPP-09、CODSTA-CPP-34、MISRA2004-11_3、OPT-29、OOP-20
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+1. 「例外 1: void* から T* へのキャストは許容されます。この場合、
+    static_cast を使用するべきですが、オブジェクトが本当に T である
+    ことが分かっている場合に限られます。さらに、そのようなコードは
+    低レベルのメモリ管理ルーチンでだけ使用されるべきです。」
+    [JOINT STRIKE FIGHTER, Rule 182]
+
+このルールは、void* から "T*" への static_cast が使用されている場合、
+違反をレポートしません。オブジェクトが本当に T であるかはチェック
+されず、すべての void* から "T*" への キャストが許容されます。
+
+2. 「例外 2: リテラル (ハードウェア アドレス) からポインターへの変換」
+   [JOINT STRIKE FIGHTER, Rule 182]
+
+このルールは、整数リテラルがポインター型にキャストされている場合、
+違反をレポートしません。
+
+3. dynamic_cast に対しては違反はレポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未定義の振る舞いおよび実装定義の振る舞いを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int* PINT;
+void foo1(int i1, char* cp1) {
+    int* pi1 = (int*)i1;                         // 違反
+    PINT pi2 = reinterpret_cast&lt;PINT&gt;(cp1);      // 違反
+    int i2 = reinterpret_cast&lt;int&gt;(cp1);         // 違反
+    void* vptr = static_cast&lt;void*&gt;(pi1);        // 違反
+}
+
+struct P { virtual ~P(); };
+struct C : public P {};
+void foo2(void* vptr, P* p) {
+    int* p1 = static_cast&lt;int*&gt;(vptr);        // OK - 例外 1
+    int* p2 = reinterpret_cast&lt;int*&gt;(0xA34);  // OK - 例外 2
+    C* c = dynamic_cast&lt;C*&gt;(p);               // OK - 例外 3
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ポインター型からのキャスト、または他の型からポインター型へのキャストを使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.23 Type Conversions, AV Rule 182
+
+</PRE>
+</BODY>
+</HTML>

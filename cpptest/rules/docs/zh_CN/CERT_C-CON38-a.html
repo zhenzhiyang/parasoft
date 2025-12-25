@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+使用带有唯一条件变量的 'cnd_signal()' 函数 [CERT_C-CON38-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+使用带有唯一条件变量的 'cnd_signal()' 函数 [CERT_C-CON38-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"cnd_signal()函数可以解除线程阻塞的,在调用时指定的条件变量上.
+如果多个线程正在等待相同的条件变量,调度器可以选择要唤醒的任意
+一个线程(假设所有线程都相同的优先级),cnd_broadcast()函数解除
+所有线程的阻塞.在调用时，在指定的条件变量上阻塞."
+[CERT-CON38-C]
+
+
+"如果每个线程使用唯一的条件,则'cnd_signal（)'的使用是安全的
+变量. 如果多个线程共享一个条件变量,则使用
+'cnd_signal（）'只有满足以下条件才是安全的:
+- 所有线程在唤醒后都必须执行相同的操作意味着可以通过调用'cnd_signal（）'选择任何线程来
+  唤醒并恢复单个线程  
+- 接收信号时只需要一个线程来唤醒.
+  'cnd_broadcast（）'函数可用于解锁所有线程.如果使用了指定的条件变量，则被阻塞
+  'cnd_signal（）'是不安全的" [CERT-CON38-C]
+
+
+该规则检测全局条件变量的地址何时通过作为'cnd_signal（）'函数的参数.如果多个线程共享
+相同的条件变量,活性属性可能会被违反.兼容的解决方案是使用'cnd_broadcast（）'功能,或者确保
+每个线程都使用一个唯一的条件变量.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可以帮助您在使用条件变量时保持活力.
+"活性属性要求每个操作或函数调用无中断地执行完成:例如,没有死锁."
+[CERT-CON38-C]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+cnd_t cond;
+
+void foo() {
+    /* ... */
+    if (thrd_success != cnd_signal(&amp;cond)) {      /* 违规 */
+        /* ... */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;threads.h&gt;
+cnd_t cond;
+
+void foo() {
+    /* ... */
+    if (thrd_success != cnd_broadcast(&amp;cond)) {   /* OK */
+        /* ... */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON38-C. Preserve thread safety and liveness when using condition variables
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON38-C.+Preserve+thread+safety+and+liveness+when+using+condition+variables">https://wiki.sei.cmu.edu/confluence/display/c/CON38-C.+Preserve+thread+safety+and+liveness+when+using+condition+variables</A>
+
+</PRE>
+</BODY>
+</HTML>

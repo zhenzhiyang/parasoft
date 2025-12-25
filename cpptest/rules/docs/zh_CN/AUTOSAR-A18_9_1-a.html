@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+优于 std::bind、std::bind1st 和 std::bind2nd 的 lambda [AUTOSAR-A18_9_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+优于 std::bind、std::bind1st 和 std::bind2nd 的 lambda [AUTOSAR-A18_9_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+该规则检测 'std::bind'， 'std::bind1st' 或者 'std::bind2nd' 在代码中被使用的情况。
+
+标准的旧版本使用了 'std::bind'，'std::bind1st' 或者 'std::bind2nd'。
+C++11 允许您使用可读性更好、表现力更强的 lambda 表达式，并使代码更容易优化。
+在 C++11 中，lambda 表达式不能替换多态函数对象，而且它们不提供移动捕捉。
+然而，C++14 引入了多态 lambda 表达式，以及通用的 lambda 捕获，
+这使您能够在所有情况下替换 'bind' 。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+从 C++17开始，std::bind1st 和 std::bind2nd 已经从标准中被删除。
+
+
+例外
+
+当 lambda 作为参数传递给 'std::bind' 时，该规则不会报告违规。
+这可能发生在移动捕获不可用时（在 C++11）。
+例如:
+  std::bind([] (int a) {}, 10);
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则提高了代码的可读性和效率。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+int f_a(int a, int b);
+
+template &lt;typename T&gt; void ft(T t)
+{
+    int a;
+    t(a);
+}
+
+void foo( void )
+{
+    auto fn = std::bind(f_a, 10, std::placeholders::_1);    // 违规
+
+    int a = 10;
+    ft(std::bind(f_a, a, std::placeholders::_1));           // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;functional&gt;
+
+int f_a(int a, int b);
+
+template &lt;typename T&gt; void ft(T t)
+{
+    int a;
+    t(a);
+}
+
+void foo( void )
+{
+    auto l_f1 = [](int a){ return f_a(10, a); };    // OK
+
+    int a = 10;
+    ft([a](int b){ return f_a(a, b); });            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-9-1. The std::bind shall not be used
+
+2. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: "Lambda Expressions", Item 34: "Prefer lambdas to std::bind"
+
+3. AUTOSAR C++14 Coding Guidelines
+   A1-1-1. All code shall conform to ISO/IEC 14882:2014 - Programming Language
+   C++ and shall not use deprecated features.
+
+4. Programming languages -- C++ ISO/IEC 14882:2011
+   D.9 Binders
+
+5. Programming languages -- C++ ISO/IEC 14882:2014 
+   D.9 Binders
+
+</PRE>
+</BODY>
+</HTML>

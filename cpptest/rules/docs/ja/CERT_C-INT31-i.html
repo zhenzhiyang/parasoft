@@ -1,0 +1,227 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+式の値を実質的な型カテゴリが異なるオブジェクトに代入してはならない [CERT_C-INT31-i]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+式の値を実質的な型カテゴリが異なるオブジェクトに代入してはならない [CERT_C-INT31-i]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「C 言語では、プログラマにかなりの自由が許されており、異なる算術型の間で
+代入を自動的に行うことができます。しかし、暗黙的な変換を使用すると、意図しない結果
+につながり、値、符号、精度の損失の可能性があります。MISRA の本質的な型モデルが
+強制するような、より厳密な型付けを使用すると、このような問題が発生する確率を
+減らすことができます。」[MISRA C:2012 Rule 10.3]
+
+このルールは、式の値が別の実質的な型カテゴリのオブジェクトに代入されているか、
+switch 文の case ラベルの定数式が別の実質的な型カテゴリに変換されている
+場合に違反をレポートします。
+
+「実質的なブール型」という用語は、MISRA C:2012 規約で定義されていますが、
+ツールによっては、その他の「実質的なブール型」の識別方法がある場合もあります。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+「このルールは、次の演算を対象とします。
+- いずれかの代入演算子による代入
+- 関数に引数を渡す場合で、引数がパラメーターへの代入のようにコピーされるとき
+- 関数から式を返す場合で、結果が関数の戻り値の型を持つオブジェクトへの代入のように
+  コピーされるとき
+-  C99 の複合リテラルを含むオブジェクトのすべてまたは一部を初期化するための式の使用で、
+   代入のように式がコピーされる場合
+- switch 文の case ラベルでの定数式から制御式の拡張された型への変換」
+[MISRA C:2012 Rule 10.3, Appendix J]
+
+このルールは、次のいずれかとして定義される型を「実質的なブール型」とみなします。
+  - C99 標準ライブラリ 'stdbool' で定義された _Bool 型
+  - 関係演算子、等価演算子、論理演算子の結果
+ - 名前が 'bool' で始まるか (大文字/小文字は区別しない) 
+    'boolean' を含み (大文字/小文字は区別しない)、本体に 2 つの列挙定数を
+    持つ列挙型
+ - 次の型の typedef で名前が 'bool' で始まるか (大文字/小文字を区別しない)
+    'boolean' を含むもの (大文字/小文字は区別しない)
+    -- 明示的に signed または unsigned として定義される char 型
+    -- short または int 型
+    -- 2 つの列挙子を持つ列挙型
+
+「実質的なブール型」の内部で定義された列挙定数は「実質的なブール型」を持ちます。
+
+このルールは、複合代入演算子をチェックしません。それらの演算子は、
+CODSTA-164_a ルールでチェックされます。例外は以下の場合です。
+
+- 最初のオペランドが実質的な signed または実質的な unsigned 型であり、
+  2 番目のオペランドが実質的な文字型である複合加算演算子
+
+
+void foo(void) {
+    signed int si;
+    unsigned int ui;
+    char c;
+    si += c;    /* 違反 - CODSTA-164_a ルールでは違反ではない */
+    ui += c;    /* 違反 - CODSTA-164_a ルールでは違反ではない */
+    si += ui;   /* OK - CODSTA-164_a ルールでは違反 */
+}
+
+- 最初のオペランドが実質的な実浮動小数点型であり、2 番目のオペランドが実質的な
+  複素数浮動小数点型である複合 2 項演算子
+
+void foo(void) {
+    float f;
+    double d;
+    _Complex float cf;
+    f += cf;           /* 違反 - CODSTA-164_a ルールでは違反ではない */
+    d *= cf;           /* 違反- CODSTA-164_a ルールでは違反ではない*/
+}
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「本質的な signed 型の負ではない整数定数式を本質的な unsigned 型のオブジェクトに
+代入することは、値がその型で表現できる場合は許されます。」[MISRA C:2012 Rule 10.3]
+
+この例外は、単純な整数定数にだけ適用されます。代入で複雑な定数式が使用されている
+場合、違反がレポートされます。
+
+void foo(void) {
+    unsigned int ui;
+    ui = 10;          /* OK */
+    ui = 5 + 5;       /* 違反レポート */
+}
+ 
+
+「集約または共用型を初期化するために初期化子  { 0 } を使用することは許されます。」
+[MISRA C:2012 Rule 10.3]
+
+
+「実質的な実浮動小数点型式は、対応する実数型が式の型よりも狭くないかぎり、
+実質的な複素数浮動小数点型に代入できます。」
+[MISRA C:2012 Amendment 3]
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+値、符号、精度の損失を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+void short_int( int i){ };
+
+double foo(int i)
+{
+    char ch = 10;             /* 違反 - character と signed */
+    i = 20.0;                 /* 違反 - signed と floating */
+    short_int(1UL);           /* 違反 - signed と unsigned */
+    switch(i)
+    {
+        case 'a':             /* 違反 - character と signed */
+            i = 'a' + 1;      /* 違反 - character と signed */
+        case 3u:              /* 違反 - signed と unsigned */
+            i = 'a' - 1;      /* 違反 - character と signed */
+    }
+    return i;                 /* 違反 - signed と floating */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+
+void short_int(unsigned long i){ };
+
+double foo1(int i)
+{
+    char ch = 'a';            /* OK */
+    i = (int)20.0;            /* OK */
+    short_int(1UL);           /* OK */
+    switch(i)
+    {
+        case 0:               /* OK */
+            ch = 'a' + 1;     /* OK */
+        case 1:               /* OK */
+            ch = 'a' - 1;     /* OK */
+    }
+    return (double)i;         /* OK */
+}
+
+void foo2(unsigned char uc1)
+{
+    unsigned char uc2 = 10u;  /* OK */
+    uc1 = uc1 + uc2;          /* OK */
+}
+
+void foo3(unsigned int ui)
+{
+    char ch[10] = { 0 };      /* OK - 例外 */
+    ui = 10;                  /* OK - 例外 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.3
+
+2. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.3 Section 8 - Rules, 2.3.8 Rule 10.3
+
+3. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,125 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将具有数组类型的表达式传递给一个具有指针或者数组类型参数的函数 [PB-41_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将具有数组类型的表达式传递给一个具有指针或者数组类型参数的函数 [PB-41_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"当数组绑定到指针类型的函数参数时,数组将隐式转换为指向数组第一个元素
+的指针。要保留数组维度，应该把参数改成引用类型，或者改成用户定义的类
+型，如 std::array。" [High Integrity C++]
+
+此规则检测是否将数组类型的参数作为数组或指针类型的参数传递给函数调用。
+
+请参阅: PB-41
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则允许将一个参数作为 reference-to-array 类型的参数来传递，因为
+在这种情况下不会发生数组的衰减。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您提高代码的可读性并避免错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+void f1(int32_t a[10]);
+void f2(int32_t a[]);
+void f3(int32_t *a);
+void f4(int32_t *const &amp; a );
+
+void f()
+{
+    int32_t a1[10];
+    f1(a1);             // 违规
+    f2(a1);             // 违规
+    f3(a1);             // 违规
+    f4(a1);             // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+#include &lt;array&gt;
+
+void f1(int32_t (&amp;a)[10]);
+void f2(std::array&lt;int32_t, 10&gt; &amp;a);
+
+void f()
+{
+    int32_t a1[10];
+    std::array &lt; int32_t, 10 &gt; a2;
+    f1(a1);                            // OK
+    f2(a2);                            // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   4.1.1. Ensure that a function argument does not undergo an array-to-pointer
+   conversion
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 97
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.11.2 An array passed as a function argument shall not decay to a pointer
+
+</PRE>
+</BODY>
+</HTML>

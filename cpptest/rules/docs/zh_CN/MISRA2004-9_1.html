@@ -1,0 +1,184 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+所有自动变量在使用之前都必须被赋值 [MISRA2004-9_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+所有自动变量在使用之前都必须被赋值 [MISRA2004-9_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"这条规则的意图是使所有变量在其被读之前已经被写过了，
+并不是一定要求在变量声明时必须初始化。理想情况下，
+对于任何在没有首先赋值就被使用的自动变量都应该执行
+静态检查。" [MISRA-C:1998]
+
+如果自动变量在第一次使用之前没有被赋值，则这条规则
+在变量声明的地方报告。
+
+这条规则假设局部变量可以通过将非 const 指针传递到
+外部函数来初始化。
+
+在可以通过构造函数(在c++语言中)初始化的类/结构变量类型的声明上，
+这条规则不会违规。
+
+参见: INIT-06, INIT-10, INIT-14, BD-PB-NOTINIT
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+推荐在使用前初始化所有变量。检查这些问题可使用
+BugDetective 规则:: BD-PB-NOTINIT
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止读取了未初始化的变量。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+1. 对于复杂类型的变量（数组，类，结构体），如果有至少一个元素赋值了，
+   本规则假定所有的元素已经初始化。 这可能会导致本规则无法报告复杂
+   变量的所有元素存在部分未初始化的违规。
+
+   int foo() {
+      int a1[5];    // 不会报告违规 - 'a1' 没有完全被初始化
+      a1[3] = 0; 
+      return a1[2];
+   }
+
+2. 这条规则不检查数据流。如果一个变量被赋值给一个指针。
+   并且通过这个指针来初始化，这条规则就不会检测到这样的初始化。
+
+   char foo(char* buf, int i) {
+      char c1;                   // 报告违规
+      char* cp = &amp;c1;
+      *cp = '1';
+      return c1;
+   }
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct S {
+    int si;
+    int sj;
+};
+
+void foo1(int* ptr);
+void foo2(int par);
+
+void foo( ) {
+    int var1;       // 违规      
+    int var2;       // 违规
+    int var3[5];    // 违规
+    struct S var4;  // 在 file.cpp 文件中违规, 但是在 file.c 中OK
+    
+    var1++;         // 使用了未初始化的变量 'var1'
+    foo2(var2);     // 使用了未初始化的变量  'var2' 
+    var1 = var3[3]; // 使用了未初始化的变量  'var3[3]' 
+    var1 = var4.si; // 使用了未初始化的变量 'var4.si'
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+struct S {
+    int si;
+    int sj;
+};
+
+void foo1(int* ptr);
+void foo2(int par);
+
+void foo( ) {
+    int var1 = 0;   // OK      
+    int var2;       // OK
+    int var3[5];    // OK
+    struct S var4;  // OK
+    
+    var1;
+    var1++;         // OK - 变量被初始化
+    
+    foo1(&amp;var2);
+    foo2(var2);     // OK - 变量的地址已作为非常量指针传递给了函数
+    
+    memset(var3, 0, sizeof(var3));  
+    var1 = var3[3]; // OK - 通过 memset 函数初始化
+    
+    var4.si = 0;
+    var1 = var4.si; // OK - 变量已赋值
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 11 Variables - Rule 40
+
+2. High Integrity C++ Coding Standard
+   8.4.1. Do not access an invalid object or an object with indeterminate
+   value
+
+3. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.16 Initialization, AV Rule 142
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 8, Rule 8-5-1
+
+5. MISRA-C:1998 Guidelines for the use of the C language in critical systems
+   7.8 Initialisation, Rule 30
+
+6. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 9, rule 9.1
+
+7. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+</PRE>
+</BODY>
+</HTML>

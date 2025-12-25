@@ -1,0 +1,115 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+値でスローし、参照でキャッチする [CERT_CPP-ERR61-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+値でスローし、参照でキャッチする [CERT_CPP-ERR61-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「例外は (ポインタではなく) 値で投げて、(通常は const) リファレンスで捕捉する。
+これは、例外の意味とも適合する最良の組み合わせである。捕捉した例外 e と同じ
+例外を投げる場合は、throw e; とするよりも、単に thorw; とする方が良い。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+メモリ管理の問題を防ぎ、スローされたオブジェクトのポリモーフィズム
+を維持します。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class Exception {
+public:
+	Exception( char* );
+};
+
+bool sanityObserved();
+void restoreSanity();
+
+void foo_Violation() {
+    Exception *exp = new Exception("error message");
+    if (!sanityObserved()) {
+       throw exp;                      // 違反 - throwing a pointer
+    }
+    try {
+       restoreSanity();
+    }
+    catch(Exception* newException) {   // 違反 - caught by pointer 
+        throw newException;            // 違反 - rethrowing of argument 
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class Exception {
+public:
+	Exception( char* );
+};
+
+bool sanityObserved();
+void restoreSanity();
+
+void foo_OK() {
+    Exception exp("error message");
+    if (!sanityObserved()) {
+       throw exp;                     // OK
+    }
+    try {
+       restoreSanity();
+    }
+    catch(Exception&amp; newException)    // OK 
+    {  
+        throw;                        // OK 
+    }
+} 
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1.『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. PCI Data Security Standard (PCI DSS) Version 1.2
+   Requirement 6: Develop and maintain secure systems and applications
+
+4. SEI CERT C++ Coding Standard
+   ERR61-CPP. Catch exceptions by lvalue reference
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR61-CPP.+Catch+exceptions+by+lvalue+reference</A>
+
+</PRE>
+</BODY>
+</HTML>

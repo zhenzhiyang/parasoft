@@ -1,0 +1,156 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不正に再開される可能性がある関数をループに入れる [CERT_C-CON36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不正に再開される可能性がある関数をループに入れる [CERT_C-CON36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+スレッドの実行は適切な関数を使用して一時中断されます。待機中のスレッドは、
+条件述語が true であることが通知された後にだけ、実行を再開します。条件述語は
+関数の変数で構成される式であり、スレッドの続行が許可されるには、条件述語が
+true でなければなりません。
+
+中断および再開されるスレッドが、条件述語をチェックする if ブロック内で呼び出されて
+いる場合、通知を受け取った後にしか条件述語はチェックされません。結果として、
+通知が不正または悪意のあるものであった場合、スレッドは再開すべきでないときに
+再開します。このため、条件述語が呼び出しの前と後の両方でチェックされるよう、
+ループを使用することが推奨されます。
+
+このルールは、次のいずれかの関数がループ (while、do-while、for) の外で呼び出され
+ている場合に違反をレポートします。
+cnd_wait(), cnd_timedwait(), cond_wait(),
+cond_timedwait(), cond_reltimedwait(), pthread_cond_wait(),
+pthread_cond_timedwait(), pthread_cond_reltimedwait_np(),
+std::condition_variable::wait(), std::condition_variable::wait_for(),
+std::condition_variable::wait_until()
+
+ルールは、if ループに正しい条件が含まれているかを検証しません。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+
+「The std::condition_variable::wait() 関数には、述語を表す関数オブジェクトを
+取るオーバーロード形式があります。この形式の wait() は、 while (!pred()) wait(lock);
+と記述されたのと同じように動作します。
+[CERT-CON54-CPP]
+
+このソリューションは、 wait_for() および wait_until() 関数に対しても有効です。
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern bool until_finish(void);
+extern std::mutex m;
+extern std::condition_variable condition;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    condition.wait(lk, []{ return until_finish(); });      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+ルールは、無期限のブロックや、サービス拒否攻撃 (本来のユーザーが
+コンピューター リソースを使用できないようにする試み) を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern std::mutex m;
+extern std::condition_variable condition;
+
+struct CondPred* pred;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    if (pred == nullptr) {
+        condition.wait(lk);                // 違反
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;condition_variable&gt;
+#include &lt;mutex&gt;
+
+extern std::mutex m;
+extern std::condition_variable condition;
+
+struct CondPred* pred;
+
+void func()
+{
+    std::unique_lock&lt;std::mutex&gt; lk(m);
+    while (pred == nullptr) {
+        condition.wait(lk);                // OK
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON36-C. Wrap functions that can spuriously wake up in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON36-C.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/c/CON36-C.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop</A>
+
+2. SEI CERT C++ Coding Standard
+   CON54-CPP. Wrap functions that can spuriously wake up in a loop
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON54-CPP.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CON54-CPP.+Wrap+functions+that+can+spuriously+wake+up+in+a+loop</A>
+
+</PRE>
+</BODY>
+</HTML>

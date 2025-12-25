@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コンテナーを反復処理中に変更しない [BD-CO-ITMOD]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コンテナーを反復処理中に変更しない [BD-CO-ITMOD]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「イテレーター、参照、コンテナー内の要素を指すポインターを短期間でも保存することには、
+基底のコンテナーが変更され、保存されたイテレーター、ポインター、参照が無効になるリスクが
+伴います．．．コンテナーの要素を参照する際は、有効なポインター、参照、イテレーターだけ
+を使用します。」[CTR51-CPP]
+
+このルールは、コンテナーからイテレーターのインスタンスを取得した後、イテレーター
+のインスタンスに対するすべての操作が終了する前にコンテナーが変更されている
+場合に違反を検出します。
+
+以下のコンテナー型がチェックされます。
+    std::deque
+    std::forward_list
+    std::list
+    std::map
+    std::multimap
+    std::multiset
+    std::unordered_map
+    std::unordered_multimap
+    std::unordered_set
+    std::unordered_multiset
+    std::set
+    std::vector
+    
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+コンテナーを変更するメソッドは、そのコンテナーから取得したイテレーターを無効化する
+場合もあればしない場合もあります。たとえば、std::vector に要素を挿入すると、挿入に
+よってベクターの大きさが変わった場合にだけイテレーターが無効化されます。
+同様に、std::list から要素を削除すると、削除された要素を指している場合にだけ
+イテレーターが無効化されます。そのため、フロー解析はイテレーターの無効化が
+起こったかどうかを判定できない場合があります。
+違反の検出漏れを防ぐため、フロー解析はイテレーターを無効化する可能性がある
+すべての操作が常にイテレーターを無効化すると仮定します。
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+「無効な参照、ポインター、またはイテレーターを使用してコンテナーの要素を
+参照すると、未定義の動作が発生します。」[CTR51-CPP]
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[未検証の違反をレポートする] パラメーターをオンにすると、より多くの違反をレポート
+できますが、誤検出の数も増える可能性があります。このパラメーターがオンの場合、
+フロー解析は、違反に至るパスが関数の先頭から到達可能かどうかをチェックしません。
+一部の複雑なケースでは、解析の深さの制限によって、フロー解析が違反の検証処理を
+完了できない場合があります。その場合、このパラメーターがオンになっているときにだけ、
+違反が検出されます。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+イテレーターの無効化を防ぎ、未定義の動作を避けるのに役立ちます (「セキュリティとの
+関連」を参照)。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;list&gt;
+using namespace std;
+
+void itmod(list&lt;int&gt; &amp;l, int val)
+{
+    list&lt;int&gt;::iterator i = l.begin();
+    while (i != l.end()) {
+        if (*i == val) {
+            l.erase(i); // イテレーターが無効化されるポイント
+        }
+        ++i; // 違反
+    }
+}
+
+問題は、list コンテナーの erase メソッドがイテレーター i を無効化
+することです。
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+コードを再構成し、erase メソッドの呼び出しの後にイテレーター i を有効な
+イテレーターに置き換える必要があります。
+
+#include &lt;list&gt;
+using namespace std;
+
+void itmod_fix(list&lt;int&gt; &amp;l, int val)
+{
+    list&lt;int&gt;::iterator i = l.begin();
+    while (i != l.end()) {
+        if (*i == val) {
+            i = l.erase(i); // 修正
+        } else {
+            ++i;
+        }
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+CTR51-CPP. Use valid references, pointers, and iterators to reference elements of a container
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR51-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+container">https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR51-CPP.+Use+valid+references%2C+pointers%2C+and+iterators+to+reference+elements+of+a+container</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A23-0-2 Elements of a container shall only be accessed via valid references, iterators, and pointers.
+
+</PRE>
+</BODY>
+</HTML>

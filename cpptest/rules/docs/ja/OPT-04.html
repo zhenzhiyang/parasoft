@@ -1,0 +1,121 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+++ および -- の標準形式の推奨。前置形式の呼び出しを使用する [OPT-04]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+++ および -- の標準形式の推奨。前置形式の呼び出しを使用する [OPT-04]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+「インクリメントおよびデクリメント演算子には注意が必要だ。
+どちらも、前置 (プリフィックス) 形式と後置 (ポストフィックス) 形式があり、
+それらの意味が微妙に異なるからだ。元の値を必要としないときは前置形式の演算子を呼び出そう。」
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+このルールに従うと、前置形式が使用された場合に、変数またはオブジェクトの
+一時的なコピーが作成されることにより、効率が悪化するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+class SampleMemberO {
+public:
+    SampleMemberO&amp; operator++();               
+    SampleMemberO&amp; operator++(int x);          
+};
+
+class SampleGlobalO {};
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t );        
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t, int x ); 
+
+void myFunction()
+{
+    SampleMemberO obj_MemberO;                          
+    SampleGlobalO obj_GlobalO;
+    
+    obj_MemberO++;                             // 違反
+    obj_GlobalO++;                             // 違反
+
+    int i=0;
+    i++;                                       // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+class SampleMemberO {
+public:
+    int m;
+    SampleMemberO&amp; operator++();               
+    SampleMemberO&amp; operator++(int x);          
+};
+
+class SampleGlobalO {};
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t );        
+SampleGlobalO&amp; operator++( SampleGlobalO&amp; t, int x ); 
+
+void myFunction()
+{
+    SampleMemberO obj_MemberO;                          
+    SampleGlobalO obj_GlobalO;
+    
+    ++obj_MemberO;                             // OK
+    ++obj_GlobalO;                             // OK
+    
+    int i=0;
+    ++i;                                       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+1. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「関数と演算子」 ルール 28
+
+2. 『C++ Coding Standards 101のルール、ガイドライン、ベストプラクティス』
+ハーブ・サッター、アンドレイ・アレキサンドレスク著
+浜田 真理訳 浜田 光之監修
+2005年 ピアソン・エデュケーション刊
+「設計スタイル」ルール 09
+
+3. Scott Meyers, "More Effective C++: 35 New Ways to Improve 
+   Your Programs and Designs", Addison-Wesley, Copyright 1996, 
+   Chapter: "Operators", Item 6
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

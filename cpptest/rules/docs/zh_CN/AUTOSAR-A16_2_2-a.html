@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文件应该只包含(include)具有编译该文件所需的声明和定义的头文件 [AUTOSAR-A16_2_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文件应该只包含(include)具有编译该文件所需的声明和定义的头文件 [AUTOSAR-A16_2_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"头文件 (include) 应该只包括那些需要用于成功
+编译的头文件。只在关联的 .cpp 文件中使用的文件
+应该放在 .cpp 文件中而不是 .h 文件中。"
+[JOINT STRIKE FIGHTER]
+
+这条规则检测直接包含在文件中的头文件不具有编译
+该文件所需的任何声明和定义的情况。
+
+这条规则将直接包含的头文件中的声明名称与当前文件
+中使用的标识符名称进行比较。当包含的头文件不包含
+任何可以与当前文件中的标识符匹配的声明时，考虑删
+除或替换冗余的#include指令。 
+
+注意：在修改文件之前，请确保删除或替换包含是安全的，
+不会导致意外的程序行为。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则只检测在当前测试范围中使用的头文件。特别是，
+从来自外部库的头文件的包含将不报告。
+  #include &lt;stdlib.h&gt;  // 没有违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"在头文件中的 #include 语句定义文件的依赖关系。
+较少的依赖关系意味着当需要改变头文件时，松散耦
+合和形成较小的涟漪效应。"
+[JOINT STRIKE FIGHTER]
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+这条规则在以下情况中将无法检测潜在冗余头文件:
+  - 包含全局运算函数声明的头文件
+  - 头文件包含具有前向声明的类的定义
+  - 另一个具有相同名称的头文件包含当前
+    文件中使用的标识符
+  - 头文件包含一个声明，其声明与当前文件
+    中另一个标识符的名称相同
+  - 头文件的名称不同于 #include 指令中使用的名称
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+// file1.h
+struct S1
+{
+    int m1;
+};
+
+// file2.h
+struct S2
+{
+    int m2;
+};
+
+// file3.h
+#include "file2.h"  // 违规
+struct S3
+{
+    int m3;
+};
+
+// file.cpp
+#include "file1.h"  // 违规
+#include "file3.h"  // 违规
+void f1() {
+    S2 s2;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+// file1.h
+struct S1
+{
+    int m1;
+};
+
+// file2.h
+struct S2
+{
+    int m2;
+};
+
+// file3.h
+// #include "file2.h" was removed
+struct S3
+{
+    int m3;
+};
+
+// file.cpp
+// #include "file1.h" was removed
+#include "file2.h"  // OK
+void f1() {
+    S2 s2;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A16-2-2. There shall be no unused include directives
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE C++ CODING STANDARDS
+   Chapter 4.7 Header Files, AV Rule 37
+
+</PRE>
+</BODY>
+</HTML>

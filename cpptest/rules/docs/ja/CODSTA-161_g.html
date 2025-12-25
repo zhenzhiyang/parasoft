@@ -1,0 +1,107 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+単項マイナス演算子のオペランドとして実質的な unsigned 型のオペランドを使用するべきではない [CODSTA-161_g]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+単項マイナス演算子のオペランドとして実質的な unsigned 型のオペランドを使用するべきではない [CODSTA-161_g]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「単項マイナス演算子のオペランドとして実質的な unsigned 型のオペランドを使用する
+べきではありません。なぜなら、結果の符号が int 型の実装されたサイズによって
+決定されるからです。」[MISRA C:2012 Rule 10.1]
+
+このルールは、単項マイナス演算子のオペランドが「実質的な unsigned 型」
+である場合に違反をレポートします。
+
+「実質的な型」という用語は、MISRA C:2012 規約で定義されています。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.6
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+整数拡張に伴う予期しない結果を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned int ret_uint(void);
+
+void foo ( void )
+{
+    unsigned char uc1, uc2;
+    unsigned int ui1;
+    -ui1;            /* 違反 */
+    -(uc1 + uc2);    /* 違反 */
+    -10u;            /* 違反 */
+    -ret_uint();     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+unsigned int ret_uint(void);
+
+void foo ( void )
+{
+    unsigned char uc1, uc2;
+    unsigned int ui1;
+    -(int)ui1;                    /* OK */
+    -(signed char)(uc1 + uc2);    /* OK */
+    -10;                          /* OK */
+    -(signed int)ret_uint();      /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 10.1
+
+2. SEI CERT C Coding Standard
+   INT31-C. Ensure that integer conversions do not result in lost or
+   misinterpreted data
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+</PRE>
+</BODY>
+</HTML>

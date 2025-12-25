@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应适当提供特殊成员函数 [CODSTA-MCPP-105]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应适当提供特殊成员函数 [CODSTA-MCPP-105]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+当类不符合以下要求时，此规则将报告相应情况:
+
+"一个类应明确属于以下类别之一 (不允许其他组合):
+* 不可移动 (Unmovable) - 不可复制构造、不可移动构造、不可复制赋值、不可移动赋值; 或
+* 仅允许移动 (Move-only) - 可移动构造 (可选择移动赋值)，但不可复制构造或复制赋值; 或
+* 允许复制 (Copy-enabled) - 可复制构造和移动构造，也可选择复制赋值和移动赋值。
+   
+如果一个类有自定义复制或移动运算，它就必须有一个自定义析构函数。
+
+有自定义析构函数的类[......]:
+* 如果该类为仅允许移动类，则应有自定义的移动构造函数。
+  如果该类为可移动赋值类，它还应有一个自定义的移动赋值运算符。[...]
+* 如果该类为允许复制类，则应有自定义的复制构造函数，并拥有自定义的或未声明的移动构造函数。
+如果该类为可复制赋值的类，它还应有一个自定义的复制赋值运算符，并拥有自定义的或未声明的移动运算。[...]
+   
+用作公共基类的类必须满足以下条件之一:
+1. 该类为不可移动类，拥有一个 (可能是继承的) 公共虚拟析构函数; 或
+2. 该类拥有受保护的非虚拟析构函数。
+注意: 这些析构函数应定义为 =default 或自定义"。
+[MISRA C++:2023]
+   
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"就此规则而言，如果一个特殊成员函数为用户提供的非默认函数，则该函数被视为自定义函数"。
+[MISRA C++:2023]
+
+
+例外
+
+"不能包含用户声明析构函数的聚合类可用作公共基类。" [MISRA C++:2023]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免混淆隐式生成的特殊成员函数的语义，还能在提供自定义函数时确保一致性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class C { // 违规 - 不是不可移动类、仅允许移动类或允许复制类
+public:
+    C&amp; operator=(const C&amp;) = default;
+    C&amp; operator=(C&amp;&amp;) = default;
+    C(const C&amp;) = delete;
+    C(C&amp;&amp;) = delete;
+};
+
+class B { // 违规 - 基类无自定义的析构函数
+public:
+    B();
+private:
+    int* ptr;
+};
+
+class D: public B
+{
+public:
+    D();
+};
+
+struct S { // 违规 - 仅允许移动类有析构函数但
+           //             无自定义移动构造函数
+    S(S&amp;&amp;) = default;
+    S&amp; operator=(S&amp;&amp;) = delete;
+    S(const S&amp;) = delete;
+    S&amp; operator=(const S&amp;) = delete;
+    ~S();
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class C { // OK - 允许复制
+public:
+    C&amp; operator=(const C&amp;) = default;
+    C&amp; operator=(C&amp;&amp;) = default;
+    C(const C&amp;) = default;
+    C(C&amp;&amp;) = default;
+};
+
+class B { // OK - 基类有受保护非虚拟析构函数
+public:
+    B();
+protected:
+    ~B() = default;
+private:
+    int* ptr;
+};
+
+class D: public B {
+public:
+    D();
+};
+
+struct S { // OK - 仅允许移动类有析构函数和
+           //      自定义移动构造函数
+    S(S&amp;&amp;);
+    S&amp; operator=(S&amp;&amp;) = delete;
+    S(const S&amp;) = delete;
+    S&amp; operator=(const S&amp;) = delete;
+    ~S();
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 15.0.1 Special member functions shall be provided appropriately
+
+</PRE>
+</BODY>
+</HTML>

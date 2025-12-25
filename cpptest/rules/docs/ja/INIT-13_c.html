@@ -1,0 +1,199 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+基底クラスのコンストラクターで、初期化されていない可能性がある基底クラスの非静的メンバー変数を使用してはならない [INIT-13_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+基底クラスのコンストラクターで、初期化されていない可能性がある基底クラスの非静的メンバー変数を使用してはならない [INIT-13_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+コンストラクターの初期化リストで、基底クラスのコンストラクターに基底クラスの非静的
+データメンバーを渡してはいけません。なぜなら、その時点でメンバー変数はまだ初期化
+されていない可能性があるからです。
+
+C++ 言語規格は初期化の順序を次のように規定しています。
+  1. 仮想基底クラスの初期化
+  2. 直接的な基底クラスの初期化
+  3. 非静的データ メンバーの初期化
+  4. コンストラクター本体の実行
+
+このルールは、以下のいずれかの場合に違反をレポートします。
+- 仮想基底クラスのコンストラクター (上記のステップ 1 で実行) で
+  仮想基底クラス (上記のステップ 1 で初期化) のメンバー変数を使用
+- 直接的な基底クラスのコンストラクター (上記のステップ 2 で実行) で
+  直接的な基底クラス (上記のステップ 2 で初期化) のメンバー変数を使用
+
+変数の値またはアドレスが使用されたときに違反がレポートされます。
+
+関連ルール
+INIT-13、INIT-13_a、INIT-13_b
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v9.5
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. ルールは、クラスが仮想基底クラスおよび非仮想基底クラスの両方として継承
+    されている場合も、以下のケースで違反をレポートします。
+   - 仮想基底クラスの変数を非仮想基底クラスに渡している
+   - 非仮想基底クラスの変数を仮想基底クラスに渡している
+   例:
+      struct A {
+        int a;
+        A ( int );
+        A ( );
+      };
+      struct B : public virtual A {
+        B ( int );
+        B ( );
+      };
+      struct C : public A { };
+      // "A" は仮想基底であると同時に非仮想基底である
+      struct D : public B, public C {
+        D ( char ) : B ( B::a )    // 違反
+        { }
+        D ( long ) : A ( C::a )    // 違反
+        { }
+      };
+
+2. 非仮想基底クラスのメンバー変数が別の非仮想基底クラスに渡されている場合、
+    前者が最初に初期化されていても違反がレポートされます。同様のことが仮想基底
+    クラスにもあてはまります。
+    例:
+      struct A {
+        int a;
+      };
+      struct B {
+        B ( int );
+      };
+      struct C : public A, public B {
+        // A は B の前に初期化される
+        C ( ) : B ( a ) { }   // 違反
+      };
+
+3. 特定のコンパイラ オプションが指定されている場合、または一部のコンパイラでは、
+   クラスのスコープで初期化される const メンバーに対しては違反がレポート
+   されない場合があります。
+   例:
+    struct B {
+      const int x = 1;
+    };
+    struct V {
+      V ( int );
+    };
+    struct S : public virtual V, public B {
+      S () :
+        V ( x )    // 違反はレポートされない
+      {
+      }
+    };
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+初期化されていない値が使用されるのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+struct A {
+    A ( int );
+    int a;
+};
+struct B {
+    B ( int );
+    int b;
+};
+struct C {
+    C ( int* );
+    int c;
+};
+struct D : public virtual A, public B, public C {
+    D ( char ) :
+      A ( a ),          // 違反
+      B ( this-&gt;c ),    // 違反
+      C ( &amp;b )          // 違反
+    { }
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+struct A {
+    A ( int );
+    int a;
+};
+struct B {
+    B ( int );
+    int b;
+};
+struct C {
+    C ( int* );
+    int c;
+};
+struct D : public virtual A, public B, public C {
+    D ( C *cp ) :
+      //  チェックされない - 非仮想基底クラスのメンバーが仮想基底クラスに渡されている
+      A ( b ),              // OK
+      // sizeof のオペランド
+      B ( sizeof a ),       // OK
+      // 指定されていないオブジェクトのメンバー
+      C ( &amp;(cp-&gt;c) )        // OK
+    { }
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 14882:2003 Programming languages -- C++
+   12.6.2 Initializing bases and members, point 5
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+</PRE>
+</BODY>
+</HTML>

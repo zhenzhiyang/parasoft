@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在 for 循环中的增量表达式除了改变单个循环参数到下一个值外，不应该执行其他任何操作 [AUTOSAR-A6_5_4-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在 for 循环中的增量表达式除了改变单个循环参数到下一个值外，不应该执行其他任何操作 [AUTOSAR-A6_5_4-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在 for 循环增量表达式中除了将循环参数改变到下一值外，不应该执行其他动作。
+
+该规则报告违规，如果：
+- 使用一个以上赋值
+- 包含不改任务变量的表达式
+
+如果一个函数调用并不是在一个赋值上下文中，
+就算作是一个修改了变量的表达式。
+
+参见：CODSTA-49, CODSTA-52, MISRA2004-13_5
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+不推荐在 for 循环中增量表达式为空。
+参见规则 CODSTA-49. 
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则提升代码可读性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int foo_int();
+
+void foo1(int* ptr)
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2 ; var1 &gt; 0; var1--, var2 = 3){}        // Violation - more than one variable
+                                                        // is modified in increment expression
+    
+    for(int i = 0, j = 2; i &lt; 10, j &lt; 20; i++, j++){}   // Violation - more than one variable
+                                                        // is modified in increment expression
+    
+    for(int i = 0; i &lt; 10; i = *ptr++){}                // Violation - more than one variable
+                                                        // is modified in increment expression
+    
+    for(var2 = var1; var2 &gt; 0; var2 + 1){}              // Violation - increment expression 
+                                                        // does not modify any variable
+	
+    for(var1 = 0; var1 &lt; 10; var1++, foo_int() ){}      // Violation - function call can cause 
+                                                        // the change of a variable 
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int foo_int();
+
+void foo1()
+{
+    int var1 = 0;
+    int var2 = 0;
+    
+    for(var1 = 2 ; var1 &gt; 0; var1--){}                 // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 -= 1){}              // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 = var1 - 1){}        // OK
+    
+    for(var1 = 2 ; var1 &gt; 0;){}                        // OK
+    
+    for(var1 = 2 ; var1 &gt; 0; var1 = foo_int()){}       // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A6-5-4. For-init-statement and expression should not perform actions other
+   than loop-counter initialization and modification
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.24 Flow Control Structures, AV Rule 199
+
+</PRE>
+</BODY>
+</HTML>

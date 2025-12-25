@@ -1,0 +1,150 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免宽字段到窄字段浮点型数据的隐式转换 [AUTOSAR-A4_7_1-e]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免宽字段到窄字段浮点型数据的隐式转换 [AUTOSAR-A4_7_1-e]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 默认执行许多的隐式类型转换，
+以便统一数据类型执行表达式运算。某些隐
+式转类型转换可能会导致数据位的丢失，这
+些隐式类型转换应该使用显示转换代替。 "
+[Misra C:1998 Rule 43]
+
+以上规则也适用于 C++
+
+该规则检测浮点类型赋值给一个窄字段类型。
+
+如果非复杂的浮动常量隐式转换为更窄的浮
+动类型，则该规则不会报告违规。
+这些案例由 MISRA2004-10_2_d 规则报告。
+
+参见: MISRA-043, PORT-27, PORT-28
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+本规则包括下列操作:
+-通过其中一个赋值运算符进行赋值;
+-将参数传递给函数，在这种情况下，
+ 复制该参数，就好像通过赋值给相应的参数;
+-从函数返回表达式，在这种情况下，
+ 复制结果，就好像通过赋值给具有函数返回类型的对象;
+-使用表达式初始化对象的全部或部分包括 C99                中的复合常量，在这种情况下，复制表达式，
+就好像通过赋值到目标;
+- 将 switch 语句的 case 标签中的常量表达式
+  转换为控制表达式的提升类型。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"程序员特别要求需要使用转换时，如果可能导致数
+据丢失，通常应该使用显式强制类型转换。
+如果隐式转换的静态检查被显式转换的使用所覆盖，
+那么程序员应该意识到与操作相关的截断和精度丢
+失的问题，并且应该在代码中提供适当的值检查。"
+[Misra C:1998 Rule 43]
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void bar(float f);
+
+float foo(double d)
+{
+    long double ld;
+    float f1 = ld;   // 违规
+    f1 = d;          // 违规
+    bar(2.0 + 1.2);  // 违规
+    return d;        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void bar(float f);
+
+float foo(double d)
+{
+    long double ld;
+    float f1 = (float)ld;   // OK
+    f1 = (float)d;          // OK
+    bar(2.0f + 1.2f);       // OK
+    return (float)d;        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A4-7-1. An integer expression shall not lead to data loss
+
+2.  AUTOSAR C++14 Coding Guidelines
+    M5-0-6. An implicit integral or floating-point conversion shall not reduce
+    the size of the underlying type
+
+3.  High Integrity C++ Coding Standard
+    4.3.1. Do not convert an expression of wider floating point type to a
+    narrower floating point type
+
+4.  ISO/DIS 26262
+    point 8.4.4
+
+5.  JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+    Chapter 4.23 Type Conversions, AV Rule 180
+
+6.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-0-6
+
+7.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 10
+
+8.  Origin: Misra Guidelines rule 43
+
+9.  SEI CERT C Coding Standard
+    FLP03-C. Detect and handle floating-point errors
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors">https://wiki.sei.cmu.edu/confluence/display/c/FLP03-C.+Detect+and+handle+floating-point+errors</A>
+
+10. SEI CERT C Coding Standard
+    FLP34-C. Ensure that floating-point conversions are within range of the new
+    type
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type">https://wiki.sei.cmu.edu/confluence/display/c/FLP34-C.+Ensure+that+floating-point+conversions+are+within+range+of+the+new+type</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+安全ではないマクロの引数での副作用を避ける [CODSTA-150_c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+安全ではないマクロの引数での副作用を避ける [CODSTA-150_c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「安全ではない関数マクロとは、展開した結果、パラメーターの 1 つが複数回
+評価されるか、まったく評価されないものです。代入、インクリメント、
+デクリメント、volatile アクセス、入力/出力などの副作用 (副作用の可能性がある
+関数の呼び出しを含む) を伴う式を含む引数を指定して安全ではないマクロを
+呼び出してはいけません。」[CERT C: PRE31-C]
+
+このルールは、代入、インクリメント、デクリメント演算子を含む引数を指定して
+安全ではない関数マクロを使用している場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+名前が 'assert' で終わるマクロに対しては違反がレポートされません。
+関連ルール
+CODSTA-150
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+コードの保守性を改善し、混乱を防ぎます。
+
+
+
+</PRE>
+<STRONG>
+デメリット
+</STRONG>
+<PRE>
+
+1. 代入、インクリメント、デクリメント演算子が別のマクロで使用されている
+   場合は違反をレポートしません。
+
+   #define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+   #define INC(x) x++
+
+   int foo1(int i, int j){
+      int res = min(INC(i), j);                  // 違反はレポートされない
+   }
+
+2. 安全ではない関数マクロが他のマクロで呼び出されている場合は違反を
+   レポートしません。
+
+   #define PLUS_ONE(x) x + x + 1
+   #define MACRO_IN_MACRO(x) x = PLUS_ONE(x++)   // 違反はレポートされない
+
+   int foo2(int i) {
+      MACRO_IN_MACRO(i);
+   }
+
+3. ルールは、現在の翻訳単位内にある少なくとも 1 つのマクロ定義が安全ではないと
+   みなされる場合に、そのマクロ識別子が安全ではないマクロを表すと仮定します。
+   これにより、1 つの翻訳単位に同じマクロの安全な定義と安全ではない定義の両方が
+   含まれる場合、違反が誤検出される可能性があります。
+
+   #define MACRO1(X) X + X                       // 安全ではないマクロ
+   #undef MACRO1
+
+   #define MACRO1(X) X                           // 安全なマクロ
+
+   void foo(int i) {
+      MACRO1(i++);                               // 違反がレポートされる
+   }
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+
+void foo(int i, int j) {
+    int res = min(i++, j);           // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#define min(x, y) (((x) &lt; (y)) ? (x) : (y))
+
+void foo(int i, int j) {
+    i++;
+    int res = min(i, j);             // OK
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   PRE31-C. Avoid side effects in arguments to unsafe macros
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros">https://wiki.sei.cmu.edu/confluence/display/c/PRE31-C.+Avoid+side+effects+in+arguments+to+unsafe+macros</A>
+
+</PRE>
+</BODY>
+</HTML>

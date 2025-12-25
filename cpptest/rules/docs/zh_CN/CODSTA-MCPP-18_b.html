@@ -1,0 +1,138 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免不必要的lambda 捕获 [CODSTA-MCPP-18_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免不必要的lambda 捕获 [CODSTA-MCPP-18_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+lambda捕获允许lambda表达式的主体包含来自局部lambda表达式范围的标识符.
+lambda 捕获可以包含简单的捕获(标识符或 'this'),
+默认捕获 (&amp;, =) 或者 init 捕获. 如果lambda 捕获列表中的元素
+是非必须的, 那么它应该被移除.
+
+规则检查lambda 捕获列表中的非必须元素. 
+规则假定当没有在正文中使用的实体时，
+元素是不必要的lambda表达式.
+
+
+例外:
+
+规则不会检查只包含一个默认捕获的lambda 捕获.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则改善代码可读性并防止混淆.
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则不会报告临时函数中的lambda表达式违规.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+struct A {
+    int *m;
+
+    void func(int p) {
+        int i;
+        auto a1 = [i, p](int a)     // Violation - unnecessary 'p' in capture
+                  {
+                      return a + i;
+                  };
+        auto a2 = [i, this](int a)  // Violation - unnecessary 'this' in capture
+                  {
+                      return a + i;
+                  };
+        auto a3 = [&amp;, i](int a)     // Violation - unnecessary default capture
+                  {
+                      return a + i;
+                  };
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+struct A {
+    int *m;
+
+    void func(int p) {
+        int i;
+        auto a1 = [i](int a)             // OK
+                  {
+                      return a + i;
+                  };
+        auto a2 = [i, this](int a)       // OK
+                  {
+                      return a + i + *m;
+                  };
+        auto a3 = [i](int a)             // OK
+                  {
+                      return a + i;
+                  };
+    }
+};
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective Modern C++, 42 specific ways to improve your use
+   of C++11 and C++14", O'Reilly Media, Inc., Copyright 2015,
+   Chapter 6: Lambda Expressions, Item 31: "Avoid default capture modes"
+
+2. Programming Languages — C++
+   ISO/IEC 14882:2014
+   5.1.2 Lambda expressions
+
+</PRE>
+</BODY>
+</HTML>

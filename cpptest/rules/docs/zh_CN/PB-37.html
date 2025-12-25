@@ -1,0 +1,98 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用库 &lt;cstring&gt; 的无界函数 [PB-37]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用库 &lt;cstring&gt; 的无界函数 [PB-37]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“在 &lt;cstring&gt; 库中的 strcpy, strcmp, strcat, strchr, strspn, strcspn, strpbrk, strrchr, strstr,
+strtok 和 strlen 函数能够读取或写入超出缓冲区的末尾，
+造成不确定的行为。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则可防止不确定的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef char char_t;
+#include &lt;cstring&gt;
+void fn ( const char_t * pChar )
+{
+    char_t array [ 10 ];
+    strcpy ( array, pChar ); // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* Ideally, a safe string handling library should be used.
+Use of bounded functions (e.g. strncpy) is also possible. */
+typedef char char_t;
+#include &lt;cstring&gt;
+void fn ( const char_t * pChar )
+{
+    char_t array [ 10 ];
+    strncpy ( array, pChar, 10 ); // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M18-0-5. The unbounded functions of library &lt;cstring&gt; shall not be used
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 18, Rule 18-0-5
+
+</PRE>
+</BODY>
+</HTML>

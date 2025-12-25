@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+break 文は switch 句の最後にだけ置くべきである [MISRA2004-15_0_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+break 文は switch 句の最後にだけ置くべきである [MISRA2004-15_0_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、'case' または 'default' 句で使われている 'break' 文が、句の
+最後のステートメントではない場合、違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+'case' または 'default' の内側に他のステートメント ('while'、'for'、'do-while'、
+'switch' または 'if') があり、そこに 'break' が含まれる場合、チェックされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+switch 文の構造が単純で一貫性が保たれるようにします。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+int foo(int a, int b)
+{
+    int c = 0;
+    switch(a)
+    {
+    case 1:
+        break;      /* 違反 */
+        c = 0;
+       
+    case 2:
+    {
+      c = 2;
+      break;        /* 違反 */
+    }
+    break;
+   
+    default:
+        break;      /* 違反 */
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+int foo(int a, int b)
+{
+    int c = 0;
+    switch(a)
+    {
+    case 1:
+        c = 0;
+        break;      /* OK */
+        
+    case 2:
+    {
+      c = 2;
+      break;        /* OK */
+    }
+   
+    default:
+        break;      /* OK */
+    }
+    return 0;
+}
+
+void foo2(int a, int b)
+{
+    int i;
+    /* nested 'break' is not checked */
+    switch(b){
+    case 0:
+        if(b &gt; 0){
+            break;      /* OK */
+        } else {
+            b = b + 2;
+        }
+        break;          /* OK */
+    
+    case 1:
+        for (i = 0; i &lt; 10; i++){
+          /* ... */
+            break;  /* OK */
+        }
+        b = 10;
+        break;      /* OK */
+   
+    default:
+        break;      /* OK */   
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 15
+
+</PRE>
+</BODY>
+</HTML>

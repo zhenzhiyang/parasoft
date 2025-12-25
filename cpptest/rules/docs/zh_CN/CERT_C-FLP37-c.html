@@ -1,0 +1,140 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用对象表示形式来比较浮点值 [CERT_C-FLP37-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用对象表示形式来比较浮点值 [CERT_C-FLP37-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不要直接比较浮点对象表示形式，例如通过调用 
+memcmp() 或它道义上的等效项。而应使用相等运算符
+（ == 和 !=）来确定两个浮点值是否等效。" 
+[CERT-FLP37-C]
+
+"所有浮点对象表示都使用特定的位模式来对表示的浮
+点数的值进行编码。但是，浮点值的等效并不仅仅由
+用于表示该值的位模式来编码。" [CERT-FLP37-C]
+
+此规则检测 memcmp() 或 bcmp() 
+函数比较浮点类型的对象或包含浮点类型成员的对象。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.3
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+对于 class/struct/union 
+类型的对象，浮点值可以是嵌套结构的成员。 
+此规则仅检查三个层次的嵌套结构。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+在比较中使用浮点值的对象表示形式可能会导致错误
+的相等结果。此规则有助于确保对象表示法不被用于
+比较浮点值。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+int equalDouble(double *a, double *b)
+{
+    return memcmp(a, b, sizeof(double));           /* 违规 */
+}
+
+struct S {
+  int i;
+  float f;
+};
+
+int equalStructure(struct S s1, struct S s2)
+{
+  return memcmp(&amp;s1, &amp;s2, sizeof(struct S));       /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;string.h&gt;
+
+int equalDouble(double *a, double *b)
+{
+    return ((*a == *b) ? 1 : 0);                    /* OK */
+}
+
+struct S {
+  int i;
+  float f;
+};
+
+int equalStructure(struct S s1, struct S s2)
+{
+    if ( s1.i == s2.i &amp;&amp; s1.f == s2.f )            /* OK */
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Dir 0.3.1 Floating-point arithmetic should be used appropriately
+
+2. SEI CERT C Coding Standard
+   FLP37-C. Do not use object representations to compare floating-point values
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FLP37-C.+Do+not+use+object+representations+to+compare+floating-point+values">https://wiki.sei.cmu.edu/confluence/display/c/FLP37-C.+Do+not+use+object+representations+to+compare+floating-point+values</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,216 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+捕获的顺序必须按由派生类到基类的次序排序 [GJB8114-CPP-R_2_8_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+捕获的顺序必须按由派生类到基类的次序排序 [GJB8114-CPP-R_2_8_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+捕获的顺序必须按由派生类到基类的次序排序。
+“如果在单独的 try-catch 语句或 try 功能模块中 
+提供多个处理程序给派生类和部分或全部的基类时，
+这些处理程序应该遵循从最底层的派生类到基类的顺序。
+当测试来看是否异常的类型匹配一个处理程序的类型，
+一个派生类的异常会匹配其基类的处理程序。
+如果基类的处理程序在派生类的处理程序之前被找到，
+那么就会使用基类的处理程序。派生类的处理程序是不可达的代码
+并且不会被执行。”
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+示例1:
+
+class B { };
+class D: public B { };
+
+void foo()
+{
+
+	try
+	{
+		// ...
+	}
+	catch ( B &amp;b )
+	{
+		// ...
+	}
+	catch ( D &amp;d ) // 违规
+	{
+		// ...
+	}
+}
+
+示例2：
+
+#include &lt;iostream&gt;
+using namespace std;
+class Document
+{
+public:
+    Document(void) : docid(0)
+    {
+    }
+    int get_docid(void);
+private:
+    int docid;
+};
+int Document::get_docid(void)
+{
+    return docid;
+}
+class Book : public Document
+{
+public:
+    Book(void) : Document(), bookid(0)
+    {
+    }
+    int get_bookid(void);
+private:
+    int bookid;
+};
+int Book::get_bookid(void)
+{
+    return bookid;
+}
+int main(void)
+{
+    Book mybook;
+    try
+    {
+        throw mybook;
+      }
+      catch (Document &amp;d)      //违背 1
+      {
+          cout&lt;&lt;d.get_docid()&lt;&lt;endl;
+      }
+      catch(Book &amp;b)           //违背 2
+      {
+          cout&lt;&lt;b.get_bookid()&lt;&lt;endl;
+      }
+      return (0);
+  }
+
+
+
+修复1:
+
+class B { };
+class D: public B { };
+
+void foo()
+{
+	try
+	{
+		// ...
+	}
+	catch ( D &amp;d ) // OK - Derived class caught before base class
+	{
+		// ...
+	}
+	catch ( B &amp;b ) // OK - Base class caught after derived class
+	{
+		// ...
+	}
+}
+
+修复2：
+
+#include &lt;iostream&gt;
+using namespace std;
+class Document
+{
+public:
+    Document(void) : docid(0)
+    {
+    }
+    int get_docid(void);
+private:
+    int docid;
+};
+int Document::get_docid(void)
+{
+    return docid;
+}
+class Book : public Document
+{
+public:
+    Book(void) : Document(), bookid(0)
+    {
+    }
+    int get_bookid(void);
+private:
+    int bookid;
+};
+int Book::get_bookid(void)
+{
+    return bookid;
+}
+int main(void)
+{
+    Book mybook;
+    try
+    {
+	throw mybook;
+	}
+	catch(Book &amp;b)           //遵循 1
+	{
+		cout&lt;&lt;b.get_bookid()&lt;&lt;endl;
+	}
+	catch (Document &amp;d)      //遵循 2
+	{
+		cout&lt;&lt;d.get_docid()&lt;&lt;endl;
+	}
+	return (0);
+}
+
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可阻止写入不可达的代码。
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2008 - C++语言在关键系统中的使用指南
+   第 6 章, 第 15 节, 规则 15-3-6
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. GJB8114 6.8.1.1 准则R-2-8-1
+
+</PRE>
+</BODY>
+</HTML>

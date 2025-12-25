@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
+    <Name>Run Application on VxWorks (RTP) - File Channel on PassFS (license required)</Name>
+    <TestExecutionModeHint>ApplicationMonitoring</TestExecutionModeHint>
+
+    <RunnableExecution>
+
+        <Echo
+            msg="This execution flow starts external processes using predefined command lines,${EOL}please review these commands and adjust to suit your environment.${EOL}"
+        />
+
+        <Echo
+            msg="This recipe needs customization, review:${EOL} - the Wind River Shell executable (&quot;wrsh&quot; property)${EOL} - the Target Server's name (&quot;tgtsvr&quot; property)${EOL} - the Target's ROOT_PATH_MAPPING (&quot;tgt_path_map&quot; property)${EOL}"
+        />
+
+        <SetProperty key="wrsh" value="hostShell" />
+        <SetProperty key="tgtsvr" value="vxsim" uiEditable="true" displayName="Target connection (Target Server) name" />
+        <SetProperty key="tgt_path_map" value="" uiEditable="true" displayName="Target->Host path mapping, eg. [host:X:,X:][...]" />
+
+        <SetProperty key="test_exe_path" value="${cpptest:testware_loc}/${project_name}Test.vxe" />
+
+    </RunnableExecution>
+
+    <ConditionalExecution value="${cpptestproperty:wrsh}" equals="hostShell">
+        <!-- following extra hostShell opt. required probably for WB-2.6 only -->
+        <SetProperty key="extra_hostsh_opt" value="-dev WTX_VXWORKS" />
+    </ConditionalExecution>
+
+    <ConditionalExecution value="${cpptestproperty:tgt_path_map}" notEquals="">
+        <SetProperty key="tgt_path_map_opt" value="-r &quot;${cpptestproperty:tgt_path_map}&quot;" />
+    </ConditionalExecution>
+
+    <ConditionalExecution value="${cpptest:os}" equals="windows">
+        <SetProperty key="test_exe_path" value="${cpptestproperty:test_exe_path}" search="\\" replace="/" />
+        <SetProperty key="host_prefix" value="host:" />
+    </ConditionalExecution>
+
+    <RunnableExecution>
+
+        <SetProperty key="stub_config_file" value="${cpptest:testware_loc}/stubconfig.xml" />
+        <SetProperty key="stub_config_header_file" value="${cpptest:testware_loc}/cpptest_stubconfig.h" />
+
+        <PrecompileStep />
+
+        <HarnessInstrumentationStep />
+
+        <ReadStaticCoverageStep />
+
+        <SendStaticCoverageStep />
+
+        <UserStubsInstrumentationStep />
+
+        <ReadSymbolsDataStep />
+
+        <LsiStep />
+
+        <ReadLsiConfigStep />
+
+        <AnalyzeMissingDefinitions generateStubs="false" />
+
+        <ConfigureStubs />
+
+        <CreateStubConfigHeader />
+
+        <TestRunnerGenerationStep
+            testrunnerCFile="${cpptest:testware_loc}/cpptest_testrunner.c"
+            testrunnerCppFile="${cpptest:testware_loc}/cpptest_testrunner.cpp"
+            testLogFile="${cpptestproperty:host_prefix}${cpptest:testware_loc}/cpptest_results.tlog"
+            covLogFile="${cpptestproperty:host_prefix}${cpptest:testware_loc}/cpptest_results.clog"
+            testName="Application monitoring for ${project_name}"
+            appendLogs="false"
+        />
+
+        <CompileStep />
+
+        <BuildRuntimeLibStep ignoreDbgOpts="true" />
+
+        <LinkStep result="${cpptest:testware_loc}/${project_name}Test.vxe"/>
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.tlog"
+        />
+
+        <RemoveFileStep
+            file="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+        <!--
+          Workarounds for hostShell bugs:
+           - working dir set to root to prevent .vxe not found
+           - sleep added to help flush I/O buffers
+        -->
+        <CustomStep
+            id="run_tests"
+            label="Running tests..."
+            commandLine="&quot;${cpptestproperty:wrsh}&quot; ${cpptestproperty:extra_hostsh_opt} ${cpptestproperty:tgt_path_map_opt} -m cmd -c &quot;${cpptestproperty:test_exe_path};C sleep 1&quot; ${cpptestproperty:tgtsvr}"
+            workingDir="\"
+            result="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutTrackFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadTestLogStep
+            testLogFile="${cpptest:testware_loc}/cpptest_results.tlog"
+            timeoutInfoProperty="test_exec_timeouted"
+        />
+
+        <ReadDynamicCoverageStep
+            covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
+        />
+
+    </RunnableExecution>
+
+    <FinalizeExecution>
+        <ClearTempCoverageData />
+    </FinalizeExecution>
+
+</FlowRecipeTemplate>

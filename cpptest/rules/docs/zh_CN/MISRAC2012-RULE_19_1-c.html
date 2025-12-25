@@ -1,0 +1,135 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应将对象分配或复制到重叠的对象 [MISRAC2012-RULE_19_1-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应将对象分配或复制到重叠的对象 [MISRAC2012-RULE_19_1-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+此规则检测内存中重叠的两个对象中的一个复制到以下函数的另一个对象中的情况:
+    * memcpy(void *, void *, size_t);
+    * strncpy(char *, char *, size_t);
+    * strncat(char *, char *, size_t);
+    * strcpy(char *, char *);
+    * strcat(char *, char *);
+    * strlcpy(char *, char *, size_t);
+    * strlcat(char *, char *, size_t);
+    * wcsncpy(wchar_t *, wchar_t *src, size_t);
+    * wmemcpy(wchar_t *, wchar_t *src, size_t);
+    * wcpncpy(wchar_t *, wchar_t *src, size_t);
+
+您可以通过使规则参数化，将复制函数的列表限制为仅包括 memcpy 函数 (参阅 "参数" 部分)。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.2
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+"当创建两个在内存中有一些重叠并且其中一个被赋值或复制到另一个对象中时，该行为属
+于未定义的行为。" [MISRA C:2012 19.1]
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+通过“仅报告 memcpy 函数调用”参数，您可以将该规则报告的复制函数列表限制为仅包括
+memcpy 函数。
+如果启用了该参数，此规则只会在调用 memcpy 函数时触发。
+该参数默认禁用。
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则有助于防止未定义的行为。
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+在下面的示例中，'&amp;a[4]' 使用 "memcpy" 函数复制到了重叠对象 '&amp;a[5]' 中。
+
+#include &lt;string.h&gt;
+
+int a[20];
+
+void example()
+{
+    memcpy( &amp;a[5], &amp;a[4], 2u * sizeof (a[0]));    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+要修复代码，请使用 "memmove" 函数而不是 "memcpy" 函数来复制对象。
+
+#include &lt;string.h&gt;
+
+int a[20];
+
+void example()
+{
+    memmove( &amp;a[5], &amp;a[4], 2u * sizeof (a[0]));
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 19.1
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 8.18.1 An object or subobject must not be copied to an overlapping object
+
+</PRE>
+</BODY>
+</HTML>

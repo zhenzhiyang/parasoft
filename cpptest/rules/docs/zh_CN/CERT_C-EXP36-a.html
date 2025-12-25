@@ -1,0 +1,120 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要将指针转换为更严格对齐的指针类型 [CERT_C-EXP36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要将指针转换为更严格对齐的指针类型 [CERT_C-EXP36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"指向对象或不完整类型的指针可以转换为指向不同对象或
+不完整类型的指针。如果结果指针未正确对齐引用类型,则
+行为是未定义的。"[ISO/IEC 9899:2011]
+
+此规则用于检测指向对象类型的指针是否转换为指向可以
+更严格对齐的对象类型的指针。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+2023.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则允许执行以下转换:
+- 从指向 'void' 类型的指针转换或转换为指向 'void' 类型的指针，
+- 转换为指向 'char' 类型的指针，
+- 在指向兼容类型的指针之间进行转换，
+- 在指向兼容类型的 'signed' 和 'unsigned' 版本的指针之间进行转换,
+- 在指向兼容类型的限定或不限定版本的指针之间进行转换。
+假定上述情况不会导致转换为更严格对齐的类型。
+
+当对象的地址转换为指针类型时,此规则会考虑 'alignas' 属性,例如：
+
+void func() {
+    alignas(int) char c = 'x';
+    int *ip = (int *)&amp;c;        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"如果错位的指针被取消引用，程序可能会异常地终止。在某些架构上，
+如果所涉及的类型有不同的对齐要求，即使值没有被解除引用，仅仅转
+换也可能导致信息丢失。" [CERT-EXP36-C]
+
+此规则可帮助您避免未定义和实现定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void func()
+{
+    char c = 'x';
+    int *ip = (int *)&amp;c;        // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void func()
+{
+    char c = 'x';
+    int i = c;
+    int *ip = &amp;i;               // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   EXP36-C. Do not cast pointers into more strictly aligned pointer types
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP36-C.+Do+not+cast+pointers+into+more+strictly+aligned+pointer+types">https://wiki.sei.cmu.edu/confluence/display/c/EXP36-C.+Do+not+cast+pointers+into+more+strictly+aligned+pointer+types</A>
+
+2. ISO/IEC 9899:2011
+   6.3.2.3, "Pointers"
+
+</PRE>
+</BODY>
+</HTML>

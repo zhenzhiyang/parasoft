@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不得使用 C 样式数组 [MISRACPP2023-11_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不得使用 C 样式数组 [MISRACPP2023-11_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"C 样式数组隐式转换为原始指针，并很容易丢失有关其大小的信息。
+此构造不安全、不可维护，并且是潜在错误的来源。对于固定大小的
+堆栈分配数组，应该改为使用 'std::array'。此类型设计用于标准
+库算法。" [AUTOSAR A18-1-1]
+
+此规则检测数组类型的变量。
+
+请参阅: STL-10
+
+
+例外:
+
+"允许声明 C 样式数组类型的静态 constexpr 数据成员。"
+[AUTOSAR A18-1-1]
+
+class A{
+public:
+    static constexpr int arr[] {1,2,3};    // OK - 例外
+};
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于提高代码的可维护性，避免由隐式转换数组引起的潜在错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A{
+public:
+    int ma[3];  // 违规
+};
+void f1() {
+    A a[10];    // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+您可以通过将 C 样式数组替换为 'std::array' 类型来修复代码。
+
+#include &lt;array&gt;
+class A{
+public:
+    std::array&lt;int, 10&gt; ma;                // OK
+};
+void f1() {
+    std::array&lt;A, 10&gt; a;                   // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A18-1-1. C-style arrays shall not be used
+
+2. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "STL: Containers", Rule 77
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 11.3.1 Variables of array type should not be declared
+
+</PRE>
+</BODY>
+</HTML>

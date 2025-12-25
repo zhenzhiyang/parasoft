@@ -1,0 +1,122 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要在表达式中两次引用原子变量 [CODSTA-195]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要在表达式中两次引用原子变量 [CODSTA-195]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果同一个原子变量在表达式中出现两次，
+那么需要两个原子读，或者一个原子读和一个原子写。
+这样一对原子操作不是线程安全的，
+因为另一个线程可以修改两个操作之间的原子变量。" [CERT-CON40-C]
+
+当在完整表达式中多次使用一个原子全局变量时，
+该规则会检测到。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"完整表达式不是另一个表达式或声明符的一部分。以下是一个完整的表达:
+不属于复合字面值的初始化器;
+表达式语句中的表达式;
+选择语句的控制表达式('if'或'switch');
+'while'或'do'语句的控制表达;
+'for'语句的每个(可选的)表达式;
+'return'语句中的(可选的)表达式。"[ISO/IEC 9899:2011]
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+当原子全局变量在两个原子读取之间发生改变或在
+表达式中的一个原子读取和一个原子写入之间发生更改时，
+该规则可帮助您避免错误的结果。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+atomic_int n = ATOMIC_VAR_INIT(0);
+
+int f1(void) {
+    return n * (n + 1) / 2;          // 违规
+}
+
+void f2(int* p) {
+    *p = f1();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;stdatomic.h&gt;
+atomic_int n = ATOMIC_VAR_INIT(0);
+
+int f1(int x) {
+    return x * (x + 1) / 2;          // OK
+}
+
+void f2(int* p) {
+    *p = f1(n);                      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   CON40-C. Do not refer to an atomic variable twice in an expression
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/CON40-C.+Do+not+refer+to+an+atomic+variable+twice+in+an+expression">https://wiki.sei.cmu.edu/confluence/display/c/CON40-C.+Do+not+refer+to+an+atomic+variable+twice+in+an+expression</A>
+
+2. ISO/IEC 9899:2011 Programming languages -- C
+   6.8 Statements and blocks
+   7.17 Atomics &lt;stdatomic.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+当将指针传递给线程中的对象时，使用智能指针 [CODSTA-MCPP-29]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+当将指针传递给线程中的对象时，使用智能指针 [CODSTA-MCPP-29]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"std::unique_ptr 是智能指针，它拥有和管理另一个
+对象，并在它超出作用域时删除它。
+它对原始指针几乎没有开销，并且清楚地说明了开发
+人员的意图和对象的所有权状态." [AUTOSAR A20-8-2]
+
+"std::shared_ptr 允许通过保持指向同一个对象的多个
+std::shared_ptr 实例保留共享所有权。当最后一个 std::shared_ptr
+实例超出作用域时，删除对象。" [AUTOSAR A20-8-3]
+
+如果被指的对象比线程存活的时间还长，或如果被分配
+的内存没有被正确的释放，则将指针类型参数传递给线
+程可能引来问题。鉴于这种情况，推荐使用智能指针而
+不是原始指针来确保线程对象的管理。
+
+此规则检测指向对象或对象地址的原始指针何时作为参
+数传递给线程。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+你可以使用单独的智能指针 'std::unique_ptr'
+或共享的智能指针 'std::shared_ptr'。该选择
+取决于你的项目。作为一条规则，更倾向于 'std::unique_ptr'，
+而只有要求共享所有权时才使用 'std::shared_ptr'。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则有助于避免内存管理问题，以及防止线程
+去访问无效的地址。
+此规则帮助您遵守一些编码标准。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+在下面的示例中，将指向对象的原始指针和对象的
+地址作为参数传递给线程。
+
+#include &lt;thread&gt;
+
+class C {
+public:
+   C() {}
+   void memC();
+};
+
+void Bar(C* o) {}
+
+void f1() {
+    C* pc = new C();
+    std::thread th(&amp;Bar, pc);                        // 违规
+    th.join();
+}
+
+void f2() {
+    C c;
+    std::thread th1(&amp;C::memC, &amp;c);                   // 违规
+    std::thread th2(&amp;C::memC, &amp;c);                   // 违规
+    th1.join();
+    th2.join();
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+You can fix the code by using the smart pointers.
+
+#include &lt;thread&gt;
+
+class C {
+public:
+   C() {}
+   void memC();
+};
+
+void Bar(std::unique_ptr&lt;C&gt; o) {}
+
+void f1() {
+    std::unique_ptr&lt;C&gt; upC = std::make_unique&lt;C&gt;();
+    std::thread th(&amp;Bar, std::move(upC));               // OK
+}
+
+void f2() {
+    std::shared_ptr&lt;C&gt; spC = std::make_shared&lt;C&gt;();
+    std::thread th1(&amp;C::memC, spC);                     // OK
+    std::thread th2(&amp;C::memC, spC);                     // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A20-8-2. A std::unique_ptr shall be used to represent exclusive ownership
+
+2. AUTOSAR C++14 Coding Guidelines
+   A20-8-3. A std::shared_ptr shall be used to represent shared ownership
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,157 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー コンストラクターは、すべてのデータ メンバーと基底クラスのメンバーをコピーしなければならない [JSF-077]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー コンストラクターは、すべてのデータ メンバーと基底クラスのメンバーをコピーしなければならない [JSF-077]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+クラスには、継承階層内にあるものも含めて、多くのデータ メンバーが
+存在する可能性があります。このため、コピー コンストラクタは
+それら基底クラスのメンバーも含め、すべてのメンバーをコピーする
+必要があります。
+関連ルール
+INIT-11、MRM-43
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.1
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+このルールは、クラス/構造体型の変数に対して違反をレポートしません。
+このルールは、基底クラスのコピー コンストラクタが呼び出されていれば、
+基底クラスのすべての変数がコピーされると見なします。
+コンストラクタでデフォルトのコピー代入演算子が呼び出されていれば、
+すべてのメンバー変数が初期化されると見なします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+オブジェクトをコピーする際に、データ メンバおよび基底クラスの
+メンバが適切に処理されるようにします。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    Base();
+    Base (int x) : base_member (x) { }
+    Base (const Base&amp; rhs) : base_member (rhs.base_member) {}
+private:
+   int base_member;
+};
+
+class Derived : public Base
+{
+public:
+    Derived (int x, int y, int z) : Base (x),
+    derived_member_1 (y),
+    derived_member_2 (z) { }
+		
+    Derived(const Derived&amp; rhs)         // 違反
+    {
+    }
+	
+private:
+    int derived_member_1;
+    int derived_member_2;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+class Base
+{
+public:
+    Base();
+    Base (int x) : base_member (x) { }
+    Base (const Base&amp; rhs) : base_member (rhs.base_member) {}
+private:
+   int base_member;
+};
+
+class Derived : public Base
+{
+public:
+    Derived (int x, int y, int z) : Base (x),
+    derived_member_1 (y),
+    derived_member_2 (z) { }
+		
+    Derived(const Derived&amp; rhs) : Base(rhs),             // OK
+    derived_member_1 (rhs.derived_member_1),
+    derived_member_2 (rhs.derived_member_2) 
+    {
+    }
+	
+private:
+    int derived_member_1;
+    int derived_member_2;
+};
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+Chapter 4.10 Classes, AV Rule 77
+
+2. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., 
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 16
+
+3. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 12
+
+4. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+</PRE>
+</BODY>
+</HTML>

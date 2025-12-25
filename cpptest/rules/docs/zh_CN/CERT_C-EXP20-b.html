@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+测试一个值是否为零应该是显式的，除非操作数实际上是布尔值 [CERT_C-EXP20-b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+测试一个值是否为零应该是显式的，除非操作数实际上是布尔值 [CERT_C-EXP20-b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"对于一个数据值是否为零的测试必须是显式的,除非当数据表示的是
+一个布尔值。尽管在 C 语言中实际上是一个整数。"
+
+一个 '有效的布尔'('effectively Boolean') 表达式要么是通过如下的定义
+'创建为布尔' (Boolean-by-construct')，要么是 '强制为布尔' 
+('Boolean-by-enforcement')。
+
+下列操作符将生成 '创建为布尔' 的值:
+-相等运算符 (== 和 !=)
+-逻辑运算符(!, &amp;&amp; 和 ||)
+-关系运算符 (&lt;, &gt;, &lt;= 和 &gt;=)
+
+'强制为布尔' 值可以使用工具执行特定类型的强制机制来产生。
+布尔类型可能和特定的 typedef 相联系，用于任何布尔型的对象。
+
+如果使用如下值作为逻辑运算符的操作数将不会报告违规:
+-创建为布尔值
+-布尔常量
+-定义为 '0' 或者 '1' 的整型或者枚举常量
+-变量，参数或者以下类型的表达式:
+   -布尔,
+   -typedef 为布尔,
+     - 名称以 'bool' （忽略大小写）开头的枚举类型，
+    或包含'boolean'（忽略大小写）并且在枚举体中恰好包含2个枚举常量
+  - 类型名称以 'bool' 开头  (忽略大小写)
+    或包含'boolean'（忽略大小写）:
+    -- 明确定义为有符号或无符号的char类型
+    -- 短型或整型
+    -- 一个枚举类型，其中恰好包含2个枚举常量
+ 
+   -参考以上类型
+  
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1. 规则检查三元运算符 "?:" 的第一个操作数. 在 MISRA C:2012 规则 14.4
+   不需要检查三元运算符。但是 MISRA C:2012 Rule 10.1 
+   要求三元运算符的第一个操作数具有布尔类型。
+   例如:
+    void foo (int i) {
+        i ? 1 : 0;  // 报告违规
+    }
+
+2. 如果表达式是一个单独的常量规则不报告违规。
+   例如:
+    if (0)      // 单独的常量 "0" - 不报告违规
+    if (123)    // 单独的常量 "123" - 不报告违规
+    if (120+3)  // 报告违规
+
+3. 如果表达式表一个函数规则不报告违规。
+   例如:
+    void foo1(void);
+    void foo2(void) {
+        if (foo1);   // 不报告违规
+        if (*foo1);  // 不报告违规
+    }
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"这条规则为了代码清晰，以及明确区分整型和逻辑值。"
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+int goo()
+{
+    return 1;
+}
+
+void foo( int x, int y )
+{
+  if (goo()) {}	// 违规
+  if (y) {}     // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+int goo()
+{
+    return 1;
+}
+
+void foo( int x, int y )
+{
+  if (goo() != 0) {}	// OK
+  if (y != 0) {}        // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 14.4
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 13
+
+3. Misra Guidelines - Rule 49
+
+4. SEI CERT C Coding Standard
+   EXP20-C. Perform explicit tests to determine success, true and false, and
+   equality
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP20-C.+Perform+explicit+tests+to+determine+success%2C+true+and+false%2C+and+equality">https://wiki.sei.cmu.edu/confluence/display/c/EXP20-C.+Perform+explicit+tests+to+determine+success%2C+true+and+false%2C+and+equality</A>
+
+</PRE>
+</BODY>
+</HTML>

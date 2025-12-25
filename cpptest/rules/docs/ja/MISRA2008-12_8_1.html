@@ -1,0 +1,109 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+コピー コンストラクターは基底クラスと自身がメンバであるクラスの静的でないメンバの初期化だけを行う [MISRA2008-12_8_1]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+コピー コンストラクターは基底クラスと自身がメンバであるクラスの静的でないメンバの初期化だけを行う [MISRA2008-12_8_1]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「コピー コンストラクタの呼び出しが冗長であることをコンパイラ実装が検出すると、
+コピー コンストラクタにオブジェクトのコピーを生成する以外の副作用がある場合でも、
+コンパイラはその呼び出しを省略することができます。」
+このルールは、コピー コンストラクタでグローバル変数または静的メンバ変数が
+変更されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、ネストされた関数の呼び出しを 1 レベルだけチェックします。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+「このため、コピー コンストラクタがプログラムのステートを変更しないようにする
+ことが重要です。そのような変更の回数は不定です。」
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+class A
+{
+public:
+    A ( A const &amp; rhs )
+    : m_i ( rhs.m_i )
+    {
+         ++m_static;   // 違反
+    }
+private:
+    int m_i;
+    static int m_static;
+};
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+コピー コンストラクタでグローバル変数または静的メンバ変数を変更しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A12-8-1. Move and copy constructors shall move and respectively copy base
+   classes and data members of a class, without any side effects
+
+2. High Integrity C++ Coding Standard
+   12.5.3. Ensure that a user defined move/copy constructor only moves/copies
+   base and member objects
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 12, Rule 12-8-1
+
+</PRE>
+</BODY>
+</HTML>

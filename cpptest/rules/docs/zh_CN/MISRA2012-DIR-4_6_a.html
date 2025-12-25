@@ -1,0 +1,141 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+应该在基本类型 typedef 的名称中包含一些数字 [MISRA2012-DIR-4_6_a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+应该在基本类型 typedef 的名称中包含一些数字 [MISRA2012-DIR-4_6_a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+如果满足以下条件那么这条规则将在 typedef 声明上
+报告一个违规:
+
+1.这个 typedef 直接表示如下的一种类型: 
+        float, double, long double
+        float complex, double complex, long double complex
+        short, int, long, long long
+        signed char, unsigned char
+  对于 "char" 类型，只有 typedef 定义为显式的有符号
+  或显式的无符号字符类型才被检查 (typedef 定义为纯字符类型将不会检查)
+
+2.通过 typedef 定义的名称不包含任何数字
+
+参见: MISRA2004-6_3_b, CODSTA-155
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+1.当你声明一个基本类型的 typedef 定义类型时，你应该在
+typedef 的名称中指定基本类型的大小。这条规则只报告当在
+typedef 定义的名称中没有数字的情况。如果至少有一个数字
+存在，那么将没有违规。这条规则不检查是否这个数字真的
+表示基本类型的大小。例如:
+    typedef int my_int;     // 违规 (没有数字)
+    typedef int name_1_2_3; // OK (找到一些数字)
+
+2. 只有 typedef 直接定义在说明部分列出来的类型才检查。
+不检查使用 typedef 定义 typedef 的类型，即使其间接表示
+这样的类型。例如:
+    typedef int my_int;             /* 违规 */
+    typedef my_int another_int;     /* OK (不检查 - typedef 定义 typedef) */
+
+
+例外:
+
+规则不报告在 typedef 定义以 "bool" 开头的名称。 这样的 typedef
+可以被用来声明一个用户定义的 "boolean" 类型，这种类型并不是始终可用。
+例如:
+    typedef int boolean_type;       /* OK (名称以 "bool" 开头) */
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+清晰地说明存储的大小。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+typedef float my_f;             /* 违规 - 没有数字 */
+typedef signed char another;    /* 违规 - 没有数字 */
+typedef unsigned long a_type;   /* 违规 - 没有数字 */
+typedef short my_short;         /* 违规 - 没有数字 */
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/* 正确的使用 typedef: */
+typedef signed int my_int32;    /* OK */
+typedef signed char int8_t;     /* OK */
+typedef short int s16_t;        /* OK */
+typedef double float64;         /* OK */
+typedef const int cs32_t;       /* OK */
+s16_t foo(                      /* OK */
+        my_int32* p_char)       /* OK */
+{
+    float64 h;                  /* OK */
+    cs32_t z = 1;               /* OK */
+    return 1;
+}
+
+/* 例外: */
+typedef char char_t;            /* OK (纯字符) */
+typedef unsigned char BOOL;     /* OK (typedef 名称以 'bool' 前缀开头 */
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. [Ellemtel 92] "Programming in C++: Rules and Recommendations"
+   Ellemtel Telecommunication Systems Laboratories, Sweden.
+   From: 18 Portable Code - 18.1 Data Abstraction - Port. Rec. 1
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28 Portable Code, AV Rule 209
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 6
+
+4. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 7: Directives, Dir 4.6
+
+5. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   Phase 2 - New C11/C18 Features
+   2.2 Section 7 - Directives, 2.2.1 Directive 4.6
+
+</PRE>
+</BODY>
+</HTML>

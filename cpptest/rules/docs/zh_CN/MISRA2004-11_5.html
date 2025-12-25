@@ -1,0 +1,160 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+强制转换不得从指针或引用类型中删除任何 "const" 或 "volatile" 限定条件 [MISRA2004-11_5]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+强制转换不得从指针或引用类型中删除任何 "const" 或 "volatile" 限定条件 [MISRA2004-11_5]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"任何企图通过使用强制转换来移除与所述类型相关的限制条件的行为都违反了类
+型限制条件的原则。"
+[MISRA-C:2004]
+
+此规则检测到当 const 或 volatile 限定条件在指针或引用类型的对象上被显式
+地强制转换抛弃。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+"请注意，此处提到的限定条件与可能应用于指针本身的限定条件不同。"
+[MISRA-C:2004]
+
+"请注意，移除 const 或 volatile 限定条件地 const_cast 和传统的 C 样式
+强制转换都不应被使用。" [AUTOSAR]
+
+该规则仅检查三个指针嵌套级别。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"移除 const 或 volatile 限定条件可能无法满足开发人员的期望，因为它可能
+会导致未定义的行为。" [MISRA C++:2008]
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1( const int* cp, volatile short* vp )
+{
+    const int** cpp = 0;
+    volatile short** vpp = 0;
+
+    int* ip1 = (int*)cp;                 /* 违规 */
+    short* ip2 = (short*)vp;             /* 违规 */
+    int** ip3 = (int**)cpp;              /* 违规 */
+    short** ip4 = (short**)vpp;          /* 违规 */
+}
+
+// C++ 代码
+void f2( const int cp, volatile short&amp; vp )
+{
+    int ip1 = const_cast&lt;int&amp;&gt;(cp);      // 违规
+    short ip2 = const_cast&lt;short&amp;&gt;(vp);  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+void f1( int* cp, short* vp )
+{
+    int* ip1 = cp;               /* OK */
+    short* ip2 = vp;             /* OK */
+}
+
+// C++ 代码
+void f2( int cp, short&amp; vp )
+{
+    int ip1 = cp;               // OK
+    short ip2 = vp;             // OK
+}
+
+/* 从指针中删除const或volatile限定符是被允许地 */
+void f3( int* const cp, short* volatile vp )
+{
+    int* ip1 = (int*)cp;       /* OK - 从指针中移除const，
+                                       而不是指针类型 */
+    short* ip2 = (short*)vp;   /* OK - 从指针中移除volatile，
+                                       而不是指针类型 */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1.  AUTOSAR C++14 Coding Guidelines
+    A5-2-3. A cast shall not remove any const or volatile qualification from
+    the type of a pointer or reference
+
+2.  High Integrity C++ Coding Standard
+    5.4.1. Only use casting forms: static cast (excl. void*), dynamic cast or
+    explicit constructor call
+
+3.  ISO/IEC 9899:1990 Programming languages -- C
+    6.5.3 Type qualifiers
+
+4.  ISO/IEC 9899:1999 Programming languages -- C
+    6.7.3 Type qualifiers
+
+5.  MISRA C++:2008 Guidelines for the use of the C++ language in critical
+    systems, Chapter 6, Section 5, Rule 5-2-5
+
+6.  MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+    Rule 8.2.3 A cast shall not remove any const or volatile qualification from the type accessed via a pointer or by reference
+
+7.  MISRA-C:2004 Guidelines for the use of the C language in critical systems
+    Chapter 6, Section 11, Rule 11.5
+
+8.  SEI CERT C Coding Standard
+    EXP05-C. Do not cast away a const qualification
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP05-C.+Do+not+cast+away+a+const+qualification">https://wiki.sei.cmu.edu/confluence/display/c/EXP05-C.+Do+not+cast+away+a+const+qualification</A>
+
+9.  SEI CERT C Coding Standard
+    EXP32-C. Do not access a volatile object through a nonvolatile reference
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP32-C.+Do+not+access+a+volatile+object+through+a+nonvolatile+reference">https://wiki.sei.cmu.edu/confluence/display/c/EXP32-C.+Do+not+access+a+volatile+object+through+a+nonvolatile+reference</A>
+
+10. SEI CERT C Coding Standard
+    EXP40-C. Do not modify constant objects
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP40-C.+Do+not+modify+constant+objects">https://wiki.sei.cmu.edu/confluence/display/c/EXP40-C.+Do+not+modify+constant+objects</A>
+
+11. SEI CERT C++ Coding Standard
+    EXP55-CPP. Do not access a cv-qualified object through a cv-unqualified
+    type
+    <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP55-CPP.+Do+not+access+a+cv-qualified+object+through+a+cv-unqualified+type">https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP55-CPP.+Do+not+access+a+cv-qualified+object+through+a+cv-unqualified+type</A>
+
+</PRE>
+</BODY>
+</HTML>

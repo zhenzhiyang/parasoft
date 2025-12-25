@@ -1,0 +1,172 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免从构造函数调用虚函数 [CERT_CPP-OOP50-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免从构造函数调用虚函数 [CERT_CPP-OOP50-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+在构造函数内部虚函数表现得不“虚拟”。在执行构造函数时调用，虚函数将始终
+解析为构造函数的类型。此外，从构造函数到纯虚函数的调用具有未定义的行为。
+
+这同样适用于析构函数，但此规则仅检查构造函数。启用OOP-16_b以检查析构函数。
+
+因此，通常，在构造函数中使用虚函数是容易出错的，并且可能导致从内存泄漏
+到程序崩溃的缺陷。
+
+在这些情况下调用虚函数的替代方法通常包括调用post-constructor函数的要求：
+- 记录代码客户的要求
+- 在第一次调用成员函数期间调用post-constructor
+- 使用能确保正确初始化顺序的工厂
+
+此规则检测到当从构造函数调用虚函数。
+
+另请参见： OOP-16_b, BD-PB-VCTOR, BD-PB-VDTOR
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+此规则仅当从构造函数直接调用虚函数时才会报告违规。间接得调用不会被检测到。
+
+class A {
+    A();
+    virtual void fVirt();
+    virtual void fNonVirt();
+};
+
+void A::fVirt(){}
+void A::fNonVirt(){ fVirt(); }
+A::A(){ A::fNonVirt(); }       // 不报告违规
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+提高代码可靠性和可维护性，可以识别应用程序中的运行时错误。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( ) {
+        init_Base( );          // 违规
+    }
+    virtual void init_Base( );
+};
+
+class Derived : public Base {
+        Derived* derived;
+public:
+    Derived( ) {
+        init_Base( );           // 违规
+        init_Derived1( );       // 违规
+        this-&gt;init_Derived2( ); // 违规
+    }
+    virtual void init_Derived1( );
+    virtual void init_Derived2( );
+};
+
+void Base::init_Base(){}
+void Derived::init_Derived1( ) {}
+void Derived::init_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Base {
+public:
+    Base( ) {
+        Base::init_Base( );        // OK
+    }
+    virtual void init_Base( );
+};
+
+class Derived : public Base {
+        Derived* derived;
+public:
+    Derived( ) {
+        Base::init_Base( );        // OK
+        Derived::init_Derived1( ); // OK
+        derived-&gt;init_Derived2( ); // OK
+    }
+    virtual void init_Derived1( );
+    virtual void init_Derived2( );
+};
+
+void Base::init_Base(){}
+void Derived::init_Derived1( ) {}
+void Derived::init_Derived2( ) {}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Herb Sutter, Andrei Alexandrescu, "C++ Coding Standards," Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc.
+   Chapter: "Construction, Destruction, and Copying", Rule 49
+
+2. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 2, Item 9
+
+3. Scott Meyers and Martin Klaus, "Examining C++ Program Analyzers", 
+   Dr. Dobbs' Journal, the February 1997,
+   Chapter: "Constructors/Destructors/Assignment", Item 13
+   <A HREF="http://www.aristeia.com/ddjpaper1_frames.html">http://www.aristeia.com/ddjpaper1_frames.html</A>
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71.1
+
+5. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+6. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+7. ISO/IEC 14882:2003 Programming languages -- C++
+   10.4 Abstract classes, point 6
+   12.7 Construction and destruction, point 3
+
+8. SEI CERT C++ Coding Standard
+   OOP50-CPP. Do not invoke virtual functions from constructors or destructors
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP50-CPP.+Do+not+invoke+virtual+functions+from+constructors+or+destructors</A>
+
+</PRE>
+</BODY>
+</HTML>

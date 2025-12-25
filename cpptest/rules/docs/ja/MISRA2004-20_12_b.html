@@ -1,0 +1,136 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+&lt;time.h&gt; ライブラリの時間操作関数およびマクロを使用してはいけない [MISRA2004-20_12_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+&lt;time.h&gt; ライブラリの時間操作関数およびマクロを使用してはいけない [MISRA2004-20_12_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「標準ヘッダー ファイル &lt;time.h&gt; を #include してはならず、&lt;time.h&gt; が
+提供すると指定されている機能を使用してはなりません。
+
+時間および日付関数には未指定、未定義、処理系定義の
+動作があります。」
+[MISRA C:2012 Rule 21.10 with Amendment 3]
+
+このルールは、&lt;time.h&gt; (または &lt;ctime&gt;) に定義された次の関数
+またはマクロの名前を持つ識別子を違反としてレポートします。
+time, clock, ctime, asctime, difftime, gmtime, localtime, mktime, strftime,
+wcsftime, TIME_UTC, CLOCKS_PER_SEC
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2022.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、&lt;time.h&gt; に定義された識別子ではないが、
+このヘッダーのマクロまたは関数と同じ名前を持つ識別子に
+対しても違反をレポートします。
+
+int clock(void);
+
+void f1 ( void )
+{
+    int t = clock ( );    // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+未指定、未定義、処理系定義の動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;time.h&gt;
+
+void dangerFunction(time_t time);
+int main ()
+{
+    time_t rawtime;
+    struct tm * ptm;
+
+    time ( &amp;rawtime );          // 違反
+    ptm = gmtime ( &amp;rawtime );  // 違反
+    dangerFunction(rawtime);
+
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+&lt;time.h&gt; ヘッダーに定義された関数およびマクロの名前を持つ識別子を使用
+しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M18-0-4. The time handling functions of library &lt;ctime&gt; shall not be used
+
+2. Origin: Misra Guidelines - Rule 127
+
+3. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 20
+
+4. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 18, Section 7, Rule 18-0-4
+
+5. MISRA C:2012 Guidelines for the use of the C language in critical systems
+   Section 8: Rules, Rule 21.10
+
+6. MISRA C:2012 Amendment 3 Updates for ISO/IEC 9899:2011/2018
+   3 Consequential Amendments
+   3.1.2 Consistency of terminology regarding header file inclusion
+
+7. ISO/IEC 9899:2011 Programming languages -- C
+   7.27 Date and time &lt;time.h&gt;
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,137 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+正确定义新处理程序 [AUTOSAR-A18_5_5-c]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+正确定义新处理程序 [AUTOSAR-A18_5_5-c]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+新处理程序所需的操作是终止程序的执行而不返回调用者，或者抛出
+bad_alloc类型异常或bad_alloc派生的类。此规则检测任何
+时刻注册为新处理程序的函数的返回，而不是终止执行或抛出异常。
+
+通过调用set_new_handler()函数，可以将函数注册为新的处理程序。
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+v10.4.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+"未能满足替换处理程序所需的操作将导致未定义的操作。"
+[OOP56-CPP. Honor 替换处理需求]
+
+此规则帮助避免未定义的操作.
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+下面是一个违规的示例:
+ 
+#include &lt;new&gt;
+
+void custom_new_handler() {
+    // Returns number of bytes freed.
+    extern std::size_t reclaim_resources();
+    reclaim_resources();
+} // VIOLATION
+
+int main() {
+    std::set_new_handler(custom_new_handler);
+
+    // ...
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include &lt;new&gt;
+
+void custom_new_handler() noexcept(false) {
+    // Returns number of bytes freed.
+    extern std::size_t reclaim_resources();
+    if (0 == reclaim_resources()) {
+        throw std::bad_alloc();
+    }
+} // 没有违规
+
+int main() {
+    std::set_new_handler(custom_new_handler);
+
+    // ...
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+SEI CERT C++ Coding Standard
+OOP56-CPP. Honor replacement handler requirements
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP56-CPP.+Honor+replacement+handler+requirements">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP56-CPP.+Honor+replacement+handler+requirements</A>
+
+AUTOSAR C++14 Coding Guidelines
+Rule A18-5-5 Memory management functions shall ensure the following: (a) deterministic behavior resulting with the existence of worst-case execution time, (b) avoiding memory fragmentation, (c) avoid running out of memory, (d) avoiding mismatched allocations or deallocations, (e) no dependence on non-deterministic calls to kernel
+
+</PRE>
+</BODY>
+</HTML>

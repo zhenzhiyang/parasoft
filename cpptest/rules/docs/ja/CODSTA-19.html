@@ -1,0 +1,77 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+文字テストには ctype.h を使用する [CODSTA-19]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+文字テストには ctype.h を使用する [CODSTA-19]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、ctype.h の機能を使用して文字をテストしているかをチェックします。
+ctype.h  が提供する文字テストおよび大文字- 小文字変換の機能 (isalnum、isalpha、iscntrl、
+isdigit、isgraph、islower、isprint、ispunct、isspace、isupper、isxdigit、tolower、toupper) は、異なる文字コー
+ド セット間で移植可能です。また、通常は非常に効率的であり、国際的な柔軟性を高めます。 しかし、他
+の似た名前の関数 (_tolower、_toupper、_isascii など) は全般的に移植可能という
+訳ではありません。
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+ctype.h の関数を使用してchar をテストすると、異なる文字コード セット間においてコードの移植性
+が高まります。 
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+#include &lt;ctype.h&gt;
+void test(char c) {
+    if( 'a' &lt;= c &amp;&amp; c &lt;= 'z') {// 違反
+    }
+
+    while( 'A' &lt;= c &amp;&amp; c &lt;= 'Z') {// 違反
+    }
+}
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+#include &lt;ctype.h&gt;
+void test(char c) {
+    if(islower(c))// OK
+    {
+    }
+    while(isupper(c))// OK
+    {
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+<A HREF="http://www.gnu.org/software/libc/manual/html_node/Character-Handling.html">http://www.gnu.org/software/libc/manual/html_node/Character-Handling.html</A>
+
+</PRE>
+</BODY>
+</HTML>

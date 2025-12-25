@@ -1,0 +1,63 @@
+$$
+#<Template name="Enum type $MODE$">
+#    <Properties>
+#        <Property key="FLATTEN_IN_WIZARD" />
+#    </Properties> 
+#    <Inputs>
+#        <Input name="USE_DATA_SOURCES" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.UseDataSourcesProvider">
+#            </Source>
+#            <Properties>
+#                <Property key="HIDE_IN_WIZARD"/>
+#            </Properties>
+#        </Input> 
+#        <Input name="DATA_SOURCE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.DataSourceColumnCollector">
+$if TYPENAME == "":\$
+#                <Argument name="VAR_NAME" value="V#E($TYPE_FIRST_PART_XML$)#$$VAR_NAME$$"/>
+$else:\$
+#                <Argument name="VAR_NAME" value="V#E($TYPENAME$)#$$VAR_NAME$$"/>
+$end\$
+#                <Argument name="VAR_VALUE" value="$VALUES[0]$"/>
+#            </Source>
+#            <Properties>
+#                <Property key="DISABLE_IN_WIZARD"/>
+#                <Property key="USE_DATA_SOURCES"/>
+#                <Property key="GENERATE_POST_ASSERTIONS"/>
+#            </Properties>
+#         </Input> 
+#        <Input name="VALUE" type="string">
+#            <Source location="builtin://com.parasoft.xtest.testgen.api.cpp.generator.tja.ItemChooserProvider">
+$for value in VALUES:\$
+#                <Argument name="VALUE" value="$value$"/>
+$end\$
+#            </Source>
+#            <Properties>
+#                <Property key="FLATTENED_GROUP"/>
+#            </Properties>
+#        </Input>
+$include "xml/template_input_generate_xml.tja";\$
+#    </Inputs>
+#</Template>
+\$$
+$$if GENERATE_XML == "TRUE":\$$
+$include "xml/type_init_enum_xml.tja";\$
+else:\$$
+$$
+print INDENT,;
+$ if MODE == "INITIALIZER":\$
+if TYPENAME == "":
+    $$$quote(TYPE_FIRST_PART)$$$
+else:
+    print TYPENAME,;
+end;
+$  end\$
+print " ", VAR_NAME, " ",;
+$ if MODE == "INITIALIZER": \$
+if TYPENAME == "":
+    $$$quote(TYPE_SECOND_PART)$$$
+end;
+$ end \$
+print " = ", VALUE, ";",;
+$\$
+end;\$$

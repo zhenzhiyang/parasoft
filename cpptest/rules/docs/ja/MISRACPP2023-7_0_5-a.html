@@ -1,0 +1,154 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+整数拡張および通常の算術変換がオペランドの型の符号またはカテゴリを変更してはならない [MISRACPP2023-7_0_5-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+整数拡張および通常の算術変換がオペランドの型の符号またはカテゴリを変更してはならない [MISRACPP2023-7_0_5-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+このルールは、整数拡張または通常の算術変換によってオペランドの符号
+または型カテゴリが変更されている場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+2023.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは C と C++ の両方に適用されますが、主に C++ への適用を意図しており、
+C コードが適切であるにもかかわらず、レポートされる違反が厳しすぎると捉えられる
+可能性があります。
+MISRA C++:2023 のセクション 4.7.0.1 で議論されているとおり、以下の理由により、
+ルールは関連する MISRA C のガイドラインより厳しいものになっています。
+「1. C++ では関数のオーバーロードが可能であり、オーバーロード解決によってどの
+オーバーロードが選択されるかを知るには、型の部分式を明確に理解する必要があります。
+2. C++ では数値型をラップして数値型のように振る舞うユーザー定義型を定義できます。
+そのような型は、強い型付けの利点に加えて、危険な暗黙の変換を防ぐように記述する
+ことができます。それらの型はプログラムで小さい型の算術が必要な場合に使用でき、
+ビルトイン型のルールが非常に厳しくても、開発者の表現性が損なわれないことを
+意味します。」[MISRA C++:2023]
+
+このルールは、「型カテゴリ」という用語を MISRA C++:2023 セクション 4.7.0.2 で
+定義された意味で使用します。たとえば、固定された基底型を持つスコープが限定されて
+いない列挙型は、列挙型の基底型に等しいとみなされます。
+
+ルールは数値型 (整数型または浮動小数点型) のすべての式 (部分式を含む) に
+適用されます。
+
+(MISRA C++:2023 セクション 4.7.0.2 の定義による) 代入のソース型とターゲット型の
+不一致は、このルールでは変換とみなされません。それらのケースは CODSTA-312 ルール
+によってチェックされます。
+
+通常の算術変換に関しては、オペランドの最終的な型だけが考慮されます。たとえば、
+unsigned char と unsigned int の加算では、最初に unsigned char 型のオペランドが
+signed int に変換され、次に unsigned int に変換されます。ルールは最終的な型である
+unsigned int を考慮するため、このような演算は違反ではありません。
+
+
+
+</PRE>
+<STRONG>
+例外
+</STRONG>
+<PRE>
+* このルールは、インクリメントまたはデクリメント演算子のオペランドの
+  整数拡張には適用されません。
+* 関係演算子の両方のオペランドが同じ型の場合、そのような構文にはリスクはないため、
+  整数拡張は違反としてレポートされません。
+* 値が負ではない符号付き整数型のコンパイル時定数は通常の算術変換によって符号なし
+  型に変換することができます。
+* 整数型のコンパイル時定数は浮動小数点型に変換することができます。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+このルールは、変換後の型の符号がオペランドの符号と異なることによる
+予期しない動作を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+uint8_t u8a, u8b;
+uint32_t u32;
+int32_t s32;
+float f32;
+
+void f() {
+  u8a + u8b;   // 違反 - u8a および u8b が signed int に変換されている
+  u8a += u8b;  // 違反 - u8a + u8b と同じ
+  s32 &gt; u32;   // 違反 - s32 が unsigned int に変換されている
+  f32 += u32;  // 違反 - u32 が float に変換されている
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+uint8_t u8a, u8b;
+uint32_t u32;
+int32_t s32;
+float f32;
+
+void f() {
+  static_cast&lt;uint32_t&gt;( u8a ) + u8b;  // OK - u8b が unsigned int に変換されている
+  u8a += static_cast&lt;uint32_t&gt;( u8b ); // OK
+  static_cast&lt;int64_t&gt;( s32 ) &gt; static_cast&lt;int64_t&gt;( u32 ); // OK
+  f32 += static_cast&lt;float&gt;( u32 );    // OK
+  
+  // 次の例は CODSTA-310 には準拠しているが、他のルールに違反している:
+  u32 &gt; 'a';    // このルールの対象外
+  s32 == false; // このルールの対象外
+  u32 = s32;    // このルールの対象外
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 7.0.5 Integral promotion and the usual arithmetic conversions shall not change the signedness or the type category of an operand
+
+</PRE>
+</BODY>
+</HTML>

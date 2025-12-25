@@ -1,0 +1,110 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用具有静态存储期的函数 [HICPP-3_3_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用具有静态存储期的函数 [HICPP-3_3_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"具有链接以及静态存储期的变量通常作为全局变量引用. 
+如果这些变量具有内部链接，那么可以从编译单元的任何位置
+访问和修改它们，如果具有外部链接，那么可以从应用程序的
+任何位置访问它们. 这会导致函数和模块间的关系不可控.
+
+此外，某些关于全局变量的初始顺序的内容在C++语言标准中
+没有定义和实现. 这可能导致全局变量在运行时初始化(动态
+初始化)时产生意想不到的结果.
+
+规则不会检查如下类型的带有链接的常量对象:
+  * 在静态初始化的过程中进行初始化
+  * 对象不是 ODR-used
+" [HIC++ v4.0, Rule 3.3.1]
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则通过关闭程序可能存在的被被操控或滥用的点来提高
+应用程序的质量和安全性..
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;cstdint&gt;
+
+static int32_t foo();
+extern int32_t ga = foo(); // Violation -external linkage
+
+namespace {
+int32_t la = 0; // Violation -unnamed namespace, internal linkage
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+/*
+
+  示例的修复是多方面的. 在外部链接的情况下,
+  绝大部分代码需要被重构. 在内部链接的情况下,
+  只有只有编译单元的代码需要被重构.
+
+  一般来说,函数使用的全局变量可以考虑额外的输入或输出. 
+  因此，与使用全局变量不同，程序状态可以从堆或内存池中
+  分配，并由类管理，或者简单地作为参数传入，既可以通过
+  值或const-reference(对于只读状态数据)，也可以通过引
+  用(对于读/写数据)来进行。
+
+  需要对违规进行审查, 并在此基础上针对具体问题采取适当
+  的补救措施.
+
+*/
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. High Integrity C++ Coding Standard
+   3.3.1. Do not use variables with static storage duration
+
+</PRE>
+</BODY>
+</HTML>

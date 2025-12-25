@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+広い型から狭い型への暗黙的変換を避ける [MISRA2004-10_1_d]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+広い型から狭い型への暗黙的変換を避ける [MISRA2004-10_1_d]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「以下の場合、整数型の式の値を異なる潜在型に暗黙的に変換してはなりません。
+a) 同じ符号のより広い整数型への変換ではない
+b) 式が複雑である、または
+c) 式が定数ではなく、関数引数である、または
+d) 式が定数ではなく、return 式である」
+[MISRA C:2004, Rule 10.1]
+
+
+このルールは、整数型の式の値がより狭い潜在型のオブジェクトに代入されている
+場合に違反をレポートします。
+
+「「潜在型」という用語は、汎整数拡張の影響がなかった場合に式を評価した
+結果として取得されるであろう型を表します。」[MISRA C:2004 Rule 10.1]
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.0
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、以下の演算をカバーします。
+- いずれかの代入演算子による代入
+- 関数への引数の引き渡しで、対応するパラメーターへの代入と同様に引数がコピー
+ されるケース
+- 関数からの return で、関数の戻り値の型を持つオブジェクトへの代入と同様に
+  結果がコピーされるケース
+- C99 の複合リテラルを含む、オブジェクトのすべてまたは一部を初期化する式の
+  使用で、代入と同様に式がコピーされるケース
+- switch 文の case ラベルの定数式から制御式への変換
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+データの損失を防ぐのに役立ちます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+unsigned short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long long u64a ) {
+    unsigned char u8a = 255;         /* 違反 */
+    unsigned short u16a = u32a + 1;  /* 違反 */
+
+    u16a = u32a;                     /* 違反 */
+    u8a  = ret_u16a(u64a);           /* 違反 */
+    
+    return u64a;                     /* 違反 */
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+/* 正しいコードの例 */
+short ret_u16a(signed int i);
+
+signed int foo1 ( unsigned int u32a, unsigned long u32a_long ) {
+    unsigned char u8a = 255u;                           /* OK */
+    unsigned short u16a = (unsigned short)(u32a + 1u);  /* OK */
+
+    /* 'u8a + u8a' の「潜在型」は unsigned char */
+    u16a = u8a + u8a;        /* OK */
+    u16a  = ret_u16a(u32a);  /* OK - サイズが同じ場合、signed 型と unsigned 型の間の
+                                     変換に対しては違反が
+                                     レポートされない */
+    
+    return u32a_long;        /* OK - 'int' および 'long' が同じサイズの場合 */
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10.6, Rule 10.1
+
+2. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 10.4, Underlying type
+
+</PRE>
+</BODY>
+</HTML>

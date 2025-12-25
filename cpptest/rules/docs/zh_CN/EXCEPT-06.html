@@ -1,0 +1,146 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+至少应该有一个异常处理程序来捕获所有其他未处理的异常 [EXCEPT-06]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+至少应该有一个异常处理程序来捕获所有其他未处理的异常 [EXCEPT-06]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"如果程序抛出一个未处理的异常，它将
+以实现定义的方式终止。特别是，不管
+调用堆栈在终止之前是否被解绕，它是
+由实现定义的，因此任何自动对象的
+析构函数都可能被执行，也可能不被执行。
+通过强制执行 "最后一招"，开发人员可以
+确保程序以一致的方式终止。"
+规则检查 'main' 函数的最外层语句是否为
+带有部捕获处理程序的 try 语句。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则检查是否在 "main" 函数中直接实现了
+带有全面处理程序的try语句。在 "main"
+函数中调用的函数中实现的语句不会被检测到。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则防止未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // 违规
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class Exception{};
+int main( )
+{
+    try  // OK
+    { 
+        // ...
+    }
+    catch ( Exception e )
+    {
+        // ...
+    }
+    catch ( ... )
+    {
+        // ...
+    }
+    return 0;
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A15-3-3. Main function and a task main function shall catch at least: base
+   class exceptions from all third-party libraries used, std::exception and
+   all otherwise unhandled exceptions
+
+2. AUTOSAR C++14 Coding Guidelines
+   A15-5-3. The std::terminate() function shall not be called implicitly
+
+3. High Integrity C++ Coding Standard
+   15.3.2. Ensure that a program does not result in a call to std::terminate
+
+4. <A HREF="http://cwe.mitre.org/data/definitions/391.html">http://cwe.mitre.org/data/definitions/391.html</A>
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical systems
+   Chapter 6, Section 15, Rule 15-3-2, Rule 15-5-3
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 18.3.1 There should be at least one exception handler to catch all otherwise unhandled exceptions
+
+7. Programming languages -- C++ ISO/IEC 14882:2011 
+   15.5.1 The std::terminate() function
+
+8. SEI CERT C++ Coding Standard
+   ERR50-CPP. Do not abruptly terminate the program
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program">https://wiki.sei.cmu.edu/confluence/display/cplusplus/ERR50-CPP.+Do+not+abruptly+terminate+the+program</A>
+
+</PRE>
+</BODY>
+</HTML>

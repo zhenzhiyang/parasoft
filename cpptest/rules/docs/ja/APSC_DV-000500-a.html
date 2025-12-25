@@ -1,0 +1,126 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+権限を正しい順序で破棄する [APSC_DV-000500-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+権限を正しい順序で破棄する [APSC_DV-000500-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+「ユーザー ID とグループ ID の両方を設定するプログラムでは、実効ユーザー ID および
+グループ ID が実ユーザーのものと異なる場合、ユーザー レベルの権限だけでなく、グループ
+権限も破棄することが重要です。その際、破棄の順序が正しくなければなりません。」
+[CERT-POS36-C]
+
+このルールは、setuid() 関数の呼び出しの後に setgid() 関数が呼び出されて
+おり、両方の呼び出しが 1 つの関数内にある場合に違反をレポートします。
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+このルールは、setgid() および setuid() 関数への直接の呼び出しだけを検出します。
+ルールは次の例をチェックしません。
+
+#include &lt;unistd.h&gt;
+void foo(int i)
+{
+    if(i &gt; 0) {
+        setuid(1);
+    } else {
+        setgid(1);  /* 違反がレポートされる */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+攻撃者が昇格された権限を奪取するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void foo()
+{
+    if (setuid(getuid()) == -1) {
+    }
+
+    if (setgid(getgid()) == -1) {     /* 違反 */
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+#include &lt;unistd.h&gt;
+void foo()
+{
+    if (setgid(getgid()) == -1) {     /* OK */
+    }
+
+    if (setuid(getuid()) == -1) {
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. SEI CERT C Coding Standard
+   POS36-C. Observe correct revocation order while relinquishing privileges
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/POS36-C.+Observe+correct+revocation+order+while+relinquishing+privileges">https://wiki.sei.cmu.edu/confluence/display/c/POS36-C.+Observe+correct+revocation+order+while+relinquishing+privileges</A>
+
+2. OWASP Top 10 2017
+   A5-Broken Access Control
+   <A HREF="https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html">https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control.html</A>
+
+3. OWASP Top 10-2021
+   A01:2021 - Broken Access Control
+   <A HREF="https://owasp.org/Top10/A01_2021-Broken_Access_Control/">https://owasp.org/Top10/A01_2021-Broken_Access_Control/</A>
+
+4. 2022 CWE Top 25 Most Dangerous Software Errors
+   2019 CWE Top 25 Most Dangerous Software Errors
+   CWE-269: Improper Privilege Management
+   <A HREF="https://cwe.mitre.org/data/definitions/269.html">https://cwe.mitre.org/data/definitions/269.html</A>
+
+5. DISA Application Security and Development Security Technical Implementation Guide (STIG)
+   APSC-DV-000500: The application must prevent non-privileged users from executing privileged functions to include disabling,
+   circumventing, or altering implemented security safeguards/countermeasures
+
+</PRE>
+</BODY>
+</HTML>

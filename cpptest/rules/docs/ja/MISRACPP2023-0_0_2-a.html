@@ -1,0 +1,184 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+常に同じ値に評価される条件式を避ける [MISRACPP2023-0_0_2-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+常に同じ値に評価される条件式を避ける [MISRACPP2023-0_0_2-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+このルールは、常に同じ値に評価される条件を検出します。そのような条件は、
+リファクタリングの過程や、コードが発展する際によく見られます。特に、
+複数の開発者がコードを編集している場合にあてはまります。下の「サンプル 
+コード」の項で示すように、そのような条件の存在は、コードの論理的な誤りを
+示唆することがよくあります。さらに、そのような条件は、仮定条件が甘いために、
+コードが非効率的になったり、到達できないコードが発生したりする可能性を
+示している場合があります。
+
+このルールは、次の構文の最上位の条件およびサブ条件を解析します。
+- if 文 (constexpr if 文を除く)
+- switch 文
+- while ループ
+- for ループ
+- do...while ループ
+- 三項演算子
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+v10.1
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+条件と条件を不変にするコードが同じメソッドに存在する場合、ほとんどはロジックの問題
+を意味しています。どちらかが別のメソッドにある場合は、レポートされた違反を
+修正する前に、より注意深く確認する必要があります。チェックを削除することが
+明白な解決方法ですが、チェックが将来の変更に対する防護策である場合もあります。
+
+[内部条件に対して違反をレポートする] パラメーターがオンの場合、一部の違反を
+完全に理解するには、通常、追加の分析が必要です。
+例:
+
+void test(int a)
+{
+    if (a &gt; 3 &amp;&amp; a &gt; 2) { // 違反 条件 "a &gt; 2" は常に true に評価される
+    }
+}
+
+
+この例は、関数に入った時点で条件 "a &gt; 2" が常に true であることを示していません。
+"a &gt; 2" が評価される場合、条件が常に true に評価されることを示しています。
+条件は "a &gt; 3" が満たされる場合にだけ評価されます。
+
+
+
+</PRE>
+<STRONG>
+セキュリティとの関連
+</STRONG>
+<PRE>
+N/A
+
+
+</PRE>
+<STRONG>
+パラメーター
+</STRONG>
+<PRE>
+[内部条件に対して違反をレポートする] パラメーターをオンにすると、サブ条件に対して
+違反をレポートできます。このパラメーターをオフにすると、最上位の制御式に対して
+だけ違反をレポートします。
+このオプションはデフォルトでオンです。
+
+[条件として定数値が使用されている場合に違反をレポートする] パラメーターがオンの場合、
+定数値が条件として使用されているときに違反がレポートされます。
+
+[例外] パラメーター セットは、[条件として定数値が使用されている場合に違反をレポートする]
+パラメーターがオンのときにレポートされる違反の数を減らすのに役立ちます。
+- [無限ループの可能性があるループを定義するのに 'true' または '1' が使用される] がオンの場合、
+  ループ条件としてリテラルの  'true' または '1'が使用されている場合に違反はレポートされません。
+- [do-while ループの制御式としてリテラルの 'false' または '0' が使用される] がオンの場合、
+  do-while ループの制御式としてリテラルの 'false' または '0' が使用されている場合に違反は
+  レポートされません。
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+コードを整った状態に保ち、論理の矛盾が発生したらすぐに取り除くことができます。
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+#include "stdio.h"
+
+void processHexValue(char*);
+
+static void checkRange(char* cur)
+{
+    if ((*cur &lt; '0') || (*cur &gt; '9')) {
+        printf("Error: only digits are permitted");
+        return;
+    }
+    // 明らかにデッド コード
+    if ((*cur &gt;= 'a') &amp;&amp; (*cur &lt;= 'f')) { // 違反
+        processHexValue(cur);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+余分なチェックを削除します。
+
+#include "stdio.h"
+
+static void checkRange(char* cur)
+{
+    if ((*cur &lt; '0') || (*cur &gt; '9')) {
+        printf("Error: only decimal digits are permitted");
+        return;
+    }
+}
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+CWE-570: Expression is Always False
+<A HREF="http://cwe.mitre.org/data/definitions/570.html">http://cwe.mitre.org/data/definitions/570.html</A>
+
+CWE-571: Expression is Always True
+<A HREF="http://cwe.mitre.org/data/definitions/571.html">http://cwe.mitre.org/data/definitions/571.html</A>
+
+MISRA C++:2008 Guidelines for the use of the C++ language in critical systems 
+Chapter 6, Section 0, Rule 0-1-2
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 8: Rules, Rule 14.3
+
+MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+Rule 0.0.2 Controlling expressions should not be invariant
+
+AUTOSAR C++14 Coding Guidelines
+Rule M0-1-2 A project shall not contain infeasible paths
+
+High Integrity C++ Coding Standard
+1.2.1 Ensure that all statements are reachable
+
+SEI CERT C Coding Standard
+MSC12-C. Detect and remove code that has no effect or is never executed
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed">https://wiki.sei.cmu.edu/confluence/display/c/MSC12-C.+Detect+and+remove+code+that+has+no+effect+or+is+never+executed</A>
+
+</PRE>
+</BODY>
+</HTML>

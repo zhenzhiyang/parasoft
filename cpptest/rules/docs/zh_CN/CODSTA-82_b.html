@@ -1,0 +1,113 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不要使用空的无限循环 [CODSTA-82_b]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不要使用空的无限循环 [CODSTA-82_b]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+应用程序不应该包含空的无限循环体. 虽然空的
+无限循环可能被有意地用于使程序等待用户操
+作(消耗处理器周期)，但是通过优化编译器可
+能会意外地删除它们。这可能导致未定义的行为。
+
+作为补救的办法，您可以在循环体中调用
+ sleep() 函数.
+
+规则检查循环体为空的无限循环.
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+
+v10.4
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+规则假定无限循环满足如下情形:
+- 循环条件满足下列之一:
+  - 不等于“0”的整数或枚举常数
+  - 总是为'true'的布尔常量
+  - 以不为0的整数或枚举常量或值为'true'的布尔常量初始化的常量
+  - 一个一元否定运算符 '!' - 如果它的操作数是值为0的整数
+    或枚举常量，或值为'false'的布尔常量
+- 循环条件为空的'for' 循环
+
+规则假定空循环是除了空语句';'或块语句'{}'
+之外不包含任何表达式的循环.
+在迭代部分中包含表达式的'for'循环
+不认为是空的.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+规则避免非预期的行为并防止处理器
+时间和资源的过度耗费.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void f1 () {
+    for(;;){          // Violation
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+#include&lt;time.h&gt;
+void f1 () {
+    for(;;){         // OK
+        sleep(1);
+    }
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Recommended by Parasoft
+
+</PRE>
+</BODY>
+</HTML>

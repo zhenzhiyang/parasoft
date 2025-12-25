@@ -1,0 +1,118 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+不应在指向对象类型的指针和指向对象类型的其他指针之间执行强制转换 [CWE-843-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+不应在指向对象类型的指针和指向对象类型的其他指针之间执行强制转换 [CWE-843-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"不应在指向对象的指针类型和指向对象类型的其他指针之间执行强制转换.
+如果新的指针类型需要更严格对准,
+则此类型的转换可能无效.
+指针类型可以分为以下几类:
+- 指向对象的指针
+- 指向函数的指针
+- 空指针
+- 空指针常量 (将0转换为无效类型 *)"
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+只有 const 或 volatile 限定符不同的指针不受此规则检查.
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止指针对准不正确.
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo( )
+{
+    unsigned int* ui;
+    signed char*  sc;
+
+    /* Examples of incorrect code */
+    ui = (unsigned int*) sc;          /* 违规 */
+    ui = (unsigned int*) &amp;sc;         /* 违规 */
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+typedef unsigned int uint32_t;
+void foo( )
+{
+    unsigned int* ui;
+    uint32_t*  ui_t;
+
+    /* Examples of correct code */ 
+    ui = (unsigned int*) ui_t;         /* OK */
+    ui = (unsigned int* const) ui_t;   /* OK */
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. MISRA-C:2004 Guidelines for the use of the C language in critical systems
+   Chapter 6, Section 11
+
+2. Origin: Misra Guidelines rule 45
+
+3. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 5, Rule 5-2-7
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.28.2 Data Representation, AV Rule 211
+
+5. 2022 CWE Weaknesses On the Cusp
+   CWE-843: Access of Resource Using Incompatible Type ('Type Confusion')
+   <A HREF="https://cwe.mitre.org/data/definitions/843.html">https://cwe.mitre.org/data/definitions/843.html</A>
+
+6. ISO/DIS 26262
+   point 8.4.4
+
+7. SEI CERT C Coding Standard
+   EXP39-C. Do not access a variable through a pointer of an incompatible type
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type">https://wiki.sei.cmu.edu/confluence/display/c/EXP39-C.+Do+not+access+a+variable+through+a+pointer+of+an+incompatible+type</A>
+
+</PRE>
+</BODY>
+</HTML>

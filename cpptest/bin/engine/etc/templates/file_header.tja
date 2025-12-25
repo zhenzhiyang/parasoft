@@ -1,0 +1,37 @@
+
+#define CPPTEST_INSTRUMENTATION
+
+$if defined(DTP):\$
+#include <cpptest/instrumentation.h>
+$end\$
+
+$
+for file in INCLUDES:\$
+#include "$file$"
+$end
+
+$
+
+struct __CPTR_Dummy_Type {
+    char nonEmpty;
+};
+
+$if ADD_TRANSLATION_UNIT_INFO:\$
+CppTestTranslationUnitInfo __CPTR_tui_$TEST_UNIT_ID$ = 
+{
+    0U, 
+    "$ILDB_FILE_NAME$"
+};
+
+#define __CPTR_tui &__CPTR_tui_$TEST_UNIT_ID$
+
+$end\$
+
+$if ADD_CPTR_REF_INSTR:\$
+template <class T, class U>
+T& __CPTR_refInstr(T& expr, U instr)
+{
+    return expr;
+}
+$end\$
+

@@ -1,0 +1,158 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+类中所有成员变量必须在构造函数中初始化 [GJB8114-CPP-R_2_2_4]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+类中所有成员变量必须在构造函数中初始化 [GJB8114-CPP-R_2_2_4]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+类中所有成员变量必须在构造函数中初始化。
+类 'class' 和结构体 'struct' 的构造函数应该初始化所有成员变量。
+该规则检测成员变量是否初始化：
+- 构造函数中初始化链表
+- 构造函数函数体
+- 从构造函数中访问函数体 (三层嵌套
+  被检查).
+
+如果完全没有构造函数，只会对类 'class' 报告一个违规。
+你可以启用规则 INIT-15 来对结构体 'struct' 也获得一个违规。
+
+参见: INIT-10, INIT-14, INIT-15, MISRA-030
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则假定成员变量可能通过传递非常量类型指针到
+一个外部函数，用以被初始化成员变量。
+
+静态或者是有类或结构体类型的成员变量将被忽略。
+静态变量不应该在构造函数中被初始化。
+类 Class/结构体 struct 变量会被自己的构造函数初始化。
+
+如果在构造函数中被调用的是默认拷贝赋值运算符，
+那么该规则假定所有成员变量都被初始化了。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+防止读取未初始化的变量。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;iostream&gt;
+using namespace std;
+class Foo
+{
+public:
+    int a;
+    Foo(void);
+    explicit Foo(int);
+private:
+    int b;
+};
+Foo::Foo(void)           //违背 1
+{
+    a = 0;
+}
+Foo::Foo(int varb)       //违背 2
+{
+    b = varb;
+}
+int main(void)
+{
+    Foo thef1, thef2(1);
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+/*
+ * GJB8114-CPP-R_2_2_4.cpp
+ *
+ *  Created on: 2015-1-29
+ *      Author: fanfan
+ */
+#include &lt;iostream&gt;
+using namespace std;
+class Foo
+{
+public:
+    int a;
+    Foo(void);
+    explicit Foo(int);
+private:
+    int b;
+};
+Foo::Foo(void)           //遵循 1
+{
+    a = 0;
+    b = 0;
+}
+Foo::Foo(int varb)       //遵循 2
+{
+    a = 0;
+    b = varb;
+}
+int main(void)
+{
+    Foo thef1, thef2(1);
+    return (0);
+}
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley, 
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 71
+
+5. GJB8114 6.2.1.4 准则R-2-2-4
+
+</PRE>
+</BODY>
+</HTML>

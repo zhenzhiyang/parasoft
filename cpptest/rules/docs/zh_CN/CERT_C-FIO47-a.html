@@ -1,0 +1,167 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+格式字符串中的 '%s' 和 '%c' 格式说明符与其在调用字符串格式化函数时的相应参数之间不应存在不匹配 [CERT_C-FIO47-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+格式字符串中的 '%s' 和 '%c' 格式说明符与其在调用字符串格式化函数时的相应参数之间不应存在不匹配 [CERT_C-FIO47-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+“编译器不会检查可变参数函数的变量参数的类型。因此，程序员负责确保它们在默认参数提升后与相应的参数兼容。” [DCL11-C.]
+
+此规则标识字符串参数中包含的格式说明符指定的类型与传递给字符串格式化函数调用的相应参数的类型之间的不匹配。
+
+该规则检测'printf'函数调用，其中:
+a)与字符串参数中的"%s"格式说明符相对应的函数参数不是:
+- 指向有符号/无符号/纯字符或空类型的指针
+- 有符号/无符号/纯字符类型数组
+- 名称中包含'String'和成员函数转换运算符的类
+- typedef 或对上述类型的引用
+- 常量 '0' （空）
+
+b) 与字符串参数中的 "%c" 格式说明符相对应的函数参数不是:
+- 有符号/无符号/纯字符类型
+- typedefs 或对上述类型的引用
+- 值为正且小于 256 的整数常量
+
+c) 与字符串参数中的 "%ls" 格式说明符对应的函数参数不是:
+- 指向 wchar_t 类型的指针
+- wchar_t 类型的数组
+- typedefs 或对上述类型的引用
+
+d) 对应于字符串参数中的 "%lc" 格式说明符的函数参数不是:
+- wchar_t 或 wint_t 类型
+- typedefs 或对上述类型的引用
+
+该规则检测 'scanf' 函数调用，其中:
+a)对应于字符串参数中的 "%s" 格式说明符的函数参数不是:
+-指向有符号/无符号/纯字符类型的指针
+-有符号/无符号/纯字符类型数组
+- typedefs 或对上述类型的引用
+
+b) 对应于字符串参数中的 "%c" 或 "%[characters]" 格式说明符的函数参数不是:
+- 指向普通字符类型的指针
+- 纯字符类型数组
+- typedefs 或对上述类型的引用
+
+c)对应于字符串参数中的 "%ls" 或 "%lc" 格式说明符的函数参数不是:
+- 指向 wchar_t 类型的指针
+- wchar_t 类型的数组
+- typedefs 到上述类型
+
+此规则检查满足以下条件的字符串格式化函数:
+- 它们的名称包括 "printf" 或 "scanf"，例如，printf()、fprintf()、
+scanf()、fscanf()（不区分大小写）
+-它们是可变参数函数，省略号前面是字符串类型的参数
+
+
+
+</PRE>
+<STRONG>
+注意
+</STRONG>
+<PRE>
+
+该规则不检查字符串类型参数中格式说明符的数量和可选函数参数的数量是否相等（参见 PB-50 规则来比较数量）。
+
+此规则仅检测不匹配的"%s"、"%c"和"%[characters]"格式说明符（请参阅以下规则以检查其他格式说明符类型：
+PB-46, PB-47, PB-48,PB-49）。
+
+此规则假定字符串参数中的以下值是格式说明符:
+%c, %d, %i, %e, %E, %f, %g, %G, %a, %A, %o, %s, %u, %x, %X, %p, %n, %[
+不支持其他值，在确定函数调用的相应参数时将被忽略。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+此规则可帮助您防止程序异常终止或意外信息泄露。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    double arr[3];
+    char c;
+    unsigned char* uc;
+    scanf("Name %s", arr);                      // Violation
+    scanf("Letter %c", c);                      // Violation
+    scanf("Letter %[abc]", uc);                 // Violation
+    printf("file %s, number %s", name, value);  // Violation
+    printf("file %s, letter %c", name, value);  // Violation
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+您可以通过更改格式说明符或参数类型来修复代码。
+
+#include &lt;stdio.h&gt;
+
+int main(){
+    unsigned int value = 10;
+    const char* name = "file.c";
+    char arr[3];
+    char c;
+    unsigned char* uc;
+    scanf("Name %s", arr);                      // OK
+    scanf("Letter %c", &amp;c);                     // OK
+    scanf("Letter %[abc]", (char*)uc);          // OK
+    printf("file %s, number %u", name, value);  // OK
+    printf("file %s, letter %c", name, c);      // OK
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   7.19.6 Formatted input/output functions
+
+2. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/printf/">http://www.cplusplus.com/reference/clibrary/cstdio/printf/</A>
+
+3. <A HREF="http://www.cplusplus.com/reference/clibrary/cstdio/scanf/">http://www.cplusplus.com/reference/clibrary/cstdio/scanf/</A>
+
+4. SEI CERT C Coding Standard
+   FIO47-C. Use valid format strings
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings">https://wiki.sei.cmu.edu/confluence/display/c/FIO47-C.+Use+valid+format+strings</A>
+
+5. SEI CERT C Coding Standard
+   DCL11-C. Understand the type issues associated with variadic functions
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions">https://wiki.sei.cmu.edu/confluence/display/c/DCL11-C.+Understand+the+type+issues+associated+with+variadic+functions</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,190 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+全局命名空间应该只包含 main() 和命名空间声明 [MISRACPP2023-6_0_3-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+全局命名空间应该只包含 main() 和命名空间声明 [MISRACPP2023-6_0_3-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在适当的命令空间中声明名称将减少
+在查找过程中发现名称的时间，帮助确保
+查找到的名称满足开发人员的预期。"
+
+这条规则检测位于命名空间之外的
+全局变量，类型和全局函数的声明。
+
+
+例外:
+
+这条规则不会对具有外部 "C" 连接的
+函数声明和对象声明报告违规。
+根据 C++ 标准，两次声明出现在不同命名空间
+范围一个具有 C 语言连接和相同函数名的函数
+指的是同一个函数，同时两次声明出现在
+不同命令空间范围一个具有 C 语言连接
+和相同名称的对象指的是同一个对象。
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+避免在具有多个部分组成的大型程序中出现名称冲突。
+
+
+
+</PRE>
+<STRONG>
+不足
+</STRONG>
+<PRE>
+
+规则不检查类的前置声明:
+  struct S; // 不报告违规
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+void foo();             // 违规
+int x = 0;              // 违规
+typedef int int32_t;    // 违规
+
+struct S {              // 违规
+    // 违规在外部元素上报告
+    // 所以在下面的声明中没有违规。
+    typedef int INT;
+    void bar();
+};
+
+// 违规在外部元素上报告。
+struct {
+    int x;
+} *p;                   // 违规
+typedef enum {
+    E1
+} EE;                   // 违规
+
+void foo() {            // 违规
+    // 在函数中声明的元素上没有报告违规。
+    typedef short int16_t;
+    struct LS {
+        int xx;
+    };
+}
+
+// 具有 "main" 名称的全局函数可以位于全局命名空间。
+int main() {
+    return 0;
+}
+
+// 规则不允许在命名空间中声明具有 "main"
+// 名称的函数。
+namespace X {
+    bool main();
+}
+
+// 具有外部  "C" 连接的函数和对象是例外的
+extern "C" {
+    void foo1C();   // OK
+    int iC;         // OK
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+namespace N {
+  void foo();
+  int x = 0;
+  typedef int int32_t;
+}
+
+// 匿名命名空间也是 OK 的:
+namespace {
+  struct S {
+    typedef int INT;
+    void bar();
+  };
+}
+
+// 多个命名空间都也 OK 的:
+namespace K {
+namespace L {
+  struct {
+    int x;
+  } *p;
+  typedef enum {
+    E1
+  } EE;
+}
+}
+
+void N::foo() {
+    typedef short int16_t;
+    struct LS {
+        int xx;
+    };
+}
+
+int main() {
+    return 0;
+}
+
+namespace X {
+    bool main();
+}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   M7-3-1. The global namespace shall only contain main, namespace
+   declarations and extern "C" declarations
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. ISO/DIS 26262
+   point 8.4.4
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.11 Namespaces, AV Rule 98
+
+5. MISRA C++:2008 Guidelines for the use of the C++ language in critical
+   systems, Chapter 6, Section 7, Rule 7-3-1
+
+6. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.0.3 The only declarations in the global namespace should be main, namespace declarations and extern "C" declarations
+
+</PRE>
+</BODY>
+</HTML>

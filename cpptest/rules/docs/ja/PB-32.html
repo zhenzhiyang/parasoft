@@ -1,0 +1,103 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+ポインタ型で sizeof を呼び出してはならない [PB-32]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+ポインタ型で sizeof を呼び出してはならない [PB-32]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+説明
+</STRONG>
+<PRE>
+
+ポインタ型に sizeof を使用してはなりません。
+sizeof 演算子の引数としてポインタ型を使用すると、sizeof 演算子は
+常にポインタ型のサイズ (32 ビット プラットフォームでは 4) を返します。
+
+関連ルール
+MRM-45
+
+
+
+</PRE>
+<STRONG>
+このルールが導入されたバージョン
+</STRONG>
+<PRE>
+
+v7.2
+
+
+
+</PRE>
+<STRONG>
+利点
+</STRONG>
+<PRE>
+
+実際の型を sizeof 演算子の引数として使用する代わりに、誤って型へのポインタを
+使用するのを防ぎます。
+
+
+
+</PRE>
+<STRONG>
+サンプルコード
+</STRONG>
+<PRE>
+
+typedef int * pint;
+
+void myFunction(int* ptr_a)
+{
+    pint ptr_b;
+
+    sizeof(ptr_a);    // 違反
+    sizeof(ptr_b);    // 違反
+    sizeof(pint);     // 違反
+    sizeof(int *);    // 違反
+}
+
+void mySndFunction(char tab10[10], char tabX[], char * ptr) 
+{
+    sizeof tab10;   // 違反
+    sizeof tabX;    // 違反
+    sizeof ptr;     // 違反
+}
+
+
+
+</PRE>
+<STRONG>
+修正
+</STRONG>
+<PRE>
+
+ポインタに sizeof を使用しないようにします。
+
+
+
+</PRE>
+<STRONG>
+関連資料
+</STRONG>
+<PRE>
+
+1. ISO/DIS 26262
+   point 8.4.4
+
+2. SEI CERT C Coding Standard
+   ARR01-C. Do not apply the sizeof operator to a pointer when taking the size
+   of an array
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/ARR01-C.+Do+not+apply+the+sizeof+operator+to+a+pointer+when+taking+the+size+of+an+array">https://wiki.sei.cmu.edu/confluence/display/c/ARR01-C.+Do+not+apply+the+sizeof+operator+to+a+pointer+when+taking+the+size+of+an+array</A>
+
+</PRE>
+</BODY>
+</HTML>

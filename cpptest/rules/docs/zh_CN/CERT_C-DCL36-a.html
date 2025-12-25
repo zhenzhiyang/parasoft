@@ -1,0 +1,119 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+标识符在同一编译单元中不能同时具有内部和外部链接 [CERT_C-DCL36-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+标识符在同一编译单元中不能同时具有内部和外部链接 [CERT_C-DCL36-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"在前面声明标识符的范围内声明了存储类说明符 'extern' 的
+标识符是可见的,如果在前面声明中指定了内部或外部链接,那么
+在之后的声明中,这个标识符的链接与前面声明中指定的链接相同.
+如果前面的声明不可见,或者如果在前面的声明中没有指定链接,则
+这个标识符具有外部链接." [ISO/IEC 9899:1999]
+
+"如果在一个编译单元中,同一个标识符同时具有内部和外部链接,
+那么这个行为是未定义的." [ISO/IEC 9899:1999]
+
+这条规则检测当:
+- 一个函数或者一个对象是使用显式的 'extern' 说明符声明的,
+  而在同一个编译单元中有另一个具有内部链接的声明
+- 在未命名的名称空间中使用显式的'extern'说明符声明
+   函数或对象
+- 一个对象是使用显式的 'static' 说明符声明的，而在同一个
+  编译单元中有另一个具有外部链接的声明
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+"同时具有内部和外部链接的名称可能会让人感到困惑,因为它们
+实际上所指的对象可能并不明显." [JSF]
+
+这条规则有助于提高代码的可读性,防止混淆或未定义的行为。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+static int x1;
+static int x2;
+static void f1();
+static void f2(){}
+
+extern int x1;         // 违规
+extern void f1(){}     // 违规
+
+void foo( ) {
+    extern int x2;     // 违规
+    extern void f2();  // 违规
+}
+
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+static int x1;
+extern int x2;
+static void f1();
+
+extern int x3;         // OK
+static void f1(){}     // OK
+
+void foo( ) {
+    extern int x2;     // OK
+    extern void f2();  // OK
+}
+
+void f2(){}
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. ISO/IEC 9899:1999 Programming languages -- C
+   6.2.2 Linkages of identifiers
+
+2. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.15 Declarations and Definitions, AV Rule 138
+
+3. MISRA C++:2023 Guidelines for the use of C++17 in critical systems
+   Rule 6.5.2 Internal linkage should be specified appropriately
+
+4. Origin:  Misra Guidelines - Rule 24
+
+5. SEI CERT C Coding Standard
+   DCL36-C. Do not declare an identifier with conflicting linkage
+   classifications
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/c/DCL36-C.+Do+not+declare+an+identifier+with+conflicting+linkage+classifications">https://wiki.sei.cmu.edu/confluence/display/c/DCL36-C.+Do+not+declare+an+identifier+with+conflicting+linkage+classifications</A>
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,144 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+避免在整数类型之间转换时的数据丢失 [CERT_C-INT08-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+避免在整数类型之间转换时的数据丢失 [CERT_C-INT08-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+该规则检测把整数值转换为更窄的类型时
+所导致的数据丢失。
+
+以下情况会报告违规:
+* 给定的值不能在结果类型中表示，并且
+* 结果类型的宽度小于源类型的宽度
+
+参见 BD-PB-INTVC
+
+
+例外
+默认情况下，当被转换的值为-1时，不会
+报告违规行为。
+参见 "积极模式" 参数。
+
+
+
+</PRE>
+<STRONG>
+始于
+</STRONG>
+<PRE>
+2023.1
+
+
+
+</PRE>
+<STRONG>
+安全相关性
+</STRONG>
+<PRE>
+通常情况下，将整数转换为较小的类型会
+导致高阶位的截断。如果高阶位存储了一
+些数据，这些数据可能会丢失。因此，整
+数转换的结果可能是不正确的，而数据丢
+失使得无法检索到正确的结果。当结果被
+用来控制循环，做出安全决策，或确定内
+存分配、复制、串联等行为中的偏移量或
+大小时，这就对安全至关重要了。
+
+
+
+</PRE>
+<STRONG>
+参数
+</STRONG>
+<PRE>
+''积极模式''- 启用该参数后，当被转换的值
+为-1时，也会报告违规行为。
+该选项默认禁用
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+此规则帮助您防止数据丢失。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+short test_cast_(int x)
+{
+    return x; // 违规 (123000 大于 SHRT_MAX(32767))
+}
+
+void test_cast()
+{
+    test_cast_(123000);
+}
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+转换整数类型前先验证范围:
+
+short repair_cast_(int x)
+{
+    if ( x &gt;= -32768 &amp;&amp; x &lt;= 32767){
+        return x; // 没有违规
+    }
+    return 0;
+}
+
+void repair_cast()
+{
+    repair_cast_(123000);
+}
+
+
+参考文献
+CWE-197: Numeric Truncation Error
+<A HREF="https://cwe.mitre.org/data/definitions/197.html">https://cwe.mitre.org/data/definitions/197.html</A>
+
+CWE-681: Incorrect Conversion between Numeric Types
+<A HREF="https://cwe.mitre.org/data/definitions/681.html">https://cwe.mitre.org/data/definitions/681.html</A>
+
+MISRA C:2012 Guidelines for the use of the C language in critical systems
+Section 7: Directives, Dir 4.1
+
+SEI CERT C Coding Standard
+INT08-C. Verify that all integer values are in range
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range">https://wiki.sei.cmu.edu/confluence/display/c/INT08-C.+Verify+that+all+integer+values+are+in+range</A>
+
+SEI CERT C Coding Standard
+INT31-C. Ensure that integer conversions do not result in lost or misinterpreted data
+<A HREF="https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data">https://wiki.sei.cmu.edu/confluence/display/c/INT31-C.+Ensure+that+integer+conversions+do+not+result+in+lost+or+misinterpreted+data</A>
+
+High Integrity C++ Coding Standard
+4.2.2 Ensure that data loss does not demonstrably occur in an integral expression
+
+AUTOSAR C++14 Coding Guidelines
+Rule A4-7-1 An integer expression shall not lead to data loss
+
+</PRE>
+</BODY>
+</HTML>

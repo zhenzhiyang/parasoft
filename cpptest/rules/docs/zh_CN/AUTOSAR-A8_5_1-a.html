@@ -1,0 +1,145 @@
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+<LINK REL="stylesheet" HREF="book.css" TYPE="text/css">
+<TITLE>
+在初始化列表中按声明成员的顺序列出成员 [AUTOSAR-A8_5_1-a]
+</TITLE>
+</HEAD>
+<BODY BGCOLOR=#FFFFFF>
+<STRONG>
+在初始化列表中按声明成员的顺序列出成员 [AUTOSAR-A8_5_1-a]
+</STRONG>
+<p>
+<BR><BR>
+<STRONG>
+说明
+</STRONG>
+<PRE>
+
+"一个类的成员是按照它们声明的顺序被初始化，
+而不是按照它们出现在初始化列表上的顺序。"
+
+“析构函数对于成员变量的析构顺序总是与构造函数 
+中相反的顺序。 这样，如果成员变量的初始化顺序 
+与声明时保持一致，则编译器将跟踪每个对象的成 
+员变量，以确保析构函数按正确的顺序进行析构, 
+这是较为昂贵的提议，为避免这样的开销，对于 
+指定类型的对象，构造函数和析构函数的顺序是 
+一样的，并且忽略初始化列表中成员的顺序。”
+
+"基类数据成员在派生类数据成员之前被初始化，
+所以如果你正在使用继承，你应该在你的成员初始化
+列表的开始部分列出基类初始化器。如果你正在使用
+多重继承，你的基类将会按照你从它们继承的顺序
+来被初始化；它们列在你成员初始化列表中的顺序
+将会被忽略。"
+
+参见: INIT-06, INIT-14, MISRA-030
+
+
+
+</PRE>
+<STRONG>
+优点
+</STRONG>
+<PRE>
+
+该规则可以防止未初始化的变量读取，
+提高了代码的可读性和可维护性。
+
+
+
+</PRE>
+<STRONG>
+示例
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( int x ) : a( x ), b( a ) {}         // 违规
+private:
+    int b;
+    int a;
+};
+
+class B : public A {
+public:
+    B( int );
+private:
+    int a;
+    int b;
+};
+
+B::B( int y ) : a( 5 ), A( a ), b( y ) {}  // 违规
+
+
+</PRE>
+<STRONG>
+修复
+</STRONG>
+<PRE>
+
+class A {
+public:
+    A( int x ) : b( x ), a( b ) {}           // OK - 'b'在'a'之前声明
+private:
+    int b;
+    int a;
+};
+
+class B : public A {
+public:
+    B( int );
+private:
+    int a;
+    int b;
+};
+
+B::B( int y ) : A( 5 ), a( 5 ),  b( y ) {}   // OK - 基类数据成员
+                                             //      是在派生类数据成员
+                                             //      之前初始化的
+
+
+
+</PRE>
+<STRONG>
+参考资料
+</STRONG>
+<PRE>
+
+1. AUTOSAR C++14 Coding Guidelines
+   A8-5-1. In an initialization list, the order of initialization shall be
+   following: (1) virtual base classes in depth and left to right order of the
+   inheritance graph, (2) direct base classes in left to right order of
+   inheritance list, (3) non-static data members in the order they were
+   declared in the class definition
+
+2. General Principles of Software Validation;
+   Final Guidance for Industry and FDA Staff
+   Document issued on: January 11, 2002
+
+3. High Integrity C++ Coding Standard
+   12.4.4. Write members in an initialization list in the order in which they
+   are declared
+
+4. JOINT STRIKE FIGHTER, AIR VEHICLE, C++ CODING STANDARDS
+   Chapter 4.10 Classes, AV Rule 75
+
+5. Scott Meyers, "Effective C++: 50 Specific Ways to Improve
+   Your Programs and Design", Second Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc.,
+   Chapter: "Constructors, Destructors, and Assignment Operators", Item 13
+
+6. Scott Meyers, "Effective C++: 55 Specific Ways to Improve
+   Your Programs and Design", Third Edition, Addison-Wesley,
+   (C) 2005 Pearson Education, Inc., Chapter 1, Item 4
+
+7. SEI CERT C++ Coding Standard
+   OOP53-CPP. Write constructor member initializers in the canonical order
+   <A HREF="https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP53-CPP.+Write+constructor+member+initializers+in+the+canonical+order">https://wiki.sei.cmu.edu/confluence/display/cplusplus/OOP53-CPP.+Write+constructor+member+initializers+in+the+canonical+order</A>
+
+</PRE>
+</BODY>
+</HTML>
